@@ -42,7 +42,7 @@ jobs:
             piper-tts \
             pillow
 
-      # 5. Preparar Qwen3
+      # 5. Preparar llama.cpp
       - name: Preparar IA local
         run: |
           git clone --depth 1 \
@@ -55,18 +55,18 @@ jobs:
           cmake --build llama.cpp/build \
             --target llama-cli -j 2
 
-      # 6. Descargar modelo Qwen3
+      # 6. Descargar Qwen3 1.7B
       - name: Descargar modelo gratuito
         run: |
           curl -fL --retry 3 \
             -o modelo.gguf \
-            https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q8_0.gguf
+            https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q8_0.gguf
 
-      # 7. Generar guion
+      # 7. Generar guion con IA
       - name: Generar guion con IA
         run: python generar_guion_local.py
 
-      # 8. Descargar voz Piper
+      # 8. Descargar voz espanola Piper
       - name: Descargar voz espanola
         run: |
           mkdir -p voz
@@ -83,7 +83,7 @@ jobs:
       - name: Generar voz artificial
         run: python generar_voz.py
 
-      # 10. Crear video y minijuego
+      # 10. Generar Short con imagenes y minijuego
       - name: Generar Short con minijuego
         run: python generar_video.py
 
@@ -105,7 +105,7 @@ jobs:
           path: audio/narracion.wav
           if-no-files-found: warn
 
-      # 13. Guardar video
+      # 13. Guardar video y creditos
       - name: Guardar video
         if: always()
         uses: actions/upload-artifact@v4

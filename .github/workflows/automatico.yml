@@ -39,7 +39,7 @@ jobs:
             -DGGML_NATIVE=OFF
 
           cmake --build llama.cpp/build \
-            --target llama-cli -j 2
+            --target llama-completion -j 2
 
       # 5. Descargar modelo Qwen3
       - name: Descargar modelo gratuito

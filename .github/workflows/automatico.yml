@@ -1,11 +1,67 @@
 
+name: YouTube Automatico
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generar-video:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      # 1. Descargar repositorio
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      # 2. Configurar Python
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      # 3. Instalar herramientas
+      - name: Instalar herramientas
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake g++ git curl
+
+      # 4. Preparar IA Qwen3
+      - name: Preparar IA local
+        run: |
+          git clone --depth 1 https://github.com/ggml-org/llama.cpp
+
+          cmake -S llama.cpp -B llama.cpp/build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DGGML_NATIVE=OFF
+
+          cmake --build llama.cpp/build \
+            --target llama-cli -j 2
+
+      # 5. Descargar modelo Qwen3
+      - name: Descargar modelo gratuito
+        run: |
+          curl -fL --retry 3 \
+            -o modelo.gguf \
+            https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q8_0.gguf
+
+      # 6. Generar guion con IA
+      - name: Generar guion con IA
+        run: python generar_guion_local.py
+
+      # 7. Instalar Piper TTS
       - name: Instalar Piper TTS
         run: |
-          pip install piper-tts
+          python -m pip install piper-tts
 
+      # 8. Descargar voz española
       - name: Descargar voz española
         run: |
           mkdir -p voz
+
           curl -fL --retry 3 \
             -o voz/es_ES-sharvard-medium.onnx \
             https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx
@@ -14,9 +70,19 @@
             -o voz/es_ES-sharvard-medium.onnx.json \
             https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx.json
 
+      # 9. Generar narracion
       - name: Generar voz artificial
         run: python generar_voz.py
 
+      # 10. Guardar guion
+      - name: Guardar guion generado
+        uses: actions/upload-artifact@v4
+        with:
+          name: guion-youtube
+          path: guiones/guion.txt
+          if-no-files-found: error
+
+      # 11. Guardar audio
       - name: Guardar narracion
         uses: actions/upload-artifact@v4
         with:

@@ -10,9 +10,10 @@ permissions:
 jobs:
   generar-video:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
 
     steps:
+
       # 1. Descargar repositorio
       - name: Descargar repositorio
         uses: actions/checkout@v4
@@ -27,7 +28,14 @@ jobs:
       - name: Instalar herramientas
         run: |
           sudo apt-get update
-          sudo apt-get install -y cmake g++ git curl
+          sudo apt-get install -y \
+            cmake \
+            g++ \
+            git \
+            curl \
+            ffmpeg \
+            fonts-dejavu-core \
+            libass9
 
       # 4. Preparar IA Qwen3
       - name: Preparar IA local
@@ -70,11 +78,21 @@ jobs:
             -o voz/es_ES-sharvard-medium.onnx.json \
             https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx.json
 
-      # 9. Generar narracion
+      # 9. Generar voz artificial
       - name: Generar voz artificial
         run: python generar_voz.py
 
-      # 10. Guardar guion
+      # 10. Comprobar FFmpeg
+      - name: Comprobar FFmpeg
+        run: |
+          ffmpeg -version
+          ffmpeg -hide_banner -filters | grep subtitles
+
+      # 11. Generar video vertical
+      - name: Generar video Short
+        run: python generar_video.py
+
+      # 12. Guardar guion generado
       - name: Guardar guion generado
         uses: actions/upload-artifact@v4
         with:
@@ -82,10 +100,18 @@ jobs:
           path: guiones/guion.txt
           if-no-files-found: error
 
-      # 11. Guardar audio
+      # 13. Guardar narracion
       - name: Guardar narracion
         uses: actions/upload-artifact@v4
         with:
           name: narracion-youtube
           path: audio/narracion.wav
+          if-no-files-found: error
+
+      # 14. Guardar video terminado
+      - name: Guardar video
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-youtube
+          path: videos/short.mp4
           if-no-files-found: error

@@ -15,7 +15,7 @@ from minijuego import Minijuego
 # CONFIGURACION
 ANCHO = 540
 ALTO = 960
-FPS = 15
+FPS = 60
 CAMBIO_IMAGEN = 5
 MAX_IMAGENES = 6
 

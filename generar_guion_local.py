@@ -4,6 +4,10 @@ import random
 import re
 import subprocess
 
+# =====================================
+# 1. TEMAS PARA LOS VIDEOS
+# =====================================
+
 temas = [
     "Por que el cielo es azul",
     "Como funcionan los agujeros negros",
@@ -14,6 +18,10 @@ temas = [
 ]
 
 tema = random.choice(temas)
+
+# =====================================
+# 2. INSTRUCCIONES PARA LA IA
+# =====================================
 
 prompt = f"""
 /no_think
@@ -34,6 +42,10 @@ REGLAS:
   el narrador del video.
 """
 
+# =====================================
+# 3. EJECUTAR QWEN3
+# =====================================
+
 resultado = subprocess.run(
     [
         "./llama.cpp/build/bin/llama-cli",
@@ -51,11 +63,24 @@ resultado = subprocess.run(
 )
 
 if resultado.returncode != 0:
-    raise RuntimeError(resultado.stderr[-2000:])
+    raise RuntimeError(
+        "Error al ejecutar Qwen3:\n"
+        + resultado.stderr[-2000:]
+    )
+
+# =====================================
+# 4. LIMPIAR LA RESPUESTA
+# =====================================
 
 guion = resultado.stdout.strip()
 
-# Eliminar bloques de razonamiento si aparecen
+# Eliminar el prompt si aparece
+if prompt.strip() in guion:
+    guion = guion.split(
+        prompt.strip(), 1
+    )[-1].strip()
+
+# Eliminar bloques de razonamiento
 guion = re.sub(
     r"<think>.*?</think>",
     "",
@@ -70,6 +95,13 @@ guion = re.sub(
     guion
 ).strip()
 
+# Eliminar etiquetas de conversación
+guion = re.sub(
+    r"<\|[^>]+\|>",
+    "",
+    guion
+).strip()
+
 # Eliminar posibles encabezados
 guion = re.sub(
     r"^(Guion|Narrador|Texto):\s*",
@@ -78,14 +110,42 @@ guion = re.sub(
     flags=re.IGNORECASE
 ).strip()
 
-if not guion:
-    raise RuntimeError("La IA no ha generado un guion")
+# =====================================
+# 5. COMPROBAR EL GUION
+# =====================================
 
-# Evitar guardar accidentalmente el prompt
-if "REGLAS:" in guion or "/no_think" in guion:
+if not guion:
     raise RuntimeError(
-        "La salida contiene instrucciones del prompt"
+        "La IA no ha generado un guion"
     )
+
+# Detectar instrucciones no deseadas
+instrucciones = [
+    "REGLAS:",
+    "/no_think",
+    "Escribe un guion original",
+    "No incluyas titulos",
+    "Escribe SOLO las palabras"
+]
+
+for instruccion in instrucciones:
+    if instruccion.lower() in guion.lower():
+        raise RuntimeError(
+            "La salida contiene instrucciones "
+            "del prompt"
+        )
+
+# Comprobar longitud
+palabras = len(guion.split())
+
+if palabras < 50 or palabras > 120:
+    raise RuntimeError(
+        f"Longitud incorrecta: {palabras} palabras"
+    )
+
+# =====================================
+# 6. GUARDAR EL GUION
+# =====================================
 
 os.makedirs("guiones", exist_ok=True)
 
@@ -96,5 +156,8 @@ with open(
 ) as archivo:
     archivo.write(guion)
 
-print("Guion generado correctamente:")
+print("Guion generado correctamente")
+print("Tema:", tema)
+print("Numero de palabras:", palabras)
+print("-----------------------------")
 print(guion)

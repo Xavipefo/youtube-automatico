@@ -5,7 +5,17 @@ import re
 import subprocess
 
 # =====================================
-# 1. TEMAS PARA LOS VIDEOS
+# 1. CONFIGURACION
+# =====================================
+
+MODELO = "modelo.gguf"
+EJECUTABLE = "./llama.cpp/build/bin/llama-cli"
+ARCHIVO_GUION = "guiones/guion.txt"
+
+MAX_INTENTOS = 3
+
+# =====================================
+# 2. TEMAS PARA LOS VIDEOS
 # =====================================
 
 temas = [
@@ -29,48 +39,56 @@ temas = [
 tema = random.choice(temas)
 
 # =====================================
-# 2. CREAR INSTRUCCIONES
+# 3. INSTRUCCIONES PARA QWEN3
 # =====================================
 
 prompt = f"""
-Escribe un guion original para un YouTube Short
-sobre el siguiente tema: {tema}.
+Escribe un guion original para un video de
+YouTube sobre el siguiente tema:
+
+{tema}
 
 REQUISITOS:
-- Idioma: español de España.
-- Entre 70 y 90 palabras.
-- Comienza con una frase que llame la atencion.
-- Explica una curiosidad real y sorprendente.
-- Utiliza un lenguaje sencillo y entretenido.
-- Termina con una pregunta interesante.
+
+- Escribe aproximadamente 150 palabras.
+- Intenta mantenerte entre 130 y 180 palabras.
+- No alargues el texto innecesariamente.
+- Utiliza español de España.
+- Empieza con una frase sorprendente.
+- Explica el tema de forma sencilla.
+- Mantén la atención del espectador.
+- Utiliza información científicamente correcta.
 - No inventes datos ni cifras.
-- No incluyas titulos.
-- No incluyas listas.
+- Termina con una pregunta interesante.
+- No incluyas títulos ni encabezados.
+- No incluyas listas ni numeraciones.
 - No incluyas instrucciones.
 - No incluyas comentarios adicionales.
-- No incluyas indicaciones para editar el video.
-- Escribe solamente las palabras del narrador.
+- No incluyas indicaciones para editar el vídeo.
+- No escribas introducciones como
+  "Aquí tienes el guion".
+- Escribe únicamente las palabras que
+  debe pronunciar el narrador.
 
-Devuelve exclusivamente el texto de la narracion.
+Devuelve exclusivamente el texto de la narración.
 """
 
 # =====================================
-# 3. LIMPIAR RESPUESTA
+# 4. LIMPIAR RESPUESTA
 # =====================================
 
 def limpiar_guion(texto):
 
-    # Eliminar razonamientos completos
+    # Eliminar bloques de razonamiento
     texto = re.sub(
         r"<think>.*?</think>",
         "",
         texto,
-        flags=re.DOTALL
+        flags=re.DOTALL | re.IGNORECASE
     )
 
-    # Si quedan razonamientos incompletos,
-    # rechazar la respuesta
-    if "<think>" in texto:
+    # Rechazar razonamientos incompletos
+    if re.search(r"<think>", texto, re.IGNORECASE):
         return ""
 
     # Eliminar etiquetas especiales
@@ -80,7 +98,7 @@ def limpiar_guion(texto):
         texto
     )
 
-    # Eliminar posibles encabezados
+    # Eliminar encabezados
     texto = re.sub(
         r"^(Guion|Narrador|Texto|Narracion):\s*",
         "",
@@ -94,12 +112,13 @@ def limpiar_guion(texto):
     return texto.strip().strip('"')
 
 # =====================================
-# 4. VALIDAR RESPUESTA
+# 5. VALIDAR GUION
 # =====================================
 
 def guion_valido(texto):
 
-    if not texto:
+    if not texto.strip():
+        print("El guion esta vacio", flush=True)
         return False
 
     palabras = len(texto.split())
@@ -109,9 +128,6 @@ def guion_valido(texto):
         flush=True
     )
 
-    if palabras < 60 or palabras > 110:
-        return False
-
     instrucciones = [
         "escribe un guion",
         "requisitos:",
@@ -120,48 +136,71 @@ def guion_valido(texto):
         "loading model",
         "available commands",
         "/no_think",
-        "<|im_start|>"
+        "<|im_start|>",
+        "<think>"
     ]
 
     texto_minusculas = texto.lower()
 
     for instruccion in instrucciones:
         if instruccion in texto_minusculas:
+            print(
+                "Instrucciones detectadas:",
+                instruccion,
+                flush=True
+            )
             return False
+
+    # Comprobar que termina con puntuacion
+    if texto[-1] not in ".?!":
+        print(
+            "El guion parece incompleto",
+            flush=True
+        )
+        return False
 
     return True
 
 # =====================================
-# 5. GENERAR GUION
+# 6. GENERAR GUION CON QWEN3
 # =====================================
 
 guion = None
 
-for intento in range(1, 4):
+for intento in range(1, MAX_INTENTOS + 1):
 
     print(
-        f"Generando guion. Intento {intento}/3",
+        f"Generando guion. Intento "
+        f"{intento}/{MAX_INTENTOS}",
         flush=True
     )
 
-    resultado = subprocess.run(
-        [
-            "./llama.cpp/build/bin/llama-cli",
-            "-m", "modelo.gguf",
-            "-p", prompt,
-            "--single-turn",
-            "--reasoning", "off",
-            "--no-display-prompt",
-            "--no-show-timings",
-            "--simple-io",
-            "-n", "350",
-            "-c", "2048",
-            "--temp", "0.7"
-        ],
-        capture_output=True,
-        text=True,
-        timeout=300
-    )
+    try:
+        resultado = subprocess.run(
+            [
+                EJECUTABLE,
+                "-m", MODELO,
+                "-p", prompt,
+                "--single-turn",
+                "--reasoning", "off",
+                "--no-display-prompt",
+                "--no-show-timings",
+                "--simple-io",
+                "-n", "450",
+                "-c", "2048",
+                "--temp", "0.6"
+            ],
+            capture_output=True,
+            text=True,
+            timeout=300
+        )
+
+    except subprocess.TimeoutExpired:
+        print(
+            "Tiempo de espera agotado",
+            flush=True
+        )
+        continue
 
     if resultado.returncode != 0:
         print(
@@ -175,6 +214,12 @@ for intento in range(1, 4):
         resultado.stdout
     )
 
+    print(
+        "Vista previa del guion:",
+        texto[:500],
+        flush=True
+    )
+
     if guion_valido(texto):
         guion = texto
         break
@@ -185,7 +230,7 @@ for intento in range(1, 4):
     )
 
 # =====================================
-# 6. COMPROBAR RESULTADO
+# 7. COMPROBAR RESULTADO
 # =====================================
 
 if not guion:
@@ -195,15 +240,13 @@ if not guion:
     )
 
 # =====================================
-# 7. GUARDAR GUION
+# 8. GUARDAR GUION
 # =====================================
 
 os.makedirs("guiones", exist_ok=True)
 
-ruta = "guiones/guion.txt"
-
 with open(
-    ruta,
+    ARCHIVO_GUION,
     "w",
     encoding="utf-8"
 ) as archivo:

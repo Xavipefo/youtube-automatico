@@ -1,6 +1,7 @@
 
 import os
 import random
+import re
 import subprocess
 
 temas = [
@@ -16,18 +17,21 @@ tema = random.choice(temas)
 
 prompt = f"""
 /no_think
-Escribe un guion para un YouTube Short en español.
 
-Tema: {tema}
+Escribe un guion original para un YouTube Short
+en español sobre este tema: {tema}
 
-Requisitos:
-- Entre 70 y 90 palabras.
-- Un inicio que despierte curiosidad.
-- Explicacion sencilla y entretenida.
-- Un final interesante.
-- Sin titulos ni indicaciones de escenas.
-- No inventes datos.
-- Devuelve solamente el guion.
+REGLAS:
+- Escribe entre 70 y 90 palabras.
+- Empieza con una frase sorprendente.
+- Explica la curiosidad de forma sencilla.
+- Termina con una pregunta interesante.
+- No incluyas titulos.
+- No incluyas instrucciones.
+- No incluyas comentarios.
+- No repitas estas reglas.
+- Escribe SOLO las palabras que debe decir
+  el narrador del video.
 """
 
 resultado = subprocess.run(
@@ -35,10 +39,11 @@ resultado = subprocess.run(
         "./llama.cpp/build/bin/llama-cli",
         "-m", "modelo.gguf",
         "-p", prompt,
-        "-n", "220",
+        "-n", "250",
         "-c", "2048",
         "--temp", "0.7",
-        "--no-display-prompt"
+        "--no-display-prompt",
+        "--simple-io"
     ],
     capture_output=True,
     text=True,
@@ -50,13 +55,46 @@ if resultado.returncode != 0:
 
 guion = resultado.stdout.strip()
 
+# Eliminar bloques de razonamiento si aparecen
+guion = re.sub(
+    r"<think>.*?</think>",
+    "",
+    guion,
+    flags=re.DOTALL
+).strip()
+
+# Eliminar etiquetas residuales
+guion = re.sub(
+    r"</?think>",
+    "",
+    guion
+).strip()
+
+# Eliminar posibles encabezados
+guion = re.sub(
+    r"^(Guion|Narrador|Texto):\s*",
+    "",
+    guion,
+    flags=re.IGNORECASE
+).strip()
+
 if not guion:
-    raise RuntimeError("La IA no ha generado texto")
+    raise RuntimeError("La IA no ha generado un guion")
+
+# Evitar guardar accidentalmente el prompt
+if "REGLAS:" in guion or "/no_think" in guion:
+    raise RuntimeError(
+        "La salida contiene instrucciones del prompt"
+    )
 
 os.makedirs("guiones", exist_ok=True)
 
-with open("guiones/guion.txt", "w", encoding="utf-8") as f:
-    f.write(guion)
+with open(
+    "guiones/guion.txt",
+    "w",
+    encoding="utf-8"
+) as archivo:
+    archivo.write(guion)
 
-print("Guion generado:")
+print("Guion generado correctamente:")
 print(guion)

@@ -74,6 +74,10 @@ if resultado.returncode != 0:
 
 guion = resultado.stdout.strip()
 
+print("===== SALIDA ORIGINAL DE QWEN3 =====", flush=True)
+print(repr(resultado.stdout[:5000]), flush=True)
+print("===== FIN DE SALIDA ORIGINAL =====", flush=True)
+
 # Eliminar el prompt si aparece
 if prompt.strip() in guion:
     guion = guion.split(

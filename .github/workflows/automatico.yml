@@ -4,9 +4,6 @@ name: YouTube Automatico
 on:
   workflow_dispatch:
 
-  schedule:
-    - cron: '0 9 * * *'
-
 permissions:
   contents: read
 
@@ -23,8 +20,13 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Comprobar automatizacion
-        run: |
-          echo "Iniciando sistema automatico de YouTube"
-          python --version
-          echo "La automatizacion funciona correctamente"
+      - name: Generar guion con Gemini
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python generar_guion.py
+
+      - name: Guardar guion generado
+        uses: actions/upload-artifact@v4
+        with:
+          name: guion-youtube
+          path: guiones/guion.txt

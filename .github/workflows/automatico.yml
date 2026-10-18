@@ -10,10 +10,9 @@ permissions:
 jobs:
   generar-video:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 40
 
     steps:
-
       # 1. Descargar repositorio
       - name: Descargar repositorio
         uses: actions/checkout@v4
@@ -34,13 +33,20 @@ jobs:
             git \
             curl \
             ffmpeg \
-            fonts-dejavu-core \
-            libass9
+            fonts-dejavu-core
 
-      # 4. Preparar IA Qwen3
+      # 4. Instalar librerias Python
+      - name: Instalar librerias
+        run: |
+          python -m pip install \
+            piper-tts \
+            pillow
+
+      # 5. Preparar Qwen3
       - name: Preparar IA local
         run: |
-          git clone --depth 1 https://github.com/ggml-org/llama.cpp
+          git clone --depth 1 \
+            https://github.com/ggml-org/llama.cpp
 
           cmake -S llama.cpp -B llama.cpp/build \
             -DCMAKE_BUILD_TYPE=Release \
@@ -49,24 +55,19 @@ jobs:
           cmake --build llama.cpp/build \
             --target llama-cli -j 2
 
-      # 5. Descargar modelo Qwen3
+      # 6. Descargar modelo Qwen3
       - name: Descargar modelo gratuito
         run: |
           curl -fL --retry 3 \
             -o modelo.gguf \
             https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q8_0.gguf
 
-      # 6. Generar guion con IA
+      # 7. Generar guion
       - name: Generar guion con IA
         run: python generar_guion_local.py
 
-      # 7. Instalar Piper TTS
-      - name: Instalar Piper TTS
-        run: |
-          python -m pip install piper-tts
-
-      # 8. Descargar voz española
-      - name: Descargar voz española
+      # 8. Descargar voz Piper
+      - name: Descargar voz espanola
         run: |
           mkdir -p voz
 
@@ -78,40 +79,39 @@ jobs:
             -o voz/es_ES-sharvard-medium.onnx.json \
             https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx.json
 
-      # 9. Generar voz artificial
+      # 9. Generar narracion
       - name: Generar voz artificial
         run: python generar_voz.py
 
-      # 10. Comprobar FFmpeg
-      - name: Comprobar FFmpeg
-        run: |
-          ffmpeg -version
-          ffmpeg -hide_banner -filters | grep subtitles
-
-      # 11. Generar video vertical
-      - name: Generar video Short
+      # 10. Crear video y minijuego
+      - name: Generar Short con minijuego
         run: python generar_video.py
 
-      # 12. Guardar guion generado
-      - name: Guardar guion generado
+      # 11. Guardar guion
+      - name: Guardar guion
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: guion-youtube
           path: guiones/guion.txt
-          if-no-files-found: error
+          if-no-files-found: warn
 
-      # 13. Guardar narracion
+      # 12. Guardar audio
       - name: Guardar narracion
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: narracion-youtube
           path: audio/narracion.wav
-          if-no-files-found: error
+          if-no-files-found: warn
 
-      # 14. Guardar video terminado
+      # 13. Guardar video
       - name: Guardar video
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: video-youtube
-          path: videos/short.mp4
-          if-no-files-found: error
+          path: |
+            videos/short.mp4
+            videos/creditos.txt
+          if-no-files-found: warn

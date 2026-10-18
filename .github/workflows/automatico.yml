@@ -1,52 +1,25 @@
 
-name: YouTube Automatico
-
-on:
-  workflow_dispatch:
-
-permissions:
-  contents: read
-
-jobs:
-  generar-video:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-
-    steps:
-      - name: Descargar repositorio
-        uses: actions/checkout@v4
-
-      - name: Configurar Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-
-      - name: Instalar herramientas
+      - name: Instalar Piper TTS
         run: |
-          sudo apt-get update
-          sudo apt-get install -y cmake g++ git
+          pip install piper-tts
 
-      - name: Preparar IA local
+      - name: Descargar voz española
         run: |
-          git clone --depth 1 https://github.com/ggml-org/llama.cpp
-          cmake -S llama.cpp -B llama.cpp/build \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DGGML_NATIVE=OFF
-          cmake --build llama.cpp/build \
-            --target llama-cli -j 2
-
-      - name: Descargar modelo gratuito
-        run: |
+          mkdir -p voz
           curl -fL --retry 3 \
-            -o modelo.gguf \
-            https://huggingface.co/Qwen/Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q8_0.gguf
+            -o voz/es_ES-sharvard-medium.onnx \
+            https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx
 
-      - name: Generar guion con IA
-        run: python generar_guion_local.py
+          curl -fL --retry 3 \
+            -o voz/es_ES-sharvard-medium.onnx.json \
+            https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx.json
 
-      - name: Guardar guion
+      - name: Generar voz artificial
+        run: python generar_voz.py
+
+      - name: Guardar narracion
         uses: actions/upload-artifact@v4
         with:
-          name: guion-youtube
-          path: guiones/guion.txt
+          name: narracion-youtube
+          path: audio/narracion.wav
           if-no-files-found: error

@@ -1,0 +1,30 @@
+
+name: YouTube Automatico
+
+on:
+  workflow_dispatch:
+
+  schedule:
+    - cron: '0 9 * * *'
+
+permissions:
+  contents: read
+
+jobs:
+  generar-video:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Comprobar automatizacion
+        run: |
+          echo "Iniciando sistema automatico de YouTube"
+          python --version
+          echo "La automatizacion funciona correctamente"

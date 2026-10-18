@@ -23,7 +23,7 @@ jobs:
       - name: Generar guion con Gemini
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python comprobar_modelos.py
+        run: python generar_guion.py
 
       - name: Guardar guion generado
         uses: actions/upload-artifact@v4

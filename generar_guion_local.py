@@ -14,154 +14,184 @@ temas = [
     "Por que los pulpos tienen tres corazones",
     "Como se forman los rayos",
     "Por que flotan los barcos",
-    "Como funcionan los satelites"
+    "Como funcionan los satelites",
+    "Por que el espacio es silencioso",
+    "Como se producen los terremotos",
+    "Por que los flamencos son rosas",
+    "Que pasaria si la Tierra dejara de girar"
 ]
 
 tema = random.choice(temas)
 
 # =====================================
-# 2. INSTRUCCIONES PARA LA IA
+# 2. INSTRUCCIONES PARA QWEN3
 # =====================================
 
-prompt = f"""
+prompt = f"""<|im_start|>system
+Eres un guionista profesional de YouTube Shorts.
+Responde siempre en español.
+Escribe solamente el texto que debe pronunciar
+el narrador, sin titulos ni explicaciones.
+No muestres razonamientos internos.
+<|im_end|>
+<|im_start|>user
 /no_think
+Escribe un guion sobre: {tema}.
 
-Escribe un guion original para un YouTube Short
-en español sobre este tema: {tema}
+El guion debe tener entre 70 y 90 palabras.
+Empieza con una frase sorprendente.
+Explica el tema de forma sencilla y entretenida.
+Termina con una pregunta interesante.
 
-REGLAS:
-- Escribe entre 70 y 90 palabras.
-- Empieza con una frase sorprendente.
-- Explica la curiosidad de forma sencilla.
-- Termina con una pregunta interesante.
-- No incluyas titulos.
-- No incluyas instrucciones.
-- No incluyas comentarios.
-- No repitas estas reglas.
-- Escribe SOLO las palabras que debe decir
-  el narrador del video.
+No incluyas instrucciones, titulos ni comentarios.
+Devuelve exclusivamente la narracion.
+<|im_end|>
+<|im_start|>assistant
 """
 
 # =====================================
-# 3. EJECUTAR QWEN3
+# 3. LIMPIAR RESPUESTA
 # =====================================
 
-resultado = subprocess.run(
-    [
-        "./llama.cpp/build/bin/llama-cli",
-        "-m", "modelo.gguf",
-        "-p", prompt,
-        "-n", "250",
-        "-c", "2048",
-        "--temp", "0.7",
-        "--no-display-prompt",
-        "--simple-io"
-    ],
-    capture_output=True,
-    text=True,
-    timeout=180
-)
+def limpiar_guion(texto):
 
-if resultado.returncode != 0:
-    raise RuntimeError(
-        "Error al ejecutar Qwen3:\n"
-        + resultado.stderr[-2000:]
+    # Eliminar razonamiento de Qwen3
+    texto = re.sub(
+        r"<think>.*?</think>",
+        "",
+        texto,
+        flags=re.DOTALL
+    )
+
+    # Eliminar prefijos de razonamiento
+    if "</think>" in texto:
+        texto = texto.split("</think>")[-1]
+
+    # Eliminar etiquetas de conversación
+    texto = re.sub(
+        r"<\|[^>]+\|>",
+        "",
+        texto
+    )
+
+    # Eliminar encabezados
+    texto = re.sub(
+        r"^(Guion|Narrador|Texto|Narracion):\s*",
+        "",
+        texto.strip(),
+        flags=re.IGNORECASE
+    )
+
+    return texto.strip().strip('"')
+
+# =====================================
+# 4. VALIDAR GUION
+# =====================================
+
+def guion_valido(texto):
+
+    palabras = len(texto.split())
+
+    if palabras < 60 or palabras > 110:
+        print(
+            f"Longitud incorrecta: {palabras} palabras"
+        )
+        return False
+
+    instrucciones = [
+        "escribe un guion",
+        "no incluyas",
+        "devuelve exclusivamente",
+        "eres un guionista",
+        "/no_think",
+        "loading model",
+        "available commands",
+        "build:"
+    ]
+
+    for instruccion in instrucciones:
+        if instruccion in texto.lower():
+            print("Instrucciones detectadas")
+            return False
+
+    if "<think>" in texto.lower():
+        return False
+
+    return True
+
+# =====================================
+# 5. GENERAR GUION CON QWEN3
+# =====================================
+
+guion = None
+
+for intento in range(1, 4):
+
+    print(f"Intento {intento}/3", flush=True)
+
+    resultado = subprocess.run(
+        [
+            "./llama.cpp/build/bin/llama-completion",
+            "-m", "modelo.gguf",
+            "-p", prompt,
+            "-n", "450",
+            "-c", "2048",
+            "--temp", "0.7",
+            "--no-display-prompt",
+            "--simple-io",
+            "--no-warmup"
+        ],
+        capture_output=True,
+        text=True,
+        timeout=180
+    )
+
+    if resultado.returncode != 0:
+        print(
+            "Error de Qwen3:",
+            resultado.stderr[-1000:],
+            flush=True
+        )
+        continue
+
+    texto = limpiar_guion(resultado.stdout)
+
+    if guion_valido(texto):
+        guion = texto
+        break
+
+    print(
+        "Respuesta no valida. Reintentando...",
+        flush=True
     )
 
 # =====================================
-# 4. LIMPIAR LA RESPUESTA
-# =====================================
-
-guion = resultado.stdout.strip()
-
-print("===== SALIDA ORIGINAL DE QWEN3 =====", flush=True)
-print(repr(resultado.stdout[:5000]), flush=True)
-print("===== FIN DE SALIDA ORIGINAL =====", flush=True)
-
-# Eliminar el prompt si aparece
-if prompt.strip() in guion:
-    guion = guion.split(
-        prompt.strip(), 1
-    )[-1].strip()
-
-# Eliminar bloques de razonamiento
-guion = re.sub(
-    r"<think>.*?</think>",
-    "",
-    guion,
-    flags=re.DOTALL
-).strip()
-
-# Eliminar etiquetas residuales
-guion = re.sub(
-    r"</?think>",
-    "",
-    guion
-).strip()
-
-# Eliminar etiquetas de conversación
-guion = re.sub(
-    r"<\|[^>]+\|>",
-    "",
-    guion
-).strip()
-
-# Eliminar posibles encabezados
-guion = re.sub(
-    r"^(Guion|Narrador|Texto):\s*",
-    "",
-    guion,
-    flags=re.IGNORECASE
-).strip()
-
-# =====================================
-# 5. COMPROBAR EL GUION
+# 6. COMPROBAR RESULTADO
 # =====================================
 
 if not guion:
     raise RuntimeError(
-        "La IA no ha generado un guion"
-    )
-
-# Detectar instrucciones no deseadas
-instrucciones = [
-    "REGLAS:",
-    "/no_think",
-    "Escribe un guion original",
-    "No incluyas titulos",
-    "Escribe SOLO las palabras"
-]
-
-for instruccion in instrucciones:
-    if instruccion.lower() in guion.lower():
-        raise RuntimeError(
-            "La salida contiene instrucciones "
-            "del prompt"
-        )
-
-# Comprobar longitud
-palabras = len(guion.split())
-
-if palabras < 50 or palabras > 120:
-    raise RuntimeError(
-        f"Longitud incorrecta: {palabras} palabras"
+        "No se pudo generar un guion valido "
+        "despues de 3 intentos"
     )
 
 # =====================================
-# 6. GUARDAR EL GUION
+# 7. GUARDAR GUION
 # =====================================
 
 os.makedirs("guiones", exist_ok=True)
 
+ruta = "guiones/guion.txt"
+
 with open(
-    "guiones/guion.txt",
+    ruta,
     "w",
     encoding="utf-8"
 ) as archivo:
     archivo.write(guion)
 
-print("Guion generado correctamente")
+print("\nGUION GENERADO CORRECTAMENTE")
 print("Tema:", tema)
-print("Numero de palabras:", palabras)
+print("Palabras:", len(guion.split()))
 print("-----------------------------")
 print(guion)

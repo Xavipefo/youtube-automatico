@@ -1,211 +1,365 @@
 
+import json
 import os
-import sys
+import re
 import time
-import requests
+from pathlib import Path
 
-API_VERSION = "v25.0"
-BASE_URL = f"https://graph.instagram.com/{API_VERSION}"
+from google.auth.transport.requests import Request
+from google.oauth2.credentials import Credentials
+from googleapiclient.discovery import build
+from googleapiclient.http import MediaFileUpload
+from googleapiclient.errors import HttpError
 
-TOKEN = os.environ.get("INSTAGRAM_ACCESS_TOKEN", "").strip()
-USER_ID = os.environ.get("INSTAGRAM_USER_ID", "").strip()
+
+SCOPES = [
+    "https://www.googleapis.com/auth/youtube.upload",
+    "https://www.googleapis.com/auth/youtube.readonly",
+    "https://www.googleapis.com/auth/youtube",
+]
+
+VIDEO = Path("videos/short.mp4")
+MINIATURA = Path("videos/miniatura.jpg")
+GUION = Path("guiones/guion.txt")
+TITULO = Path("guiones/titulo.txt")
+DESCRIPCION = Path("guiones/descripcion.txt")
 
 
-def consultar_api(metodo, ruta, datos=None):
-    url = f"{BASE_URL}/{ruta}"
-    cabeceras = {"Authorization": f"Bearer {TOKEN}"}
+def leer_secreto(nombre):
+    valor = os.environ.get(nombre, "").strip()
 
-    if metodo == "POST":
-        respuesta = requests.post(
-            url, headers=cabeceras, data=datos, timeout=90
+    if not valor:
+        raise RuntimeError(
+            f"Falta el secreto {nombre} en GitHub Actions."
         )
-    else:
-        respuesta = requests.get(
-            url, headers=cabeceras, params=datos, timeout=90
-        )
+
+    return valor
+
+
+def verificar_miniatura(youtube, video_id):
+    print("Comprobando miniatura en YouTube...")
+
+    for intento in range(1, 4):
+        try:
+            respuesta = youtube.videos().list(
+                part="snippet",
+                id=video_id,
+            ).execute()
+
+            videos = respuesta.get("items", [])
+
+            if not videos:
+                print(
+                    "AVISO: El video todavia no aparece "
+                    "en la consulta de verificacion."
+                )
+            else:
+                miniaturas = (
+                    videos[0]
+                    .get("snippet", {})
+                    .get("thumbnails", {})
+                )
+
+                if miniaturas:
+                    print(
+                        "YouTube devuelve miniaturas "
+                        "para este video:"
+                    )
+
+                    for tipo, datos in miniaturas.items():
+                        print(
+                            f"  {tipo}: "
+                            f"{datos.get('url', 'sin URL')}"
+                        )
+
+                    print(
+                        "AVISO: La API devuelve URLs, "
+                        "pero esto no confirma que "
+                        "la portada personalizada "
+                        "se muestre en Shorts."
+                    )
+
+                    return
+
+                print(
+                    "AVISO: YouTube aun no devuelve "
+                    "miniaturas para este video."
+                )
+
+        except HttpError as error:
+            print(
+                "AVISO: Error al consultar miniatura:",
+                str(error)[:1000],
+            )
+
+        if intento < 3:
+            print("Esperando 10 segundos...")
+            time.sleep(10)
+
+    print(
+        "AVISO: No se pudo verificar la "
+        "disponibilidad de miniaturas."
+    )
+
+
+def subir_miniatura(youtube, video_id):
+    if not MINIATURA.is_file():
+        print("AVISO: No se encontro miniatura.")
+        return
+
+    if MINIATURA.stat().st_size == 0:
+        print("AVISO: La miniatura esta vacia.")
+        return
 
     try:
-        resultado = respuesta.json()
-    except ValueError:
-        raise RuntimeError(
-            f"Instagram devolvio HTTP {respuesta.status_code}"
+        from PIL import Image
+
+        with Image.open(MINIATURA) as imagen:
+            ancho, alto = imagen.size
+            formato = imagen.format
+
+        print(
+            f"Miniatura local: {ancho} x {alto}, "
+            f"formato {formato}"
         )
 
-    if not respuesta.ok:
-        error = resultado.get("error", {})
-        mensaje = error.get("message", "Error desconocido")
-        codigo = error.get("code", "?")
-        raise RuntimeError(
-            f"Instagram API, codigo {codigo}: {mensaje}"
+        if formato != "JPEG":
+            print(
+                "AVISO: La imagen no tiene "
+                "formato JPEG."
+            )
+
+        media_miniatura = MediaFileUpload(
+            str(MINIATURA),
+            mimetype="image/jpeg",
+            resumable=False,
         )
 
-    return resultado
+        respuesta = youtube.thumbnails().set(
+            videoId=video_id,
+            media_body=media_miniatura,
+        ).execute()
+
+        print(
+            "YouTube ha aceptado la solicitud "
+            "de subida de miniatura."
+        )
+
+        print(
+            "Respuesta de thumbnails.set:",
+            json.dumps(
+                respuesta,
+                ensure_ascii=False,
+            )[:1500],
+        )
+
+        verificar_miniatura(youtube, video_id)
+
+    except HttpError as error:
+        print(
+            "AVISO: YouTube ha rechazado "
+            "la solicitud de miniatura."
+        )
+        print("Detalle:", str(error)[:1500])
+        print(
+            "El video ya esta subido; "
+            "no se repetira la subida."
+        )
+
+    except Exception as error:
+        print(
+            "AVISO: Error procesando miniatura:",
+            str(error)[:1000],
+        )
 
 
-def obtener_descripcion():
-    ruta_descripcion = "guiones/descripcion.txt"
-
-    if os.path.isfile(ruta_descripcion):
-        with open(
-            ruta_descripcion,
-            "r",
-            encoding="utf-8",
-        ) as archivo:
-            descripcion = archivo.read().strip()
+def obtener_descripcion(guion):
+    if DESCRIPCION.is_file():
+        descripcion = DESCRIPCION.read_text(
+            encoding="utf-8"
+        ).strip()
 
         if descripcion:
             print(
-                "Usando descripcion automatica de IA.",
-                flush=True,
+                "Usando descripcion automatica de IA."
             )
-            return descripcion[:2200]
-
-    ruta_titulo = "guiones/titulo.txt"
-
-    if os.path.isfile(ruta_titulo):
-        with open(
-            ruta_titulo,
-            "r",
-            encoding="utf-8",
-        ) as archivo:
-            titulo = archivo.read().strip()
-    else:
-        titulo = "Un nuevo dato sorprendente"
+            return descripcion[:4900]
 
     print(
-        "AVISO: Usando descripcion tradicional.",
-        flush=True,
+        "AVISO: Usando descripcion tradicional."
     )
 
     return (
-        f"🌌 {titulo}\n\n"
-        "Descubre mas curiosidades sobre ciencia, "
-        "naturaleza y el universo.\n\n"
-        "🚀 Siguenos en @datonebular para descubrir "
-        "algo nuevo cada dia.\n\n"
-        "#DatoNebular #Ciencia #Curiosidades "
-        "#Divulgacion #SabiasQue #Reels"
+        "¿Te apasiona descubrir curiosidades cientificas?\n"
+        "Suscribete a Dato Nebular para descubrir algo nuevo.\n\n"
+        + guion[:3500]
+        + "\n\n#Shorts #Ciencia #Curiosidades"
     )
-
-
-def crear_contenedor(url_video):
-    print("Creando Reel en Instagram...", flush=True)
-
-    resultado = consultar_api(
-        "POST",
-        f"{USER_ID}/media",
-        {
-            "media_type": "REELS",
-            "video_url": url_video,
-            "caption": obtener_descripcion(),
-            "share_to_feed": "true",
-        },
-    )
-
-    contenedor_id = resultado.get("id")
-
-    if not contenedor_id:
-        raise RuntimeError("No se recibio ID del contenedor.")
-
-    print("Contenedor:", contenedor_id, flush=True)
-    return contenedor_id
-
-
-def esperar_procesamiento(contenedor_id):
-    for intento in range(1, 11):
-        resultado = consultar_api(
-            "GET",
-            contenedor_id,
-            {"fields": "status_code,status"},
-        )
-
-        estado = resultado.get("status_code", "UNKNOWN")
-        print(f"Procesamiento {intento}/10: {estado}", flush=True)
-
-        if estado == "FINISHED":
-            return
-
-        if estado in ("ERROR", "EXPIRED"):
-            raise RuntimeError(
-                "Instagram no pudo procesar el Reel: "
-                + str(resultado.get("status", estado))
-            )
-
-        if intento < 10:
-            time.sleep(30)
-
-    raise RuntimeError(
-        "Tiempo de procesamiento agotado. "
-        f"Contenedor pendiente: {contenedor_id}"
-    )
-
-
-def publicar(contenedor_id):
-    print("Publicando Reel en Instagram...", flush=True)
-
-    resultado = consultar_api(
-        "POST",
-        f"{USER_ID}/media_publish",
-        {"creation_id": contenedor_id},
-    )
-
-    reel_id = resultado.get("id")
-
-    if not reel_id:
-        raise RuntimeError(
-            "Instagram no confirmo la publicacion."
-        )
-
-    print("Reel publicado. ID:", reel_id, flush=True)
-
-    try:
-        detalles = consultar_api(
-            "GET",
-            reel_id,
-            {"fields": "permalink"},
-        )
-        enlace = detalles.get("permalink")
-        if enlace:
-            print("Enlace:", enlace, flush=True)
-    except Exception as error:
-        print("No se pudo obtener el enlace:", error)
-
-    return reel_id
 
 
 def main():
-    if not TOKEN or not USER_ID:
-        raise RuntimeError(
-            "Faltan los secretos de Instagram."
-        )
+    if not VIDEO.is_file() or VIDEO.stat().st_size == 0:
+        raise RuntimeError("No existe un video valido.")
 
-    if len(sys.argv) < 2:
-        raise RuntimeError(
-            "Uso: python subir_instagram.py URL_VIDEO"
-        )
-
-    url_video = sys.argv[1].strip()
-
-    if not url_video.startswith("https://"):
-        raise RuntimeError(
-            "La URL debe comenzar por https://"
-        )
-
-    contenedor_id = crear_contenedor(url_video)
-    esperar_procesamiento(contenedor_id)
-
-    if os.environ.get("INSTAGRAM_PUBLICAR") != "true":
-        print(
-            "MODO PRUEBA: Reel procesado, no publicado.",
-            flush=True,
-        )
-        return
-
-    publicar(contenedor_id)
-    print(
-        "Proceso de Instagram finalizado.",
-        flush=True,
+    datos_cliente = json.loads(
+        leer_secreto("YOUTUBE_CLIENT_SECRET")
     )
+
+    datos_token = json.loads(
+        leer_secreto("YOUTUBE_TOKEN")
+    )
+
+    canal_esperado = leer_secreto(
+        "YOUTUBE_CHANNEL_ID"
+    )
+
+    cliente = (
+        datos_cliente.get("installed")
+        or datos_cliente.get("web")
+    )
+
+    if not cliente:
+        raise RuntimeError("Cliente OAuth no valido.")
+
+    credenciales = Credentials.from_authorized_user_info(
+        datos_token,
+        scopes=SCOPES,
+    )
+
+    if not credenciales.valid:
+        if not credenciales.refresh_token:
+            raise RuntimeError(
+                "Falta el refresh token."
+            )
+
+        credenciales.refresh(Request())
+
+    youtube = build(
+        "youtube",
+        "v3",
+        credentials=credenciales,
+        cache_discovery=False,
+    )
+
+    respuesta = youtube.channels().list(
+        part="snippet",
+        mine=True,
+    ).execute()
+
+    canales = respuesta.get("items", [])
+
+    if not canales:
+        raise RuntimeError(
+            "No se encontro el canal."
+        )
+
+    canal = canales[0]
+    nombre = canal["snippet"]["title"]
+    canal_real = canal["id"]
+
+    print("Canal autorizado:", nombre)
+    print("ID del canal:", canal_real)
+
+    if canal_real != canal_esperado:
+        raise RuntimeError(
+            "SEGURIDAD: canal incorrecto. "
+            "Subida cancelada."
+        )
+
+    guion = (
+        GUION.read_text(
+            encoding="utf-8"
+        ).strip()
+        if GUION.is_file()
+        else ""
+    )
+
+    if TITULO.is_file():
+        titulo = TITULO.read_text(
+            encoding="utf-8"
+        ).strip()
+    else:
+        primera_frase = re.split(
+            r"[.!?\n]",
+            guion,
+            maxsplit=1,
+        )[0].strip()
+
+        titulo = (
+            primera_frase
+            if 12 <= len(primera_frase) <= 75
+            else "Una curiosidad cientifica sorprendente"
+        )
+
+    titulo = titulo[:90].strip()
+
+    if not titulo:
+        raise RuntimeError(
+            "El titulo esta vacio."
+        )
+
+    descripcion = obtener_descripcion(guion)
+
+    cuerpo = {
+        "snippet": {
+            "title": titulo,
+            "description": descripcion,
+            "categoryId": "28",
+            "tags": [
+                "Dato Nebular",
+                "ciencia",
+                "curiosidades",
+                "shorts",
+            ],
+        },
+        "status": {
+            "privacyStatus": "private",
+            "selfDeclaredMadeForKids": False,
+        },
+    }
+
+    print("Titulo:", titulo)
+    print("Descripcion:\n", descripcion)
+    print("Privacidad: private")
+    print("Iniciando subida...")
+
+    media = MediaFileUpload(
+        str(VIDEO),
+        mimetype="video/mp4",
+        chunksize=5 * 1024 * 1024,
+        resumable=True,
+    )
+
+    solicitud = youtube.videos().insert(
+        part="snippet,status",
+        body=cuerpo,
+        media_body=media,
+    )
+
+    respuesta_subida = None
+
+    while respuesta_subida is None:
+        progreso, respuesta_subida = (
+            solicitud.next_chunk()
+        )
+
+        if progreso:
+            print(
+                f"Subida: "
+                f"{progreso.progress() * 100:.1f}%"
+            )
+
+    video_id = respuesta_subida["id"]
+
+    print("Video subido correctamente.")
+    print(
+        "Enlace: https://www.youtube.com/watch?v="
+        + video_id
+    )
+
+    subir_miniatura(youtube, video_id)
+
+    print("Proceso de subida finalizado.")
 
 
 if __name__ == "__main__":

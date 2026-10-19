@@ -1,0 +1,43 @@
+
+name: Probar Cloudinary
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalar dependencias
+        run: pip install cloudinary
+
+      - name: Crear vídeo de prueba
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+          mkdir -p videos
+
+          ffmpeg -y \
+            -f lavfi \
+            -i "color=c=black:s=540x960:r=30" \
+            -t 3 \
+            -c:v libx264 \
+            -pix_fmt yuv420p \
+            videos/short.mp4
+
+      - name: Subir vídeo a Cloudinary
+        env:
+          CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+          CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
+          CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
+        run: python subir_cloudinary.py

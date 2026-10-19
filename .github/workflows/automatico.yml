@@ -3,12 +3,6 @@ name: Dato Nebular Automatico
 
 on:
   workflow_dispatch:
-    inputs:
-      publicar:
-        description: "Publicar el video en redes sociales"
-        required: true
-        type: boolean
-        default: false
 
   schedule:
     - cron: '0 7,13,19 * * *'
@@ -140,27 +134,9 @@ jobs:
             videos/miniatura.jpg
           if-no-files-found: warn
 
-      # 15. Identificar modo de ejecucion
-      - name: Mostrar modo de ejecucion
-        env:
-          EVENTO: ${{ github.event_name }}
-          PUBLICAR: ${{ inputs.publicar }}
-        run: |
-          if [ "$EVENTO" = "schedule" ]; then
-            echo "MODO AUTOMATICO: publicacion activada."
-          elif [ "$PUBLICAR" = "true" ]; then
-            echo "MODO MANUAL: publicacion activada."
-          else
-            echo "MODO PRUEBAS: no se publicara."
-            echo "El historial no se actualizara."
-          fi
-
-      # 16. Publicar solo cuando corresponda
+      # 15. Publicar en YouTube e Instagram
       - name: Publicar en YouTube e Instagram
         id: publicar
-        if: >-
-          github.event_name == 'schedule' ||
-          inputs.publicar == true
         continue-on-error: true
         env:
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
@@ -175,13 +151,9 @@ jobs:
           CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
         run: python publicar_redes.py
 
-      # 17. Registrar tema solo si hubo publicacion
+      # 16. Registrar tema si hubo alguna publicacion
       - name: Registrar tema utilizado
-        if: >-
-          (github.event_name == 'schedule' ||
-          inputs.publicar == true) &&
-          (steps.publicar.outcome == 'success' ||
-          steps.publicar.outcome == 'failure')
+        if: steps.publicar.outcome == 'success' || steps.publicar.outcome == 'failure'
         run: |
           if [ -f guiones/publicacion_realizada.txt ]; then
             python registrar_tema.py
@@ -189,11 +161,8 @@ jobs:
             echo "No hubo publicaciones confirmadas."
           fi
 
-      # 18. Guardar historial solo en modo publicacion
+      # 17. Guardar historial en GitHub
       - name: Guardar historial de temas
-        if: >-
-          github.event_name == 'schedule' ||
-          inputs.publicar == true
         run: |
           git config user.name "github-actions[bot]"
           git config user.email \
@@ -206,27 +175,13 @@ jobs:
           else
             git commit -m "Actualizar historial de temas [skip ci]"
             git push origin HEAD:${{ github.event.repository.default_branch }}
+
           fi
 
-      # 19. Comprobar resultado final
+      # 18. Comprobar resultado final
       - name: Comprobar publicaciones
-        if: >-
-          (github.event_name == 'schedule' ||
-          inputs.publicar == true) &&
-          steps.publicar.outcome == 'failure'
+        if: steps.publicar.outcome == 'failure'
         run: |
           echo "Alguna plataforma ha fallado."
           echo "Revisa el paso Publicar en YouTube e Instagram."
           exit 1
-
-      # 20. Confirmar finalizacion del modo pruebas
-      - name: Prueba completada
-        if: >-
-          github.event_name == 'workflow_dispatch' &&
-          inputs.publicar != true
-        run: |
-          echo "MODO PRUEBAS COMPLETADO."
-          echo "No se han publicado videos."
-          echo "No se ha registrado ningun tema utilizado."
-          echo "No se ha actualizado el historial en GitHub."
-          echo "Descarga los archivos desde Artifacts."

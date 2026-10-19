@@ -27,6 +27,7 @@ CAMBIO_IMAGEN = 5
 MAX_IMAGENES = 8
 
 GUION = Path("guiones/guion.txt")
+TEMA_ACTUAL = Path("guiones/tema_actual.txt")
 AUDIO = Path("audio/narracion.wav")
 SALIDA = Path("videos/short.mp4")
 CREDITOS = Path("videos/creditos.txt")
@@ -46,220 +47,244 @@ if duracion <= 0:
 
 
 # ==========================================================
-# 1. DETECTAR EL TEMA DEL GUION
+# 1. EXTRAER EL CONCEPTO DEL TEMA SELECCIONADO
 # ==========================================================
 
-def normalizar(texto):
-    texto = texto.lower()
-
+def normalizar(valor):
+    valor = valor.lower()
     return "".join(
-        caracter
-        for caracter in unicodedata.normalize("NFD", texto)
-        if unicodedata.category(caracter) != "Mn"
+        c for c in unicodedata.normalize("NFD", valor)
+        if unicodedata.category(c) != "Mn"
     )
 
 
-def detectar_temas(texto):
-    t = normalizar(texto)
+def extraer_concepto(tema):
+    tema = tema.strip().strip("¿?!. ")
 
-    temas = {
-        "agujero negro": [
-            "black hole astronomy",
-            "black hole accretion disk",
-        ],
-        "saturno": [
-            "saturn planet",
-            "saturn rings",
-        ],
-        "jupiter": [
-            "jupiter planet",
-            "jupiter great red spot",
-        ],
-        "marte": [
-            "mars planet",
-            "mars surface",
-        ],
-        "luna": [
-            "moon lunar surface",
-            "moon craters",
-        ],
-        "sol": [
-            "sun solar surface",
-            "solar flare",
-        ],
-        "galaxia": [
-            "spiral galaxy",
-            "galaxy astronomy",
-        ],
-        "nebulosa": [
-            "nebula astronomy",
-            "star forming nebula",
-        ],
-        "estrella": [
-            "stars astronomy",
-            "star cluster",
-        ],
-        "planeta": [
-            "planet astronomy",
-            "solar system planets",
-        ],
-        "asteroide": [
-            "asteroid space",
-            "asteroid surface",
-        ],
-        "cometa": [
-            "comet astronomy",
-            "comet space",
-        ],
-        "telescopio": [
-            "space telescope",
-            "astronomical observatory",
-        ],
-        "pulpo": [
-            "octopus underwater",
-            "octopus marine animal",
-        ],
-        "flamenco": [
-            "flamingo bird",
-            "flamingos wildlife",
-        ],
-        "delfin": [
-            "dolphin underwater",
-            "dolphins ocean",
-        ],
-        "tiburon": [
-            "shark underwater",
-            "shark ocean",
-        ],
-        "ballena": [
-            "whale underwater",
-            "whale ocean",
-        ],
-        "gato": [
-            "domestic cat",
-            "cat animal",
-        ],
-        "rayo": [
-            "lightning storm",
-            "lightning sky",
-        ],
-        "volcan": [
-            "volcano eruption",
-            "volcanic lava",
-        ],
-        "oceano": [
-            "deep ocean",
-            "ocean underwater",
-        ],
-        "arcoiris": [
-            "rainbow sky",
-            "rainbow landscape",
-        ],
-        "satelite": [
-            "artificial satellite space",
-            "satellite orbit earth",
-        ],
-        "barco": [
-            "ship at sea",
-            "ocean ship",
-        ],
-        "tierra": [
-            "planet earth space",
-            "earth NASA",
-        ],
-        "dinosaurio": [
-            "dinosaur fossil",
-            "dinosaur skeleton museum",
-        ],
-        "hormiga": [
-            "ant insect macro",
-            "ant colony",
-        ],
-        "abeja": [
-            "bee insect macro",
-            "honey bee",
-        ],
-        "cerebro": [
-            "human brain anatomy",
-            "brain neuroscience",
-        ],
-        "corazon": [
-            "human heart anatomy",
-            "heart organ",
-        ],
-        "adn": [
-            "DNA molecule",
-            "DNA double helix",
-        ],
-        "electricidad": [
-            "electric discharge",
-            "electricity science",
-        ],
-    }
+    patrones = [
+        r"^que tiene de sorprendente\s+",
+        r"^como se estudia\s+",
+        r"^como funciona\s+",
+    ]
 
-    coincidencias = []
+    tema = normalizar(tema)
 
-    for palabra, busquedas in temas.items():
-        if palabra in t:
-            coincidencias.extend(busquedas)
-
-    if coincidencias:
-        resultado = list(dict.fromkeys(coincidencias))
-
-        print(
-            "Temas detectados:",
-            resultado,
-            flush=True
+    for patron in patrones:
+        tema = re.sub(
+            patron,
+            "",
+            tema,
+            flags=re.IGNORECASE
         )
 
-        return resultado[:4]
+    return re.sub(
+        r"^(el|la|los|las|un|una)\s+",
+        "",
+        tema,
+        flags=re.IGNORECASE
+    ).strip()
 
-    # Si no reconoce un tema, intentar extraer
-    # palabras relevantes del guion.
-    excluidas = {
-        "sobre", "porque", "cuando", "donde",
-        "desde", "hasta", "entre", "aunque",
-        "estos", "estas", "tiene", "tienen",
-        "puede", "pueden", "muchos", "muchas",
-        "sabias", "existe", "existen",
-        "mundo", "cosas", "datos", "dato",
-        "increible", "increibles",
-        "nuestro", "nuestra", "algunos",
-        "algunas", "estan", "estaba",
-        "durante", "seguramente", "realmente",
-        "imagina", "imaginar", "descubrieron",
-        "cientificos", "ciencia", "podrias",
+
+# Equivalencias para mejorar las busquedas en Wikimedia.
+# Si no hay equivalencia, se busca el concepto en espanol.
+
+TRADUCCIONES = {
+    "pupila": "human eye pupil",
+    "parpadeo": "human eye blinking",
+    "percepcion del color": "human eye iris",
+    "melanina": "human skin melanin",
+    "ojos": "human eyes",
+    "oido interno": "inner ear anatomy",
+    "cerebro": "human brain",
+    "corazon": "human heart anatomy",
+    "pulmones": "human lungs anatomy",
+    "piel": "human skin",
+    "lagrimas": "human tears",
+    "papilas gustativas": "human tongue papillae",
+    "huesos": "human skeleton",
+    "dientes": "human teeth",
+    "globulos rojos": "red blood cells",
+    "globulos blancos": "white blood cells",
+    "plaquetas": "blood platelets",
+    "adn": "DNA double helix",
+
+    "sol": "sun solar surface",
+    "luna": "moon lunar surface",
+    "tierra": "earth planet NASA",
+    "jupiter": "jupiter planet",
+    "saturno": "saturn planet",
+    "urano": "uranus planet",
+    "neptuno": "neptune planet",
+    "pluton": "pluto dwarf planet",
+    "mercurio": "mercury planet",
+    "venus": "venus planet",
+    "andromeda": "andromeda galaxy",
+    "via lactea": "milky way galaxy",
+    "agujeros negros": "black hole",
+    "primera imagen de un agujero negro": "black hole M87",
+    "nebulosas": "nebula astronomy",
+    "supernovas": "supernova remnant",
+    "estrellas de neutrones": "neutron star",
+    "galaxias espirales": "spiral galaxy",
+    "eclipses solares": "solar eclipse",
+    "eclipses lunares": "lunar eclipse",
+    "auroras polares": "aurora borealis",
+    "meteoritos": "meteorite",
+    "asteroides": "asteroid",
+    "telescopio james webb": "James Webb Space Telescope",
+    "telescopio hubble": "Hubble Space Telescope",
+    "telescopios": "telescope",
+    "radiotelescopios": "radio telescope",
+    "satelites artificiales": "artificial satellite",
+    "estacion espacial internacional": "International Space Station",
+
+    "pulpos": "octopus",
+    "orcas": "orca killer whale",
+    "delfines": "dolphin",
+    "tiburones": "shark",
+    "cachalotes": "sperm whale",
+    "pinguinos": "penguin",
+    "abejas": "honey bee",
+    "hormigas": "ant insect",
+    "gatos": "domestic cat",
+    "perros": "domestic dog",
+    "zorros": "red fox",
+    "lobos": "wolf",
+    "elefantes": "elephant",
+    "cocodrilos": "crocodile",
+    "camaleones": "chameleon",
+    "geckos": "gecko",
+    "colibries": "hummingbird",
+    "buhos": "owl",
+    "cuervos": "crow bird",
+    "medusas": "jellyfish",
+    "tardigrados": "tardigrade",
+
+    "volcanes": "volcano",
+    "lava": "volcanic lava",
+    "terremotos": "earthquake",
+    "tsunamis": "tsunami",
+    "tornados": "tornado",
+    "huracanes": "hurricane",
+    "rayos": "lightning",
+    "arcoiris": "rainbow",
+    "arcoiris artificiales": "artificial rainbow",
+    "nieve": "snow",
+    "granizo": "hail",
+    "lluvia": "rain",
+    "hielo": "ice",
+    "icebergs": "iceberg",
+    "cascadas": "waterfall",
+    "fosiles": "fossil",
+    "dinosaurios": "dinosaur skeleton",
+    "placas tectonicas": "tectonic plates",
+
+    "gps": "GPS satellite navigation",
+    "drones": "quadcopter drone",
+    "coches electricos": "electric car",
+    "paneles solares": "solar panels",
+    "aerogeneradores": "wind turbine",
+    "microprocesadores": "microprocessor chip",
+    "circuitos": "electronic circuit board",
+    "transistores": "transistor electronics",
+    "fibra optica": "optical fiber",
+    "robots industriales": "industrial robot",
+    "impresion 3d": "3D printing",
+    "pantallas oled": "OLED display",
+    "rayos x": "X ray radiography",
+    "resonancia magnetica": "MRI scanner",
+    "microscopios": "microscope",
+    "cristales": "crystal mineral",
+    "diamantes": "diamond mineral",
+    "grafeno": "graphene",
+    "tabla periodica": "periodic table",
+    "fotosintesis": "photosynthesis plant",
+}
+
+
+def preparar_busquedas():
+    if not TEMA_ACTUAL.is_file():
+        raise FileNotFoundError(
+            "Falta guiones/tema_actual.txt. "
+            "Ejecuta antes generar_guion_local.py"
+        )
+
+    tema = TEMA_ACTUAL.read_text(
+        encoding="utf-8"
+    ).strip()
+
+    if not tema:
+        raise ValueError("El tema actual esta vacio")
+
+    concepto = extraer_concepto(tema)
+    clave = normalizar(concepto)
+
+    traduccion = TRADUCCIONES.get(clave)
+
+    busquedas = []
+
+    if traduccion:
+        busquedas.append(traduccion)
+
+    busquedas.append(concepto)
+
+    busquedas = list(dict.fromkeys(busquedas))
+
+    print("Tema seleccionado:", tema, flush=True)
+    print("Concepto principal:", concepto, flush=True)
+    print("Busquedas de imagenes:", busquedas, flush=True)
+
+    return tema, concepto, busquedas
+
+
+def palabras_clave(concepto, busqueda):
+    vacias = {
+        "the", "and", "with", "from",
+        "para", "sobre", "como",
+        "los", "las", "del",
+        "una", "unos", "unas",
+        "por", "human", "science",
+        "scientific", "image", "photo"
     }
 
-    palabras = re.findall(
-        r"[a-z]{5,}",
-        t[:450]
+    return {
+        p
+        for p in re.findall(
+            r"[a-z0-9]+",
+            normalizar(busqueda)
+        )
+        if len(p) >= 3 and p not in vacias
+    }
+
+
+def titulo_relevante(titulo, concepto, busqueda):
+    nombre = normalizar(
+        urllib.parse.unquote(titulo)
     )
 
-    candidatas = []
+    claves = palabras_clave(
+        concepto,
+        busqueda
+    )
 
-    for palabra in palabras:
-        if palabra not in excluidas:
-            if palabra not in candidatas:
-                candidatas.append(palabra)
+    if not claves:
+        return False
 
-    if candidatas:
-        return [
-            f"{palabra} science"
-            for palabra in candidatas[:3]
-        ]
+    tokens = set(
+        re.findall(
+            r"[a-z0-9]+",
+            nombre
+        )
+    )
 
-    return [
-        "astronomy universe",
-        "stars galaxy",
-    ]
+    return bool(claves & tokens)
 
 
 # ==========================================================
 # 2. BUSCAR IMAGENES EN WIKIMEDIA COMMONS
 # ==========================================================
 
-def buscar_imagenes(temas):
+def buscar_imagenes(temas, concepto):
     print(
         "Buscando imagenes para:",
         temas,
@@ -337,11 +362,8 @@ def buscar_imagenes(temas):
                     "LicenseShortName", {}
                 ).get("value", "").strip()
 
-                licencia_normalizada = (
-                    licencia.lower()
-                )
+                licencia_normalizada = licencia.lower()
 
-                # Solo dominio publico o CC0.
                 permitidas = {
                     "cc0",
                     "cc0 1.0",
@@ -366,6 +388,13 @@ def buscar_imagenes(temas):
                     continue
 
                 if titulo in archivos_vistos:
+                    continue
+
+                if not titulo_relevante(
+                    titulo,
+                    concepto,
+                    tema
+                ):
                     continue
 
                 archivos_vistos.add(titulo)
@@ -394,8 +423,9 @@ def buscar_imagenes(temas):
                 flush=True
             )
 
-    # Seleccion aleatoria para variar entre videos.
-    random.SystemRandom().shuffle(candidatas)
+    random.SystemRandom().shuffle(
+        candidatas
+    )
 
     imagenes = []
     creditos = []
@@ -543,8 +573,12 @@ def dividir_lineas(texto, dibujo, font, ancho):
 # 4. CARGAR IMAGENES
 # ==========================================================
 
-temas = detectar_temas(texto)
-imagenes = buscar_imagenes(temas)
+tema_seleccionado, concepto, temas = preparar_busquedas()
+
+imagenes = buscar_imagenes(
+    temas,
+    concepto
+)
 
 if not imagenes:
     print(
@@ -557,15 +591,44 @@ if not imagenes:
         flush=True
     )
 
-    imagenes = [
-        Image.new(
-            "RGB",
-            (ANCHO, 480),
-            "#142B45"
+    fondo_alternativo = Image.new(
+        "RGB",
+        (ANCHO, 480),
+        "#142B45"
+    )
+
+    dibujo_fondo = ImageDraw.Draw(
+        fondo_alternativo
+    )
+
+    font_tema = fuente(27)
+
+    lineas_tema = dividir_lineas(
+        concepto.upper(),
+        dibujo_fondo,
+        font_tema,
+        ANCHO - 65
+    )
+
+    alto_total = len(lineas_tema) * 40
+
+    for numero, linea in enumerate(lineas_tema):
+        dibujo_fondo.text(
+            (
+                ANCHO // 2,
+                230 - alto_total // 2 + numero * 40
+            ),
+            linea,
+            font=font_tema,
+            anchor="mt",
+            fill="#67E8F9"
         )
-    ]
+
+    imagenes = [fondo_alternativo]
+
 
 # Preparar imagenes para el zoom.
+
 fondos = []
 
 for imagen in imagenes:
@@ -606,10 +669,12 @@ def fotograma(tiempo):
         tiempo // CAMBIO_IMAGEN
     )
 
-    # No volver a empezar desde la primera.
+    # Distribuir las imagenes a lo largo del video.
     indice = min(
-        numero_cambio,
-        len(fondos) - 1
+        len(fondos) - 1,
+        int(
+            (tiempo / duracion) * len(fondos)
+        )
     )
 
     fondo = fondos[indice]

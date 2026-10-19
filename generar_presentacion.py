@@ -98,32 +98,23 @@ def buscar_llama():
 
 
 # ==========================================
-# TITULO ALTERNATIVO
+# TITULO DE RESPALDO
 # ==========================================
 
 def titulo_respaldo(tema):
     tema = limpiar(tema).rstrip(".!?")
-    tema_normalizado = tema.lower()
+    normalizado = tema.lower()
 
-    if tema_normalizado.startswith("por qué "):
+    if normalizado.startswith(("por qué ", "por que ")):
         titulo = "¿Por qué " + tema[8:] + "?"
 
-    elif tema_normalizado.startswith("por que "):
-        titulo = "¿Por qué " + tema[8:] + "?"
-
-    elif tema_normalizado.startswith("cómo "):
+    elif normalizado.startswith(("cómo ", "como ")):
         titulo = "¿Cómo " + tema[5:] + "?"
 
-    elif tema_normalizado.startswith("como "):
-        titulo = "¿Cómo " + tema[5:] + "?"
-
-    elif tema_normalizado.startswith("qué "):
+    elif normalizado.startswith(("qué ", "que ")):
         titulo = "¿Qué " + tema[4:] + "?"
 
-    elif tema_normalizado.startswith("que "):
-        titulo = "¿Qué " + tema[4:] + "?"
-
-    elif tema_normalizado.startswith("cuál "):
+    elif normalizado.startswith(("cuál ", "cual ")):
         titulo = "¿Cuál " + tema[5:] + "?"
 
     else:
@@ -136,65 +127,48 @@ def titulo_respaldo(tema):
 
 
 # ==========================================
-# GENERACION DE TITULOS CON IA
+# GENERAR TITULO CON IA
 # ==========================================
 
 def generar_titulo(tema, guion):
     modelo = buscar_modelo()
     ejecutable = buscar_llama()
 
-    if modelo is None:
-        print("AVISO: No se encontro el modelo GGUF.")
-        return titulo_respaldo(tema)
-
-    if ejecutable is None:
-        print("AVISO: No se encontro llama.cpp.")
+    if modelo is None or ejecutable is None:
+        print("AVISO: IA no disponible.")
         return titulo_respaldo(tema)
 
     prompt = f"""
 /no_think
 
-Eres un experto en titulos para YouTube Shorts
-de ciencia, astronomia y curiosidades.
-
-Tu objetivo es generar un titulo que consiga
-despertar muchisima curiosidad.
+Eres un experto en crear titulos atractivos
+para YouTube Shorts de divulgacion cientifica.
 
 TEMA:
 {tema}
 
-GUION DEL VIDEO:
-{guion[:4500]}
+GUION:
+{guion[:2500]}
 
-INSTRUCCIONES OBLIGATORIAS:
+INSTRUCCIONES:
 
-1. Escribe UN SOLO titulo en español.
-2. Maximo 65 caracteres.
-3. Genera curiosidad desde las primeras palabras.
-4. Prioriza preguntas intrigantes y sorprendentes.
-5. Utiliza español natural y correcto.
-6. Puedes añadir un emoji relacionado con el tema.
-7. No utilices "Descubre" ni "Sabias que".
-8. No reveles toda la respuesta.
-9. No inventes datos ni exageraciones falsas.
-10. El titulo debe corresponder al guion.
-11. No incluyas hashtags.
-12. No incluyas explicaciones.
-13. No escribas varias alternativas.
-14. Devuelve solamente el titulo final.
+- Genera UN SOLO titulo en español.
+- Maximo 65 caracteres.
+- Debe despertar mucha curiosidad.
+- Prioriza preguntas intrigantes y sorprendentes.
+- Utiliza lenguaje natural y correcto.
+- Puedes añadir un emoji relacionado.
+- No utilices "Descubre" ni "Sabias que".
+- No reveles toda la respuesta.
+- No inventes datos ni afirmaciones.
+- El titulo debe corresponder al guion.
+- No incluyas hashtags ni explicaciones.
 
-Ejemplos del estilo deseado:
+Ejemplo de respuesta:
+TITULO_FINAL: ¿Cómo sabe una brújula dónde está el norte?
 
-Tema: Como funcionan las brujulas
-Titulo: ¿Cómo sabe una brújula dónde está el norte?
-
-Tema: Por que los pulpos tienen tres corazones
-Titulo: ¿Por qué un pulpo necesita TRES corazones?
-
-Tema: Que sucede dentro de un agujero negro
-Titulo: ¿Qué ocurre al acercarte a un agujero negro?
-
-Ahora escribe el titulo para el tema proporcionado.
+Ahora responde con este formato exacto:
+TITULO_FINAL: titulo generado
 """
 
     try:
@@ -202,16 +176,19 @@ Ahora escribe el titulo para el tema proporcionado.
             ejecutable,
             "-m", str(modelo.resolve()),
             "-p", prompt,
-            "-n", "110",
+            "-n", "220",
             "-c", "4096",
             "--temp", "0.8",
+            "--no-display-prompt",
+            "--simple-io",
+            "--no-show-timings",
         ]
 
         resultado = subprocess.run(
             comando,
             capture_output=True,
             text=True,
-            timeout=180,
+            timeout=240,
         )
 
         if resultado.returncode != 0:
@@ -219,9 +196,9 @@ Ahora escribe el titulo para el tema proporcionado.
                 resultado.stderr[-1000:]
             )
 
-        texto = resultado.stdout.strip()
+        texto = resultado.stdout
 
-        # Eliminar posibles bloques de razonamiento
+        # Eliminar razonamiento interno de Qwen3
         texto = re.sub(
             r"<think>.*?</think>",
             "",
@@ -229,49 +206,62 @@ Ahora escribe el titulo para el tema proporcionado.
             flags=re.DOTALL | re.IGNORECASE,
         )
 
-        # Eliminar posibles marcas de formato
-        texto = texto.replace("```", "").strip()
+        # Buscar solo el titulo marcado
+        coincidencias = re.findall(
+            r"(?im)^\s*TITULO_FINAL\s*:\s*(.+?)\s*$",
+            texto,
+        )
 
-        lineas = [
-            linea.strip()
-            for linea in texto.splitlines()
-            if linea.strip()
-        ]
+        for candidato in coincidencias:
+            titulo = candidato.strip().strip('"“”')
 
-        titulo = ""
-
-        for linea in lineas:
-            linea = re.sub(
-                r"^(título|titulo)\s*:\s*",
-                "",
-                linea,
-                flags=re.IGNORECASE,
+            # Rechazar mensajes tecnicos
+            prohibidos = (
+                "loading",
+                "model",
+                "llama",
+                "error",
+                "titulo_final",
+                "título_final",
             )
 
-            linea = linea.strip().strip('"“”')
-
-            if (
-                15 <= len(linea) <= 65
-                and "<think>" not in linea.lower()
-                and not linea.lower().startswith(
-                    ("descubre:", "sabías que", "sabias que")
-                )
+            if any(
+                palabra in titulo.lower()
+                for palabra in prohibidos
             ):
-                titulo = linea
-                break
+                continue
 
-        if titulo:
+            if not 15 <= len(titulo) <= 65:
+                continue
+
+            if not re.search(
+                r"[a-záéíóúñ]",
+                titulo,
+                re.IGNORECASE,
+            ):
+                continue
+
             print("Titulo generado con IA:", titulo)
             return titulo
 
-        print("AVISO: Qwen3 no devolvio un titulo valido.")
+        print(
+            "AVISO: Qwen3 no devolvio "
+            "un titulo valido."
+        )
 
     except Exception as error:
-        print("AVISO: Error generando titulo con IA:", error)
+        print(
+            "AVISO: Error generando titulo:",
+            error,
+        )
 
+    # Si falla la IA, usar respaldo
     titulo = titulo_respaldo(tema)
 
-    print("Titulo generado con respaldo:", titulo)
+    print(
+        "Titulo generado con respaldo:",
+        titulo,
+    )
 
     return titulo
 
@@ -518,7 +508,7 @@ def main():
     # Generar titulo con IA o respaldo
     titulo = generar_titulo(tema, guion)
 
-    # Generar texto para la miniatura
+    # Generar texto para miniatura
     texto_miniatura = generar_texto_miniatura(tema)
 
     TITULO.parent.mkdir(

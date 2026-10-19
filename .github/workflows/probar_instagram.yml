@@ -1,0 +1,85 @@
+
+name: Probar Instagram Reels
+
+on:
+  workflow_dispatch:
+
+jobs:
+  probar-instagram:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests cloudinary
+
+      - name: Instalar FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Crear vídeo de prueba
+        run: |
+          mkdir -p videos
+
+          ffmpeg -y \
+            -f lavfi -i "color=c=black:s=540x960:r=30" \
+            -f lavfi -i "sine=frequency=440:sample_rate=48000" \
+            -t 5 \
+            -c:v libx264 \
+            -pix_fmt yuv420p \
+            -c:a aac \
+            -b:a 128k \
+            -movflags +faststart \
+            -shortest \
+            videos/prueba_instagram.mp4
+
+      - name: Subir prueba a Cloudinary
+        id: cloudinary
+        env:
+          CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+          CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
+          CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
+        run: |
+          python - <<'PY'
+          import os
+          import cloudinary
+          import cloudinary.uploader
+
+          cloudinary.config(
+              cloud_name=os.environ["CLOUDINARY_CLOUD_NAME"],
+              api_key=os.environ["CLOUDINARY_API_KEY"],
+              api_secret=os.environ["CLOUDINARY_API_SECRET"],
+              secure=True
+          )
+
+          resultado = cloudinary.uploader.upload(
+              "videos/prueba_instagram.mp4",
+              resource_type="video",
+              folder="dato_nebular/pruebas_instagram"
+          )
+
+          url = resultado["secure_url"]
+
+          with open(os.environ["GITHUB_OUTPUT"], "a") as archivo:
+              archivo.write(f"video_url={url}\n")
+
+          print("Vídeo de prueba alojado en Cloudinary.")
+          PY
+
+      - name: Comprobar procesamiento en Instagram
+        env:
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
+          VIDEO_URL: ${{ steps.cloudinary.outputs.video_url }}
+        run: |
+          python subir_instagram.py "$VIDEO_URL"

@@ -1,0 +1,157 @@
+
+name: Dato Nebular - Modo Pruebas
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dato-nebular-pruebas
+  cancel-in-progress: false
+
+jobs:
+  generar-video-prueba:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+
+    steps:
+
+      # 1. Descargar repositorio
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # 2. Configurar Python
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      # 3. Instalar herramientas
+      - name: Instalar herramientas
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            cmake g++ git curl ffmpeg fonts-dejavu-core
+
+      # 4. Instalar librerias
+      - name: Instalar librerias
+        run: |
+          python -m pip install \
+            piper-tts \
+            pillow \
+            requests
+
+      # 5. Preparar IA local
+      - name: Preparar IA local
+        run: |
+          git clone --depth 1 \
+            https://github.com/ggml-org/llama.cpp
+
+          cmake -S llama.cpp -B llama.cpp/build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DGGML_NATIVE=OFF
+
+          cmake --build llama.cpp/build \
+            --target llama-cli -j 2
+
+      # 6. Descargar modelo Qwen3
+      - name: Descargar modelo gratuito
+        run: |
+          curl -fL --retry 3 \
+            -o modelo.gguf \
+            https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q8_0.gguf
+
+      # 7. Generar guion
+      - name: Generar guion de prueba
+        run: python generar_guion_local.py
+
+      # 8. Generar titulo y miniatura
+      - name: Generar titulo y miniatura
+        run: python generar_presentacion.py
+
+      # 9. Descargar voz espanola
+      - name: Descargar voz espanola
+        run: |
+          mkdir -p voz
+
+          curl -fL --retry 3 \
+            -o voz/es_ES-sharvard-medium.onnx \
+            https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx
+
+          curl -fL --retry 3 \
+            -o voz/es_ES-sharvard-medium.onnx.json \
+            https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx.json
+
+      # 10. Generar narracion
+      - name: Generar voz artificial
+        run: python generar_voz.py
+
+      # 11. Generar video
+      - name: Generar Short de prueba
+        run: python generar_video.py
+
+      # 12. Guardar guion
+      - name: Guardar guion de prueba
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: prueba-guion
+          path: |
+            guiones/guion.txt
+            guiones/tema_actual.txt
+            guiones/titulo.txt
+          if-no-files-found: warn
+          retention-days: 7
+
+      # 13. Guardar narracion
+      - name: Guardar narracion de prueba
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: prueba-narracion
+          path: audio/narracion.wav
+          if-no-files-found: warn
+          retention-days: 7
+
+      # 14. Guardar video
+      - name: Guardar video de prueba
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: prueba-video
+          path: |
+            videos/short.mp4
+            videos/creditos.txt
+            videos/miniatura.jpg
+          if-no-files-found: warn
+          retention-days: 7
+
+      # 15. Comprobar que no se ha modificado el historial
+      - name: Verificar historial de temas
+        if: success()
+        run: |
+          if ! git diff --quiet -- historial_temas.json; then
+            echo "ERROR: El generador modifico historial_temas.json."
+            exit 1
+          fi
+
+          if [ -n "$(git ls-files --others --exclude-standard -- historial_temas.json)" ]; then
+            echo "ERROR: Se creo un historial no registrado."
+            exit 1
+          fi
+
+          echo "Historial de temas sin modificaciones."
+
+      # 16. Confirmar finalizacion
+      - name: Prueba completada
+        if: success()
+        run: |
+          echo "VIDEO DE PRUEBA GENERADO."
+          echo "No se ha ejecutado ningun publicador."
+          echo "No se han registrado temas utilizados."
+          echo "No se han enviado cambios a GitHub."
+          echo "Descarga el video desde Artifacts."

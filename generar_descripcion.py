@@ -4,6 +4,10 @@ import subprocess
 import unicodedata
 from pathlib import Path
 
+# ==========================================
+# CONFIGURACION
+# ==========================================
+
 GUION = Path("guiones/guion.txt")
 TEMA = Path("guiones/tema_actual.txt")
 TITULO = Path("guiones/titulo.txt")
@@ -18,21 +22,37 @@ BASE = (
 )
 
 
+# ==========================================
+# LEER ARCHIVOS
+# ==========================================
+
 def leer(ruta):
     if ruta.is_file():
-        return ruta.read_text(encoding="utf-8").strip()
+        return ruta.read_text(
+            encoding="utf-8"
+        ).strip()
     return ""
 
 
 def normalizar(texto):
-    texto = unicodedata.normalize("NFD", texto.lower())
+    texto = unicodedata.normalize(
+        "NFD",
+        texto.lower()
+    )
+
     return "".join(
-        caracter for caracter in texto
+        caracter
+        for caracter in texto
         if unicodedata.category(caracter) != "Mn"
     )
 
 
-def limpiar(texto):
+# ==========================================
+# LIMPIAR RESPUESTA DE QWEN3
+# ==========================================
+
+def limpiar_respuesta(texto):
+    # Eliminar razonamiento interno.
     texto = re.sub(
         r"<think>.*?</think>",
         "",
@@ -47,48 +67,144 @@ def limpiar(texto):
         flags=re.DOTALL | re.IGNORECASE,
     )
 
-    texto = re.sub(r"<\|[^>]+\|>", "", texto)
+    # Eliminar tokens especiales.
+    texto = re.sub(
+        r"<\|[^>]+\|>",
+        "",
+        texto,
+    )
 
+    # Eliminar secuencias ANSI.
+    texto = re.sub(
+        r"\x1b\[[0-9;]*m",
+        "",
+        texto,
+    )
+
+    texto = texto.strip()
+
+    # Quitar encabezados si aparecen.
     texto = re.sub(
         r"^(resumen|descripcion|respuesta)\s*:\s*",
         "",
-        texto.strip(),
+        texto,
         flags=re.IGNORECASE,
     )
 
-    texto = re.sub(r"#[\w]+", "", texto)
+    # Quitar posibles hashtags.
+    texto = re.sub(
+        r"(?<!\w)#[\w]+",
+        "",
+        texto,
+    )
 
-    return " ".join(texto.strip().strip('"').split())
+    # Unificar espacios.
+    texto = " ".join(texto.split())
+
+    return texto.strip().strip('"')
 
 
-def generar_resumen(tema, titulo, guion):
+# ==========================================
+# VALIDAR RESUMEN
+# ==========================================
+
+def validar_resumen(resumen, guion):
+    if not resumen:
+        return False
+
+    texto = normalizar(resumen)
+
+    prohibidos = [
+        "truncated",
+        "tokens predicted",
+        "prompt tokens",
+        "generation time",
+        "llama.cpp",
+        "como modelo",
+        "no puedo",
+        "instrucciones:",
+        "guion:",
+        "tema:",
+        "titulo:",
+        "de curiosidades cientificas en espanol",
+        "suscribete a dato nebular",
+        "devuelve exclusivamente",
+    ]
+
+    if any(
+        expresion in texto
+        for expresion in prohibidos
+    ):
+        return False
+
+    palabras = resumen.split()
+
+    if not 12 <= len(palabras) <= 55:
+        return False
+
+    # Comprobar que tenga contenido relacionado
+    # con el guion.
+    palabras_guion = set(
+        re.findall(
+            r"[a-záéíóúñü]{5,}",
+            normalizar(guion),
+        )
+    )
+
+    palabras_resumen = set(
+        re.findall(
+            r"[a-záéíóúñü]{5,}",
+            texto,
+        )
+    )
+
+    coincidencias = (
+        palabras_guion & palabras_resumen
+    )
+
+    if len(coincidencias) < 2:
+        return False
+
+    # Rechazar respuestas con varias lineas
+    # de instrucciones o listas.
+    if re.search(
+        r"(^|\s)\d+[.)]\s",
+        resumen,
+    ):
+        return False
+
+    return True
+
+
+# ==========================================
+# GENERAR RESUMEN CON QWEN3
+# ==========================================
+
+def generar_resumen_ia(tema, titulo, guion):
     prompt = f"""
 /no_think
 
-Eres el redactor de Dato Nebular.
+Escribe un resumen breve en español
+del siguiente video científico.
 
-Escribe un resumen en español para la descripcion
-de un video corto de divulgacion cientifica.
+TÍTULO:
+{titulo}
 
 TEMA:
 {tema}
 
-TITULO:
-{titulo}
+CONTENIDO:
+{guion[:1800]}
 
-GUION:
-{guion[:2500]}
-
-INSTRUCCIONES:
-- Resume de que trata exactamente este video.
-- Escribe solamente una o dos frases.
-- Entre 20 y 45 palabras aproximadamente.
-- No repitas la introduccion del canal.
-- No incluyas llamadas a suscribirse.
-- No incluyas hashtags.
-- No inventes informacion.
-- No escribas explicaciones adicionales.
-- Devuelve exclusivamente el resumen.
+REGLAS:
+Escribe una o dos frases.
+Utiliza entre 20 y 40 palabras.
+Explica de qué trata el video.
+No copies la introducción del canal.
+No incluyas hashtags.
+No incluyas llamadas a suscribirse.
+No inventes información.
+Devuelve solamente el resumen.
 
 /no_think
 """.strip()
@@ -97,9 +213,9 @@ INSTRUCCIONES:
         str(LLAMA),
         "-m", str(MODELO),
         "-p", prompt,
-        "-n", "110",
+        "-n", "120",
         "-c", "4096",
-        "--temp", "0.4",
+        "--temp", "0.3",
         "--no-display-prompt",
     ]
 
@@ -113,50 +229,115 @@ INSTRUCCIONES:
 
     if resultado.returncode != 0:
         raise RuntimeError(
-            "Error al generar el resumen: "
+            "Qwen3 ha fallado: "
             + resultado.stderr[-500:]
         )
 
-    resumen = limpiar(resultado.stdout)
+    respuesta = resultado.stdout
 
-    palabras = resumen.split()
+    # Conservar solamente el texto anterior
+    # a posibles estadisticas de llama.cpp.
+    respuesta = re.split(
+        r"\n(?:llama_perf_|prompt eval|eval time)",
+        respuesta,
+        maxsplit=1,
+        flags=re.IGNORECASE,
+    )[0]
 
-    if not 12 <= len(palabras) <= 65:
+    resumen = limpiar_respuesta(respuesta)
+
+    if not validar_resumen(resumen, guion):
         raise ValueError(
-            "El resumen no tiene una longitud valida."
+            "Qwen3 devolvio un resumen no valido."
         )
-
-    if "como modelo" in normalizar(resumen):
-        raise ValueError("Respuesta no valida de la IA.")
 
     return resumen
 
 
-def resumen_alternativo(titulo, guion):
-    # Si Qwen3 falla, crear un resumen breve
-    # utilizando el contenido real del guion.
-    frases = re.split(r"(?<=[.!?])\s+", guion)
+# ==========================================
+# RESUMEN ALTERNATIVO
+# ==========================================
 
-    frases = [
-        frase.strip()
-        for frase in frases
-        if len(frase.split()) >= 5
+def generar_resumen_alternativo(
+    titulo,
+    guion
+):
+    # Eliminar posibles etiquetas y encabezados.
+    texto = re.sub(
+        r"<[^>]+>",
+        " ",
+        guion,
+    )
+
+    texto = re.sub(
+        r"\([^)]*truncated[^)]*\)",
+        "",
+        texto,
+        flags=re.IGNORECASE,
+    )
+
+    texto = " ".join(texto.split())
+
+    # Separar frases del guion.
+    frases = re.split(
+        r"(?<=[.!?])\s+",
+        texto,
+    )
+
+    prohibidos = [
+        "suscribete",
+        "dato nebular",
+        "curiosidades cientificas en espanol",
+        "la ciencia esta llena de sorpresas",
+        "truncated",
     ]
 
-    resumen = " ".join(frases[:2])
+    validas = []
 
-    if len(resumen.split()) > 55:
-        resumen = " ".join(frases[:1])
+    for frase in frases:
+        frase = frase.strip()
 
-    if not resumen:
-        resumen = titulo
+        if not 6 <= len(frase.split()) <= 45:
+            continue
 
-    return resumen[:450].strip()
+        normalizada = normalizar(frase)
 
+        if any(
+            expresion in normalizada
+            for expresion in prohibidos
+        ):
+            continue
+
+        validas.append(frase)
+
+    # Elegir hasta dos frases del contenido real.
+    if validas:
+        resumen = validas[0]
+
+        if (
+            len(validas) > 1
+            and len(
+                (resumen + " " + validas[1]).split()
+            ) <= 50
+        ):
+            resumen += " " + validas[1]
+
+        return resumen
+
+    # Ultimo recurso: usar el titulo.
+    return (
+        f"Descubre esta curiosidad científica: "
+        f"{titulo.rstrip('.!?')}."
+    )
+
+
+# ==========================================
+# GENERAR HASHTAGS
+# ==========================================
 
 def generar_hashtags(tema, titulo, guion):
     contenido = normalizar(
-        tema + " " + titulo + " " + guion[:1000]
+        tema + " " + titulo + " " + guion
     )
 
     etiquetas = [
@@ -167,8 +348,8 @@ def generar_hashtags(tema, titulo, guion):
 
     categorias = {
         "#Astronomia": [
-            "galaxia", "planeta", "estrella",
-            "agujero negro", "universo",
+            "planeta", "estrella", "galaxia",
+            "universo", "agujero negro",
             "nebulosa", "asteroide",
         ],
         "#CuerpoHumano": [
@@ -187,6 +368,11 @@ def generar_hashtags(tema, titulo, guion):
         "#Fisica": [
             "gravedad", "energia", "atomo",
             "particula", "magnetismo",
+            "rayos x", "radiacion",
+        ],
+        "#Medicina": [
+            "rayos x", "radiografia",
+            "medicina", "diagnostico",
         ],
         "#Tecnologia": [
             "robot", "inteligencia artificial",
@@ -203,30 +389,33 @@ def generar_hashtags(tema, titulo, guion):
     }
 
     for etiqueta, palabras in categorias.items():
-        if any(palabra in contenido for palabra in palabras):
+        if any(
+            palabra in contenido
+            for palabra in palabras
+        ):
             etiquetas.append(etiqueta)
 
-    # Hashtag específico a partir del tema.
-    palabras_tema = re.findall(
-        r"[a-z0-9]+",
-        normalizar(tema),
-    )
+    # Etiqueta específica para los rayos X.
+    if "rayos x" in contenido:
+        etiquetas.append("#RayosX")
 
-    if palabras_tema:
-        # Evitar etiquetas demasiado largas.
-        if len(palabras_tema) <= 3:
-            etiqueta_tema = "#" + "".join(
-                palabra.capitalize()
-                for palabra in palabras_tema
-            )
+    # Eliminar duplicados.
+    resultado = []
+    vistos = set()
 
-            if etiqueta_tema.lower() not in {
-                etiqueta.lower() for etiqueta in etiquetas
-            }:
-                etiquetas.append(etiqueta_tema)
+    for etiqueta in etiquetas:
+        clave = etiqueta.lower()
 
-    return " ".join(etiquetas[:7])
+        if clave not in vistos:
+            vistos.add(clave)
+            resultado.append(etiqueta)
 
+    return " ".join(resultado[:7])
+
+
+# ==========================================
+# PROGRAMA PRINCIPAL
+# ==========================================
 
 def main():
     guion = leer(GUION)
@@ -234,7 +423,9 @@ def main():
     titulo = leer(TITULO)
 
     if not guion:
-        raise RuntimeError("No se encontro el guion.")
+        raise RuntimeError(
+            "No se encontro un guion valido."
+        )
 
     if not tema:
         tema = titulo or "Curiosidad cientifica"
@@ -242,31 +433,49 @@ def main():
     if not titulo:
         titulo = tema
 
-    print("Tema:", tema, flush=True)
-    print("Generando resumen especifico...", flush=True)
+    print(
+        "Generando descripcion para:",
+        titulo,
+        flush=True,
+    )
 
     try:
-        resumen = generar_resumen(
+        if not MODELO.is_file():
+            raise FileNotFoundError(
+                "No se encontro modelo.gguf."
+            )
+
+        if not LLAMA.is_file():
+            raise FileNotFoundError(
+                "No se encontro llama-cli."
+            )
+
+        resumen = generar_resumen_ia(
             tema,
             titulo,
             guion,
         )
 
         print(
-            "Resumen generado con Qwen3.",
+            "Resumen generado correctamente con Qwen3.",
             flush=True,
         )
 
     except Exception as error:
         print(
-            "AVISO: Se utilizara el resumen alternativo:",
+            "AVISO: Resumen IA rechazado:",
             error,
             flush=True,
         )
 
-        resumen = resumen_alternativo(
+        resumen = generar_resumen_alternativo(
             titulo,
             guion,
+        )
+
+        print(
+            "Utilizando resumen alternativo.",
+            flush=True,
         )
 
     hashtags = generar_hashtags(
@@ -294,8 +503,18 @@ def main():
         encoding="utf-8",
     )
 
-    print("\nDESCRIPCION FINAL:\n", flush=True)
+    print(
+        "\nDESCRIPCION FINAL:\n",
+        flush=True,
+    )
+
     print(descripcion, flush=True)
+
+    print(
+        "Archivo guardado:",
+        SALIDA,
+        flush=True,
+    )
 
 
 if __name__ == "__main__":

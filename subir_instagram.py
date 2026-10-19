@@ -28,7 +28,7 @@ def consultar_api(metodo, ruta, datos=None):
         resultado = respuesta.json()
     except ValueError:
         raise RuntimeError(
-            f"Instagram devolvió HTTP {respuesta.status_code}"
+            f"Instagram devolvio HTTP {respuesta.status_code}"
         )
 
     if not respuesta.ok:
@@ -36,27 +36,53 @@ def consultar_api(metodo, ruta, datos=None):
         mensaje = error.get("message", "Error desconocido")
         codigo = error.get("code", "?")
         raise RuntimeError(
-            f"Instagram API, código {codigo}: {mensaje}"
+            f"Instagram API, codigo {codigo}: {mensaje}"
         )
 
     return resultado
 
 
 def obtener_descripcion():
-    ruta = "guiones/titulo.txt"
+    ruta_descripcion = "guiones/descripcion.txt"
 
-    if os.path.isfile(ruta):
-        with open(ruta, "r", encoding="utf-8") as archivo:
+    if os.path.isfile(ruta_descripcion):
+        with open(
+            ruta_descripcion,
+            "r",
+            encoding="utf-8",
+        ) as archivo:
+            descripcion = archivo.read().strip()
+
+        if descripcion:
+            print(
+                "Usando descripcion automatica de IA.",
+                flush=True,
+            )
+            return descripcion[:2200]
+
+    ruta_titulo = "guiones/titulo.txt"
+
+    if os.path.isfile(ruta_titulo):
+        with open(
+            ruta_titulo,
+            "r",
+            encoding="utf-8",
+        ) as archivo:
             titulo = archivo.read().strip()
     else:
         titulo = "Un nuevo dato sorprendente"
 
+    print(
+        "AVISO: Usando descripcion tradicional.",
+        flush=True,
+    )
+
     return (
         f"🌌 {titulo}\n\n"
-        "Descubre más curiosidades sobre ciencia, "
+        "Descubre mas curiosidades sobre ciencia, "
         "naturaleza y el universo.\n\n"
-        "🚀 Síguenos en @datonebular para descubrir "
-        "algo nuevo cada día.\n\n"
+        "🚀 Siguenos en @datonebular para descubrir "
+        "algo nuevo cada dia.\n\n"
         "#DatoNebular #Ciencia #Curiosidades "
         "#Divulgacion #SabiasQue #Reels"
     )
@@ -79,7 +105,7 @@ def crear_contenedor(url_video):
     contenedor_id = resultado.get("id")
 
     if not contenedor_id:
-        raise RuntimeError("No se recibió ID del contenedor.")
+        raise RuntimeError("No se recibio ID del contenedor.")
 
     print("Contenedor:", contenedor_id, flush=True)
     return contenedor_id
@@ -127,7 +153,7 @@ def publicar(contenedor_id):
 
     if not reel_id:
         raise RuntimeError(
-            "Instagram no confirmó la publicación."
+            "Instagram no confirmo la publicacion."
         )
 
     print("Reel publicado. ID:", reel_id, flush=True)
@@ -161,7 +187,9 @@ def main():
     url_video = sys.argv[1].strip()
 
     if not url_video.startswith("https://"):
-        raise RuntimeError("La URL debe comenzar por https://")
+        raise RuntimeError(
+            "La URL debe comenzar por https://"
+        )
 
     contenedor_id = crear_contenedor(url_video)
     esperar_procesamiento(contenedor_id)
@@ -174,7 +202,10 @@ def main():
         return
 
     publicar(contenedor_id)
-    print("Proceso de Instagram finalizado.", flush=True)
+    print(
+        "Proceso de Instagram finalizado.",
+        flush=True,
+    )
 
 
 if __name__ == "__main__":

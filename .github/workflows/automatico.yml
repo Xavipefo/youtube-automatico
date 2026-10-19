@@ -1,5 +1,5 @@
 
-name: YouTube Automatico
+name: Dato Nebular Automatico
 
 on:
   workflow_dispatch:
@@ -46,6 +46,8 @@ jobs:
           python -m pip install \
             piper-tts \
             pillow \
+            requests \
+            cloudinary \
             google-api-python-client \
             google-auth-oauthlib \
             google-auth-httplib2
@@ -132,17 +134,32 @@ jobs:
             videos/miniatura.jpg
           if-no-files-found: warn
 
-      # 15. Subir Short a YouTube
-      - name: Subir Short a YouTube
+      # 15. Publicar en YouTube e Instagram
+      - name: Publicar en YouTube e Instagram
+        id: publicar
+        continue-on-error: true
         env:
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
           YOUTUBE_CHANNEL_ID: ${{ secrets.YOUTUBE_CHANNEL_ID }}
-        run: python subir_youtube.py
 
-      # 16. Registrar tema utilizado
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
+          INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
+
+          CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+          CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
+          CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
+        run: python publicar_redes.py
+
+      # 16. Registrar tema si hubo alguna publicacion
       - name: Registrar tema utilizado
-        run: python registrar_tema.py
+        if: steps.publicar.outcome == 'success' || steps.publicar.outcome == 'failure'
+        run: |
+          if [ -f guiones/publicacion_realizada.txt ]; then
+            python registrar_tema.py
+          else
+            echo "No hubo publicaciones confirmadas."
+          fi
 
       # 17. Guardar historial en GitHub
       - name: Guardar historial de temas
@@ -158,4 +175,13 @@ jobs:
           else
             git commit -m "Actualizar historial de temas [skip ci]"
             git push origin HEAD:${{ github.event.repository.default_branch }}
+
           fi
+
+      # 18. Comprobar resultado final
+      - name: Comprobar publicaciones
+        if: steps.publicar.outcome == 'failure'
+        run: |
+          echo "Alguna plataforma ha fallado."
+          echo "Revisa el paso Publicar en YouTube e Instagram."
+          exit 1

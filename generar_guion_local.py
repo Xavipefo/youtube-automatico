@@ -12,6 +12,21 @@ ARCHIVO_GUION = Path("guiones/guion.txt")
 ARCHIVO_TEMA_ACTUAL = Path("guiones/tema_actual.txt")
 
 
+# Frases de suscripcion para Dato Nebular
+FRASES_SUSCRIPCION = [
+    "Suscríbete a Dato Nebular para descubrir más curiosidades.",
+    "Si te gusta la ciencia, suscríbete a Dato Nebular.",
+    "Sigue a Dato Nebular para no perderte nuevas curiosidades.",
+    "¿Te gustan estos datos? Suscríbete para descubrir más.",
+    "Si quieres aprender algo nuevo cada día, suscríbete a Dato Nebular.",
+    "No te pierdas las próximas curiosidades. ¡Suscríbete a Dato Nebular!",
+    "¿Conocías este dato? Suscríbete para descubrir muchos más.",
+    "La ciencia está llena de sorpresas. ¡Suscríbete a Dato Nebular!",
+    "Si esto te ha sorprendido, sigue a Dato Nebular.",
+    "Descubre algo sorprendente cada día. ¡Suscríbete!"
+]
+
+
 def cargar_lista(ruta):
     if not ruta.exists():
         raise FileNotFoundError(
@@ -30,7 +45,7 @@ def cargar_lista(ruta):
 
 
 def limpiar_guion(texto):
-    # Eliminar bloques completos de razonamiento
+    # Eliminar bloques de razonamiento de Qwen3
     texto = re.sub(
         r"<think>.*?</think>",
         "",
@@ -89,6 +104,36 @@ def limpiar_guion(texto):
     return " ".join(lineas).strip()
 
 
+def agregar_suscripcion(guion):
+    """
+    Inserta siempre una frase de suscripcion
+    antes de la ultima frase del guion.
+    """
+
+    frase = random.choice(FRASES_SUSCRIPCION)
+
+    # Separar el guion en frases
+    partes = re.split(
+        r"(?<=[.!?])\s+",
+        guion
+    )
+
+    partes = [
+        parte.strip()
+        for parte in partes
+        if parte.strip()
+    ]
+
+    # Insertar antes de la ultima frase
+    if len(partes) >= 2:
+        partes.insert(-1, frase)
+        guion_final = " ".join(partes)
+    else:
+        guion_final = guion.rstrip() + " " + frase
+
+    return guion_final, frase
+
+
 def generar_guion(tema):
     prompt = f"""
 /no_think
@@ -98,7 +143,7 @@ de curiosidades cientificas en español.
 Tema: {tema}
 
 Reglas obligatorias:
-- Aproximadamente 100 a 130 palabras.
+- Aproximadamente 100 a 120 palabras.
 - Empieza con una pregunta interesante.
 - Explica el fenomeno de manera sencilla.
 - Termina con una frase sorprendente.
@@ -107,6 +152,8 @@ Reglas obligatorias:
 - No incluyas notas ni comentarios.
 - No repitas estas instrucciones.
 - No inventes datos cientificos.
+- No incluyas peticiones de suscripcion.
+- No menciones Dato Nebular.
 - Escribe unicamente el texto para narrar.
 """
 
@@ -144,7 +191,7 @@ def main():
             "El catalogo de temas esta vacio."
         )
 
-    # Excluir los temas ya utilizados
+    # Excluir los temas utilizados
     utilizados = set(historial)
 
     disponibles = [
@@ -163,12 +210,12 @@ def main():
             "Amplia temas.json antes de continuar."
         )
 
-    # Elegir un tema que no se haya utilizado
+    # Seleccionar un tema nuevo
     tema = random.choice(disponibles)
 
     print("Tema seleccionado:", tema)
 
-    # Generar guion con la IA local
+    # Generar guion con Qwen3
     guion = generar_guion(tema)
 
     if len(guion.split()) < 40:
@@ -177,7 +224,12 @@ def main():
             "o no se ha podido limpiar correctamente."
         )
 
-    # Guardar guion y tema seleccionado
+    # Añadir siempre una frase de suscripcion
+    guion, frase_suscripcion = agregar_suscripcion(
+        guion
+    )
+
+    # Guardar guion y tema
     os.makedirs("guiones", exist_ok=True)
 
     ARCHIVO_GUION.write_text(
@@ -193,8 +245,9 @@ def main():
     print()
     print("Guion generado correctamente.")
     print("Tema:", tema)
+    print("Frase de suscripcion:", frase_suscripcion)
     print("Palabras:", len(guion.split()))
-    print("Guion:")
+    print("Guion final:")
     print(guion)
 
 

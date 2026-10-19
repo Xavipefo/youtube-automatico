@@ -16,7 +16,7 @@ from minijuego import Minijuego
 
 
 # ==========================================================
-# CONFIGURACION
+# 1. CONFIGURACION
 # ==========================================================
 
 ANCHO = 540
@@ -25,6 +25,7 @@ FPS = 60
 
 CAMBIO_IMAGEN = 5
 MAX_IMAGENES = 8
+MAX_RESULTADOS = 100
 
 GUION = Path("guiones/guion.txt")
 TEMA_ACTUAL = Path("guiones/tema_actual.txt")
@@ -47,19 +48,21 @@ if duracion <= 0:
 
 
 # ==========================================================
-# 1. EXTRAER EL CONCEPTO DEL TEMA SELECCIONADO
+# 2. IDENTIFICAR EL TEMA DEL VIDEO
 # ==========================================================
 
 def normalizar(valor):
     valor = valor.lower()
+
     return "".join(
-        c for c in unicodedata.normalize("NFD", valor)
+        c
+        for c in unicodedata.normalize("NFD", valor)
         if unicodedata.category(c) != "Mn"
     )
 
 
 def extraer_concepto(tema):
-    tema = tema.strip().strip("¿?!. ")
+    tema = normalizar(tema.strip().strip("¿?!. "))
 
     patrones = [
         r"^que tiene de sorprendente\s+",
@@ -67,26 +70,20 @@ def extraer_concepto(tema):
         r"^como funciona\s+",
     ]
 
-    tema = normalizar(tema)
-
     for patron in patrones:
-        tema = re.sub(
-            patron,
-            "",
-            tema,
-            flags=re.IGNORECASE
-        )
+        tema = re.sub(patron, "", tema)
 
-    return re.sub(
+    tema = re.sub(
         r"^(el|la|los|las|un|una)\s+",
         "",
-        tema,
-        flags=re.IGNORECASE
-    ).strip()
+        tema
+    )
+
+    return tema.strip()
 
 
-# Equivalencias para mejorar las busquedas en Wikimedia.
-# Si no hay equivalencia, se busca el concepto en espanol.
+# Traducciones para mejorar los resultados.
+# Si un tema no aparece aqui, se busca en espanol.
 
 TRADUCCIONES = {
     "pupila": "human eye pupil",
@@ -100,13 +97,14 @@ TRADUCCIONES = {
     "pulmones": "human lungs anatomy",
     "piel": "human skin",
     "lagrimas": "human tears",
-    "papilas gustativas": "human tongue papillae",
+    "papilas gustativas": "human tongue",
     "huesos": "human skeleton",
     "dientes": "human teeth",
     "globulos rojos": "red blood cells",
     "globulos blancos": "white blood cells",
     "plaquetas": "blood platelets",
     "adn": "DNA double helix",
+    "estructura del adn": "DNA double helix",
 
     "sol": "sun solar surface",
     "luna": "moon lunar surface",
@@ -168,15 +166,12 @@ TRADUCCIONES = {
     "huracanes": "hurricane",
     "rayos": "lightning",
     "arcoiris": "rainbow",
-    "arcoiris artificiales": "artificial rainbow",
     "nieve": "snow",
     "granizo": "hail",
     "lluvia": "rain",
     "hielo": "ice",
     "icebergs": "iceberg",
-    "cascadas": "waterfall",
     "fosiles": "fossil",
-    "dinosaurios": "dinosaur skeleton",
     "placas tectonicas": "tectonic plates",
 
     "gps": "GPS satellite navigation",
@@ -192,7 +187,6 @@ TRADUCCIONES = {
     "impresion 3d": "3D printing",
     "pantallas oled": "OLED display",
     "rayos x": "X ray radiography",
-    "resonancia magnetica": "MRI scanner",
     "microscopios": "microscope",
     "cristales": "crystal mineral",
     "diamantes": "diamond mineral",
@@ -205,8 +199,7 @@ TRADUCCIONES = {
 def preparar_busquedas():
     if not TEMA_ACTUAL.is_file():
         raise FileNotFoundError(
-            "Falta guiones/tema_actual.txt. "
-            "Ejecuta antes generar_guion_local.py"
+            "No existe guiones/tema_actual.txt"
         )
 
     tema = TEMA_ACTUAL.read_text(
@@ -217,9 +210,7 @@ def preparar_busquedas():
         raise ValueError("El tema actual esta vacio")
 
     concepto = extraer_concepto(tema)
-    clave = normalizar(concepto)
-
-    traduccion = TRADUCCIONES.get(clave)
+    traduccion = TRADUCCIONES.get(concepto)
 
     busquedas = []
 
@@ -231,63 +222,83 @@ def preparar_busquedas():
     busquedas = list(dict.fromkeys(busquedas))
 
     print("Tema seleccionado:", tema, flush=True)
-    print("Concepto principal:", concepto, flush=True)
-    print("Busquedas de imagenes:", busquedas, flush=True)
+    print("Concepto:", concepto, flush=True)
+    print("Busquedas principales:", busquedas, flush=True)
 
     return tema, concepto, busquedas
 
 
-def palabras_clave(concepto, busqueda):
-    vacias = {
+# ==========================================================
+# 3. FILTRAR IMAGENES RELACIONADAS
+# ==========================================================
+
+def palabras_clave(busqueda):
+    excluidas = {
         "the", "and", "with", "from",
         "para", "sobre", "como",
         "los", "las", "del",
         "una", "unos", "unas",
         "por", "human", "science",
-        "scientific", "image", "photo"
+        "scientific", "image", "photo",
+        "planet", "space", "anatomy",
+        "surface", "animal"
     }
+
+    palabras = re.findall(
+        r"[a-z0-9]+",
+        normalizar(busqueda)
+    )
 
     return {
-        p
-        for p in re.findall(
-            r"[a-z0-9]+",
-            normalizar(busqueda)
-        )
-        if len(p) >= 3 and p not in vacias
+        palabra
+        for palabra in palabras
+        if len(palabra) >= 3
+        and palabra not in excluidas
     }
 
 
-def titulo_relevante(titulo, concepto, busqueda):
+def titulo_relevante(titulo, busquedas):
     nombre = normalizar(
         urllib.parse.unquote(titulo)
     )
 
-    claves = palabras_clave(
-        concepto,
-        busqueda
-    )
-
-    if not claves:
-        return False
-
     tokens = set(
-        re.findall(
-            r"[a-z0-9]+",
-            nombre
-        )
+        re.findall(r"[a-z0-9]+", nombre)
     )
 
-    return bool(claves & tokens)
+    for busqueda in busquedas:
+        claves = palabras_clave(busqueda)
+
+        if claves and claves.intersection(tokens):
+            return True
+
+    return False
 
 
 # ==========================================================
-# 2. BUSCAR IMAGENES EN WIKIMEDIA COMMONS
+# 4. AMPLIAR BUSQUEDAS EN WIKIMEDIA COMMONS
 # ==========================================================
+
+def generar_busquedas(temas):
+    busquedas = []
+
+    for tema in temas:
+        # Busqueda normal
+        busquedas.append(tema)
+
+        # Busqueda limitada al titulo del archivo
+        busquedas.append(f'intitle:"{tema}"')
+
+        # Buscar archivos con el concepto exacto
+        busquedas.append(f'"{tema}"')
+
+    return list(dict.fromkeys(busquedas))
+
 
 def buscar_imagenes(temas, concepto):
     print(
-        "Buscando imagenes para:",
-        temas,
+        "Buscando imagenes del tema:",
+        concepto,
         flush=True
     )
 
@@ -300,16 +311,32 @@ def buscar_imagenes(temas, concepto):
         )
     }
 
+    busquedas = generar_busquedas(temas)
+
+    print(
+        "Numero de busquedas:",
+        len(busquedas),
+        flush=True
+    )
+
     candidatas = []
     archivos_vistos = set()
 
-    for tema in temas:
+    licencias_permitidas = {
+        "cc0",
+        "cc0 1.0",
+        "public domain",
+        "pd",
+        "pd-old",
+    }
+
+    for busqueda in busquedas:
         parametros = {
             "action": "query",
             "generator": "search",
-            "gsrsearch": f"filetype:bitmap {tema}",
+            "gsrsearch": busqueda,
             "gsrnamespace": 6,
-            "gsrlimit": 50,
+            "gsrlimit": MAX_RESULTADOS,
             "prop": "imageinfo",
             "iiprop": "url|extmetadata|mime",
             "iiurlwidth": 900,
@@ -338,15 +365,17 @@ def buscar_imagenes(temas, concepto):
                 "query", {}
             ).get("pages", [])
 
+            aceptadas = 0
+
             for pagina in paginas:
-                info_lista = pagina.get(
+                informacion = pagina.get(
                     "imageinfo", []
                 )
 
-                if not info_lista:
+                if not informacion:
                     continue
 
-                info = info_lista[0]
+                info = informacion[0]
 
                 if info.get("mime") not in (
                     "image/jpeg",
@@ -362,38 +391,26 @@ def buscar_imagenes(temas, concepto):
                     "LicenseShortName", {}
                 ).get("value", "").strip()
 
-                licencia_normalizada = licencia.lower()
-
-                permitidas = {
-                    "cc0",
-                    "cc0 1.0",
-                    "public domain",
-                    "pd",
-                    "pd-old",
-                }
-
-                if licencia_normalizada not in permitidas:
+                if licencia.lower() not in licencias_permitidas:
                     continue
+
+                titulo = pagina.get("title", "")
 
                 imagen_url = (
                     info.get("thumburl")
                     or info.get("url")
                 )
 
-                titulo = pagina.get(
-                    "title", ""
-                )
-
-                if not imagen_url:
+                if not titulo or not imagen_url:
                     continue
 
                 if titulo in archivos_vistos:
                     continue
 
+                # Comprobar relacion con el tema principal
                 if not titulo_relevante(
                     titulo,
-                    concepto,
-                    tema
+                    temas
                 ):
                     continue
 
@@ -408,24 +425,37 @@ def buscar_imagenes(temas, concepto):
                     ),
                 })
 
+                aceptadas += 1
+
             print(
-                f"Busqueda '{tema}': "
-                f"{len(paginas)} resultados revisados",
+                f"Busqueda: {busqueda}",
+                flush=True
+            )
+
+            print(
+                f"Resultados revisados: {len(paginas)}",
+                flush=True
+            )
+
+            print(
+                f"Candidatos nuevos: {aceptadas}",
                 flush=True
             )
 
         except Exception as error:
             print(
-                "Error buscando",
-                tema,
-                ":",
-                str(error),
+                f"Error buscando '{busqueda}': {error}",
                 flush=True
             )
 
-    random.SystemRandom().shuffle(
-        candidatas
+    print(
+        "Total de candidatos:",
+        len(candidatas),
+        flush=True
     )
+
+    # Variar imagenes entre videos
+    random.SystemRandom().shuffle(candidatas)
 
     imagenes = []
     creditos = []
@@ -449,6 +479,11 @@ def buscar_imagenes(temas, concepto):
                 )
 
             if len(contenido) > 8_000_000:
+                print(
+                    "Imagen demasiado grande:",
+                    candidata["titulo"],
+                    flush=True
+                )
                 continue
 
             imagen = Image.open(
@@ -471,8 +506,8 @@ def buscar_imagenes(temas, concepto):
             )
 
             print(
-                f"Imagen {len(imagenes)} "
-                f"descargada: {candidata['titulo']}",
+                f"Imagen {len(imagenes)} descargada: "
+                f"{candidata['titulo']}",
                 flush=True
             )
 
@@ -491,7 +526,7 @@ def buscar_imagenes(temas, concepto):
     )
 
     print(
-        "Total de imagenes descargadas:",
+        "TOTAL DE IMAGENES DESCARGADAS:",
         len(imagenes),
         flush=True
     )
@@ -500,7 +535,7 @@ def buscar_imagenes(temas, concepto):
 
 
 # ==========================================================
-# 3. PREPARAR IMAGENES
+# 5. PREPARAR IMAGENES
 # ==========================================================
 
 def recortar(imagen, ancho, alto):
@@ -570,7 +605,7 @@ def dividir_lineas(texto, dibujo, font, ancho):
 
 
 # ==========================================================
-# 4. CARGAR IMAGENES
+# 6. CARGAR IMAGENES DEL TEMA
 # ==========================================================
 
 tema_seleccionado, concepto, temas = preparar_busquedas()
@@ -627,7 +662,7 @@ if not imagenes:
     imagenes = [fondo_alternativo]
 
 
-# Preparar imagenes para el zoom.
+# Preparar imagenes para zoom
 
 fondos = []
 
@@ -654,7 +689,7 @@ font_marca = fuente(17)
 
 
 # ==========================================================
-# 5. GENERAR FOTOGRAMAS
+# 7. GENERAR FOTOGRAMAS
 # ==========================================================
 
 def fotograma(tiempo):
@@ -664,22 +699,30 @@ def fotograma(tiempo):
         "#0F172A"
     )
 
-    # Elegir imagen segun el tiempo.
+    # Cambiar imagen aproximadamente cada 5 segundos.
     numero_cambio = int(
         tiempo // CAMBIO_IMAGEN
     )
 
-    # Distribuir las imagenes a lo largo del video.
+    # Distribuir imagenes a lo largo del video.
+    # Si hay pocas, se mantienen durante mas tiempo.
+    numero_escenas = max(
+        1,
+        math.ceil(duracion / CAMBIO_IMAGEN)
+    )
+
     indice = min(
         len(fondos) - 1,
         int(
-            (tiempo / duracion) * len(fondos)
+            numero_cambio
+            * len(fondos)
+            / numero_escenas
         )
     )
 
     fondo = fondos[indice]
 
-    # Zoom suave dentro de cada escena.
+    # Zoom suave
     progreso_escena = (
         tiempo % CAMBIO_IMAGEN
     ) / CAMBIO_IMAGEN
@@ -688,26 +731,16 @@ def fotograma(tiempo):
         1.0 + 0.07 * progreso_escena
     )
 
-    w = int(
-        fondo.width * zoom
-    )
-
-    h = int(
-        fondo.height * zoom
-    )
+    w = int(fondo.width * zoom)
+    h = int(fondo.height * zoom)
 
     imagen_zoom = fondo.resize(
         (w, h),
         Image.Resampling.BILINEAR
     )
 
-    izquierda = (
-        w - ANCHO
-    ) // 2
-
-    arriba = (
-        h - 480
-    ) // 2
+    izquierda = (w - ANCHO) // 2
+    arriba = (h - 480) // 2
 
     superior = imagen_zoom.crop((
         izquierda,
@@ -716,7 +749,7 @@ def fotograma(tiempo):
         arriba + 480
     ))
 
-    # Oscurecer para mejorar legibilidad.
+    # Oscurecer imagen para leer subtitulos
     capa = Image.new(
         "RGB",
         (ANCHO, 480),
@@ -736,7 +769,7 @@ def fotograma(tiempo):
 
     d = ImageDraw.Draw(pantalla)
 
-    # Marca del canal.
+    # Nombre del canal
     d.rounded_rectangle(
         (140, 15, 400, 53),
         radius=15,
@@ -751,7 +784,7 @@ def fotograma(tiempo):
         fill="#67E8F9"
     )
 
-    # Subtitulos.
+    # Subtitulos
     indice_palabra = min(
         len(palabras) - 1,
         int(
@@ -794,17 +827,15 @@ def fotograma(tiempo):
 
         y += alto_linea
 
-    # Minijuego en mitad inferior.
-    juego_img = juego.dibujar(
-        tiempo
-    )
+    # Minijuego en la mitad inferior
+    juego_img = juego.dibujar(tiempo)
 
     pantalla.paste(
         juego_img,
         (0, 480)
     )
 
-    # Separador entre mitades.
+    # Separador
     d = ImageDraw.Draw(pantalla)
 
     d.rectangle(
@@ -816,7 +847,7 @@ def fotograma(tiempo):
 
 
 # ==========================================================
-# 6. GENERAR VIDEO CON FFMPEG
+# 8. GENERAR VIDEO CON FFMPEG
 # ==========================================================
 
 comando = [
@@ -843,7 +874,7 @@ comando = [
 ]
 
 print(
-    "Generando video con imagenes dinamicas...",
+    "Generando video con imagenes del tema...",
     flush=True
 )
 
@@ -860,9 +891,7 @@ try:
     for i in range(total):
         tiempo = i / FPS
 
-        imagen_frame = fotograma(
-            tiempo
-        )
+        imagen_frame = fotograma(tiempo)
 
         proceso.stdin.write(
             imagen_frame.tobytes()

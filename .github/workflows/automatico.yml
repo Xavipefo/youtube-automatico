@@ -4,16 +4,12 @@ name: YouTube Automatico
 on:
   workflow_dispatch:
 
-  # Tres ejecuciones diarias
-  # Horario UTC:
-  # 07:00, 13:00 y 19:00
   schedule:
     - cron: '0 7,13,19 * * *'
 
 permissions:
-  contents: read
+  contents: write
 
-# Evitar dos generaciones simultaneas
 concurrency:
   group: dato-nebular-automatico
   cancel-in-progress: false
@@ -27,6 +23,8 @@ jobs:
       # 1. Descargar repositorio
       - name: Descargar repositorio
         uses: actions/checkout@v4
+        with:
+          persist-credentials: true
 
       # 2. Configurar Python
       - name: Configurar Python
@@ -102,7 +100,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: guion-youtube
-          path: guiones/guion.txt
+          path: |
+            guiones/guion.txt
+            guiones/tema_actual.txt
           if-no-files-found: warn
 
       # 12. Guardar narracion
@@ -132,3 +132,23 @@ jobs:
           YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
           YOUTUBE_CHANNEL_ID: ${{ secrets.YOUTUBE_CHANNEL_ID }}
         run: python subir_youtube.py
+
+      # 15. Registrar tema utilizado
+      - name: Registrar tema utilizado
+        run: python registrar_tema.py
+
+      # 16. Guardar historial en GitHub
+      - name: Guardar historial de temas
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email \
+            "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add historial_temas.json
+
+          if git diff --cached --quiet; then
+            echo "No hay cambios en el historial."
+          else
+            git commit -m "Actualizar historial de temas [skip ci]"
+            git push origin HEAD:${{ github.event.repository.default_branch }}
+          fi

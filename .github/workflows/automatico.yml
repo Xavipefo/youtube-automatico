@@ -20,6 +20,7 @@ jobs:
     timeout-minutes: 60
 
     steps:
+
       # 1. Descargar repositorio
       - name: Descargar repositorio
         uses: actions/checkout@v4
@@ -62,18 +63,22 @@ jobs:
           cmake --build llama.cpp/build \
             --target llama-cli -j 2
 
-      # 6. Descargar Qwen3 1.7B
+      # 6. Descargar modelo Qwen3
       - name: Descargar modelo gratuito
         run: |
           curl -fL --retry 3 \
             -o modelo.gguf \
             https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q8_0.gguf
 
-      # 7. Generar guion
+      # 7. Generar guion con IA
       - name: Generar guion con IA
         run: python generar_guion_local.py
 
-      # 8. Descargar voz espanola
+      # 8. Generar titulo y miniatura
+      - name: Generar titulo y miniatura
+        run: python generar_presentacion.py
+
+      # 9. Descargar voz espanola
       - name: Descargar voz espanola
         run: |
           mkdir -p voz
@@ -86,15 +91,15 @@ jobs:
             -o voz/es_ES-sharvard-medium.onnx.json \
             https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx.json
 
-      # 9. Generar narracion
+      # 10. Generar voz artificial
       - name: Generar voz artificial
         run: python generar_voz.py
 
-      # 10. Generar video
+      # 11. Generar Short con minijuego
       - name: Generar Short con minijuego
         run: python generar_video.py
 
-      # 11. Guardar guion
+      # 12. Guardar guion y titulo
       - name: Guardar guion
         if: always()
         uses: actions/upload-artifact@v4
@@ -103,9 +108,10 @@ jobs:
           path: |
             guiones/guion.txt
             guiones/tema_actual.txt
+            guiones/titulo.txt
           if-no-files-found: warn
 
-      # 12. Guardar narracion
+      # 13. Guardar narracion
       - name: Guardar narracion
         if: always()
         uses: actions/upload-artifact@v4
@@ -114,7 +120,7 @@ jobs:
           path: audio/narracion.wav
           if-no-files-found: warn
 
-      # 13. Guardar video y creditos
+      # 14. Guardar video y miniatura
       - name: Guardar video
         if: always()
         uses: actions/upload-artifact@v4
@@ -123,9 +129,10 @@ jobs:
           path: |
             videos/short.mp4
             videos/creditos.txt
+            videos/miniatura.jpg
           if-no-files-found: warn
 
-      # 14. Subir Short a YouTube
+      # 15. Subir Short a YouTube
       - name: Subir Short a YouTube
         env:
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
@@ -133,11 +140,11 @@ jobs:
           YOUTUBE_CHANNEL_ID: ${{ secrets.YOUTUBE_CHANNEL_ID }}
         run: python subir_youtube.py
 
-      # 15. Registrar tema utilizado
+      # 16. Registrar tema utilizado
       - name: Registrar tema utilizado
         run: python registrar_tema.py
 
-      # 16. Guardar historial en GitHub
+      # 17. Guardar historial en GitHub
       - name: Guardar historial de temas
         run: |
           git config user.name "github-actions[bot]"

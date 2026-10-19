@@ -73,7 +73,11 @@ jobs:
       - name: Generar titulo y miniatura
         run: python generar_presentacion.py
 
-      # 9. Descargar voz espanola
+      # 9. Generar descripcion con IA
+      - name: Generar descripcion y hashtags
+        run: python generar_descripcion.py
+
+      # 10. Descargar voz espanola
       - name: Descargar voz espanola
         run: |
           mkdir -p voz
@@ -86,15 +90,15 @@ jobs:
             -o voz/es_ES-sharvard-medium.onnx.json \
             https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx.json
 
-      # 10. Generar narracion
+      # 11. Generar narracion
       - name: Generar voz artificial
         run: python generar_voz.py
 
-      # 11. Generar video
+      # 12. Generar video
       - name: Generar Short de prueba
         run: python generar_video.py
 
-      # 12. Guardar guion
+      # 13. Guardar guion y descripcion
       - name: Guardar guion de prueba
         if: always()
         uses: actions/upload-artifact@v4
@@ -104,10 +108,11 @@ jobs:
             guiones/guion.txt
             guiones/tema_actual.txt
             guiones/titulo.txt
+            guiones/descripcion.txt
           if-no-files-found: warn
           retention-days: 7
 
-      # 13. Guardar narracion
+      # 14. Guardar narracion
       - name: Guardar narracion de prueba
         if: always()
         uses: actions/upload-artifact@v4
@@ -117,7 +122,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
-      # 14. Guardar video
+      # 15. Guardar video
       - name: Guardar video de prueba
         if: always()
         uses: actions/upload-artifact@v4
@@ -130,7 +135,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
-      # 15. Comprobar que no se ha modificado el historial
+      # 16. Comprobar historial
       - name: Verificar historial de temas
         if: success()
         run: |
@@ -146,12 +151,13 @@ jobs:
 
           echo "Historial de temas sin modificaciones."
 
-      # 16. Confirmar finalizacion
+      # 17. Confirmar finalizacion
       - name: Prueba completada
         if: success()
         run: |
           echo "VIDEO DE PRUEBA GENERADO."
+          echo "Descripcion y hashtags disponibles."
           echo "No se ha ejecutado ningun publicador."
           echo "No se han registrado temas utilizados."
           echo "No se han enviado cambios a GitHub."
-          echo "Descarga el video desde Artifacts."
+          echo "Descarga los archivos desde Artifacts."

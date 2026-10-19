@@ -12,22 +12,27 @@ SALIDA = Path("guiones/descripcion.txt")
 MODELO = Path("modelo.gguf")
 LLAMA = Path("llama.cpp/build/bin/llama-cli")
 
+BASE = (
+    "¿Te apasiona descubrir curiosidades científicas?\n"
+    "Suscríbete a Dato Nebular para descubrir algo nuevo."
+)
 
-def leer(ruta, alternativa=""):
+
+def leer(ruta):
     if ruta.is_file():
         return ruta.read_text(encoding="utf-8").strip()
-    return alternativa
+    return ""
 
 
 def normalizar(texto):
     texto = unicodedata.normalize("NFD", texto.lower())
     return "".join(
-        letra for letra in texto
-        if unicodedata.category(letra) != "Mn"
+        caracter for caracter in texto
+        if unicodedata.category(caracter) != "Mn"
     )
 
 
-def limpiar_respuesta(texto):
+def limpiar(texto):
     texto = re.sub(
         r"<think>.*?</think>",
         "",
@@ -42,32 +47,28 @@ def limpiar_respuesta(texto):
         flags=re.DOTALL | re.IGNORECASE,
     )
 
-    texto = re.sub(
-        r"<\|[^>]+\|>",
-        "",
-        texto,
-    )
+    texto = re.sub(r"<\|[^>]+\|>", "", texto)
 
-    texto = texto.strip()
-
-    # Evitar encabezados innecesarios.
     texto = re.sub(
-        r"^(descripcion|respuesta|caption)\s*:\s*",
+        r"^(resumen|descripcion|respuesta)\s*:\s*",
         "",
-        texto,
+        texto.strip(),
         flags=re.IGNORECASE,
     )
 
-    return texto.strip().strip('"')
+    texto = re.sub(r"#[\w]+", "", texto)
+
+    return " ".join(texto.strip().strip('"').split())
 
 
-def generar_con_ia(tema, titulo, guion):
+def generar_resumen(tema, titulo, guion):
     prompt = f"""
-Eres el redactor de Dato Nebular, un canal de
-divulgacion cientifica en videos cortos.
+/no_think
 
-Escribe en espanol una descripcion atractiva
-para publicar este video en redes sociales.
+Eres el redactor de Dato Nebular.
+
+Escribe un resumen en español para la descripcion
+de un video corto de divulgacion cientifica.
 
 TEMA:
 {tema}
@@ -78,17 +79,16 @@ TITULO:
 GUION:
 {guion[:2500]}
 
-REGLAS:
-- Usa exclusivamente informacion del guion.
-- No inventes datos cientificos.
-- Empieza con una frase que despierte curiosidad.
-- Escribe entre 35 y 65 palabras.
-- Utiliza un tono natural y divulgativo.
-- Incluye uno o dos emojis como maximo.
-- Termina invitando a seguir a Dato Nebular.
+INSTRUCCIONES:
+- Resume de que trata exactamente este video.
+- Escribe solamente una o dos frases.
+- Entre 20 y 45 palabras aproximadamente.
+- No repitas la introduccion del canal.
+- No incluyas llamadas a suscribirse.
 - No incluyas hashtags.
-- No escribas explicaciones ni encabezados.
-- Devuelve solamente la descripcion final.
+- No inventes informacion.
+- No escribas explicaciones adicionales.
+- Devuelve exclusivamente el resumen.
 
 /no_think
 """.strip()
@@ -97,9 +97,9 @@ REGLAS:
         str(LLAMA),
         "-m", str(MODELO),
         "-p", prompt,
-        "-n", "180",
+        "-n", "110",
         "-c", "4096",
-        "--temp", "0.7",
+        "--temp", "0.4",
         "--no-display-prompt",
     ]
 
@@ -113,198 +113,174 @@ REGLAS:
 
     if resultado.returncode != 0:
         raise RuntimeError(
-            "Qwen3 no pudo generar la descripcion: "
-            + resultado.stderr[-600:]
+            "Error al generar el resumen: "
+            + resultado.stderr[-500:]
         )
 
-    descripcion = limpiar_respuesta(resultado.stdout)
+    resumen = limpiar(resultado.stdout)
 
-    # Quitar hashtags inesperados: los generaremos
-    # por separado para controlar su cantidad.
-    descripcion = re.sub(
-        r"(?<!\w)#[\w]+",
-        "",
-        descripcion,
-    ).strip()
+    palabras = resumen.split()
 
-    if not 60 <= len(descripcion) <= 650:
+    if not 12 <= len(palabras) <= 65:
         raise ValueError(
-            "La descripcion generada tiene "
-            "una longitud inadecuada."
+            "El resumen no tiene una longitud valida."
         )
 
-    if (
-        "no puedo" in normalizar(descripcion)
-        or "como modelo" in normalizar(descripcion)
-    ):
-        raise ValueError(
-            "Qwen3 no devolvio una descripcion valida."
-        )
+    if "como modelo" in normalizar(resumen):
+        raise ValueError("Respuesta no valida de la IA.")
 
-    return descripcion
+    return resumen
 
 
-def descripcion_alternativa(tema, titulo):
-    asunto = titulo or tema
+def resumen_alternativo(titulo, guion):
+    # Si Qwen3 falla, crear un resumen breve
+    # utilizando el contenido real del guion.
+    frases = re.split(r"(?<=[.!?])\s+", guion)
 
-    return (
-        f"🌌 {asunto}\n\n"
-        "Descubre esta curiosidad cientifica "
-        "y aprende algo nuevo con Dato Nebular.\n\n"
-        "🚀 Siguenos para descubrir mas datos "
-        "sobre ciencia, naturaleza y el universo."
+    frases = [
+        frase.strip()
+        for frase in frases
+        if len(frase.split()) >= 5
+    ]
+
+    resumen = " ".join(frases[:2])
+
+    if len(resumen.split()) > 55:
+        resumen = " ".join(frases[:1])
+
+    if not resumen:
+        resumen = titulo
+
+    return resumen[:450].strip()
+
+
+def generar_hashtags(tema, titulo, guion):
+    contenido = normalizar(
+        tema + " " + titulo + " " + guion[:1000]
     )
 
-
-def generar_hashtags(tema, titulo):
-    contenido = normalizar(tema + " " + titulo)
-
-    categorias = {
-        "Astronomia": [
-            "planeta", "estrella", "galaxia", "universo",
-            "agujero negro", "luna", "sol", "telescopio",
-            "nebulosa", "asteroide", "saturno", "jupiter",
-            "marte", "espacio", "cosmos",
-        ],
-        "Biologia": [
-            "celula", "adn", "genetica", "organismo",
-            "evolucion", "microbio", "bacteria",
-        ],
-        "CuerpoHumano": [
-            "cerebro", "corazon", "ojo", "pupila",
-            "sangre", "pulmon", "hueso", "piel",
-            "cuerpo humano", "neurona",
-        ],
-        "Animales": [
-            "animal", "pulpo", "tiburon", "delfin",
-            "ballena", "abeja", "hormiga", "gato",
-            "perro", "pinguino", "elefante",
-        ],
-        "Tecnologia": [
-            "robot", "inteligencia artificial",
-            "ordenador", "chip", "internet",
-            "satelite", "gps", "laser", "dron",
-        ],
-        "Fisica": [
-            "gravedad", "energia", "atomo",
-            "particula", "luz", "cuantica",
-            "electricidad", "magnetismo",
-        ],
-        "Naturaleza": [
-            "volcan", "terremoto", "oceano",
-            "montana", "clima", "huracan",
-            "tormenta", "bosque", "tsunami",
-        ],
-    }
-
-    hashtags = [
-        "#DatoNebular",
+    etiquetas = [
+        "#Shorts",
         "#Ciencia",
         "#Curiosidades",
     ]
 
+    categorias = {
+        "#Astronomia": [
+            "galaxia", "planeta", "estrella",
+            "agujero negro", "universo",
+            "nebulosa", "asteroide",
+        ],
+        "#CuerpoHumano": [
+            "diafragma", "pulmon", "corazon",
+            "cerebro", "sangre", "respiracion",
+            "musculo", "hueso",
+        ],
+        "#Biologia": [
+            "celula", "adn", "genetica",
+            "bacteria", "evolucion",
+        ],
+        "#Animales": [
+            "pulpo", "tiburon", "delfin",
+            "ballena", "abeja", "hormiga",
+        ],
+        "#Fisica": [
+            "gravedad", "energia", "atomo",
+            "particula", "magnetismo",
+        ],
+        "#Tecnologia": [
+            "robot", "inteligencia artificial",
+            "ordenador", "microchip",
+        ],
+        "#Naturaleza": [
+            "volcan", "terremoto", "oceano",
+            "huracan", "tsunami",
+        ],
+        "#Respiracion": [
+            "diafragma", "respiracion",
+            "inhalacion", "exhalacion",
+        ],
+    }
+
     for etiqueta, palabras in categorias.items():
         if any(palabra in contenido for palabra in palabras):
-            hashtags.append("#" + etiqueta)
+            etiquetas.append(etiqueta)
 
-    # Etiqueta especifica del tema.
-    concepto = normalizar(tema)
-
-    for prefijo in [
-        "que tiene de sorprendente",
-        "como se estudia",
-        "como funciona",
-    ]:
-        if concepto.startswith(prefijo):
-            concepto = concepto[len(prefijo):].strip()
-
-    concepto = re.sub(
-        r"^(el|la|los|las|un|una)\s+",
-        "",
-        concepto,
+    # Hashtag específico a partir del tema.
+    palabras_tema = re.findall(
+        r"[a-z0-9]+",
+        normalizar(tema),
     )
 
-    palabras = re.findall(r"[a-z0-9]+", concepto)
+    if palabras_tema:
+        # Evitar etiquetas demasiado largas.
+        if len(palabras_tema) <= 3:
+            etiqueta_tema = "#" + "".join(
+                palabra.capitalize()
+                for palabra in palabras_tema
+            )
 
-    if 1 <= len(palabras) <= 3:
-        etiqueta_tema = "#" + "".join(
-            palabra.capitalize()
-            for palabra in palabras
-        )
+            if etiqueta_tema.lower() not in {
+                etiqueta.lower() for etiqueta in etiquetas
+            }:
+                etiquetas.append(etiqueta_tema)
 
-        if etiqueta_tema.lower() not in {
-            h.lower() for h in hashtags
-        }:
-            hashtags.append(etiqueta_tema)
-
-    hashtags.extend([
-        "#DatosCuriosos",
-        "#DivulgacionCientifica",
-        "#Shorts",
-    ])
-
-    # Eliminar duplicados y limitar a 8.
-    resultado = []
-    vistos = set()
-
-    for hashtag in hashtags:
-        clave = hashtag.lower()
-
-        if clave not in vistos:
-            vistos.add(clave)
-            resultado.append(hashtag)
-
-    return resultado[:8]
+    return " ".join(etiquetas[:7])
 
 
 def main():
     guion = leer(GUION)
     tema = leer(TEMA)
-    titulo = leer(TITULO, tema)
+    titulo = leer(TITULO)
 
     if not guion:
-        raise RuntimeError("No existe un guion valido.")
+        raise RuntimeError("No se encontro el guion.")
 
     if not tema:
-        raise RuntimeError("No existe el tema actual.")
+        tema = titulo or "Curiosidad cientifica"
 
-    print("Generando descripcion para:", tema, flush=True)
+    if not titulo:
+        titulo = tema
+
+    print("Tema:", tema, flush=True)
+    print("Generando resumen especifico...", flush=True)
 
     try:
-        if not MODELO.is_file() or not LLAMA.is_file():
-            raise FileNotFoundError(
-                "No se encontro Qwen3 o llama-cli."
-            )
-
-        descripcion = generar_con_ia(
+        resumen = generar_resumen(
             tema,
             titulo,
             guion,
         )
 
         print(
-            "Descripcion generada con Qwen3.",
+            "Resumen generado con Qwen3.",
             flush=True,
         )
 
     except Exception as error:
         print(
-            "AVISO: Usando descripcion alternativa:",
+            "AVISO: Se utilizara el resumen alternativo:",
             error,
             flush=True,
         )
 
-        descripcion = descripcion_alternativa(
-            tema,
+        resumen = resumen_alternativo(
             titulo,
+            guion,
         )
 
-    hashtags = generar_hashtags(tema, titulo)
+    hashtags = generar_hashtags(
+        tema,
+        titulo,
+        guion,
+    )
 
-    texto_final = (
-        descripcion.strip()
+    descripcion = (
+        BASE
         + "\n\n"
-        + " ".join(hashtags)
+        + resumen
+        + "\n\n"
+        + hashtags
         + "\n"
     )
 
@@ -314,13 +290,12 @@ def main():
     )
 
     SALIDA.write_text(
-        texto_final,
+        descripcion,
         encoding="utf-8",
     )
 
     print("\nDESCRIPCION FINAL:\n", flush=True)
-    print(texto_final, flush=True)
-    print("Guardada en:", SALIDA, flush=True)
+    print(descripcion, flush=True)
 
 
 if __name__ == "__main__":

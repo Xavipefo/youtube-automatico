@@ -4,8 +4,19 @@ name: YouTube Automatico
 on:
   workflow_dispatch:
 
+  # Tres ejecuciones diarias
+  # Horario UTC:
+  # 07:00, 13:00 y 19:00
+  schedule:
+    - cron: '0 7,13,19 * * *'
+
 permissions:
   contents: read
+
+# Evitar dos generaciones simultaneas
+concurrency:
+  group: dato-nebular-automatico
+  cancel-in-progress: false
 
 jobs:
   generar-video:
@@ -30,7 +41,7 @@ jobs:
           sudo apt-get install -y \
             cmake g++ git curl ffmpeg fonts-dejavu-core
 
-      # 4. Instalar librerias
+      # 4. Instalar librerias Python
       - name: Instalar librerias
         run: |
           python -m pip install \
@@ -53,7 +64,7 @@ jobs:
           cmake --build llama.cpp/build \
             --target llama-cli -j 2
 
-      # 6. Descargar modelo Qwen3 1.7B
+      # 6. Descargar Qwen3 1.7B
       - name: Descargar modelo gratuito
         run: |
           curl -fL --retry 3 \
@@ -103,7 +114,7 @@ jobs:
           path: audio/narracion.wav
           if-no-files-found: warn
 
-      # 13. Guardar video
+      # 13. Guardar video y creditos
       - name: Guardar video
         if: always()
         uses: actions/upload-artifact@v4
@@ -114,7 +125,7 @@ jobs:
             videos/creditos.txt
           if-no-files-found: warn
 
-      # 14. Subir video a YouTube
+      # 14. Subir Short a YouTube
       - name: Subir Short a YouTube
         env:
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}

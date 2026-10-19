@@ -11,57 +11,59 @@ TOKEN = os.environ.get("INSTAGRAM_ACCESS_TOKEN", "").strip()
 USER_ID = os.environ.get("INSTAGRAM_USER_ID", "").strip()
 
 
-def comprobar_configuracion():
-    if not TOKEN:
-        raise RuntimeError("Falta INSTAGRAM_ACCESS_TOKEN")
-
-    if not USER_ID:
-        raise RuntimeError("Falta INSTAGRAM_USER_ID")
-
-
 def consultar_api(metodo, ruta, datos=None):
     url = f"{BASE_URL}/{ruta}"
-
-    cabeceras = {
-        "Authorization": f"Bearer {TOKEN}"
-    }
+    cabeceras = {"Authorization": f"Bearer {TOKEN}"}
 
     if metodo == "POST":
         respuesta = requests.post(
-            url,
-            headers=cabeceras,
-            data=datos,
-            timeout=60
+            url, headers=cabeceras, data=datos, timeout=90
         )
     else:
         respuesta = requests.get(
-            url,
-            headers=cabeceras,
-            params=datos,
-            timeout=60
+            url, headers=cabeceras, params=datos, timeout=90
         )
 
     try:
         resultado = respuesta.json()
     except ValueError:
         raise RuntimeError(
-            f"Respuesta no válida de Instagram: HTTP {respuesta.status_code}"
+            f"Instagram devolvió HTTP {respuesta.status_code}"
         )
 
     if not respuesta.ok:
         error = resultado.get("error", {})
-        mensaje = error.get("message", str(resultado))
-        codigo = error.get("code", "desconocido")
-
+        mensaje = error.get("message", "Error desconocido")
+        codigo = error.get("code", "?")
         raise RuntimeError(
-            f"Error de Instagram ({codigo}): {mensaje}"
+            f"Instagram API, código {codigo}: {mensaje}"
         )
 
     return resultado
 
 
+def obtener_descripcion():
+    ruta = "guiones/titulo.txt"
+
+    if os.path.isfile(ruta):
+        with open(ruta, "r", encoding="utf-8") as archivo:
+            titulo = archivo.read().strip()
+    else:
+        titulo = "Un nuevo dato sorprendente"
+
+    return (
+        f"🌌 {titulo}\n\n"
+        "Descubre más curiosidades sobre ciencia, "
+        "naturaleza y el universo.\n\n"
+        "🚀 Síguenos en @datonebular para descubrir "
+        "algo nuevo cada día.\n\n"
+        "#DatoNebular #Ciencia #Curiosidades "
+        "#Divulgacion #SabiasQue #Reels"
+    )
+
+
 def crear_contenedor(url_video):
-    print("Creando contenedor de Instagram Reels...")
+    print("Creando Reel en Instagram...", flush=True)
 
     resultado = consultar_api(
         "POST",
@@ -69,73 +71,110 @@ def crear_contenedor(url_video):
         {
             "media_type": "REELS",
             "video_url": url_video,
-            "caption": "Dato Nebular | Ciencia y curiosidades #DatoNebular #Ciencia #Curiosidades",
-            "share_to_feed": "true"
-        }
+            "caption": obtener_descripcion(),
+            "share_to_feed": "true",
+        },
     )
 
     contenedor_id = resultado.get("id")
 
     if not contenedor_id:
-        raise RuntimeError(
-            "Instagram no devolvió un ID de contenedor."
-        )
+        raise RuntimeError("No se recibió ID del contenedor.")
 
-    print("Contenedor creado:", contenedor_id)
+    print("Contenedor:", contenedor_id, flush=True)
     return contenedor_id
 
 
 def esperar_procesamiento(contenedor_id):
-    for intento in range(1, 7):
+    for intento in range(1, 11):
         resultado = consultar_api(
             "GET",
             contenedor_id,
-            {"fields": "status_code,status"}
+            {"fields": "status_code,status"},
         )
 
-        estado = resultado.get("status_code", "DESCONOCIDO")
-        print(f"Comprobación {intento}/6: {estado}")
+        estado = resultado.get("status_code", "UNKNOWN")
+        print(f"Procesamiento {intento}/10: {estado}", flush=True)
 
         if estado == "FINISHED":
-            print("Instagram ha procesado el Reel correctamente.")
-            print("El Reel está preparado, pero NO se ha publicado.")
             return
 
         if estado in ("ERROR", "EXPIRED"):
             raise RuntimeError(
-                "Instagram no ha podido procesar el Reel: "
+                "Instagram no pudo procesar el Reel: "
                 + str(resultado.get("status", estado))
             )
 
-        if intento < 6:
-            time.sleep(60)
+        if intento < 10:
+            time.sleep(30)
 
     raise RuntimeError(
-        "Instagram no terminó de procesar el Reel "
-        "durante el tiempo de espera."
+        "Tiempo de procesamiento agotado. "
+        f"Contenedor pendiente: {contenedor_id}"
     )
 
 
+def publicar(contenedor_id):
+    print("Publicando Reel en Instagram...", flush=True)
+
+    resultado = consultar_api(
+        "POST",
+        f"{USER_ID}/media_publish",
+        {"creation_id": contenedor_id},
+    )
+
+    reel_id = resultado.get("id")
+
+    if not reel_id:
+        raise RuntimeError(
+            "Instagram no confirmó la publicación."
+        )
+
+    print("Reel publicado. ID:", reel_id, flush=True)
+
+    try:
+        detalles = consultar_api(
+            "GET",
+            reel_id,
+            {"fields": "permalink"},
+        )
+        enlace = detalles.get("permalink")
+        if enlace:
+            print("Enlace:", enlace, flush=True)
+    except Exception as error:
+        print("No se pudo obtener el enlace:", error)
+
+    return reel_id
+
+
 def main():
-    comprobar_configuracion()
+    if not TOKEN or not USER_ID:
+        raise RuntimeError(
+            "Faltan los secretos de Instagram."
+        )
 
     if len(sys.argv) < 2:
         raise RuntimeError(
-            "Debes indicar la URL HTTPS del vídeo."
+            "Uso: python subir_instagram.py URL_VIDEO"
         )
 
     url_video = sys.argv[1].strip()
 
     if not url_video.startswith("https://"):
-        raise RuntimeError(
-            "La URL del vídeo debe comenzar por https://"
-        )
+        raise RuntimeError("La URL debe comenzar por https://")
 
     contenedor_id = crear_contenedor(url_video)
     esperar_procesamiento(contenedor_id)
 
-    print("PRUEBA FINALIZADA CORRECTAMENTE.")
-    print("No se ha publicado ningún Reel.")
+    if os.environ.get("INSTAGRAM_PUBLICAR") != "true":
+        print(
+            "MODO PRUEBA: Reel procesado, no publicado.",
+            flush=True,
+        )
+        return
+
+    publicar(contenedor_id)
+    print("Proceso de Instagram finalizado.", flush=True)
 
 
 if __name__ == "__main__":

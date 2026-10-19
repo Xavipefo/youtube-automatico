@@ -2,8 +2,10 @@
 import io
 import json
 import math
+import random
 import re
 import subprocess
+import unicodedata
 import urllib.parse
 import urllib.request
 import wave
@@ -12,12 +14,17 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 from minijuego import Minijuego
 
+
+# ==========================================================
 # CONFIGURACION
+# ==========================================================
+
 ANCHO = 540
 ALTO = 960
 FPS = 60
+
 CAMBIO_IMAGEN = 5
-MAX_IMAGENES = 6
+MAX_IMAGENES = 8
 
 GUION = Path("guiones/guion.txt")
 AUDIO = Path("audio/narracion.wav")
@@ -38,53 +45,228 @@ if duracion <= 0:
     raise ValueError("El audio esta vacio")
 
 
-# 1. DETECTAR TEMA DEL GUION
-def detectar_tema(texto):
-    t = texto.lower()
+# ==========================================================
+# 1. DETECTAR EL TEMA DEL GUION
+# ==========================================================
+
+def normalizar(texto):
+    texto = texto.lower()
+
+    return "".join(
+        caracter
+        for caracter in unicodedata.normalize("NFD", texto)
+        if unicodedata.category(caracter) != "Mn"
+    )
+
+
+def detectar_temas(texto):
+    t = normalizar(texto)
 
     temas = {
-        "pulpo": "octopus underwater",
-        "corazones": "octopus underwater",
-        "agujero negro": "black hole astronomy",
-        "cielo": "blue sky clouds",
-        "flamenco": "flamingo bird",
-        "rayo": "lightning storm",
-        "barco": "ship ocean",
-        "satélite": "satellite space",
-        "satelite": "satellite space",
-        "luna": "moon NASA",
-        "gato": "cat animal",
-        "arcoíris": "rainbow nature",
-        "arcoiris": "rainbow nature",
+        "agujero negro": [
+            "black hole astronomy",
+            "black hole accretion disk",
+        ],
+        "saturno": [
+            "saturn planet",
+            "saturn rings",
+        ],
+        "jupiter": [
+            "jupiter planet",
+            "jupiter great red spot",
+        ],
+        "marte": [
+            "mars planet",
+            "mars surface",
+        ],
+        "luna": [
+            "moon lunar surface",
+            "moon craters",
+        ],
+        "sol": [
+            "sun solar surface",
+            "solar flare",
+        ],
+        "galaxia": [
+            "spiral galaxy",
+            "galaxy astronomy",
+        ],
+        "nebulosa": [
+            "nebula astronomy",
+            "star forming nebula",
+        ],
+        "estrella": [
+            "stars astronomy",
+            "star cluster",
+        ],
+        "planeta": [
+            "planet astronomy",
+            "solar system planets",
+        ],
+        "asteroide": [
+            "asteroid space",
+            "asteroid surface",
+        ],
+        "cometa": [
+            "comet astronomy",
+            "comet space",
+        ],
+        "telescopio": [
+            "space telescope",
+            "astronomical observatory",
+        ],
+        "pulpo": [
+            "octopus underwater",
+            "octopus marine animal",
+        ],
+        "flamenco": [
+            "flamingo bird",
+            "flamingos wildlife",
+        ],
+        "delfin": [
+            "dolphin underwater",
+            "dolphins ocean",
+        ],
+        "tiburon": [
+            "shark underwater",
+            "shark ocean",
+        ],
+        "ballena": [
+            "whale underwater",
+            "whale ocean",
+        ],
+        "gato": [
+            "domestic cat",
+            "cat animal",
+        ],
+        "rayo": [
+            "lightning storm",
+            "lightning sky",
+        ],
+        "volcan": [
+            "volcano eruption",
+            "volcanic lava",
+        ],
+        "oceano": [
+            "deep ocean",
+            "ocean underwater",
+        ],
+        "arcoiris": [
+            "rainbow sky",
+            "rainbow landscape",
+        ],
+        "satelite": [
+            "artificial satellite space",
+            "satellite orbit earth",
+        ],
+        "barco": [
+            "ship at sea",
+            "ocean ship",
+        ],
+        "tierra": [
+            "planet earth space",
+            "earth NASA",
+        ],
+        "dinosaurio": [
+            "dinosaur fossil",
+            "dinosaur skeleton museum",
+        ],
+        "hormiga": [
+            "ant insect macro",
+            "ant colony",
+        ],
+        "abeja": [
+            "bee insect macro",
+            "honey bee",
+        ],
+        "cerebro": [
+            "human brain anatomy",
+            "brain neuroscience",
+        ],
+        "corazon": [
+            "human heart anatomy",
+            "heart organ",
+        ],
+        "adn": [
+            "DNA molecule",
+            "DNA double helix",
+        ],
+        "electricidad": [
+            "electric discharge",
+            "electricity science",
+        ],
     }
 
-    for palabra, busqueda in temas.items():
+    coincidencias = []
+
+    for palabra, busquedas in temas.items():
         if palabra in t:
-            return busqueda
+            coincidencias.extend(busquedas)
 
-    return "space astronomy"
+    if coincidencias:
+        resultado = list(dict.fromkeys(coincidencias))
+
+        print(
+            "Temas detectados:",
+            resultado,
+            flush=True
+        )
+
+        return resultado[:4]
+
+    # Si no reconoce un tema, intentar extraer
+    # palabras relevantes del guion.
+    excluidas = {
+        "sobre", "porque", "cuando", "donde",
+        "desde", "hasta", "entre", "aunque",
+        "estos", "estas", "tiene", "tienen",
+        "puede", "pueden", "muchos", "muchas",
+        "sabias", "existe", "existen",
+        "mundo", "cosas", "datos", "dato",
+        "increible", "increibles",
+        "nuestro", "nuestra", "algunos",
+        "algunas", "estan", "estaba",
+        "durante", "seguramente", "realmente",
+        "imagina", "imaginar", "descubrieron",
+        "cientificos", "ciencia", "podrias",
+    }
+
+    palabras = re.findall(
+        r"[a-z]{5,}",
+        t[:450]
+    )
+
+    candidatas = []
+
+    for palabra in palabras:
+        if palabra not in excluidas:
+            if palabra not in candidatas:
+                candidatas.append(palabra)
+
+    if candidatas:
+        return [
+            f"{palabra} science"
+            for palabra in candidatas[:3]
+        ]
+
+    return [
+        "astronomy universe",
+        "stars galaxy",
+    ]
 
 
-# 2. DESCARGAR VARIAS IMAGENES
-def buscar_imagenes(tema):
-    print("Buscando imagenes:", tema, flush=True)
+# ==========================================================
+# 2. BUSCAR IMAGENES EN WIKIMEDIA COMMONS
+# ==========================================================
+
+def buscar_imagenes(temas):
+    print(
+        "Buscando imagenes para:",
+        temas,
+        flush=True
+    )
 
     api = "https://commons.wikimedia.org/w/api.php"
-
-    parametros = {
-        "action": "query",
-        "generator": "search",
-        "gsrsearch": f"filetype:bitmap {tema}",
-        "gsrnamespace": 6,
-        "gsrlimit": 50,
-        "prop": "imageinfo",
-        "iiprop": "url|extmetadata|mime",
-        "iiurlwidth": 900,
-        "format": "json",
-        "formatversion": 2
-    }
-
-    url = api + "?" + urllib.parse.urlencode(parametros)
 
     headers = {
         "User-Agent": (
@@ -93,142 +275,204 @@ def buscar_imagenes(tema):
         )
     }
 
+    candidatas = []
+    archivos_vistos = set()
+
+    for tema in temas:
+        parametros = {
+            "action": "query",
+            "generator": "search",
+            "gsrsearch": f"filetype:bitmap {tema}",
+            "gsrnamespace": 6,
+            "gsrlimit": 50,
+            "prop": "imageinfo",
+            "iiprop": "url|extmetadata|mime",
+            "iiurlwidth": 900,
+            "format": "json",
+            "formatversion": 2,
+        }
+
+        url = (
+            api + "?" +
+            urllib.parse.urlencode(parametros)
+        )
+
+        try:
+            peticion = urllib.request.Request(
+                url,
+                headers=headers
+            )
+
+            with urllib.request.urlopen(
+                peticion,
+                timeout=25
+            ) as respuesta:
+                datos = json.load(respuesta)
+
+            paginas = datos.get(
+                "query", {}
+            ).get("pages", [])
+
+            for pagina in paginas:
+                info_lista = pagina.get(
+                    "imageinfo", []
+                )
+
+                if not info_lista:
+                    continue
+
+                info = info_lista[0]
+
+                if info.get("mime") not in (
+                    "image/jpeg",
+                    "image/png"
+                ):
+                    continue
+
+                metadata = info.get(
+                    "extmetadata", {}
+                )
+
+                licencia = metadata.get(
+                    "LicenseShortName", {}
+                ).get("value", "").strip()
+
+                licencia_normalizada = (
+                    licencia.lower()
+                )
+
+                # Solo dominio publico o CC0.
+                permitidas = {
+                    "cc0",
+                    "cc0 1.0",
+                    "public domain",
+                    "pd",
+                    "pd-old",
+                }
+
+                if licencia_normalizada not in permitidas:
+                    continue
+
+                imagen_url = (
+                    info.get("thumburl")
+                    or info.get("url")
+                )
+
+                titulo = pagina.get(
+                    "title", ""
+                )
+
+                if not imagen_url:
+                    continue
+
+                if titulo in archivos_vistos:
+                    continue
+
+                archivos_vistos.add(titulo)
+
+                candidatas.append({
+                    "url": imagen_url,
+                    "titulo": titulo,
+                    "licencia": licencia,
+                    "fuente": info.get(
+                        "descriptionurl", ""
+                    ),
+                })
+
+            print(
+                f"Busqueda '{tema}': "
+                f"{len(paginas)} resultados revisados",
+                flush=True
+            )
+
+        except Exception as error:
+            print(
+                "Error buscando",
+                tema,
+                ":",
+                str(error),
+                flush=True
+            )
+
+    # Seleccion aleatoria para variar entre videos.
+    random.SystemRandom().shuffle(candidatas)
+
     imagenes = []
     creditos = []
-    urls_usadas = set()
 
-    try:
-        req = urllib.request.Request(
-            url, headers=headers
-        )
+    for candidata in candidatas:
+        if len(imagenes) >= MAX_IMAGENES:
+            break
 
-        with urllib.request.urlopen(
-            req, timeout=25
-        ) as respuesta:
-            datos = json.load(respuesta)
-
-        paginas = datos.get(
-            "query", {}
-        ).get("pages", [])
-
-        for pagina in paginas:
-
-            if len(imagenes) >= MAX_IMAGENES:
-                break
-
-            info_lista = pagina.get(
-                "imageinfo", []
+        try:
+            peticion = urllib.request.Request(
+                candidata["url"],
+                headers=headers
             )
 
-            if not info_lista:
+            with urllib.request.urlopen(
+                peticion,
+                timeout=20
+            ) as respuesta:
+                contenido = respuesta.read(
+                    8_000_001
+                )
+
+            if len(contenido) > 8_000_000:
                 continue
 
-            info = info_lista[0]
-
-            if info.get("mime") not in (
-                "image/jpeg",
-                "image/png"
-            ):
-                continue
-
-            metadata = info.get(
-                "extmetadata", {}
+            imagen = Image.open(
+                io.BytesIO(contenido)
             )
 
-            licencia = metadata.get(
-                "LicenseShortName", {}
-            ).get("value", "").strip()
+            imagen.load()
 
-            # Solo aceptar licencias permisivas
-            # sin obligacion de atribucion.
-            licencia_normalizada = licencia.lower()
-
-            permitidas = {
-                "cc0",
-                "cc0 1.0",
-                "public domain",
-                "pd",
-                "pd-old"
-            }
-
-            if licencia_normalizada not in permitidas:
+            if min(imagen.size) < 250:
                 continue
 
-            imagen_url = (
-                info.get("thumburl")
-                or info.get("url")
+            imagenes.append(
+                imagen.convert("RGB")
             )
 
-            if not imagen_url:
-                continue
+            creditos.append(
+                f"Archivo: {candidata['titulo']}\n"
+                f"Licencia: {candidata['licencia']}\n"
+                f"Fuente: {candidata['fuente']}\n"
+            )
 
-            if imagen_url in urls_usadas:
-                continue
+            print(
+                f"Imagen {len(imagenes)} "
+                f"descargada: {candidata['titulo']}",
+                flush=True
+            )
 
-            try:
-                req_img = urllib.request.Request(
-                    imagen_url,
-                    headers=headers
-                )
-
-                with urllib.request.urlopen(
-                    req_img, timeout=20
-                ) as respuesta:
-                    contenido = respuesta.read(
-                        8_000_001
-                    )
-
-                if len(contenido) > 8_000_000:
-                    continue
-
-                imagen = Image.open(
-                    io.BytesIO(contenido)
-                ).convert("RGB")
-
-                if min(imagen.size) < 250:
-                    continue
-
-                imagenes.append(imagen)
-                urls_usadas.add(imagen_url)
-
-                creditos.append(
-                    f"Archivo: {pagina.get('title', '')}\n"
-                    f"Licencia declarada: {licencia}\n"
-                    f"Fuente: {info.get('descriptionurl', '')}\n"
-                )
-
-                print(
-                    "Imagen descargada:",
-                    len(imagenes),
-                    flush=True
-                )
-
-            except Exception as error:
-                print(
-                    "Imagen descartada:",
-                    str(error),
-                    flush=True
-                )
-                continue
-
-    except Exception as error:
-        print(
-            "Error buscando imagenes:",
-            str(error),
-            flush=True
-        )
+        except Exception as error:
+            print(
+                "Imagen descartada:",
+                str(error),
+                flush=True
+            )
 
     CREDITOS.write_text(
         "\n".join(creditos)
-        if creditos else
-        "No se descargaron imagenes externas.",
+        if creditos
+        else "No se descargaron imagenes externas.",
         encoding="utf-8"
+    )
+
+    print(
+        "Total de imagenes descargadas:",
+        len(imagenes),
+        flush=True
     )
 
     return imagenes
 
 
+# ==========================================================
 # 3. PREPARAR IMAGENES
+# ==========================================================
+
 def recortar(imagen, ancho, alto):
     iw, ih = imagen.size
 
@@ -261,7 +505,11 @@ def fuente(tamano):
         "/usr/share/fonts/truetype/dejavu/"
         "DejaVuSans-Bold.ttf"
     )
-    return ImageFont.truetype(ruta, tamano)
+
+    return ImageFont.truetype(
+        ruta,
+        tamano
+    )
 
 
 def dividir_lineas(texto, dibujo, font, ancho):
@@ -291,12 +539,24 @@ def dividir_lineas(texto, dibujo, font, ancho):
     return lineas
 
 
+# ==========================================================
 # 4. CARGAR IMAGENES
-tema = detectar_tema(texto)
-imagenes = buscar_imagenes(tema)
+# ==========================================================
+
+temas = detectar_temas(texto)
+imagenes = buscar_imagenes(temas)
 
 if not imagenes:
-    print("Usando fondo alternativo")
+    print(
+        "AVISO: No se encontraron imagenes.",
+        flush=True
+    )
+
+    print(
+        "Usando fondo alternativo.",
+        flush=True
+    )
+
     imagenes = [
         Image.new(
             "RGB",
@@ -305,7 +565,7 @@ if not imagenes:
         )
     ]
 
-# Preparar imagenes para el zoom
+# Preparar imagenes para el zoom.
 fondos = []
 
 for imagen in imagenes:
@@ -314,10 +574,11 @@ for imagen in imagenes:
         ANCHO + 60,
         480 + 60
     )
+
     fondos.append(fondo)
 
 print(
-    "Total de imagenes:",
+    "Total de fondos:",
     len(fondos),
     flush=True
 )
@@ -329,40 +590,59 @@ font_sub = fuente(27)
 font_marca = fuente(17)
 
 
+# ==========================================================
 # 5. GENERAR FOTOGRAMAS
-def fotograma(tiempo):
+# ==========================================================
 
+def fotograma(tiempo):
     pantalla = Image.new(
         "RGB",
         (ANCHO, ALTO),
         "#0F172A"
     )
 
-    # Elegir imagen segun el tiempo
+    # Elegir imagen segun el tiempo.
     numero_cambio = int(
         tiempo // CAMBIO_IMAGEN
     )
 
-    indice = numero_cambio % len(fondos)
+    # No volver a empezar desde la primera.
+    indice = min(
+        numero_cambio,
+        len(fondos) - 1
+    )
+
     fondo = fondos[indice]
 
-    # Zoom suave dentro de cada escena
+    # Zoom suave dentro de cada escena.
     progreso_escena = (
         tiempo % CAMBIO_IMAGEN
     ) / CAMBIO_IMAGEN
 
-    zoom = 1.0 + 0.07 * progreso_escena
+    zoom = (
+        1.0 + 0.07 * progreso_escena
+    )
 
-    w = int(fondo.width * zoom)
-    h = int(fondo.height * zoom)
+    w = int(
+        fondo.width * zoom
+    )
+
+    h = int(
+        fondo.height * zoom
+    )
 
     imagen_zoom = fondo.resize(
         (w, h),
         Image.Resampling.BILINEAR
     )
 
-    izquierda = (w - ANCHO) // 2
-    arriba = (h - 480) // 2
+    izquierda = (
+        w - ANCHO
+    ) // 2
+
+    arriba = (
+        h - 480
+    ) // 2
 
     superior = imagen_zoom.crop((
         izquierda,
@@ -371,7 +651,7 @@ def fotograma(tiempo):
         arriba + 480
     ))
 
-    # Oscurecer para mejorar legibilidad
+    # Oscurecer para mejorar legibilidad.
     capa = Image.new(
         "RGB",
         (ANCHO, 480),
@@ -384,11 +664,14 @@ def fotograma(tiempo):
         0.25
     )
 
-    pantalla.paste(superior, (0, 0))
+    pantalla.paste(
+        superior,
+        (0, 0)
+    )
 
     d = ImageDraw.Draw(pantalla)
 
-    # Marca del canal
+    # Marca del canal.
     d.rounded_rectangle(
         (140, 15, 400, 53),
         radius=15,
@@ -403,7 +686,7 @@ def fotograma(tiempo):
         fill="#67E8F9"
     )
 
-    # Subtitulos
+    # Subtitulos.
     indice_palabra = min(
         len(palabras) - 1,
         int(
@@ -429,7 +712,9 @@ def fotograma(tiempo):
 
     alto_linea = 39
 
-    y = 390 - len(lineas) * alto_linea
+    y = (
+        390 - len(lineas) * alto_linea
+    )
 
     for linea in lineas:
         d.text(
@@ -444,15 +729,17 @@ def fotograma(tiempo):
 
         y += alto_linea
 
-    # Minijuego en mitad inferior
-    juego_img = juego.dibujar(tiempo)
+    # Minijuego en mitad inferior.
+    juego_img = juego.dibujar(
+        tiempo
+    )
 
     pantalla.paste(
         juego_img,
         (0, 480)
     )
 
-    # Separador entre mitades
+    # Separador entre mitades.
     d = ImageDraw.Draw(pantalla)
 
     d.rectangle(
@@ -463,7 +750,10 @@ def fotograma(tiempo):
     return pantalla
 
 
+# ==========================================================
 # 6. GENERAR VIDEO CON FFMPEG
+# ==========================================================
+
 comando = [
     "ffmpeg",
     "-y",
@@ -498,12 +788,16 @@ proceso = subprocess.Popen(
 )
 
 try:
-    total = math.ceil(duracion * FPS)
+    total = math.ceil(
+        duracion * FPS
+    )
 
     for i in range(total):
         tiempo = i / FPS
 
-        imagen_frame = fotograma(tiempo)
+        imagen_frame = fotograma(
+            tiempo
+        )
 
         proceso.stdin.write(
             imagen_frame.tobytes()
@@ -518,7 +812,11 @@ if proceso.wait() != 0:
         "FFmpeg fallo al generar el video"
     )
 
-print("VIDEO GENERADO CORRECTAMENTE")
+print(
+    "VIDEO GENERADO CORRECTAMENTE",
+    flush=True
+)
+
 print("Archivo:", SALIDA)
 print("Duracion:", round(duracion, 1))
 print("Imagenes:", len(fondos))

@@ -1,25 +1,96 @@
 
+import json
 import os
 import random
 import re
 import subprocess
+from pathlib import Path
 
-temas = [
-    "Por que los pulpos tienen tres corazones",
-    "Por que el cielo es azul",
-    "Como funcionan los agujeros negros",
-    "Por que los flamencos son rosas",
-    "Como se forman los rayos",
-    "Por que flotan los barcos",
-    "Como funcionan los satelites",
-    "Por que la Luna siempre muestra la misma cara",
-    "Por que los gatos ronronean",
-    "Como se forman los arcoiris"
-]
+ARCHIVO_TEMAS = Path("temas.json")
+ARCHIVO_HISTORIAL = Path("historial_temas.json")
+ARCHIVO_GUION = Path("guiones/guion.txt")
+ARCHIVO_TEMA_ACTUAL = Path("guiones/tema_actual.txt")
 
-tema = random.choice(temas)
 
-prompt = f"""
+def cargar_lista(ruta):
+    if not ruta.exists():
+        raise FileNotFoundError(
+            f"No se encuentra el archivo: {ruta}"
+        )
+
+    with ruta.open("r", encoding="utf-8") as archivo:
+        datos = json.load(archivo)
+
+    if not isinstance(datos, list):
+        raise ValueError(
+            f"El archivo {ruta} debe contener una lista JSON."
+        )
+
+    return datos
+
+
+def limpiar_guion(texto):
+    # Eliminar bloques completos de razonamiento
+    texto = re.sub(
+        r"<think>.*?</think>",
+        "",
+        texto,
+        flags=re.DOTALL | re.IGNORECASE
+    )
+
+    # Eliminar razonamiento incompleto
+    if "<think>" in texto.lower():
+        texto = re.sub(
+            r"<think>.*",
+            "",
+            texto,
+            flags=re.DOTALL | re.IGNORECASE
+        )
+
+    if "/no_think" in texto:
+        texto = texto.split("/no_think")[-1]
+
+    lineas = []
+
+    for linea in texto.splitlines():
+        linea = linea.strip()
+
+        if not linea:
+            continue
+
+        if linea.startswith((
+            "Escribe solamente",
+            "Tema:",
+            "Reglas obligatorias:",
+            "- ",
+            "Guion para",
+            "**Guion",
+            "Nota:",
+            "(Nota:",
+            "[ Prompt:",
+            "Exiting",
+            ">"
+        )):
+            continue
+
+        linea = re.sub(
+            r"^\*{0,2}(Inicio|Iniciar|Explicar|Final|Narración)"
+            r"\*{0,2}\s*:\s*",
+            "",
+            linea,
+            flags=re.IGNORECASE
+        )
+
+        linea = linea.replace("**", "").strip()
+
+        if linea:
+            lineas.append(linea)
+
+    return " ".join(lineas).strip()
+
+
+def generar_guion(tema):
+    prompt = f"""
 /no_think
 Escribe solamente la narracion de un YouTube Short
 de curiosidades cientificas en español.
@@ -39,95 +110,93 @@ Reglas obligatorias:
 - Escribe unicamente el texto para narrar.
 """
 
-resultado = subprocess.run(
-    [
-        "./llama.cpp/build/bin/llama-cli",
-        "-m", "modelo.gguf",
-        "-p", prompt,
-        "-n", "350",
-        "-c", "2048",
-        "--temp", "0.5",
-        "--no-display-prompt",
-        "--simple-io",
-        "--no-show-timings"
-    ],
-    capture_output=True,
-    text=True,
-    timeout=180
-)
-
-if resultado.returncode != 0:
-    raise RuntimeError(resultado.stderr[-2000:])
-
-texto = resultado.stdout.strip()
-
-# Eliminar etiquetas internas de razonamiento
-texto = re.sub(
-    r"<think>.*?</think>",
-    "",
-    texto,
-    flags=re.DOTALL
-)
-
-# Eliminar posibles instrucciones copiadas
-if "/no_think" in texto:
-    texto = texto.split("/no_think")[-1]
-
-# Eliminar encabezados y comentarios
-lineas = []
-
-for linea in texto.splitlines():
-    linea = linea.strip()
-
-    if not linea:
-        continue
-
-    if linea.startswith((
-        "Escribe solamente",
-        "Tema:",
-        "Reglas obligatorias:",
-        "- ",
-        "Guion para",
-        "**Guion",
-        "Nota:",
-        "(Nota:",
-        "[ Prompt:",
-        "Exiting",
-        ">"
-    )):
-        continue
-
-    linea = re.sub(
-        r"^\*{0,2}(Inicio|Iniciar|Explicar|Final|Narración)"
-        r"\*{0,2}\s*:\s*",
-        "",
-        linea,
-        flags=re.IGNORECASE
+    resultado = subprocess.run(
+        [
+            "./llama.cpp/build/bin/llama-cli",
+            "-m", "modelo.gguf",
+            "-p", prompt,
+            "-n", "350",
+            "-c", "2048",
+            "--temp", "0.5",
+            "--no-display-prompt",
+            "--simple-io",
+            "--no-show-timings"
+        ],
+        capture_output=True,
+        text=True,
+        timeout=180
     )
 
-    linea = linea.replace("**", "").strip()
+    if resultado.returncode != 0:
+        raise RuntimeError(
+            resultado.stderr[-2000:]
+        )
 
-    if linea:
-        lineas.append(linea)
+    return limpiar_guion(resultado.stdout.strip())
 
-guion = " ".join(lineas).strip()
 
-if len(guion.split()) < 40:
-    raise RuntimeError(
-        "El guion generado es demasiado corto "
-        "o no se ha podido limpiar correctamente"
+def main():
+    temas = cargar_lista(ARCHIVO_TEMAS)
+    historial = cargar_lista(ARCHIVO_HISTORIAL)
+
+    if not temas:
+        raise RuntimeError(
+            "El catalogo de temas esta vacio."
+        )
+
+    # Excluir los temas ya utilizados
+    utilizados = set(historial)
+
+    disponibles = [
+        tema
+        for tema in temas
+        if tema not in utilizados
+    ]
+
+    print("Temas totales:", len(temas))
+    print("Temas utilizados:", len(utilizados))
+    print("Temas disponibles:", len(disponibles))
+
+    if not disponibles:
+        raise RuntimeError(
+            "No quedan temas nuevos. "
+            "Amplia temas.json antes de continuar."
+        )
+
+    # Elegir un tema que no se haya utilizado
+    tema = random.choice(disponibles)
+
+    print("Tema seleccionado:", tema)
+
+    # Generar guion con la IA local
+    guion = generar_guion(tema)
+
+    if len(guion.split()) < 40:
+        raise RuntimeError(
+            "El guion generado es demasiado corto "
+            "o no se ha podido limpiar correctamente."
+        )
+
+    # Guardar guion y tema seleccionado
+    os.makedirs("guiones", exist_ok=True)
+
+    ARCHIVO_GUION.write_text(
+        guion,
+        encoding="utf-8"
     )
 
-os.makedirs("guiones", exist_ok=True)
+    ARCHIVO_TEMA_ACTUAL.write_text(
+        tema,
+        encoding="utf-8"
+    )
 
-with open(
-    "guiones/guion.txt",
-    "w",
-    encoding="utf-8"
-) as archivo:
-    archivo.write(guion)
+    print()
+    print("Guion generado correctamente.")
+    print("Tema:", tema)
+    print("Palabras:", len(guion.split()))
+    print("Guion:")
+    print(guion)
 
-print("Tema:", tema)
-print("Guion limpio:")
-print(guion)
-print("Palabras:", len(guion.split()))
+
+if __name__ == "__main__":
+    main()

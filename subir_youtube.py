@@ -8,14 +8,18 @@ from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 from googleapiclient.http import MediaFileUpload
+from googleapiclient.errors import HttpError
 
 SCOPES = [
     "https://www.googleapis.com/auth/youtube.upload",
     "https://www.googleapis.com/auth/youtube.readonly",
+    "https://www.googleapis.com/auth/youtube",
 ]
 
 VIDEO = Path("videos/short.mp4")
+MINIATURA = Path("videos/miniatura.jpg")
 GUION = Path("guiones/guion.txt")
+TITULO = Path("guiones/titulo.txt")
 
 
 def leer_secreto(nombre):
@@ -30,15 +34,9 @@ def leer_secreto(nombre):
 
 
 def main():
-    if not VIDEO.is_file():
-        raise FileNotFoundError(
-            "No se encuentra videos/short.mp4"
-        )
+    if not VIDEO.is_file() or VIDEO.stat().st_size == 0:
+        raise RuntimeError("No existe un video valido.")
 
-    if VIDEO.stat().st_size == 0:
-        raise RuntimeError("El video esta vacio.")
-
-    # Leer secretos de GitHub
     datos_cliente = json.loads(
         leer_secreto("YOUTUBE_CLIENT_SECRET")
     )
@@ -47,33 +45,24 @@ def main():
         leer_secreto("YOUTUBE_TOKEN")
     )
 
-    canal_esperado = leer_secreto(
-        "YOUTUBE_CHANNEL_ID"
-    )
+    canal_esperado = leer_secreto("YOUTUBE_CHANNEL_ID")
 
-    # Validar las credenciales
     cliente = (
         datos_cliente.get("installed")
         or datos_cliente.get("web")
     )
 
     if not cliente:
-        raise RuntimeError(
-            "El JSON del cliente OAuth no es valido."
-        )
+        raise RuntimeError("Cliente OAuth no valido.")
 
     credenciales = Credentials.from_authorized_user_info(
         datos_token,
         scopes=SCOPES
     )
 
-    # Renovar el token de acceso cuando sea necesario
     if not credenciales.valid:
         if not credenciales.refresh_token:
-            raise RuntimeError(
-                "Falta el refresh token. "
-                "Hay que autorizar YouTube otra vez."
-            )
+            raise RuntimeError("Falta el refresh token.")
 
         credenciales.refresh(Request())
 
@@ -84,7 +73,6 @@ def main():
         cache_discovery=False
     )
 
-    # Comprobar el canal antes de subir
     respuesta = youtube.channels().list(
         part="snippet",
         mine=True
@@ -93,9 +81,7 @@ def main():
     canales = respuesta.get("items", [])
 
     if not canales:
-        raise RuntimeError(
-            "No se ha encontrado el canal autorizado."
-        )
+        raise RuntimeError("No se encontro el canal.")
 
     canal = canales[0]
     nombre = canal["snippet"]["title"]
@@ -106,34 +92,38 @@ def main():
 
     if canal_real != canal_esperado:
         raise RuntimeError(
-            "SEGURIDAD: el canal autorizado no coincide "
-            "con YOUTUBE_CHANNEL_ID. Subida cancelada."
+            "SEGURIDAD: canal incorrecto. Subida cancelada."
         )
 
-    # Crear titulo a partir del guion
-    if GUION.is_file():
-        guion = GUION.read_text(
+    guion = (
+        GUION.read_text(encoding="utf-8").strip()
+        if GUION.is_file()
+        else ""
+    )
+
+    if TITULO.is_file():
+        titulo = TITULO.read_text(
             encoding="utf-8"
         ).strip()
     else:
-        guion = ""
+        primera_frase = re.split(
+            r"[.!?\n]", guion, maxsplit=1
+        )[0].strip()
 
-    primera_frase = re.split(
-        r"[.!?\n]",
-        guion,
-        maxsplit=1
-    )[0].strip()
+        titulo = (
+            primera_frase
+            if 12 <= len(primera_frase) <= 75
+            else "Una curiosidad cientifica sorprendente"
+        )
 
-    if 12 <= len(primera_frase) <= 75:
-        titulo = primera_frase
-    else:
-        titulo = "Una curiosidad cientifica sorprendente"
+    titulo = titulo[:90].strip()
 
-    titulo = titulo[:85].strip() + " #Shorts"
+    if not titulo:
+        raise RuntimeError("El titulo esta vacio.")
 
     descripcion = (
-        "Descubre una nueva curiosidad cientifica "
-        "con Dato Nebular.\n\n"
+        "¿Te apasiona descubrir curiosidades cientificas?\n"
+        "Suscribete a Dato Nebular para descubrir algo nuevo.\n\n"
         + guion[:3500]
         + "\n\n#Shorts #Ciencia #Curiosidades"
     )
@@ -186,10 +176,38 @@ def main():
     video_id = respuesta_subida["id"]
 
     print("Video subido correctamente.")
-    print(
-        "Enlace: https://www.youtube.com/watch?v="
-        + video_id
-    )
+    print("Enlace: https://www.youtube.com/watch?v=" + video_id)
+
+    # Intentar establecer miniatura personalizada.
+    if MINIATURA.is_file():
+        try:
+            media_miniatura = MediaFileUpload(
+                str(MINIATURA),
+                mimetype="image/jpeg",
+                resumable=False
+            )
+
+            youtube.thumbnails().set(
+                videoId=video_id,
+                media_body=media_miniatura
+            ).execute()
+
+            print("Miniatura subida correctamente.")
+
+        except HttpError as error:
+            print(
+                "AVISO: YouTube no ha permitido "
+                "establecer la miniatura."
+            )
+            print("Detalle:", str(error)[:1500])
+            print(
+                "El video ya esta subido; "
+                "no se repetira la subida."
+            )
+    else:
+        print("AVISO: No se encontro miniatura.")
+
+    print("Proceso de subida finalizado.")
 
 
 if __name__ == "__main__":

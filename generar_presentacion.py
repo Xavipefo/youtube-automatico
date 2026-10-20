@@ -1,4 +1,5 @@
 
+import argparse
 import random
 import re
 import shutil
@@ -9,28 +10,53 @@ from PIL import Image, ImageDraw, ImageFont
 
 
 # ==========================================
-# CONFIGURACION
+# CONFIGURACION GENERAL
 # ==========================================
 
-TEMA = Path("guiones/tema_actual.txt")
-GUION = Path("guiones/guion.txt")
-TITULO = Path("guiones/titulo.txt")
-MINIATURA = Path("videos/miniatura.jpg")
+RAIZ = Path(__file__).resolve().parent
+
+TEMA = RAIZ / "guiones/tema_actual.txt"
+GUION = RAIZ / "guiones/guion.txt"
+TITULO = RAIZ / "guiones/titulo.txt"
+MINIATURA = RAIZ / "videos/miniatura.jpg"
 
 ANCHO = 1080
 ALTO = 1920
-
-COLORES = [
-    ((7, 14, 40), (15, 74, 125)),
-    ((28, 9, 53), (110, 25, 104)),
-    ((4, 39, 49), (7, 112, 116)),
-    ((38, 12, 31), (142, 39, 58)),
-]
 
 FUENTES = [
     "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
     "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
 ]
+
+CANALES = {
+    "dato_nebular": {
+        "nombre": "DATO NEBULAR",
+        "enfoque": "divulgación científica",
+        "estilo": "espacio",
+        "colores": [
+            ((7, 14, 40), (15, 74, 125)),
+            ((28, 9, 53), (110, 25, 104)),
+            ((4, 39, 49), (7, 112, 116)),
+            ((38, 12, 31), (142, 39, 58)),
+        ],
+        "acento": (255, 221, 75, 255),
+        "respaldo": "La ciencia detrás de ",
+        "miniatura_respaldo": "DATO INCREÍBLE",
+    },
+    "alerta_binaria": {
+        "nombre": "ALERTA BINARIA",
+        "enfoque": "ciberseguridad y protección digital",
+        "estilo": "digital",
+        "colores": [
+            ((3, 13, 20), (4, 54, 54)),
+            ((5, 12, 29), (10, 49, 64)),
+            ((10, 13, 25), (20, 52, 48)),
+        ],
+        "acento": (74, 255, 161, 255),
+        "respaldo": "Alerta digital: ",
+        "miniatura_respaldo": "ALERTA DIGITAL",
+    },
+}
 
 
 # ==========================================
@@ -43,21 +69,17 @@ def limpiar(texto):
 
 def fuente(tamano):
     for ruta in FUENTES:
-        if Path(ruta).exists():
+        if Path(ruta).is_file():
             return ImageFont.truetype(ruta, tamano)
 
     return ImageFont.load_default()
 
 
-# ==========================================
-# BUSCAR QWEN3 Y LLAMA.CPP
-# ==========================================
-
 def buscar_modelo():
     candidatos = [
-        Path("modelo.gguf"),
-        Path("modelos/modelo.gguf"),
-        Path("models/modelo.gguf"),
+        RAIZ / "modelo.gguf",
+        RAIZ / "modelos/modelo.gguf",
+        RAIZ / "models/modelo.gguf",
     ]
 
     for ruta in candidatos:
@@ -65,13 +87,12 @@ def buscar_modelo():
             return ruta
 
     for carpeta in [
-        Path("modelos"),
-        Path("models"),
-        Path("."),
+        RAIZ / "modelos",
+        RAIZ / "models",
+        RAIZ,
     ]:
-        if carpeta.exists():
+        if carpeta.is_dir():
             modelos = sorted(carpeta.glob("*.gguf"))
-
             if modelos:
                 return modelos[0]
 
@@ -80,8 +101,8 @@ def buscar_modelo():
 
 def buscar_llama():
     candidatos = [
-        Path("llama.cpp/build/bin/llama-cli"),
-        Path("llama.cpp/build/bin/llama-completion"),
+        RAIZ / "llama.cpp/build/bin/llama-cli",
+        RAIZ / "llama.cpp/build/bin/llama-completion",
     ]
 
     for ruta in candidatos:
@@ -90,7 +111,6 @@ def buscar_llama():
 
     for nombre in ["llama-cli", "llama-completion"]:
         encontrado = shutil.which(nombre)
-
         if encontrado:
             return encontrado
 
@@ -98,10 +118,10 @@ def buscar_llama():
 
 
 # ==========================================
-# TITULO DE RESPALDO
+# TITULOS
 # ==========================================
 
-def titulo_respaldo(tema):
+def titulo_respaldo(tema, config):
     tema = limpiar(tema).rstrip(".!?")
     normalizado = tema.lower()
 
@@ -118,7 +138,7 @@ def titulo_respaldo(tema):
         titulo = "¿Cuál " + tema[5:] + "?"
 
     else:
-        titulo = "La ciencia detrás de " + tema.lower()
+        titulo = config["respaldo"] + tema.lower()
 
     if len(titulo) > 65:
         titulo = titulo[:62].rsplit(" ", 1)[0] + "..."
@@ -126,23 +146,19 @@ def titulo_respaldo(tema):
     return titulo
 
 
-# ==========================================
-# GENERAR TITULO CON IA
-# ==========================================
-
-def generar_titulo(tema, guion):
+def generar_titulo(tema, guion, config):
     modelo = buscar_modelo()
     ejecutable = buscar_llama()
 
     if modelo is None or ejecutable is None:
         print("AVISO: IA no disponible.")
-        return titulo_respaldo(tema)
+        return titulo_respaldo(tema, config)
 
     prompt = f"""
 /no_think
 
-Eres un experto en crear titulos atractivos
-para YouTube Shorts de divulgacion cientifica.
+Eres un experto en títulos para YouTube Shorts
+sobre {config['enfoque']}.
 
 TEMA:
 {tema}
@@ -151,24 +167,21 @@ GUION:
 {guion[:2500]}
 
 INSTRUCCIONES:
-
-- Genera UN SOLO titulo en español.
-- Maximo 65 caracteres.
-- Debe despertar mucha curiosidad.
-- Prioriza preguntas intrigantes y sorprendentes.
-- Utiliza lenguaje natural y correcto.
+- Genera UN SOLO título en español.
+- Máximo 65 caracteres.
+- Debe despertar curiosidad.
+- Utiliza lenguaje natural.
 - Puedes añadir un emoji relacionado.
-- No utilices "Descubre" ni "Sabias que".
-- No reveles toda la respuesta.
+- No utilices "Descubre" ni "Sabías que".
 - No inventes datos ni afirmaciones.
-- El titulo debe corresponder al guion.
-- No incluyas hashtags ni explicaciones.
+- No reveles toda la respuesta.
+- El título debe corresponder al guion.
+- No incluyas hashtags.
+- No menciones nombres de canales.
+- No incluyas explicaciones.
 
-Ejemplo de respuesta:
-TITULO_FINAL: ¿Cómo sabe una brújula dónde está el norte?
-
-Ahora responde con este formato exacto:
-TITULO_FINAL: titulo generado
+Responde con este formato exacto:
+TITULO_FINAL: título generado
 """
 
     try:
@@ -192,21 +205,15 @@ TITULO_FINAL: titulo generado
         )
 
         if resultado.returncode != 0:
-            raise RuntimeError(
-                resultado.stderr[-1000:]
-            )
+            raise RuntimeError(resultado.stderr[-1000:])
 
-        texto = resultado.stdout
-
-        # Eliminar razonamiento interno de Qwen3
         texto = re.sub(
             r"<think>.*?</think>",
             "",
-            texto,
+            resultado.stdout,
             flags=re.DOTALL | re.IGNORECASE,
         )
 
-        # Buscar solo el titulo marcado
         coincidencias = re.findall(
             r"(?im)^\s*TITULO_FINAL\s*:\s*(.+?)\s*$",
             texto,
@@ -215,11 +222,9 @@ TITULO_FINAL: titulo generado
         for candidato in coincidencias:
             titulo = candidato.strip().strip('"“”')
 
-            # Rechazar mensajes tecnicos
             prohibidos = (
                 "loading",
-                "model",
-                "llama",
+                "llama.cpp",
                 "error",
                 "titulo_final",
                 "título_final",
@@ -241,36 +246,22 @@ TITULO_FINAL: titulo generado
             ):
                 continue
 
-            print("Titulo generado con IA:", titulo)
+            print("Título generado con IA:", titulo)
             return titulo
 
-        print(
-            "AVISO: Qwen3 no devolvio "
-            "un titulo valido."
-        )
+        print("AVISO: Qwen3 no devolvió título válido.")
 
     except Exception as error:
-        print(
-            "AVISO: Error generando titulo:",
-            error,
-        )
+        print("AVISO: Error generando título:", error)
 
-    # Si falla la IA, usar respaldo
-    titulo = titulo_respaldo(tema)
-
-    print(
-        "Titulo generado con respaldo:",
-        titulo,
-    )
-
-    return titulo
+    return titulo_respaldo(tema, config)
 
 
 # ==========================================
-# TEXTO DE LA MINIATURA
+# TEXTO DE MINIATURA
 # ==========================================
 
-def generar_texto_miniatura(tema):
+def generar_texto_miniatura(tema, config):
     palabras = limpiar(tema).split()
 
     ignorar = {
@@ -279,20 +270,21 @@ def generar_texto_miniatura(tema):
         "forma", "los", "las", "el", "la",
         "un", "una", "de", "del", "en",
         "es", "son", "para", "con",
+        "tu", "tus", "y", "o", "al",
     }
 
     relevantes = [
         palabra
         for palabra in palabras
-        if palabra.lower() not in ignorar
+        if palabra.lower().strip("¿?¡!.,") not in ignorar
     ]
 
     texto = " ".join(relevantes[:5])
 
     if not texto:
-        texto = "DATO INCREÍBLE"
+        texto = config["miniatura_respaldo"]
 
-    return texto.upper().rstrip(".,!?")
+    return texto.upper().strip("¿?¡!., ")
 
 
 def ajustar_lineas(texto, dibujo, tipografia, max_ancho):
@@ -302,11 +294,8 @@ def ajustar_lineas(texto, dibujo, tipografia, max_ancho):
 
     for palabra in palabras:
         prueba = (actual + " " + palabra).strip()
-
         caja = dibujo.textbbox(
-            (0, 0),
-            prueba,
-            font=tipografia,
+            (0, 0), prueba, font=tipografia
         )
 
         if caja[2] - caja[0] <= max_ancho:
@@ -314,7 +303,6 @@ def ajustar_lineas(texto, dibujo, tipografia, max_ancho):
         else:
             if actual:
                 lineas.append(actual)
-
             actual = palabra
 
     if actual:
@@ -324,16 +312,10 @@ def ajustar_lineas(texto, dibujo, tipografia, max_ancho):
 
 
 # ==========================================
-# CREAR MINIATURA VERTICAL
+# FONDOS Y DECORACION
 # ==========================================
 
-def crear_miniatura(texto):
-    color1, color2 = random.choice(COLORES)
-
-    imagen = Image.new("RGB", (ANCHO, ALTO))
-    dibujo = ImageDraw.Draw(imagen, "RGBA")
-
-    # Fondo degradado
+def dibujar_degradado(dibujo, color1, color2):
     for y in range(ALTO):
         t = y / (ALTO - 1)
 
@@ -348,7 +330,9 @@ def crear_miniatura(texto):
             width=1,
         )
 
-    # Estrellas
+
+def decorar_espacio(dibujo):
+    # Se conserva la decoración original.
     for _ in range(130):
         x = random.randint(0, ANCHO - 1)
         y = random.randint(0, ALTO - 1)
@@ -362,14 +346,11 @@ def crear_miniatura(texto):
                 y + radio,
             ),
             fill=(
-                255,
-                255,
-                255,
-                random.randint(60, 180),
+                255, 255, 255,
+                random.randint(60, 180)
             ),
         )
 
-    # Planeta decorativo
     dibujo.ellipse(
         (450, 300, 1150, 1000),
         fill=(35, 143, 215, 120),
@@ -384,14 +365,128 @@ def crear_miniatura(texto):
         width=18,
     )
 
-    # Fondo del texto principal
+
+def decorar_digital(dibujo):
+    verde = (74, 255, 161, 105)
+    verde_suave = (74, 255, 161, 40)
+
+    # Cuadrícula tecnológica.
+    for x in range(0, ANCHO, 90):
+        dibujo.line(
+            (x, 0, x, ALTO),
+            fill=verde_suave,
+            width=2,
+        )
+
+    for y in range(0, ALTO, 90):
+        dibujo.line(
+            (0, y, ANCHO, y),
+            fill=verde_suave,
+            width=2,
+        )
+
+    # Circuitos digitales.
+    for _ in range(32):
+        x = random.randint(40, 1030)
+        y = random.randint(80, 900)
+
+        largo = random.randint(50, 190)
+        direccion = random.choice([-1, 1])
+
+        final_x = max(
+            20,
+            min(1060, x + direccion * largo)
+        )
+
+        dibujo.line(
+            [(x, y), (final_x, y)],
+            fill=verde,
+            width=4,
+        )
+
+        dibujo.ellipse(
+            (
+                final_x - 7, y - 7,
+                final_x + 7, y + 7
+            ),
+            fill=(74, 255, 161, 180),
+        )
+
+    # Símbolo de protección digital.
+    escudo = [
+        (540, 250),
+        (790, 350),
+        (765, 610),
+        (540, 800),
+        (315, 610),
+        (290, 350),
+    ]
+
+    dibujo.polygon(
+        escudo,
+        fill=(7, 50, 46, 130),
+    )
+
+    dibujo.line(
+        escudo + [escudo[0]],
+        fill=(74, 255, 161, 190),
+        width=14,
+        joint="curve",
+    )
+
+    # Candado estilizado.
+    dibujo.arc(
+        (455, 375, 625, 570),
+        start=180,
+        end=360,
+        fill=(74, 255, 161, 210),
+        width=18,
+    )
+
+    dibujo.rounded_rectangle(
+        (435, 465, 645, 655),
+        radius=24,
+        fill=(10, 95, 74, 220),
+        outline=(74, 255, 161, 230),
+        width=10,
+    )
+
+    dibujo.ellipse(
+        (525, 530, 555, 560),
+        fill=(220, 255, 235, 255),
+    )
+
+    dibujo.line(
+        (540, 550, 540, 595),
+        fill=(220, 255, 235, 255),
+        width=12,
+    )
+
+
+# ==========================================
+# CREAR MINIATURA
+# ==========================================
+
+def crear_miniatura(texto, config):
+    color1, color2 = random.choice(config["colores"])
+
+    imagen = Image.new("RGB", (ANCHO, ALTO))
+    dibujo = ImageDraw.Draw(imagen, "RGBA")
+
+    dibujar_degradado(dibujo, color1, color2)
+
+    if config["estilo"] == "espacio":
+        decorar_espacio(dibujo)
+    else:
+        decorar_digital(dibujo)
+
+    # Fondo del título.
     dibujo.rounded_rectangle(
         (45, 980, 1035, 1500),
         radius=45,
         fill=(0, 0, 0, 190),
     )
 
-    # Ajustar tamaño del texto
     tamano = 115
 
     while tamano >= 40:
@@ -411,7 +506,6 @@ def crear_miniatura(texto):
 
     altura_linea = tamano + 22
     altura_total = len(lineas) * altura_linea
-
     y = 1240 - altura_total // 2
 
     for linea in lineas:
@@ -435,15 +529,30 @@ def crear_miniatura(texto):
 
         y += altura_linea
 
-    # Nombre del canal
+    # Nombre del canal.
     dibujo.rounded_rectangle(
         (90, 1640, 990, 1790),
         radius=35,
         fill=(0, 0, 0, 190),
     )
 
-    nombre = "DATO NEBULAR"
-    tipografia_nombre = fuente(65)
+    nombre = config["nombre"]
+    tamano_nombre = 65
+    tipografia_nombre = fuente(tamano_nombre)
+
+    # Evitar que nombres largos se salgan.
+    while tamano_nombre > 30:
+        caja = dibujo.textbbox(
+            (0, 0),
+            nombre,
+            font=tipografia_nombre,
+        )
+
+        if caja[2] - caja[0] <= 830:
+            break
+
+        tamano_nombre -= 3
+        tipografia_nombre = fuente(tamano_nombre)
 
     caja = dibujo.textbbox(
         (0, 0),
@@ -457,10 +566,9 @@ def crear_miniatura(texto):
         (x, 1680),
         nombre,
         font=tipografia_nombre,
-        fill=(255, 221, 75, 255),
+        fill=config["acento"],
     )
 
-    # Guardar miniatura
     MINIATURA.parent.mkdir(
         parents=True,
         exist_ok=True,
@@ -479,6 +587,17 @@ def crear_miniatura(texto):
 # ==========================================
 
 def main():
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument(
+        "--canal",
+        choices=list(CANALES),
+        default="dato_nebular",
+    )
+
+    args = parser.parse_args()
+    config = CANALES[args.canal]
+
     if not TEMA.is_file():
         raise FileNotFoundError(
             "Falta guiones/tema_actual.txt"
@@ -498,18 +617,20 @@ def main():
     )
 
     if not tema:
-        raise RuntimeError("El tema esta vacio.")
+        raise RuntimeError("El tema está vacío.")
 
     if len(guion.split()) < 40:
         raise RuntimeError(
             "El guion es demasiado corto."
         )
 
-    # Generar titulo con IA o respaldo
-    titulo = generar_titulo(tema, guion)
+    titulo = generar_titulo(
+        tema, guion, config
+    )
 
-    # Generar texto para miniatura
-    texto_miniatura = generar_texto_miniatura(tema)
+    texto_miniatura = generar_texto_miniatura(
+        tema, config
+    )
 
     TITULO.parent.mkdir(
         parents=True,
@@ -521,16 +642,18 @@ def main():
         encoding="utf-8",
     )
 
-    # Generar miniatura vertical
-    crear_miniatura(texto_miniatura)
+    crear_miniatura(
+        texto_miniatura, config
+    )
 
     print("==============================")
     print("PRESENTACION GENERADA")
     print("==============================")
-    print("Titulo:", titulo)
+    print("Canal:", config["nombre"])
+    print("Título:", titulo)
     print("Texto miniatura:", texto_miniatura)
-    print("Archivo miniatura:", MINIATURA)
-    print("Resolucion:", ANCHO, "x", ALTO)
+    print("Archivo:", MINIATURA)
+    print("Resolución:", ANCHO, "x", ALTO)
 
 
 if __name__ == "__main__":

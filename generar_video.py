@@ -2,12 +2,12 @@
 import io
 import json
 import math
-import random
 import os
-import time
-import html
+import random
 import re
 import subprocess
+import time
+import html
 import unicodedata
 import urllib.parse
 import urllib.request
@@ -19,22 +19,31 @@ from PIL import Image, ImageDraw, ImageFont
 from minijuego import Minijuego
 
 
-# ==========================================================
-# 1. CONFIGURACION
-# ==========================================================
+# ==========================================
+# CONFIGURACION GENERAL
+# ==========================================
 
 ANCHO = 540
 ALTO = 960
 FPS = 60
 
+ALTO_IMAGEN = 480
 CAMBIO_IMAGEN = 4
+
 MAX_IMAGENES = 12
-MAX_RESULTADOS = 100
+MAX_RESULTADOS = 50
 
-CANAL = os.environ.get("CANAL", "dato_nebular")
+CANAL = os.environ.get(
+    "CANAL", "dato_nebular"
+).strip()
 
-if CANAL not in ("dato_nebular", "alerta_binaria"):
-    raise ValueError(f"Canal no valido: {CANAL}")
+if CANAL not in (
+    "dato_nebular",
+    "alerta_binaria"
+):
+    raise ValueError(
+        f"Canal no valido: {CANAL}"
+    )
 
 NOMBRE_CANAL = {
     "dato_nebular": "DATO NEBULAR",
@@ -42,322 +51,681 @@ NOMBRE_CANAL = {
 }[CANAL]
 
 GUION = Path("guiones/guion.txt")
-TEMA_ACTUAL = Path("guiones/tema_actual.txt")
+TEMA = Path("guiones/tema_actual.txt")
 AUDIO = Path("audio/narracion.wav")
+
 SALIDA = Path("videos/short.mp4")
 CREDITOS = Path("videos/creditos.txt")
 
-SALIDA.parent.mkdir(parents=True, exist_ok=True)
+SALIDA.parent.mkdir(
+    parents=True,
+    exist_ok=True
+)
 
-texto = GUION.read_text(encoding="utf-8").strip()
+
+# ==========================================
+# LECTURA DE ARCHIVOS
+# ==========================================
+
+if not GUION.exists():
+    raise FileNotFoundError(
+        "No existe guiones/guion.txt"
+    )
+
+if not TEMA.exists():
+    raise FileNotFoundError(
+        "No existe guiones/tema_actual.txt"
+    )
+
+if not AUDIO.exists():
+    raise FileNotFoundError(
+        "No existe audio/narracion.wav"
+    )
+
+texto = GUION.read_text(
+    encoding="utf-8"
+).strip()
+
+tema = TEMA.read_text(
+    encoding="utf-8"
+).strip()
 
 if not texto:
-    raise ValueError("El guion esta vacio")
+    raise ValueError(
+        "El guion esta vacio"
+    )
+
+if not tema:
+    raise ValueError(
+        "El tema esta vacio"
+    )
 
 with wave.open(str(AUDIO), "rb") as wav:
-    duracion = wav.getnframes() / wav.getframerate()
+    duracion = (
+        wav.getnframes()
+        / wav.getframerate()
+    )
 
 if duracion <= 0:
-    raise ValueError("El audio esta vacio")
+    raise ValueError(
+        "La narracion esta vacia"
+    )
 
 
-# ==========================================================
-# 2. IDENTIFICAR EL TEMA
-# ==========================================================
+# ==========================================
+# NORMALIZACION
+# ==========================================
 
 def normalizar(valor):
-    valor = valor.lower()
+    valor = unicodedata.normalize(
+        "NFD",
+        valor.lower()
+    )
 
-    return "".join(
-        c
-        for c in unicodedata.normalize("NFD", valor)
+    valor = "".join(
+        c for c in valor
         if unicodedata.category(c) != "Mn"
     )
 
-
-def extraer_concepto(tema):
-    tema = normalizar(tema.strip().strip("¿?!. "))
-
-    patrones = [
-        r"^que tiene de sorprendente\s+",
-        r"^como se estudia\s+",
-        r"^como funciona\s+",
-    ]
-
-    for patron in patrones:
-        tema = re.sub(patron, "", tema)
-
-    tema = re.sub(
-        r"^(el|la|los|las|un|una)\s+",
-        "",
-        tema
-    )
-
-    return tema.strip()
-
-
-TRADUCCIONES = {
-    "pupila": "human eye pupil",
-    "parpadeo": "human eye blinking",
-    "percepcion del color": "human eye iris",
-    "melanina": "human skin melanin",
-    "ojos": "human eyes",
-    "oido interno": "inner ear anatomy",
-    "cerebro": "human brain",
-    "corazon": "human heart anatomy",
-    "pulmones": "human lungs anatomy",
-    "piel": "human skin",
-    "lagrimas": "human tears",
-    "papilas gustativas": "human tongue",
-    "huesos": "human skeleton",
-    "dientes": "human teeth",
-    "globulos rojos": "red blood cells",
-    "globulos blancos": "white blood cells",
-    "plaquetas": "blood platelets",
-    "adn": "DNA double helix",
-    "estructura del adn": "DNA double helix",
-
-    "sol": "sun solar surface",
-    "luna": "moon lunar surface",
-    "tierra": "earth planet NASA",
-    "jupiter": "jupiter planet",
-    "saturno": "saturn planet",
-    "urano": "uranus planet",
-    "neptuno": "neptune planet",
-    "pluton": "pluto dwarf planet",
-    "mercurio": "mercury planet",
-    "venus": "venus planet",
-    "andromeda": "andromeda galaxy",
-    "via lactea": "milky way galaxy",
-    "agujeros negros": "black hole",
-    "primera imagen de un agujero negro": "black hole M87",
-    "nebulosas": "nebula astronomy",
-    "supernovas": "supernova remnant",
-    "estrellas de neutrones": "neutron star",
-    "galaxias espirales": "spiral galaxy",
-    "eclipses solares": "solar eclipse",
-    "eclipses lunares": "lunar eclipse",
-    "auroras polares": "aurora borealis",
-    "meteoritos": "meteorite",
-    "asteroides": "asteroid",
-    "telescopio james webb": "James Webb Space Telescope",
-    "telescopio hubble": "Hubble Space Telescope",
-    "telescopios": "telescope",
-    "radiotelescopios": "radio telescope",
-    "satelites artificiales": "artificial satellite",
-    "estacion espacial internacional": "International Space Station",
-
-    "pulpos": "octopus",
-    "orcas": "orca killer whale",
-    "delfines": "dolphin",
-    "tiburones": "shark",
-    "cachalotes": "sperm whale",
-    "pinguinos": "penguin",
-    "abejas": "honey bee",
-    "hormigas": "ant insect",
-    "gatos": "domestic cat",
-    "perros": "domestic dog",
-    "zorros": "red fox",
-    "lobos": "wolf",
-    "elefantes": "elephant",
-    "cocodrilos": "crocodile",
-    "camaleones": "chameleon",
-    "geckos": "gecko",
-    "colibries": "hummingbird",
-    "buhos": "owl",
-    "cuervos": "crow bird",
-    "medusas": "jellyfish",
-    "tardigrados": "tardigrade",
-    "escorpiones": "scorpion arachnid",
-    "escorpion": "scorpion arachnid",
-    "alacranes": "scorpion arachnid",
-
-    "volcanes": "volcano",
-    "lava": "volcanic lava",
-    "terremotos": "earthquake",
-    "tsunamis": "tsunami",
-    "tornados": "tornado",
-    "huracanes": "hurricane",
-    "rayos": "lightning",
-    "arcoiris": "rainbow",
-    "nieve": "snow",
-    "granizo": "hail",
-    "lluvia": "rain",
-    "hielo": "ice",
-    "icebergs": "iceberg",
-    "fosiles": "fossil",
-    "placas tectonicas": "tectonic plates",
-
-    "gps": "GPS satellite navigation",
-    "drones": "quadcopter drone",
-    "coches electricos": "electric car",
-    "paneles solares": "solar panels",
-    "aerogeneradores": "wind turbine",
-    "microprocesadores": "microprocessor chip",
-    "circuitos": "electronic circuit board",
-    "transistores": "transistor electronics",
-    "fibra optica": "optical fiber",
-    "robots industriales": "industrial robot",
-    "impresion 3d": "3D printing",
-    "pantallas oled": "OLED display",
-    "rayos x": "X ray radiography",
-    "microscopios": "microscope",
-    "cristales": "crystal mineral",
-    "diamantes": "diamond mineral",
-    "grafeno": "graphene",
-    "tabla periodica": "periodic table",
-    "fotosintesis": "photosynthesis plant",
-
-    # Ciberseguridad
-    "phishing": "phishing cybersecurity",
-    "malware": "malware computer security",
-    "ransomware": "ransomware cybersecurity",
-    "contraseñas": "password cybersecurity",
-    "contrasenas": "password cybersecurity",
-    "autenticacion de dos factores": "two factor authentication",
-    "redes wifi": "wifi router cybersecurity",
-    "vpn": "virtual private network",
-    "hackers": "computer hacker cybersecurity",
-    "ingenieria social": "social engineering cybersecurity",
-    "robo de identidad": "identity theft cybersecurity",
-    "estafas digitales": "online scam cybersecurity",
-}
-
-
-def preparar_busquedas():
-    if not TEMA_ACTUAL.is_file():
-        raise FileNotFoundError(
-            "No existe guiones/tema_actual.txt"
-        )
-
-    tema = TEMA_ACTUAL.read_text(
-        encoding="utf-8"
+    return re.sub(
+        r"[^a-z0-9]+",
+        " ",
+        valor
     ).strip()
 
-    if not tema:
-        raise ValueError("El tema actual esta vacio")
 
-    concepto = extraer_concepto(tema)
+def contiene_frase(texto, frase):
+    texto = " " + normalizar(texto) + " "
+    frase = " " + normalizar(frase) + " "
 
-    traduccion = TRADUCCIONES.get(concepto)
-
-    busquedas = []
-
-    if traduccion:
-        busquedas.append(traduccion)
-
-    busquedas.append(concepto)
-
-    if "escorpion" in concepto or "alacran" in concepto:
-        busquedas.extend([
-            "scorpion",
-            "Scorpiones",
-            "scorpion animal"
-        ])
-
-    busquedas = list(dict.fromkeys(busquedas))
-
-    print("Tema seleccionado:", tema, flush=True)
-    print("Concepto:", concepto, flush=True)
-    print("Busquedas principales:", busquedas, flush=True)
-
-    return tema, concepto, busquedas
+    return frase in texto
 
 
-# ==========================================================
-# 3. FILTRAR IMAGENES
-# ==========================================================
+def limpiar_html(valor):
+    return html.unescape(
+        re.sub(
+            r"<[^>]+>",
+            " ",
+            valor or ""
+        )
+    ).strip()
 
-def palabras_clave(busqueda):
-    excluidas = {
-        "the", "and", "with", "from",
-        "para", "sobre", "como",
-        "los", "las", "del",
-        "una", "unos", "unas",
-        "por", "human", "science",
-        "scientific", "image", "photo",
-        "planet", "space", "anatomy",
-        "surface", "animal"
+
+# ==========================================
+# CATEGORIAS VISUALES CONTROLADAS
+# ==========================================
+
+# Cada categoria incluye:
+# - palabras que permiten reconocer el tema
+# - busquedas concretas en Wikimedia
+# - evidencias exigidas en el titulo
+#
+# No se utilizan palabras genericas como
+# "seguridad", "digital" o "riesgo" para
+# seleccionar imagenes.
+
+
+CATEGORIAS = [
+
+    # -------- ALERTA BINARIA --------
+
+    {
+        "claves": [
+            "reunion virtual",
+            "reuniones virtuales",
+            "videollamada",
+            "videoconferencia",
+            "video llamada",
+            "video conferencia",
+            "zoom meeting",
+            "microsoft teams",
+            "google meet"
+        ],
+        "busquedas": [
+            "video conference webcam",
+            "video conferencing",
+            "video call computer"
+        ],
+        "evidencias": [
+            "video conference",
+            "videoconference",
+            "video conferencing",
+            "video call",
+            "videocall",
+            "videollamada",
+            "webcam meeting"
+        ]
+    },
+
+    {
+        "claves": [
+            "phishing",
+            "correo falso",
+            "correo fraudulento",
+            "correo sospechoso"
+        ],
+        "busquedas": [
+            "phishing email",
+            "phishing attack"
+        ],
+        "evidencias": [
+            "phishing",
+            "fraudulent email"
+        ]
+    },
+
+    {
+        "claves": [
+            "smishing",
+            "sms falso",
+            "sms fraudulento"
+        ],
+        "busquedas": [
+            "smishing",
+            "sms phishing"
+        ],
+        "evidencias": [
+            "smishing",
+            "sms phishing"
+        ]
+    },
+
+    {
+        "claves": [
+            "codigo qr",
+            "quishing",
+            "qr fraudulento"
+        ],
+        "busquedas": [
+            "QR code",
+            "QR code scanning"
+        ],
+        "evidencias": [
+            "qr code",
+            "qr-code",
+            "qrcode"
+        ]
+    },
+
+    {
+        "claves": [
+            "contrasena",
+            "contrasenas",
+            "password",
+            "gestor de claves"
+        ],
+        "busquedas": [
+            "password manager",
+            "password login"
+        ],
+        "evidencias": [
+            "password manager",
+            "password login",
+            "password authentication"
+        ]
+    },
+
+    {
+        "claves": [
+            "doble factor",
+            "dos factores",
+            "autenticacion",
+            "verificacion en dos pasos",
+            "2fa",
+            "mfa"
+        ],
+        "busquedas": [
+            "two factor authentication",
+            "authenticator app"
+        ],
+        "evidencias": [
+            "two factor authentication",
+            "two-factor authentication",
+            "authenticator app",
+            "multi-factor authentication"
+        ]
+    },
+
+    {
+        "claves": [
+            "wifi",
+            "wi fi",
+            "router",
+            "red inalambrica"
+        ],
+        "busquedas": [
+            "wifi router",
+            "wireless router"
+        ],
+        "evidencias": [
+            "wifi router",
+            "wireless router",
+            "wireless access point"
+        ]
+    },
+
+    {
+        "claves": [
+            "ransomware"
+        ],
+        "busquedas": [
+            "ransomware"
+        ],
+        "evidencias": [
+            "ransomware"
+        ]
+    },
+
+    {
+        "claves": [
+            "malware",
+            "virus informatico",
+            "software malicioso"
+        ],
+        "busquedas": [
+            "computer malware",
+            "malware"
+        ],
+        "evidencias": [
+            "malware",
+            "computer virus"
+        ]
+    },
+
+    {
+        "claves": [
+            "vpn",
+            "red privada virtual"
+        ],
+        "busquedas": [
+            "virtual private network"
+        ],
+        "evidencias": [
+            "virtual private network",
+            "vpn"
+        ]
+    },
+
+    {
+        "claves": [
+            "robo de identidad",
+            "suplantacion de identidad"
+        ],
+        "busquedas": [
+            "identity theft"
+        ],
+        "evidencias": [
+            "identity theft"
+        ]
+    },
+
+    {
+        "claves": [
+            "copia de seguridad",
+            "backup"
+        ],
+        "busquedas": [
+            "data backup",
+            "backup hard drive"
+        ],
+        "evidencias": [
+            "data backup",
+            "backup drive",
+            "backup storage"
+        ]
+    },
+
+    {
+        "claves": [
+            "telefono movil",
+            "smartphone",
+            "aplicacion movil"
+        ],
+        "busquedas": [
+            "smartphone mobile phone"
+        ],
+        "evidencias": [
+            "smartphone",
+            "mobile phone",
+            "cell phone"
+        ]
+    },
+
+    # -------- DATO NEBULAR --------
+
+    {
+        "claves": [
+            "agujero negro",
+            "agujeros negros"
+        ],
+        "busquedas": [
+            "black hole astronomy",
+            "black hole M87"
+        ],
+        "evidencias": [
+            "black hole",
+            "m87"
+        ]
+    },
+
+    {
+        "claves": [
+            "galaxia",
+            "galaxias",
+            "via lactea",
+            "andromeda"
+        ],
+        "busquedas": [
+            "spiral galaxy",
+            "Milky Way galaxy"
+        ],
+        "evidencias": [
+            "galaxy",
+            "milky way",
+            "andromeda"
+        ]
+    },
+
+    {
+        "claves": [
+            "luna",
+            "lunar"
+        ],
+        "busquedas": [
+            "moon lunar surface"
+        ],
+        "evidencias": [
+            "moon",
+            "lunar surface"
+        ]
+    },
+
+    {
+        "claves": [
+            "sol",
+            "superficie solar"
+        ],
+        "busquedas": [
+            "sun solar surface"
+        ],
+        "evidencias": [
+            "sun",
+            "solar surface",
+            "solar photosphere"
+        ]
+    },
+
+    {
+        "claves": [
+            "cerebro"
+        ],
+        "busquedas": [
+            "human brain anatomy"
+        ],
+        "evidencias": [
+            "human brain",
+            "brain anatomy"
+        ]
+    },
+
+    {
+        "claves": [
+            "corazon"
+        ],
+        "busquedas": [
+            "human heart anatomy"
+        ],
+        "evidencias": [
+            "human heart",
+            "heart anatomy"
+        ]
+    },
+
+    {
+        "claves": [
+            "pupila",
+            "iris",
+            "ojo humano"
+        ],
+        "busquedas": [
+            "human eye iris"
+        ],
+        "evidencias": [
+            "human eye",
+            "eye iris",
+            "eye pupil"
+        ]
+    },
+
+    {
+        "claves": [
+            "adn",
+            "dna"
+        ],
+        "busquedas": [
+            "DNA double helix"
+        ],
+        "evidencias": [
+            "dna",
+            "double helix"
+        ]
+    },
+
+    {
+        "claves": [
+            "pulpo",
+            "pulpos"
+        ],
+        "busquedas": [
+            "octopus underwater"
+        ],
+        "evidencias": [
+            "octopus"
+        ]
+    },
+
+    {
+        "claves": [
+            "escorpion",
+            "escorpiones",
+            "alacran"
+        ],
+        "busquedas": [
+            "scorpion arachnid"
+        ],
+        "evidencias": [
+            "scorpion"
+        ]
+    },
+
+    {
+        "claves": [
+            "volcan",
+            "volcanes",
+            "lava"
+        ],
+        "busquedas": [
+            "volcano lava"
+        ],
+        "evidencias": [
+            "volcano",
+            "volcanic lava"
+        ]
+    },
+
+    {
+        "claves": [
+            "terremoto",
+            "terremotos"
+        ],
+        "busquedas": [
+            "earthquake damage"
+        ],
+        "evidencias": [
+            "earthquake"
+        ]
+    },
+
+    {
+        "claves": [
+            "tornado",
+            "tornados"
+        ],
+        "busquedas": [
+            "tornado weather"
+        ],
+        "evidencias": [
+            "tornado"
+        ]
+    },
+
+    {
+        "claves": [
+            "aurora boreal",
+            "auroras polares"
+        ],
+        "busquedas": [
+            "aurora borealis"
+        ],
+        "evidencias": [
+            "aurora borealis",
+            "northern lights"
+        ]
+    },
+
+    {
+        "claves": [
+            "telescopio",
+            "telescopios"
+        ],
+        "busquedas": [
+            "astronomical telescope"
+        ],
+        "evidencias": [
+            "astronomical telescope",
+            "space telescope",
+            "telescope observatory"
+        ]
+    },
+
+    {
+        "claves": [
+            "robot industrial",
+            "robots industriales"
+        ],
+        "busquedas": [
+            "industrial robot arm"
+        ],
+        "evidencias": [
+            "industrial robot",
+            "robot arm"
+        ]
+    },
+
+    {
+        "claves": [
+            "microprocesador",
+            "microprocesadores"
+        ],
+        "busquedas": [
+            "microprocessor chip"
+        ],
+        "evidencias": [
+            "microprocessor",
+            "computer chip"
+        ]
     }
-
-    palabras = re.findall(
-        r"[a-z0-9]+",
-        normalizar(busqueda)
-    )
-
-    return {
-        palabra
-        for palabra in palabras
-        if len(palabra) >= 3
-        and palabra not in excluidas
-    }
+]
 
 
-def titulo_relevante(titulo, busquedas):
-    nombre = normalizar(
-        urllib.parse.unquote(titulo)
-    )
+# ==========================================
+# ELEMENTOS PROHIBIDOS
+# ==========================================
 
-    bloqueadas = (
-        "escudo",
-        "shield",
-        "logo",
-        "logotipo",
-        "emblem",
-        "badge",
-        "football",
-        "futbol",
-        "club",
-        "coat of arms",
-        "heraldry",
-        "bandera",
-        "flag",
-        "icon",
-        "symbol",
-        "team",
-        "mascot"
-    )
-
-    if any(palabra in nombre for palabra in bloqueadas):
-        return False
-
-    tokens = set(
-        re.findall(r"[a-z0-9]+", nombre)
-    )
-
-    for busqueda in busquedas:
-        claves = palabras_clave(busqueda)
-
-        if claves and claves.intersection(tokens):
-            return True
-
-    return False
+BLOQUEOS = [
+    "logo",
+    "logotipo",
+    "icon",
+    "coat of arms",
+    "heraldry",
+    "football",
+    "soccer",
+    "flag",
+    "bandera",
+    "mascot",
+    "escudo",
+    "badge",
+    "emblem",
+    "advertisement",
+    "poster",
+    "book cover",
+    "album cover",
+    "meme",
+    "cartoon"
+]
 
 
-# ==========================================================
-# 4. BUSCAR IMAGENES EN WIKIMEDIA COMMONS
-# ==========================================================
+# ==========================================
+# RECONOCER CATEGORIA
+# ==========================================
 
-def generar_busquedas(temas):
-    busquedas = []
+def detectar_categoria(tema):
+    coincidencias = []
 
-    for tema in temas:
-        busquedas.append(tema)
+    for categoria in CATEGORIAS:
+        claves = [
+            clave
+            for clave in categoria["claves"]
+            if contiene_frase(tema, clave)
+        ]
 
-        if len(tema.split()) == 1:
-            busquedas.append(
-                f'intitle:"{tema}"'
+        if claves:
+            puntuacion = max(
+                len(normalizar(clave))
+                for clave in claves
             )
 
-    return list(dict.fromkeys(busquedas))
+            coincidencias.append(
+                (puntuacion, categoria)
+            )
 
+    if not coincidencias:
+        print(
+            "AVISO: Tema sin categoria "
+            "visual reconocida.",
+            flush=True
+        )
+
+        return None
+
+    coincidencias.sort(
+        key=lambda x: x[0],
+        reverse=True
+    )
+
+    categoria = coincidencias[0][1]
+
+    print(
+        "Categoria detectada:",
+        categoria["busquedas"],
+        flush=True
+    )
+
+    return categoria
+
+
+# ==========================================
+# CONEXION A WIKIMEDIA COMMONS
+# ==========================================
 
 def descargar_url(
     url,
     headers,
     timeout=25,
-    max_bytes=None
+    max_bytes=8_000_000
 ):
+    ultimo_error = None
+
     for intento in range(3):
         try:
             solicitud = urllib.request.Request(
@@ -371,115 +739,208 @@ def descargar_url(
             ) as respuesta:
                 contenido = respuesta.read(
                     max_bytes + 1
-                    if max_bytes
-                    else -1
                 )
 
-            if max_bytes and len(contenido) > max_bytes:
+            if len(contenido) > max_bytes:
                 raise ValueError(
                     "Archivo demasiado grande"
                 )
 
             return contenido
 
-        except urllib.error.HTTPError as error:
+        except (
+            urllib.error.HTTPError,
+            urllib.error.URLError,
+            TimeoutError
+        ) as error:
+            ultimo_error = error
+
             if (
-                error.code not in (
+                isinstance(
+                    error,
+                    urllib.error.HTTPError
+                )
+                and error.code not in (
                     429, 500, 502, 503, 504
                 )
-                or intento == 2
             ):
                 raise
 
-            pausa = min(
-                12,
-                3 * (intento + 1)
-            )
+            if intento < 2:
+                time.sleep(
+                    2 * (intento + 1)
+                )
 
-            print(
-                f"HTTP {error.code}; "
-                f"reintentando en {pausa}s",
-                flush=True
-            )
-
-            time.sleep(pausa)
-
-        except (
-            TimeoutError,
-            urllib.error.URLError
-        ):
-            if intento == 2:
-                raise
-
-            time.sleep(
-                2 * (intento + 1)
-            )
-
-
-def buscar_imagenes(temas, concepto):
-    print(
-        "Buscando imagenes del tema:",
-        concepto,
-        flush=True
+    raise RuntimeError(
+        f"Error de descarga: {ultimo_error}"
     )
 
-    api = "https://commons.wikimedia.org/w/api.php"
+
+# ==========================================
+# LICENCIAS
+# ==========================================
+
+def licencia_valida(metadata):
+    licencia = limpiar_html(
+        metadata.get(
+            "LicenseShortName", {}
+        ).get("value", "")
+    )
+
+    clave = normalizar(
+        licencia
+    ).replace(" ", "")
+
+    clave = clave.replace("-", "")
+
+    permitida = (
+        clave.startswith("cc0")
+        or clave.startswith("ccby")
+        or clave.startswith("publicdomain")
+        or clave.startswith("pdold")
+        or clave.startswith("pdus")
+        or clave == "pd"
+    )
+
+    if permitida:
+        return licencia
+
+    return None
+
+
+# ==========================================
+# FILTRO DE RELEVANCIA
+# ==========================================
+
+def imagen_relevante(
+    titulo,
+    metadata,
+    categoria
+):
+    nombre = titulo.replace(
+        "File:", ""
+    ).replace(
+        "Archivo:", ""
+    )
+
+    nombre = urllib.parse.unquote(
+        nombre
+    ).replace("_", " ")
+
+    descripcion = limpiar_html(
+        metadata.get(
+            "ImageDescription", {}
+        ).get("value", "")
+    )
+
+    for bloqueo in BLOQUEOS:
+        if contiene_frase(
+            nombre,
+            bloqueo
+        ):
+            return False
+
+    # Es obligatorio que el nombre del
+    # archivo contenga una evidencia
+    # concreta de la categoria.
+    coincide = any(
+        contiene_frase(
+            nombre,
+            evidencia
+        )
+        for evidencia in categoria["evidencias"]
+    )
+
+    if not coincide:
+        return False
+
+    # La descripcion puede servir para
+    # descartar resultados, pero nunca
+    # para sustituir la evidencia del titulo.
+    for bloqueo in [
+        "coat of arms",
+        "football club",
+        "company logo",
+        "national flag"
+    ]:
+        if contiene_frase(
+            descripcion,
+            bloqueo
+        ):
+            return False
+
+    return True
+
+
+# ==========================================
+# BUSCAR Y DESCARGAR IMAGENES
+# ==========================================
+
+def buscar_imagenes(categoria):
+    if categoria is None:
+        CREDITOS.write_text(
+            "Sin imagenes externas.",
+            encoding="utf-8"
+        )
+
+        return []
+
+    api = (
+        "https://commons.wikimedia.org/"
+        "w/api.php"
+    )
 
     headers = {
-        "User-Agent": (
-            "DatoNebularAlertaBinaria/2.0 "
-            "(educational video project)"
-        ),
-        "Accept": (
-            "application/json,image/*;q=0.9,"
-            "*/*;q=0.5"
-        )
+        "User-Agent":
+            "DatoNebularAlertaBinaria/3.0 "
+            "(educational video project)",
+        "Accept":
+            "application/json,image/*"
     }
 
-    busquedas = generar_busquedas(temas)
+    candidatas = []
+    vistos = set()
 
     print(
-        "Numero de busquedas:",
-        len(busquedas),
+        "Busquedas principales:",
+        categoria["busquedas"],
         flush=True
     )
 
-    candidatas = []
-    archivos_vistos = set()
+    for busqueda in categoria["busquedas"]:
 
-    licencias_permitidas = (
-        "cc0",
-        "public domain",
-        "pd",
-        "cc-by",
-        "cc by"
-    )
-
-    for busqueda in busquedas:
         parametros = {
             "action": "query",
             "generator": "search",
-            "gsrsearch": busqueda,
+            "gsrsearch":
+                f"filetype:bitmap {busqueda}",
             "gsrnamespace": 6,
             "gsrlimit": MAX_RESULTADOS,
             "prop": "imageinfo",
-            "iiprop": "url|extmetadata|mime",
+            "iiprop":
+                "url|extmetadata|mime",
             "iiurlwidth": 900,
             "format": "json",
             "formatversion": 2
         }
 
         url = (
-            api + "?" +
-            urllib.parse.urlencode(parametros)
+            api
+            + "?"
+            + urllib.parse.urlencode(
+                parametros
+            )
         )
 
         try:
+            respuesta = descargar_url(
+                url,
+                headers,
+                max_bytes=5_000_000
+            )
+
             datos = json.loads(
-                descargar_url(
-                    url,
-                    headers
-                ).decode("utf-8")
+                respuesta.decode("utf-8")
             )
 
             paginas = datos.get(
@@ -489,14 +950,14 @@ def buscar_imagenes(temas, concepto):
             aceptadas = 0
 
             for pagina in paginas:
-                informacion = pagina.get(
+                infos = pagina.get(
                     "imageinfo", []
                 )
 
-                if not informacion:
+                if not infos:
                     continue
 
-                info = informacion[0]
+                info = infos[0]
 
                 if info.get("mime") not in (
                     "image/jpeg",
@@ -505,96 +966,85 @@ def buscar_imagenes(temas, concepto):
                 ):
                     continue
 
-                metadata = info.get(
-                    "extmetadata", {}
-                )
-
-                licencia = metadata.get(
-                    "LicenseShortName", {}
-                ).get("value", "").strip()
-
-                if not licencia.lower().startswith(
-                    licencias_permitidas
-                ):
-                    continue
-
                 titulo = pagina.get(
                     "title", ""
                 )
 
-                imagen_url = (
+                if (
+                    not titulo
+                    or titulo in vistos
+                ):
+                    continue
+
+                metadata = info.get(
+                    "extmetadata", {}
+                )
+
+                licencia = licencia_valida(
+                    metadata
+                )
+
+                if not licencia:
+                    continue
+
+                if not imagen_relevante(
+                    titulo,
+                    metadata,
+                    categoria
+                ):
+                    continue
+
+                url_imagen = (
                     info.get("thumburl")
                     or info.get("url")
                 )
 
-                if not titulo or not imagen_url:
+                if not url_imagen:
                     continue
 
-                if titulo in archivos_vistos:
-                    continue
-
-                if not titulo_relevante(
-                    titulo,
-                    temas
-                ):
-                    continue
-
-                archivos_vistos.add(titulo)
-
-                autor = metadata.get(
-                    "Artist", {}
-                ).get("value", "")
-
-                autor = re.sub(
-                    r"<[^>]+>",
-                    " ",
-                    autor
-                )
-
-                autor = html.unescape(
-                    autor
-                ).strip()
+                vistos.add(titulo)
 
                 candidatas.append({
-                    "url": imagen_url,
                     "titulo": titulo,
+                    "url": url_imagen,
+                    "autor": limpiar_html(
+                        metadata.get(
+                            "Artist", {}
+                        ).get("value", "")
+                    ),
                     "licencia": licencia,
-                    "autor": autor,
+                    "licencia_url": limpiar_html(
+                        metadata.get(
+                            "LicenseUrl", {}
+                        ).get("value", "")
+                    ),
                     "fuente": info.get(
                         "descriptionurl", ""
-                    ),
-                    "licencia_url": metadata.get(
-                        "LicenseUrl", {}
-                    ).get("value", "")
+                    )
                 })
 
                 aceptadas += 1
 
             print(
                 f"Busqueda: {busqueda}",
-                flush=True
-            )
-
-            print(
-                f"Resultados revisados: {len(paginas)}",
-                flush=True
-            )
-
-            print(
-                f"Candidatos nuevos: {aceptadas}",
+                f"Revisadas: {len(paginas)}",
+                f"Candidatas: {aceptadas}",
                 flush=True
             )
 
         except Exception as error:
             print(
-                f"Error buscando '{busqueda}': {error}",
+                f"Error buscando '{busqueda}': "
+                f"{error}",
                 flush=True
             )
 
-        if len(candidatas) >= MAX_IMAGENES * 4:
+        if len(candidatas) >= (
+            MAX_IMAGENES * 3
+        ):
             break
 
-        time.sleep(0.6)
+        time.sleep(0.5)
 
     print(
         "Total de candidatos:",
@@ -602,7 +1052,7 @@ def buscar_imagenes(temas, concepto):
         flush=True
     )
 
-    random.SystemRandom().shuffle(candidatas)
+    random.shuffle(candidatas)
 
     imagenes = []
     creditos = []
@@ -614,9 +1064,7 @@ def buscar_imagenes(temas, concepto):
         try:
             contenido = descargar_url(
                 candidata["url"],
-                headers,
-                timeout=25,
-                max_bytes=8_000_000
+                headers
             )
 
             imagen = Image.open(
@@ -636,12 +1084,14 @@ def buscar_imagenes(temas, concepto):
                 f"Archivo: {candidata['titulo']}\n"
                 f"Autor: {candidata['autor']}\n"
                 f"Licencia: {candidata['licencia']}\n"
-                f"Licencia URL: {candidata['licencia_url']}\n"
+                f"Licencia URL: "
+                f"{candidata['licencia_url']}\n"
                 f"Fuente: {candidata['fuente']}\n"
             )
 
             print(
-                f"Imagen {len(imagenes)} descargada: "
+                f"Imagen {len(imagenes)} "
+                f"descargada: "
                 f"{candidata['titulo']}",
                 flush=True
             )
@@ -653,12 +1103,12 @@ def buscar_imagenes(temas, concepto):
                 flush=True
             )
 
-        time.sleep(0.35)
+        time.sleep(0.3)
 
     CREDITOS.write_text(
         "\n".join(creditos)
         if creditos
-        else "No se descargaron imagenes externas.",
+        else "Sin imagenes externas.",
         encoding="utf-8"
     )
 
@@ -671,50 +1121,38 @@ def buscar_imagenes(temas, concepto):
     return imagenes
 
 
-# ==========================================================
-# 5. PREPARAR IMAGENES
-# ==========================================================
-
-def recortar(imagen, ancho, alto):
-    iw, ih = imagen.size
-
-    escala = max(
-        ancho / iw,
-        alto / ih
-    )
-
-    nw = math.ceil(iw * escala)
-    nh = math.ceil(ih * escala)
-
-    imagen = imagen.resize(
-        (nw, nh),
-        Image.Resampling.LANCZOS
-    )
-
-    izquierda = (nw - ancho) // 2
-    arriba = (nh - alto) // 2
-
-    return imagen.crop((
-        izquierda,
-        arriba,
-        izquierda + ancho,
-        arriba + alto
-    ))
-
+# ==========================================
+# FUENTES
+# ==========================================
 
 def fuente(tamano):
-    ruta = (
-        "/usr/share/fonts/truetype/dejavu/"
-        "DejaVuSans-Bold.ttf"
-    )
+    rutas = [
+        "/usr/share/fonts/truetype/"
+        "dejavu/DejaVuSans-Bold.ttf",
+        "/usr/share/fonts/truetype/"
+        "liberation2/LiberationSans-Bold.ttf"
+    ]
 
-    return ImageFont.truetype(
-        ruta,
-        tamano
-    )
+    for ruta in rutas:
+        if Path(ruta).exists():
+            return ImageFont.truetype(
+                ruta,
+                tamano
+            )
+
+    return ImageFont.load_default()
 
 
-def dividir_lineas(texto, dibujo, font, ancho):
+# ==========================================
+# DIVIDIR TEXTO
+# ==========================================
+
+def dividir_lineas(
+    texto,
+    dibujo,
+    font,
+    ancho
+):
     lineas = []
     actual = ""
 
@@ -741,54 +1179,130 @@ def dividir_lineas(texto, dibujo, font, ancho):
     return lineas
 
 
-# ==========================================================
-# 6. CARGAR IMAGENES DEL TEMA
-# ==========================================================
+# ==========================================
+# RECORTAR IMAGEN
+# ==========================================
 
-tema_seleccionado, concepto, temas = preparar_busquedas()
+def recortar(
+    imagen,
+    ancho,
+    alto
+):
+    iw, ih = imagen.size
 
-imagenes = buscar_imagenes(
-    temas,
-    concepto
-)
-
-if not imagenes:
-    print(
-        "AVISO: No se encontraron imagenes.",
-        flush=True
+    escala = max(
+        ancho / iw,
+        alto / ih
     )
 
-    print(
-        "Usando fondo alternativo.",
-        flush=True
+    nw = math.ceil(
+        iw * escala
     )
 
-    fondo_alternativo = Image.new(
+    nh = math.ceil(
+        ih * escala
+    )
+
+    imagen = imagen.resize(
+        (nw, nh),
+        Image.Resampling.LANCZOS
+    )
+
+    izquierda = (
+        nw - ancho
+    ) // 2
+
+    arriba = (
+        nh - alto
+    ) // 2
+
+    return imagen.crop((
+        izquierda,
+        arriba,
+        izquierda + ancho,
+        arriba + alto
+    ))
+
+
+# ==========================================
+# FONDO ALTERNATIVO
+# ==========================================
+
+def crear_fondo_alternativo(tema):
+    fondo = Image.new(
         "RGB",
-        (ANCHO, 480),
+        (ANCHO, ALTO_IMAGEN),
         "#142B45"
     )
 
-    dibujo_fondo = ImageDraw.Draw(
-        fondo_alternativo
+    d = ImageDraw.Draw(
+        fondo
     )
 
-    font_tema = fuente(27)
+    # Elementos decorativos.
+    for x in range(
+        0,
+        ANCHO,
+        45
+    ):
+        d.line(
+            (x, 0, x, ALTO_IMAGEN),
+            fill="#1E3A5F",
+            width=1
+        )
 
-    lineas_tema = dividir_lineas(
-        concepto.upper(),
-        dibujo_fondo,
+    for y in range(
+        0,
+        ALTO_IMAGEN,
+        45
+    ):
+        d.line(
+            (0, y, ANCHO, y),
+            fill="#1E3A5F",
+            width=1
+        )
+
+    d.rounded_rectangle(
+        (35, 105, ANCHO - 35, 365),
+        radius=25,
+        fill="#10243D",
+        outline="#22D3EE",
+        width=3
+    )
+
+    font_tema = fuente(25)
+
+    lineas = dividir_lineas(
+        tema.upper(),
+        d,
         font_tema,
-        ANCHO - 65
+        ANCHO - 110
     )
 
-    alto_total = len(lineas_tema) * 40
+    # Evitar que los temas largos
+    # se salgan del fondo.
+    if len(lineas) > 5:
+        font_tema = fuente(20)
 
-    for numero, linea in enumerate(lineas_tema):
-        dibujo_fondo.text(
+        lineas = dividir_lineas(
+            tema.upper(),
+            d,
+            font_tema,
+            ANCHO - 110
+        )
+
+    paso = 35
+
+    inicio_y = (
+        235
+        - len(lineas) * paso // 2
+    )
+
+    for i, linea in enumerate(lineas):
+        d.text(
             (
                 ANCHO // 2,
-                230 - alto_total // 2 + numero * 40
+                inicio_y + i * paso
             ),
             linea,
             font=font_tema,
@@ -796,20 +1310,59 @@ if not imagenes:
             fill="#67E8F9"
         )
 
-    imagenes = [fondo_alternativo]
+    return fondo
 
 
-# Preparar imagenes para zoom
+# ==========================================
+# PREPARAR FONDOS
+# ==========================================
+
+print(
+    "Canal:",
+    CANAL,
+    flush=True
+)
+
+print(
+    "Tema seleccionado:",
+    tema,
+    flush=True
+)
+
+categoria = detectar_categoria(
+    tema
+)
+
+imagenes = buscar_imagenes(
+    categoria
+)
+
+if not imagenes:
+    print(
+        "AVISO: No hay fotografias "
+        "suficientemente fiables.",
+        flush=True
+    )
+
+    print(
+        "Se utilizara un fondo tematico.",
+        flush=True
+    )
+
+    imagenes = [
+        crear_fondo_alternativo(tema)
+    ]
+
 fondos = []
 
 for imagen in imagenes:
-    fondo = recortar(
-        imagen,
-        ANCHO + 60,
-        480 + 60
+    fondos.append(
+        recortar(
+            imagen,
+            ANCHO + 60,
+            ALTO_IMAGEN + 60
+        )
     )
-
-    fondos.append(fondo)
 
 print(
     "Total de fondos:",
@@ -817,16 +1370,24 @@ print(
     flush=True
 )
 
+
+# ==========================================
+# PREPARAR SUBTITULOS Y MINIJUEGO
+# ==========================================
+
 palabras = texto.split()
-juego = Minijuego(duracion)
+
+juego = Minijuego(
+    duracion
+)
 
 font_sub = fuente(27)
 font_marca = fuente(17)
 
 
-# ==========================================================
-# 7. GENERAR FOTOGRAMAS
-# ==========================================================
+# ==========================================
+# GENERAR FOTOGRAMA
+# ==========================================
 
 def fotograma(tiempo):
     pantalla = Image.new(
@@ -839,41 +1400,53 @@ def fotograma(tiempo):
         tiempo // CAMBIO_IMAGEN
     )
 
-    # Alternar imagenes cada 4 segundos.
-    indice = numero_cambio % len(fondos)
+    indice = (
+        numero_cambio
+        % len(fondos)
+    )
 
     fondo = fondos[indice]
 
-    # Zoom suave
-    progreso_escena = (
+    progreso = (
         tiempo % CAMBIO_IMAGEN
     ) / CAMBIO_IMAGEN
 
     zoom = (
-        1.0 + 0.07 * progreso_escena
+        1.0
+        + 0.07 * progreso
     )
 
-    w = int(fondo.width * zoom)
-    h = int(fondo.height * zoom)
+    w = int(
+        fondo.width * zoom
+    )
+
+    h = int(
+        fondo.height * zoom
+    )
 
     imagen_zoom = fondo.resize(
         (w, h),
         Image.Resampling.BILINEAR
     )
 
-    izquierda = (w - ANCHO) // 2
-    arriba = (h - 480) // 2
+    izquierda = (
+        w - ANCHO
+    ) // 2
+
+    arriba = (
+        h - ALTO_IMAGEN
+    ) // 2
 
     superior = imagen_zoom.crop((
         izquierda,
         arriba,
         izquierda + ANCHO,
-        arriba + 480
+        arriba + ALTO_IMAGEN
     ))
 
     capa = Image.new(
         "RGB",
-        (ANCHO, 480),
+        (ANCHO, ALTO_IMAGEN),
         "#07101E"
     )
 
@@ -888,9 +1461,11 @@ def fotograma(tiempo):
         (0, 0)
     )
 
-    d = ImageDraw.Draw(pantalla)
+    d = ImageDraw.Draw(
+        pantalla
+    )
 
-    # Nombre del canal
+    # Nombre del canal.
     d.rounded_rectangle(
         (140, 15, 400, 53),
         radius=15,
@@ -905,11 +1480,11 @@ def fotograma(tiempo):
         fill="#67E8F9"
     )
 
-    # Subtitulos
+    # Subtitulos.
     indice_palabra = min(
         len(palabras) - 1,
         int(
-            (tiempo / duracion)
+            tiempo / duracion
             * len(palabras)
         )
     )
@@ -919,7 +1494,9 @@ def fotograma(tiempo):
     ) * 5
 
     frase = " ".join(
-        palabras[inicio:inicio + 5]
+        palabras[
+            inicio:inicio + 5
+        ]
     )
 
     lineas = dividir_lineas(
@@ -932,7 +1509,8 @@ def fotograma(tiempo):
     alto_linea = 39
 
     y = (
-        390 - len(lineas) * alto_linea
+        390
+        - len(lineas) * alto_linea
     )
 
     for linea in lineas:
@@ -948,28 +1526,37 @@ def fotograma(tiempo):
 
         y += alto_linea
 
-    # Minijuego en la mitad inferior
-    juego_img = juego.dibujar(tiempo)
+    # Minijuego en mitad inferior.
+    juego_img = juego.dibujar(
+        tiempo
+    )
 
     pantalla.paste(
         juego_img,
-        (0, 480)
+        (0, ALTO_IMAGEN)
     )
 
-    # Separador
-    d = ImageDraw.Draw(pantalla)
+    # Separador.
+    d = ImageDraw.Draw(
+        pantalla
+    )
 
     d.rectangle(
-        (0, 475, ANCHO, 485),
+        (
+            0,
+            ALTO_IMAGEN - 5,
+            ANCHO,
+            ALTO_IMAGEN + 5
+        ),
         fill="#22D3EE"
     )
 
     return pantalla
 
 
-# ==========================================================
-# 8. GENERAR VIDEO CON FFMPEG
-# ==========================================================
+# ==========================================
+# GENERAR VIDEO CON FFMPEG
+# ==========================================
 
 comando = [
     "ffmpeg",
@@ -995,7 +1582,7 @@ comando = [
 ]
 
 print(
-    "Generando video con imagenes del tema...",
+    "Generando video...",
     flush=True
 )
 
@@ -1012,15 +1599,26 @@ try:
     for i in range(total):
         tiempo = i / FPS
 
-        imagen_frame = fotograma(tiempo)
+        imagen_frame = fotograma(
+            tiempo
+        )
 
         proceso.stdin.write(
             imagen_frame.tobytes()
         )
 
+except BrokenPipeError:
+    raise RuntimeError(
+        "FFmpeg ha cerrado la entrada "
+        "antes de terminar el video"
+    )
+
 finally:
     if proceso.stdin:
-        proceso.stdin.close()
+        try:
+            proceso.stdin.close()
+        except BrokenPipeError:
+            pass
 
 if proceso.wait() != 0:
     raise RuntimeError(
@@ -1032,6 +1630,20 @@ print(
     flush=True
 )
 
-print("Archivo:", SALIDA)
-print("Duracion:", round(duracion, 1))
-print("Imagenes:", len(fondos))
+print(
+    "Archivo:",
+    SALIDA,
+    flush=True
+)
+
+print(
+    "Duracion:",
+    round(duracion, 1),
+    flush=True
+)
+
+print(
+    "Imagenes:",
+    len(fondos),
+    flush=True
+)

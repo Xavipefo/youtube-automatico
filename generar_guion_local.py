@@ -1,51 +1,75 @@
 
+import argparse
 import json
-import os
 import random
 import re
 import subprocess
 from pathlib import Path
 
-ARCHIVO_TEMAS = Path("temas.json")
-ARCHIVO_HISTORIAL = Path("historial_temas.json")
-ARCHIVO_GUION = Path("guiones/guion.txt")
-ARCHIVO_TEMA_ACTUAL = Path("guiones/tema_actual.txt")
+RAIZ = Path(__file__).resolve().parent
+SALIDA = RAIZ / "guiones"
+
+FRASES = {
+    "dato_nebular": [
+        "Suscríbete a Dato Nebular para descubrir más curiosidades.",
+        "Si te gusta la ciencia, suscríbete a Dato Nebular.",
+        "Sigue a Dato Nebular para no perderte nuevas curiosidades.",
+        "¿Te gustan estos datos? Suscríbete para descubrir más.",
+        "Si quieres aprender algo nuevo cada día, suscríbete a Dato Nebular.",
+        "No te pierdas las próximas curiosidades. ¡Suscríbete a Dato Nebular!",
+        "¿Conocías este dato? Suscríbete para descubrir muchos más.",
+        "La ciencia está llena de sorpresas. ¡Suscríbete a Dato Nebular!",
+        "Si esto te ha sorprendido, sigue a Dato Nebular.",
+        "Descubre algo sorprendente cada día. ¡Suscríbete!"
+    ],
+    "alerta_binaria": [
+        "Suscríbete a Alerta Binaria para protegerte de las amenazas digitales.",
+        "Sigue a Alerta Binaria para aprender a proteger tu privacidad.",
+        "No te pierdas las próximas alertas. Suscríbete a Alerta Binaria.",
+        "Descubre más consejos de seguridad digital en Alerta Binaria."
+    ]
+}
 
 
-# Frases de suscripcion para Dato Nebular
-FRASES_SUSCRIPCION = [
-    "Suscríbete a Dato Nebular para descubrir más curiosidades.",
-    "Si te gusta la ciencia, suscríbete a Dato Nebular.",
-    "Sigue a Dato Nebular para no perderte nuevas curiosidades.",
-    "¿Te gustan estos datos? Suscríbete para descubrir más.",
-    "Si quieres aprender algo nuevo cada día, suscríbete a Dato Nebular.",
-    "No te pierdas las próximas curiosidades. ¡Suscríbete a Dato Nebular!",
-    "¿Conocías este dato? Suscríbete para descubrir muchos más.",
-    "La ciencia está llena de sorpresas. ¡Suscríbete a Dato Nebular!",
-    "Si esto te ha sorprendido, sigue a Dato Nebular.",
-    "Descubre algo sorprendente cada día. ¡Suscríbete!"
-]
-
-
-def cargar_lista(ruta):
-    if not ruta.exists():
-        raise FileNotFoundError(
-            f"No se encuentra el archivo: {ruta}"
-        )
-
-    with ruta.open("r", encoding="utf-8") as archivo:
-        datos = json.load(archivo)
+def leer_lista(ruta):
+    datos = json.loads(ruta.read_text(encoding="utf-8"))
 
     if not isinstance(datos, list):
-        raise ValueError(
-            f"El archivo {ruta} debe contener una lista JSON."
-        )
+        raise ValueError(f"{ruta} debe contener una lista JSON")
+
+    if not all(isinstance(x, str) for x in datos):
+        raise ValueError(f"{ruta} debe contener textos")
 
     return datos
 
 
+def configuracion(canal):
+    if canal is None:
+        # Compatibilidad con Dato Nebular original
+        return (
+            "dato_nebular",
+            RAIZ / "temas.json",
+            RAIZ / "historial_temas.json",
+            None
+        )
+
+    ruta = RAIZ / "canales" / canal / "config.json"
+
+    datos = json.loads(ruta.read_text(encoding="utf-8"))
+
+    if datos.get("id") != canal:
+        raise ValueError(
+            f"ID de canal incorrecto en {ruta}"
+        )
+
+    temas = RAIZ / datos["temas"]
+    historial = RAIZ / datos["historial"]
+    prompt = RAIZ / "canales" / canal / "prompt.txt"
+
+    return canal, temas, historial, prompt
+
+
 def limpiar_guion(texto):
-    # Eliminar bloques de razonamiento de Qwen3
     texto = re.sub(
         r"<think>.*?</think>",
         "",
@@ -53,14 +77,12 @@ def limpiar_guion(texto):
         flags=re.DOTALL | re.IGNORECASE
     )
 
-    # Eliminar razonamiento incompleto
-    if "<think>" in texto.lower():
-        texto = re.sub(
-            r"<think>.*",
-            "",
-            texto,
-            flags=re.DOTALL | re.IGNORECASE
-        )
+    texto = re.sub(
+        r"<think>.*",
+        "",
+        texto,
+        flags=re.DOTALL | re.IGNORECASE
+    )
 
     if "/no_think" in texto:
         texto = texto.split("/no_think")[-1]
@@ -89,8 +111,7 @@ def limpiar_guion(texto):
             continue
 
         linea = re.sub(
-            r"^\*{0,2}(Inicio|Iniciar|Explicar|Final|Narración)"
-            r"\*{0,2}\s*:\s*",
+            r"^\*{0,2}(Inicio|Iniciar|Explicar|Final|Narración)\*{0,2}\s*:\s*",
             "",
             linea,
             flags=re.IGNORECASE
@@ -104,71 +125,53 @@ def limpiar_guion(texto):
     return " ".join(lineas).strip()
 
 
-def agregar_suscripcion(guion):
-    """
-    Inserta siempre una frase de suscripcion
-    antes de la ultima frase del guion.
-    """
-
-    frase = random.choice(FRASES_SUSCRIPCION)
-
-    # Separar el guion en frases
-    partes = re.split(
-        r"(?<=[.!?])\s+",
-        guion
-    )
-
-    partes = [
-        parte.strip()
-        for parte in partes
-        if parte.strip()
-    ]
-
-    # Insertar antes de la ultima frase
-    if len(partes) >= 2:
-        partes.insert(-1, frase)
-        guion_final = " ".join(partes)
-    else:
-        guion_final = guion.rstrip() + " " + frase
-
-    return guion_final, frase
-
-
-def generar_guion(tema):
-    prompt = f"""
-/no_think
-Escribe solamente la narracion de un YouTube Short
-de curiosidades cientificas en español.
-
+def crear_prompt(tema, ruta_prompt):
+    if ruta_prompt is None:
+        # Prompt original de Dato Nebular
+        return f"""/no_think
+Escribe solamente la narracion de un YouTube Short de curiosidades cientificas en español.
 Tema: {tema}
-
 Reglas obligatorias:
 - Aproximadamente 100 a 120 palabras.
 - Empieza con una pregunta interesante.
 - Explica el fenomeno de manera sencilla.
 - Termina con una frase sorprendente.
-- No incluyas titulos.
-- No incluyas etiquetas como Inicio o Final.
-- No incluyas notas ni comentarios.
-- No repitas estas instrucciones.
-- No inventes datos cientificos.
-- No incluyas peticiones de suscripcion.
-- No menciones Dato Nebular.
-- Escribe unicamente el texto para narrar.
-"""
+- No incluyas titulos, etiquetas, notas ni comentarios.
+- No repitas estas instrucciones ni inventes datos cientificos.
+- No incluyas peticiones de suscripcion ni menciones Dato Nebular.
+- Escribe unicamente el texto para narrar."""
 
+    plantilla = ruta_prompt.read_text(encoding="utf-8")
+
+    if "{tema}" not in plantilla:
+        raise ValueError(
+            f"Falta {{tema}} en {ruta_prompt}"
+        )
+
+    return "/no_think\n" + plantilla.replace(
+        "{tema}", tema
+    )
+
+
+def generar(tema, ruta_prompt):
     resultado = subprocess.run(
         [
-            "./llama.cpp/build/bin/llama-cli",
-            "-m", "modelo.gguf",
-            "-p", prompt,
-            "-n", "350",
-            "-c", "2048",
-            "--temp", "0.5",
+            str(RAIZ / "llama.cpp/build/bin/llama-cli"),
+            "-m",
+            str(RAIZ / "modelo.gguf"),
+            "-p",
+            crear_prompt(tema, ruta_prompt),
+            "-n",
+            "350",
+            "-c",
+            "2048",
+            "--temp",
+            "0.5",
             "--no-display-prompt",
             "--simple-io",
             "--no-show-timings"
         ],
+        cwd=RAIZ,
         capture_output=True,
         text=True,
         timeout=180
@@ -183,71 +186,85 @@ Reglas obligatorias:
 
 
 def main():
-    temas = cargar_lista(ARCHIVO_TEMAS)
-    historial = cargar_lista(ARCHIVO_HISTORIAL)
+    parser = argparse.ArgumentParser()
 
-    if not temas:
-        raise RuntimeError(
-            "El catalogo de temas esta vacio."
-        )
+    parser.add_argument(
+        "--canal",
+        choices=sorted(FRASES),
+        default=None,
+        help="Selecciona el canal"
+    )
 
-    # Excluir los temas utilizados
+    args = parser.parse_args()
+
+    canal, ruta_temas, ruta_historial, ruta_prompt = (
+        configuracion(args.canal)
+    )
+
+    temas = leer_lista(ruta_temas)
+    historial = leer_lista(ruta_historial)
+
     utilizados = set(historial)
 
     disponibles = [
-        tema
-        for tema in temas
+        tema for tema in temas
         if tema not in utilizados
     ]
 
-    print("Temas totales:", len(temas))
-    print("Temas utilizados:", len(utilizados))
-    print("Temas disponibles:", len(disponibles))
+    print(
+        f"Canal: {canal} | "
+        f"Temas: {len(temas)} | "
+        f"Disponibles: {len(disponibles)}"
+    )
 
     if not disponibles:
         raise RuntimeError(
-            "No quedan temas nuevos. "
-            "Amplia temas.json antes de continuar."
+            "No quedan temas disponibles."
         )
 
-    # Seleccionar un tema nuevo
     tema = random.choice(disponibles)
 
     print("Tema seleccionado:", tema)
 
-    # Generar guion con Qwen3
-    guion = generar_guion(tema)
+    guion = generar(tema, ruta_prompt)
 
     if len(guion.split()) < 40:
         raise RuntimeError(
-            "El guion generado es demasiado corto "
-            "o no se ha podido limpiar correctamente."
+            "El guion generado es demasiado corto."
         )
 
-    # Añadir siempre una frase de suscripcion
-    guion, frase_suscripcion = agregar_suscripcion(
-        guion
-    )
+    frase = random.choice(FRASES[canal])
 
-    # Guardar guion y tema
-    os.makedirs("guiones", exist_ok=True)
+    partes = [
+        p.strip()
+        for p in re.split(r"(?<=[.!?])\s+", guion)
+        if p.strip()
+    ]
 
-    ARCHIVO_GUION.write_text(
+    if len(partes) >= 2:
+        partes.insert(-1, frase)
+        guion = " ".join(partes)
+    else:
+        guion = guion.rstrip() + " " + frase
+
+    SALIDA.mkdir(exist_ok=True)
+
+    (SALIDA / "guion.txt").write_text(
         guion,
         encoding="utf-8"
     )
 
-    ARCHIVO_TEMA_ACTUAL.write_text(
+    (SALIDA / "tema_actual.txt").write_text(
         tema,
         encoding="utf-8"
     )
 
-    print()
-    print("Guion generado correctamente.")
-    print("Tema:", tema)
-    print("Frase de suscripcion:", frase_suscripcion)
-    print("Palabras:", len(guion.split()))
-    print("Guion final:")
+    print(
+        "Guion generado correctamente. "
+        "Palabras:",
+        len(guion.split())
+    )
+
     print(guion)
 
 

@@ -4,19 +4,26 @@ import json
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent
-ARCHIVO_TEMA = RAIZ / "guiones/tema_actual.txt"
+TEMA_ACTUAL = RAIZ / "guiones" / "tema_actual.txt"
+
+CANALES = {
+    "dato_nebular": RAIZ / "canales" / "dato_nebular",
+    "alerta_binaria": RAIZ / "canales" / "alerta_binaria",
+}
 
 
 def obtener_historial(canal):
+    # Compatibilidad con el workflow antiguo
+    # de Dato Nebular.
     if canal is None:
-        # Compatibilidad con Dato Nebular original
         return RAIZ / "historial_temas.json"
 
-    config_path = RAIZ / "canales" / canal / "config.json"
+    carpeta = CANALES[canal]
+    config_path = carpeta / "config.json"
 
     if not config_path.is_file():
         raise FileNotFoundError(
-            f"No existe la configuración: {config_path}"
+            f"No existe {config_path}"
         )
 
     config = json.loads(
@@ -24,12 +31,19 @@ def obtener_historial(canal):
     )
 
     if config.get("id") != canal:
-        raise ValueError("Configuración de canal incorrecta")
+        raise ValueError(
+            "El ID del canal no coincide con "
+            "la configuración."
+        )
 
     ruta = (RAIZ / config["historial"]).resolve()
+    carpeta = carpeta.resolve()
 
-    if not ruta.is_relative_to(RAIZ):
-        raise ValueError("Ruta de historial no permitida")
+    if not ruta.is_relative_to(carpeta):
+        raise ValueError(
+            "El historial debe estar dentro "
+            "de la carpeta del canal."
+        )
 
     return ruta
 
@@ -39,36 +53,42 @@ def main():
 
     parser.add_argument(
         "--canal",
-        choices=["dato_nebular", "alerta_binaria"],
-        default=None
+        choices=list(CANALES),
+        default=None,
+        help="Canal cuyo historial se actualiza"
     )
 
     args = parser.parse_args()
 
     historial_path = obtener_historial(args.canal)
 
-    if not ARCHIVO_TEMA.is_file():
+    if not TEMA_ACTUAL.is_file():
         raise FileNotFoundError(
             "No existe guiones/tema_actual.txt"
         )
 
-    tema = ARCHIVO_TEMA.read_text(
+    tema = TEMA_ACTUAL.read_text(
         encoding="utf-8"
     ).strip()
 
     if not tema:
-        raise RuntimeError("El tema actual está vacío")
+        raise RuntimeError(
+            "El tema actual está vacío."
+        )
 
     if historial_path.is_file():
         historial = json.loads(
-            historial_path.read_text(encoding="utf-8")
+            historial_path.read_text(
+                encoding="utf-8"
+            )
         )
     else:
         historial = []
 
     if not isinstance(historial, list):
         raise ValueError(
-            "El historial debe ser una lista JSON"
+            "El historial debe contener "
+            "una lista JSON."
         )
 
     if tema not in historial:
@@ -88,10 +108,10 @@ def main():
         encoding="utf-8"
     )
 
-    print("Canal:", args.canal or "dato_nebular_original")
+    print("Canal:", args.canal or "dato_nebular")
     print("Tema registrado:", tema)
     print("Historial:", historial_path)
-    print("Total de temas utilizados:", len(historial))
+    print("Total utilizados:", len(historial))
 
 
 if __name__ == "__main__":

@@ -1,4 +1,5 @@
 
+import argparse
 import json
 import os
 import re
@@ -8,13 +9,18 @@ from pathlib import Path
 from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
-from googleapiclient.http import MediaFileUpload
 from googleapiclient.errors import HttpError
+from googleapiclient.http import MediaFileUpload
 
 
-# ==========================================
-# CONFIGURACION
-# ==========================================
+RAIZ = Path(__file__).resolve().parent
+
+VIDEO = RAIZ / "videos/short.mp4"
+MINIATURA = RAIZ / "videos/miniatura.jpg"
+GUION = RAIZ / "guiones/guion.txt"
+TITULO = RAIZ / "guiones/titulo.txt"
+DESCRIPCION = RAIZ / "guiones/descripcion.txt"
+RESULTADO = RAIZ / "guiones/youtube_resultado.json"
 
 SCOPES = [
     "https://www.googleapis.com/auth/youtube.upload",
@@ -22,182 +28,60 @@ SCOPES = [
     "https://www.googleapis.com/auth/youtube",
 ]
 
-VIDEO = Path("videos/short.mp4")
-MINIATURA = Path("videos/miniatura.jpg")
-GUION = Path("guiones/guion.txt")
-TITULO = Path("guiones/titulo.txt")
+CANALES = {
+    "dato_nebular": {
+        "nombre": "Dato Nebular",
+        "tags": [
+            "Dato Nebular",
+            "ciencia",
+            "curiosidades",
+            "divulgación científica",
+            "shorts",
+        ],
+    },
+    "alerta_binaria": {
+        "nombre": "Alerta Binaria",
+        "tags": [
+            "Alerta Binaria",
+            "ciberseguridad",
+            "seguridad digital",
+            "privacidad",
+            "shorts",
+        ],
+    },
+}
 
-
-# ==========================================
-# SECRETOS DE GITHUB
-# ==========================================
 
 def leer_secreto(nombre):
     valor = os.environ.get(nombre, "").strip()
 
     if not valor:
         raise RuntimeError(
-            f"Falta el secreto {nombre} en GitHub Actions."
+            f"Falta la variable {nombre}."
         )
 
     return valor
 
 
-# ==========================================
-# VERIFICAR MINIATURA
-# ==========================================
-
-def verificar_miniatura(youtube, video_id):
-    print("Comprobando miniatura en YouTube...")
-
-    # YouTube puede tardar en procesar la imagen.
-    for intento in range(1, 4):
-        try:
-            respuesta = youtube.videos().list(
-                part="snippet",
-                id=video_id,
-            ).execute()
-
-            videos = respuesta.get("items", [])
-
-            if not videos:
-                print(
-                    "AVISO: El video todavia no aparece "
-                    "en la consulta de verificacion."
-                )
-            else:
-                miniaturas = (
-                    videos[0]
-                    .get("snippet", {})
-                    .get("thumbnails", {})
-                )
-
-                if miniaturas:
-                    print(
-                        "YouTube devuelve miniaturas "
-                        "para este video:"
-                    )
-
-                    for tipo, datos in miniaturas.items():
-                        print(
-                            f"  {tipo}: "
-                            f"{datos.get('url', 'sin URL')}"
-                        )
-
-                    print(
-                        "AVISO: La API devuelve URLs, "
-                        "pero esto no confirma que "
-                        "la portada personalizada "
-                        "se muestre en Shorts."
-                    )
-
-                    return
-
-                print(
-                    "AVISO: YouTube aun no devuelve "
-                    "miniaturas para este video."
-                )
-
-        except HttpError as error:
-            print(
-                "AVISO: Error al consultar miniatura:",
-                str(error)[:1000],
-            )
-
-        if intento < 3:
-            print("Esperando 10 segundos...")
-            time.sleep(10)
-
-    print(
-        "AVISO: No se pudo verificar la "
-        "disponibilidad de miniaturas."
-    )
-
-
-# ==========================================
-# SUBIR MINIATURA
-# ==========================================
-
-def subir_miniatura(youtube, video_id):
-    if not MINIATURA.is_file():
-        print("AVISO: No se encontro miniatura.")
-        return
-
-    if MINIATURA.stat().st_size == 0:
-        print("AVISO: La miniatura esta vacia.")
-        return
-
-    try:
-        from PIL import Image
-
-        with Image.open(MINIATURA) as imagen:
-            ancho, alto = imagen.size
-            formato = imagen.format
-
-        print(
-            f"Miniatura local: {ancho} x {alto}, "
-            f"formato {formato}"
+def leer_archivo(ruta):
+    if not ruta.is_file():
+        raise FileNotFoundError(
+            f"No existe {ruta}"
         )
 
-        if formato != "JPEG":
-            print(
-                "AVISO: La imagen no tiene "
-                "formato JPEG."
-            )
+    contenido = ruta.read_text(
+        encoding="utf-8"
+    ).strip()
 
-        media_miniatura = MediaFileUpload(
-            str(MINIATURA),
-            mimetype="image/jpeg",
-            resumable=False,
+    if not contenido:
+        raise RuntimeError(
+            f"El archivo está vacío: {ruta}"
         )
 
-        respuesta = youtube.thumbnails().set(
-            videoId=video_id,
-            media_body=media_miniatura,
-        ).execute()
-
-        print(
-            "YouTube ha aceptado la solicitud "
-            "de subida de miniatura."
-        )
-
-        print(
-            "Respuesta de thumbnails.set:",
-            json.dumps(
-                respuesta,
-                ensure_ascii=False,
-            )[:1500],
-        )
-
-        # Consultar las miniaturas que devuelve la API.
-        verificar_miniatura(youtube, video_id)
-
-    except HttpError as error:
-        print(
-            "AVISO: YouTube ha rechazado "
-            "la solicitud de miniatura."
-        )
-        print("Detalle:", str(error)[:1500])
-        print(
-            "El video ya esta subido; "
-            "no se repetira la subida."
-        )
-
-    except Exception as error:
-        print(
-            "AVISO: Error procesando miniatura:",
-            str(error)[:1000],
-        )
+    return contenido
 
 
-# ==========================================
-# PROGRAMA PRINCIPAL
-# ==========================================
-
-def main():
-    if not VIDEO.is_file() or VIDEO.stat().st_size == 0:
-        raise RuntimeError("No existe un video valido.")
-
+def obtener_cliente_youtube():
     datos_cliente = json.loads(
         leer_secreto("YOUTUBE_CLIENT_SECRET")
     )
@@ -206,17 +90,26 @@ def main():
         leer_secreto("YOUTUBE_TOKEN")
     )
 
-    canal_esperado = leer_secreto(
-        "YOUTUBE_CHANNEL_ID"
-    )
-
     cliente = (
         datos_cliente.get("installed")
         or datos_cliente.get("web")
     )
 
     if not cliente:
-        raise RuntimeError("Cliente OAuth no valido.")
+        raise RuntimeError(
+            "El cliente OAuth no es válido."
+        )
+
+    # Comprobar que el token pertenece
+    # al cliente OAuth configurado.
+    if (
+        datos_token.get("client_id")
+        != cliente.get("client_id")
+    ):
+        raise RuntimeError(
+            "El token y el cliente OAuth "
+            "no corresponden."
+        )
 
     credenciales = Credentials.from_authorized_user_info(
         datos_token,
@@ -231,14 +124,19 @@ def main():
 
         credenciales.refresh(Request())
 
-    youtube = build(
+    return build(
         "youtube",
         "v3",
         credentials=credenciales,
         cache_discovery=False,
     )
 
-    # Verificar canal autorizado
+
+def verificar_canal(youtube, canal):
+    canal_esperado = leer_secreto(
+        "YOUTUBE_CHANNEL_ID"
+    )
+
     respuesta = youtube.channels().list(
         part="snippet",
         mine=True,
@@ -246,77 +144,225 @@ def main():
 
     canales = respuesta.get("items", [])
 
-    if not canales:
+    if len(canales) != 1:
         raise RuntimeError(
-            "No se encontro el canal."
+            "No se ha podido identificar "
+            "un único canal autorizado."
         )
 
-    canal = canales[0]
-    nombre = canal["snippet"]["title"]
-    canal_real = canal["id"]
+    canal_real = canales[0]["id"]
+    nombre_real = canales[0]["snippet"]["title"]
 
-    print("Canal autorizado:", nombre)
-    print("ID del canal:", canal_real)
+    print("Canal autorizado:", nombre_real)
+    print("ID autorizado:", canal_real)
 
     if canal_real != canal_esperado:
         raise RuntimeError(
-            "SEGURIDAD: canal incorrecto. "
-            "Subida cancelada."
+            "SEGURIDAD: el ID del canal "
+            "no coincide. Subida cancelada."
         )
 
-    # Leer guion
-    guion = (
-        GUION.read_text(
-            encoding="utf-8"
-        ).strip()
-        if GUION.is_file()
-        else ""
+    nombre_esperado = CANALES[canal]["nombre"]
+
+    if nombre_real.strip().casefold() != (
+        nombre_esperado.casefold()
+    ):
+        raise RuntimeError(
+            "SEGURIDAD: el nombre del canal "
+            "no coincide. Subida cancelada."
+        )
+
+    print("Identidad de YouTube verificada.")
+
+
+def verificar_miniatura(youtube, video_id):
+    print("Comprobando miniatura...")
+
+    for intento in range(1, 4):
+        try:
+            respuesta = youtube.videos().list(
+                part="snippet",
+                id=video_id,
+            ).execute()
+
+            videos = respuesta.get("items", [])
+
+            if videos:
+                miniaturas = (
+                    videos[0]
+                    .get("snippet", {})
+                    .get("thumbnails", {})
+                )
+
+                if miniaturas:
+                    print(
+                        "YouTube devuelve miniaturas "
+                        "para el vídeo."
+                    )
+                    print(
+                        "Esto no garantiza que la "
+                        "portada personalizada aparezca "
+                        "en Shorts."
+                    )
+                    return
+
+        except HttpError as error:
+            print(
+                "Aviso al verificar miniatura:",
+                str(error)[:500],
+            )
+
+        if intento < 3:
+            time.sleep(10)
+
+
+def subir_miniatura(youtube, video_id):
+    if not MINIATURA.is_file():
+        print("Aviso: no existe miniatura.")
+        return
+
+    if MINIATURA.stat().st_size == 0:
+        print("Aviso: miniatura vacía.")
+        return
+
+    try:
+        media = MediaFileUpload(
+            str(MINIATURA),
+            mimetype="image/jpeg",
+            resumable=False,
+        )
+
+        youtube.thumbnails().set(
+            videoId=video_id,
+            media_body=media,
+        ).execute()
+
+        print(
+            "YouTube aceptó la solicitud "
+            "de miniatura."
+        )
+
+        verificar_miniatura(
+            youtube,
+            video_id,
+        )
+
+    except HttpError as error:
+        print(
+            "Aviso: YouTube rechazó "
+            "la miniatura:",
+            str(error)[:800],
+        )
+
+    except Exception as error:
+        print(
+            "Aviso: error con la miniatura:",
+            str(error)[:500],
+        )
+
+
+def guardar_resultado(canal, video_id):
+    RESULTADO.parent.mkdir(
+        parents=True,
+        exist_ok=True,
     )
 
-    # Leer titulo generado con IA
-    if TITULO.is_file():
-        titulo = TITULO.read_text(
-            encoding="utf-8"
-        ).strip()
-    else:
-        primera_frase = re.split(
-            r"[.!?\n]",
-            guion,
-            maxsplit=1,
-        )[0].strip()
+    contenido = {
+        "canal": canal,
+        "video_id": video_id,
+        "url": (
+            "https://www.youtube.com/watch?v="
+            + video_id
+        ),
+        "subido": True,
+    }
 
-        titulo = (
-            primera_frase
-            if 12 <= len(primera_frase) <= 75
-            else "Una curiosidad cientifica sorprendente"
+    RESULTADO.write_text(
+        json.dumps(
+            contenido,
+            ensure_ascii=False,
+            indent=2,
+        ) + "\n",
+        encoding="utf-8",
+    )
+
+
+def main():
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument(
+        "--canal",
+        choices=list(CANALES),
+        default=None,
+    )
+
+    args = parser.parse_args()
+
+    canal_entorno = os.environ.get(
+        "CANAL", ""
+    ).strip()
+
+    if args.canal and canal_entorno:
+        if args.canal != canal_entorno:
+            raise RuntimeError(
+                "SEGURIDAD: canal contradictorio."
+            )
+
+    canal = args.canal or canal_entorno
+
+    if canal not in CANALES:
+        raise RuntimeError(
+            "No se ha configurado un canal válido."
         )
 
-    titulo = titulo[:90].strip()
+    print("==============================")
+    print("SUBIDA A YOUTUBE")
+    print("Canal:", CANALES[canal]["nombre"])
+    print("==============================")
+
+    if not VIDEO.is_file():
+        raise FileNotFoundError(
+            "No existe videos/short.mp4"
+        )
+
+    if VIDEO.stat().st_size == 0:
+        raise RuntimeError(
+            "El vídeo está vacío."
+        )
+
+    # Evitar resultados antiguos.
+    if RESULTADO.exists():
+        RESULTADO.unlink()
+
+    titulo = leer_archivo(TITULO)
+    descripcion = leer_archivo(DESCRIPCION)
+
+    titulo = re.sub(
+        r"\s+", " ", titulo
+    )[:100].strip()
 
     if not titulo:
         raise RuntimeError(
-            "El titulo esta vacio."
+            "El título está vacío."
         )
 
-    # Preparar descripcion
-    descripcion = (
-        "¿Te apasiona descubrir curiosidades cientificas?\n"
-        "Suscribete a Dato Nebular para descubrir algo nuevo.\n\n"
-        + guion[:3500]
-        + "\n\n#Shorts #Ciencia #Curiosidades"
-    )
+    if len(descripcion) > 5000:
+        raise RuntimeError(
+            "La descripción supera "
+            "los 5000 caracteres."
+        )
+
+    youtube = obtener_cliente_youtube()
+
+    # Comprobación obligatoria antes de subir.
+    verificar_canal(youtube, canal)
 
     cuerpo = {
         "snippet": {
             "title": titulo,
             "description": descripcion,
             "categoryId": "28",
-            "tags": [
-                "Dato Nebular",
-                "ciencia",
-                "curiosidades",
-                "shorts",
-            ],
+            "tags": CANALES[canal]["tags"],
         },
         "status": {
             "privacyStatus": "private",
@@ -324,11 +370,10 @@ def main():
         },
     }
 
-    print("Titulo:", titulo)
+    print("Título:", titulo)
     print("Privacidad: private")
     print("Iniciando subida...")
 
-    # Subir video
     media = MediaFileUpload(
         str(VIDEO),
         mimetype="video/mp4",
@@ -357,16 +402,27 @@ def main():
 
     video_id = respuesta_subida["id"]
 
-    print("Video subido correctamente.")
+    # Guardar el ID inmediatamente:
+    # no repetir la subida si falla la miniatura.
+    guardar_resultado(
+        canal,
+        video_id,
+    )
+
+    print("Vídeo subido correctamente.")
     print(
         "Enlace: https://www.youtube.com/watch?v="
         + video_id
     )
 
-    # Subir y comprobar miniatura
-    subir_miniatura(youtube, video_id)
+    subir_miniatura(
+        youtube,
+        video_id,
+    )
 
-    print("Proceso de subida finalizado.")
+    print(
+        "Proceso de YouTube finalizado."
+    )
 
 
 if __name__ == "__main__":

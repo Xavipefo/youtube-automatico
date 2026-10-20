@@ -3,7 +3,6 @@ name: Dato Nebular Automatico
 
 on:
   workflow_dispatch:
-
   schedule:
     - cron: '0 7,13,19 * * *'
 
@@ -19,8 +18,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
 
-    steps:
+    env:
+      CANAL: dato_nebular
 
+    steps:
       # 1. Descargar repositorio
       - name: Descargar repositorio
         uses: actions/checkout@v4
@@ -40,7 +41,7 @@ jobs:
           sudo apt-get install -y \
             cmake g++ git curl ffmpeg fonts-dejavu-core
 
-      # 4. Instalar librerias Python
+      # 4. Instalar librerias
       - name: Instalar librerias
         run: |
           python -m pip install \
@@ -72,19 +73,25 @@ jobs:
             -o modelo.gguf \
             https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q8_0.gguf
 
-      # 7. Generar guion con IA
+      # 7. Generar guion
       - name: Generar guion con IA
-        run: python generar_guion_local.py
+        run: |
+          python generar_guion_local.py \
+            --canal dato_nebular
 
       # 8. Generar titulo y miniatura
       - name: Generar titulo y miniatura
-        run: python generar_presentacion.py
+        run: |
+          python generar_presentacion.py \
+            --canal dato_nebular
 
-      # 9. Generar descripcion con IA
+      # 9. Generar descripcion
       - name: Generar descripcion y hashtags
-        run: python generar_descripcion.py
+        run: |
+          python generar_descripcion.py \
+            --canal dato_nebular
 
-      # 10. Descargar voz espanola
+      # 10. Descargar voz
       - name: Descargar voz espanola
         run: |
           mkdir -p voz
@@ -97,49 +104,52 @@ jobs:
             -o voz/es_ES-sharvard-medium.onnx.json \
             https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx.json
 
-      # 11. Generar voz artificial
+      # 11. Generar narracion
       - name: Generar voz artificial
         run: python generar_voz.py
 
-      # 12. Generar Short con minijuego
-      - name: Generar Short con minijuego
+      # 12. Generar video
+      - name: Generar Short
         run: python generar_video.py
 
-      # 13. Guardar guion, titulo y descripcion
+      # 13. Guardar guion
       - name: Guardar guion
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: guion-youtube
+          name: dato-nebular-guion
           path: |
             guiones/guion.txt
             guiones/tema_actual.txt
             guiones/titulo.txt
             guiones/descripcion.txt
           if-no-files-found: warn
+          retention-days: 7
 
       # 14. Guardar narracion
       - name: Guardar narracion
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: narracion-youtube
+          name: dato-nebular-narracion
           path: audio/narracion.wav
           if-no-files-found: warn
+          retention-days: 7
 
-      # 15. Guardar video y miniatura
+      # 15. Guardar video
       - name: Guardar video
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: video-youtube
+          name: dato-nebular-video
           path: |
             videos/short.mp4
             videos/creditos.txt
             videos/miniatura.jpg
           if-no-files-found: warn
+          retention-days: 7
 
-      # 16. Publicar en YouTube e Instagram
+      # 16. Publicar en redes
       - name: Publicar en YouTube e Instagram
         id: publicar
         continue-on-error: true
@@ -150,42 +160,48 @@ jobs:
 
           INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_ACCESS_TOKEN }}
           INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
+          INSTAGRAM_USERNAME_DATO_NEBULAR: ${{ secrets.INSTAGRAM_USERNAME_DATO_NEBULAR }}
 
           CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
           CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
           CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
-        run: python publicar_redes.py
+        run: |
+          python publicar_redes.py \
+            --canal dato_nebular
 
-      # 17. Registrar tema si hubo alguna publicacion
+      # 17. Registrar tema publicado
       - name: Registrar tema utilizado
         if: steps.publicar.outcome == 'success' || steps.publicar.outcome == 'failure'
         run: |
           if [ -f guiones/publicacion_realizada.txt ]; then
-            python registrar_tema.py
+            python registrar_tema.py \
+              --canal dato_nebular
           else
             echo "No hubo publicaciones confirmadas."
           fi
 
-      # 18. Guardar historial en GitHub
+      # 18. Guardar historial
       - name: Guardar historial de temas
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email \
             "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add historial_temas.json
+          git add \
+            canales/dato_nebular/historial_temas.json
 
           if git diff --cached --quiet; then
             echo "No hay cambios en el historial."
           else
-            git commit -m "Actualizar historial de temas [skip ci]"
+            git commit -m "Actualizar historial Dato Nebular [skip ci]"
             git push origin HEAD:${{ github.event.repository.default_branch }}
           fi
 
-      # 19. Comprobar resultado final
+      # 19. Comprobar publicaciones
       - name: Comprobar publicaciones
         if: steps.publicar.outcome == 'failure'
         run: |
-          echo "Alguna plataforma ha fallado."
-          echo "Revisa el paso Publicar en YouTube e Instagram."
+          echo "ERROR: alguna plataforma ha fallado."
+          echo "Revisa el registro de publicacion."
           exit 1

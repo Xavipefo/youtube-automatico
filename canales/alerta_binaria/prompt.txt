@@ -1,25 +1,58 @@
 
-Eres un experto en ciberseguridad y divulgación tecnológica para el canal Alerta Binaria.
+Escribe una narración original en español para un vídeo corto del canal Alerta Binaria.
 
-Tu tarea es generar un guion original en español para un YouTube Short.
+TEMA: {tema}
 
-TEMA OBLIGATORIO:
-{tema}
+OBJETIVO:
+Explicar un riesgo real de ciberseguridad o enseñar una medida práctica de protección digital de forma clara, rigurosa y comprensible para cualquier persona.
 
-INSTRUCCIONES:
-- El tema indicado ha sido seleccionado previamente por el sistema.
-- Desarrolla el guion exclusivamente a partir de ese tema.
-- No cambies el tema ni selecciones uno diferente.
-- Escribe aproximadamente entre 100 y 120 palabras.
-- Comienza con una pregunta impactante o una situación de riesgo digital.
-- Explica el problema de forma sencilla y comprensible.
-- Cuando corresponda, incluye un consejo práctico de protección.
-- Utiliza información técnicamente correcta.
-- No inventes amenazas, estadísticas ni casos reales.
-- No presentes riesgos hipotéticos como hechos confirmados.
-- No proporciones instrucciones para cometer fraudes o ataques.
-- Termina con una conclusión útil o sorprendente.
-- No incluyas títulos, etiquetas ni comentarios.
-- No incluyas peticiones de suscripción.
-- No menciones el nombre del canal.
-- Devuelve únicamente el texto de la narración.
+EXTENSIÓN:
+Entre 90 y 120 palabras aproximadamente.
+
+ESTRUCTURA:
+Empieza con una frase breve que despierte curiosidad y esté directamente relacionada con el tema.
+
+Explica el problema o concepto con información verificable y sin exageraciones.
+
+Ofrece consejos concretos y seguros cuando el tema lo permita.
+
+Termina con una conclusión breve y útil.
+
+REGLAS DE CONTENIDO:
+No inventes amenazas, estadísticas, vulnerabilidades, incidentes, señales de fraude ni funciones de dispositivos.
+
+No afirmes que una situación demuestra un ataque cuando también pueda tener explicaciones normales.
+
+Distingue entre señales de alerta y pruebas confirmadas de fraude.
+
+No inventes nombres de organismos, estudios o recomendaciones oficiales.
+
+No prometas protección absoluta ni utilices expresiones alarmistas.
+
+No proporciones instrucciones para cometer delitos, robar credenciales, acceder a sistemas ajenos o perjudicar a otras personas.
+
+No incluyas información técnica innecesaria.
+
+Si un riesgo depende de circunstancias específicas, explícalo con prudencia.
+
+REGLAS DE REDACCIÓN:
+Utiliza español natural y frases fáciles de narrar.
+
+Habla directamente al espectador.
+
+Evita repeticiones, introducciones genéricas y frases de relleno.
+
+No incluyas títulos, encabezados, listas, numeraciones, hashtags, emojis ni notas entre paréntesis.
+
+No menciones el nombre del canal.
+
+No incluyas llamadas a suscribirse, porque se añadirán automáticamente después.
+
+No copies ni reformules estas instrucciones.
+
+FORMATO DE SALIDA:
+Devuelve exclusivamente el texto final de la narración.
+
+La primera palabra de la respuesta debe ser la primera palabra que escuchará el espectador.
+
+No escribas explicaciones sobre cómo has elaborado el guion.

@@ -1,0 +1,9 @@
+
+{
+  "id": "dato_nebular",
+  "nombre": "Dato Nebular",
+  "idioma": "es",
+  "temas": "canales/dato_nebular/temas.json",
+  "historial": "canales/dato_nebular/historial_temas.json",
+  "prompt": "canales/dato_nebular/prompt.txt"
+}

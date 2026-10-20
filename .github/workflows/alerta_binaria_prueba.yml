@@ -1,0 +1,198 @@
+
+name: Alerta Binaria - Modo Pruebas
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: alerta-binaria-pruebas
+  cancel-in-progress: false
+
+jobs:
+  generar-video-prueba:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+
+    env:
+      CANAL: alerta_binaria
+
+    steps:
+      # 1. Descargar repositorio
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # 2. Configurar Python
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      # 3. Verificar archivos de Alerta Binaria
+      - name: Verificar configuracion
+        run: |
+          test -f canales/alerta_binaria/config.json
+          test -f canales/alerta_binaria/temas.json
+          test -f canales/alerta_binaria/historial_temas.json
+          test -f canales/alerta_binaria/prompt.txt
+
+          python -m json.tool \
+            canales/alerta_binaria/config.json > /dev/null
+
+          python -m json.tool \
+            canales/alerta_binaria/temas.json > /dev/null
+
+          python -m json.tool \
+            canales/alerta_binaria/historial_temas.json > /dev/null
+
+          echo "Configuracion encontrada."
+
+      # 4. Instalar herramientas
+      - name: Instalar herramientas
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            cmake g++ git curl ffmpeg fonts-dejavu-core
+
+      # 5. Instalar librerias Python
+      - name: Instalar librerias
+        run: |
+          python -m pip install \
+            piper-tts \
+            pillow \
+            requests
+
+      # 6. Preparar IA local
+      - name: Preparar IA local
+        run: |
+          git clone --depth 1 \
+            https://github.com/ggml-org/llama.cpp
+
+          cmake -S llama.cpp -B llama.cpp/build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DGGML_NATIVE=OFF
+
+          cmake --build llama.cpp/build \
+            --target llama-cli -j 2
+
+      # 7. Descargar Qwen3
+      - name: Descargar modelo Qwen3
+        run: |
+          curl -fL --retry 3 \
+            -o modelo.gguf \
+            https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q8_0.gguf
+
+      # 8. Generar guion
+      - name: Generar guion Alerta Binaria
+        run: |
+          python generar_guion_local.py \
+            --canal alerta_binaria
+
+      # 9. Generar titulo y miniatura
+      - name: Generar titulo y miniatura
+        run: |
+          python generar_presentacion.py \
+            --canal alerta_binaria
+
+      # 10. Generar descripcion
+      - name: Generar descripcion y hashtags
+        run: |
+          python generar_descripcion.py \
+            --canal alerta_binaria
+
+      # 11. Descargar voz
+      - name: Descargar voz espanola
+        run: |
+          mkdir -p voz
+
+          curl -fL --retry 3 \
+            -o voz/es_ES-sharvard-medium.onnx \
+            https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx
+
+          curl -fL --retry 3 \
+            -o voz/es_ES-sharvard-medium.onnx.json \
+            https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx.json
+
+      # 12. Generar narracion
+      - name: Generar voz artificial
+        run: |
+          python generar_voz.py
+
+      # 13. Generar video
+      - name: Generar Short Alerta Binaria
+        run: |
+          python generar_video.py
+
+      # 14. Guardar guion y descripcion
+      - name: Guardar guion
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: alerta-binaria-prueba-guion
+          path: |
+            guiones/guion.txt
+            guiones/tema_actual.txt
+            guiones/titulo.txt
+            guiones/descripcion.txt
+          if-no-files-found: warn
+          retention-days: 7
+
+      # 15. Guardar narracion
+      - name: Guardar narracion
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: alerta-binaria-prueba-narracion
+          path: audio/narracion.wav
+          if-no-files-found: warn
+          retention-days: 7
+
+      # 16. Guardar video y miniatura
+      - name: Guardar video
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: alerta-binaria-prueba-video
+          path: |
+            videos/short.mp4
+            videos/miniatura.jpg
+            videos/creditos.txt
+          if-no-files-found: warn
+          retention-days: 7
+
+      # 17. Comprobar archivos
+      - name: Verificar generacion
+        run: |
+          test -s guiones/guion.txt
+          test -s guiones/tema_actual.txt
+          test -s guiones/titulo.txt
+          test -s guiones/descripcion.txt
+          test -s audio/narracion.wav
+          test -s videos/short.mp4
+          test -s videos/miniatura.jpg
+
+          echo "Archivos generados correctamente."
+
+      # 18. Comprobar que no se modifican historiales
+      - name: Verificar historiales
+        run: |
+          git diff --exit-code -- \
+            historial_temas.json \
+            canales/dato_nebular/historial_temas.json \
+            canales/alerta_binaria/historial_temas.json
+
+          echo "Historiales sin modificaciones."
+
+      # 19. Confirmacion
+      - name: Prueba completada
+        run: |
+          echo "PRUEBA COMPLETADA"
+          echo "Canal: Alerta Binaria"
+          echo "Guion, voz, video y miniatura generados."
+          echo "No se ha publicado en YouTube."
+          echo "No se ha publicado en Instagram."
+          echo "Descarga los archivos desde Artifacts."

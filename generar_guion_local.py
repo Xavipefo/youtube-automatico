@@ -10,7 +10,7 @@ from pathlib import Path
 
 
 # ==========================================
-# CONFIGURACION GENERAL
+# CONFIGURACION
 # ==========================================
 
 RAIZ = Path(__file__).resolve().parent
@@ -20,7 +20,7 @@ LLAMA = RAIZ / "llama.cpp/build/bin/llama-cli"
 MODELO = RAIZ / "modelo.gguf"
 
 MAX_INTENTOS = 4
-MIN_PALABRAS = 65
+MIN_PALABRAS = 55
 MAX_PALABRAS = 500
 
 FRASES = {
@@ -60,12 +60,27 @@ PATRONES_PROHIBIDOS = [
     r"prompt eval",
     r"como modelo de lenguaje",
     r"como inteligencia artificial",
+    r"loading model",
+    r"available commands",
+    r"exiting\.\.\.",
     r"^\s*(tema|guion|narracion|respuesta)\s*:",
+]
+
+# Evita aceptar atribuciones o cifras que
+# necesitarían una verificación externa.
+PATRONES_DATOS_NO_VERIFICADOS = [
+    r"\b\d+(?:[.,]\d+)?\s*%",
+    r"\bsegun (?:un |una )?(?:estudio|informe|investigacion)",
+    r"\bun estudio (?:de|realizado|demuestra|revela)",
+    r"\b(?:la universidad|investigadores|cientificos) "
+    r"(?:de|han demostrado|descubrieron)",
+    r"\besta demostrado que",
+    r"\b(?:millones|miles) de personas",
 ]
 
 
 # ==========================================
-# FUNCIONES DE TEXTO
+# TEXTO
 # ==========================================
 
 def normalizar(texto):
@@ -82,25 +97,20 @@ def normalizar(texto):
 
 
 def limpiar_guion(texto):
-    texto = re.sub(
-        r"<think>.*?</think>",
-        "",
-        texto,
-        flags=re.IGNORECASE | re.DOTALL,
-    )
+    """
+    Extrae únicamente la respuesta generada
+    por llama-cli.
 
-    texto = re.sub(
-        r"<think>.*",
-        "",
-        texto,
-        flags=re.IGNORECASE | re.DOTALL,
-    )
+    El formato observado en GitHub Actions es:
+    Loading model...
+    [información técnica]
+    > /no_think [prompt] ... (truncated)
+    [narración real]
+    > Exiting...
 
-    texto = re.sub(
-        r"<\|[^>]+\|>",
-        "",
-        texto,
-    )
+    Si no puede identificar el límite entre
+    prompt y respuesta, rechaza la salida.
+    """
 
     texto = re.sub(
         r"\x1b\[[0-9;]*m",
@@ -108,12 +118,71 @@ def limpiar_guion(texto):
         texto,
     )
 
+    # Separar los mensajes de inicialización
+    # y el prompt mostrado por llama-cli.
+    marcador = re.search(
+        r"\.\.\.\s*\(truncated\)",
+        texto,
+        flags=re.IGNORECASE,
+    )
+
+    if marcador:
+        texto = texto[marcador.end():]
+
+    elif any(
+        expresion in texto
+        for expresion in [
+            "Loading model...",
+            "available commands:",
+            "TEMA:",
+            "/no_think Escribe",
+        ]
+    ):
+        raise ValueError(
+            "No se pudo separar el prompt "
+            "de la respuesta de Qwen3"
+        )
+
+    # Eliminar cierre del modo interactivo.
+    texto = re.split(
+        r"\s*>\s*Exiting\.\.\.",
+        texto,
+        maxsplit=1,
+        flags=re.IGNORECASE,
+    )[0]
+
+    # Eliminar estadísticas de llama.cpp.
     texto = re.split(
         r"(?:llama_perf_|prompt eval|eval time)",
         texto,
         maxsplit=1,
         flags=re.IGNORECASE,
     )[0]
+
+    # Eliminar razonamiento completo.
+    texto = re.sub(
+        r"<think>.*?</think>",
+        "",
+        texto,
+        flags=re.IGNORECASE | re.DOTALL,
+    )
+
+    # No aceptar razonamiento incompleto.
+    if re.search(
+        r"<think>|</think>",
+        texto,
+        flags=re.IGNORECASE,
+    ):
+        raise ValueError(
+            "Qwen3 devolvió razonamiento incompleto"
+        )
+
+    # Eliminar marcadores especiales del modelo.
+    texto = re.sub(
+        r"<\|[^>]+\|>",
+        "",
+        texto,
+    )
 
     texto = re.sub(
         r"^```(?:text|markdown)?\s*|\s*```$",
@@ -122,9 +191,16 @@ def limpiar_guion(texto):
         flags=re.IGNORECASE,
     )
 
-    return " ".join(
+    texto = " ".join(
         texto.split()
     ).strip()
+
+    if not texto:
+        raise ValueError(
+            "No se ha extraído ninguna narración"
+        )
+
+    return texto
 
 
 # ==========================================
@@ -144,8 +220,9 @@ def leer_lista(ruta):
         )
 
     if not all(
-        isinstance(x, str) and x.strip()
-        for x in datos
+        isinstance(elemento, str)
+        and elemento.strip()
+        for elemento in datos
     ):
         raise ValueError(
             f"{ruta} contiene temas no válidos"
@@ -170,20 +247,15 @@ def configuracion(canal):
             "Configuración de canal incorrecta"
         )
 
-    ruta_temas = RAIZ / datos["temas"]
-    ruta_historial = RAIZ / datos["historial"]
-
-    ruta_prompt = carpeta / "prompt.txt"
-
     return (
-        ruta_temas,
-        ruta_historial,
-        ruta_prompt,
+        RAIZ / datos["temas"],
+        RAIZ / datos["historial"],
+        carpeta / "prompt.txt",
     )
 
 
 # ==========================================
-# CREAR PROMPT
+# PROMPT
 # ==========================================
 
 def crear_prompt(tema, ruta_prompt):
@@ -234,16 +306,11 @@ def generar(tema, ruta_prompt, temperatura):
 
     comando = [
         str(LLAMA),
-        "-m",
-        str(MODELO),
-        "-p",
-        prompt,
-        "-n",
-        "350",
-        "-c",
-        "4096",
-        "--temp",
-        str(temperatura),
+        "-m", str(MODELO),
+        "-p", prompt,
+        "-n", "350",
+        "-c", "4096",
+        "--temp", str(temperatura),
         "--no-display-prompt",
         "--simple-io",
         "--no-show-timings",
@@ -270,7 +337,7 @@ def generar(tema, ruta_prompt, temperatura):
 
 
 # ==========================================
-# VALIDACION DEL GUION
+# VALIDACION
 # ==========================================
 
 def validar_guion(guion, tema, canal):
@@ -344,7 +411,9 @@ def validar_guion(guion, tema, canal):
             "La IA ha incluido el nombre del canal"
         )
 
-    if len(re.findall(r"[.!?]", guion)) < 3:
+    if len(
+        re.findall(r"[.!?]", guion)
+    ) < 3:
         raise ValueError(
             "El guion no tiene suficientes frases"
         )
@@ -363,11 +432,26 @@ def validar_guion(guion, tema, canal):
             "El guion contiene frases repetidas"
         )
 
+    # Estas expresiones requieren verificación
+    # externa. No debemos aceptar automáticamente
+    # estadísticas ni estudios inventados.
+    for patron in PATRONES_DATOS_NO_VERIFICADOS:
+        if re.search(
+            patron,
+            texto,
+            flags=re.IGNORECASE,
+        ):
+            raise ValueError(
+                "El guion contiene una cifra "
+                "o atribución no verificada: "
+                + patron
+            )
+
     return True
 
 
 # ==========================================
-# SELECCIONAR TEMA
+# SELECCION DE TEMAS
 # ==========================================
 
 def seleccionar_tema(temas, historial):
@@ -561,7 +645,7 @@ def main():
         exist_ok=True,
     )
 
-    # Eliminar archivos de una ejecución anterior.
+    # Eliminar archivos anteriores.
     for nombre in [
         "guion.txt",
         "tema_actual.txt",

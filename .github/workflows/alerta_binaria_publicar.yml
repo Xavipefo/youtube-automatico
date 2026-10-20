@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: alerta-binaria-publicacion
@@ -23,32 +23,42 @@ jobs:
       - name: Descargar repositorio
         uses: actions/checkout@v4
         with:
-          persist-credentials: false
+          persist-credentials: true
 
       - name: Configurar Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Verificar configuracion
+      - name: Verificar configuracion del canal
         run: |
-          test -f canales/alerta_binaria/config.json
-          test -f canales/alerta_binaria/temas.json
-          test -f canales/alerta_binaria/historial_temas.json
-          test -f canales/alerta_binaria/prompt.txt
-
           python - <<'PY'
           import json
+          from pathlib import Path
 
-          with open(
-              "canales/alerta_binaria/config.json",
-              encoding="utf-8"
-          ) as archivo:
-              config = json.load(archivo)
+          carpeta = Path("canales/alerta_binaria")
+
+          for nombre in [
+              "config.json",
+              "temas.json",
+              "historial_temas.json",
+              "prompt.txt",
+          ]:
+              ruta = carpeta / nombre
+              if not ruta.is_file():
+                  raise RuntimeError(
+                      f"Falta el archivo: {ruta}"
+                  )
+
+          config = json.loads(
+              (carpeta / "config.json").read_text(
+                  encoding="utf-8"
+              )
+          )
 
           if config.get("id") != "alerta_binaria":
               raise RuntimeError(
-                  "Configuracion de canal incorrecta"
+                  "Configuracion incorrecta del canal"
               )
 
           print("Canal verificado: Alerta Binaria")
@@ -66,6 +76,7 @@ jobs:
             piper-tts \
             pillow \
             requests \
+            cloudinary \
             google-api-python-client \
             google-auth-oauthlib \
             google-auth-httplib2
@@ -103,7 +114,7 @@ jobs:
           python generar_descripcion.py \
             --canal alerta_binaria
 
-      - name: Descargar voz
+      - name: Descargar voz espanola
         run: |
           mkdir -p voz
 
@@ -121,48 +132,100 @@ jobs:
       - name: Generar video
         run: python generar_video.py
 
-      - name: Verificar archivos
+      - name: Verificar archivos generados
         run: |
           test -s videos/short.mp4
+          test -s guiones/guion.txt
           test -s guiones/titulo.txt
           test -s guiones/descripcion.txt
 
-      - name: Guardar video y textos
+      - name: Guardar archivos generados
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: alerta-binaria-publicacion-prueba
+          name: alerta-binaria-video
           path: |
             videos/short.mp4
             videos/miniatura.jpg
             videos/creditos.txt
+            audio/narracion.wav
             guiones/guion.txt
             guiones/tema_actual.txt
             guiones/titulo.txt
             guiones/descripcion.txt
+          if-no-files-found: warn
           retention-days: 7
 
-      - name: Subir a YouTube como privado
+      - name: Publicar en YouTube e Instagram
+        id: publicar
+        continue-on-error: true
         env:
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN_ALERTA_BINARIA }}
           YOUTUBE_CHANNEL_ID: ${{ secrets.YOUTUBE_CHANNEL_ID_ALERTA_BINARIA }}
+
+          INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_TOKEN_ALERTA_BINARIA }}
+          INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_ID_ALERTA_BINARIA }}
+          INSTAGRAM_USERNAME_ALERTA_BINARIA: ${{ secrets.INSTAGRAM_USERNAME_ALERTA_BINARIA }}
+
+          CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+          CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
+          CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
         run: |
-          python subir_youtube.py \
+          python publicar_redes.py \
             --canal alerta_binaria
 
-      - name: Guardar resultado de YouTube
+      - name: Guardar resultados de publicacion
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: alerta-binaria-resultado-youtube
-          path: guiones/youtube_resultado.json
+          name: alerta-binaria-resultados
+          path: |
+            guiones/resultado_publicacion.json
+            guiones/youtube_resultado.json
+            guiones/instagram_resultado.json
+            guiones/publicacion_realizada.txt
           if-no-files-found: ignore
           retention-days: 7
 
-      - name: Confirmacion
+      - name: Registrar tema utilizado
+        if: steps.publicar.outcome == 'success' || steps.publicar.outcome == 'failure'
         run: |
-          echo "Subida a YouTube completada."
+          if [ -f guiones/publicacion_realizada.txt ]; then
+            python registrar_tema.py \
+              --canal alerta_binaria
+          else
+            echo "No hay publicaciones confirmadas."
+          fi
+
+      - name: Guardar historial del canal
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email \
+            "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add \
+            canales/alerta_binaria/historial_temas.json
+
+          if git diff --cached --quiet; then
+            echo "No hay cambios en el historial."
+          else
+            git commit -m "Actualizar historial Alerta Binaria [skip ci]"
+            git push origin HEAD:${{ github.event.repository.default_branch }}
+          fi
+
+      - name: Comprobar resultado final
+        if: steps.publicar.outcome == 'failure'
+        run: |
+          echo "ERROR: una o ambas plataformas han fallado."
+          echo "Comprueba los resultados antes de reintentar."
+          exit 1
+
+      - name: Confirmacion
+        if: steps.publicar.outcome == 'success'
+        run: |
+          echo "Publicacion completada."
           echo "Canal: Alerta Binaria"
-          echo "Visibilidad solicitada: privada"
-          echo "Instagram no se ha utilizado."
-          echo "Historial no modificado."
+          echo "YouTube: subida publica solicitada"
+          echo "Instagram: Reel publicado"

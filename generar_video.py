@@ -3,11 +3,15 @@ import io
 import json
 import math
 import random
+import os
+import time
+import html
 import re
 import subprocess
 import unicodedata
 import urllib.parse
 import urllib.request
+import urllib.error
 import wave
 from pathlib import Path
 
@@ -23,9 +27,19 @@ ANCHO = 540
 ALTO = 960
 FPS = 60
 
-CAMBIO_IMAGEN = 5
-MAX_IMAGENES = 8
+CAMBIO_IMAGEN = 4
+MAX_IMAGENES = 12
 MAX_RESULTADOS = 100
+
+CANAL = os.environ.get("CANAL", "dato_nebular")
+
+if CANAL not in ("dato_nebular", "alerta_binaria"):
+    raise ValueError(f"Canal no valido: {CANAL}")
+
+NOMBRE_CANAL = {
+    "dato_nebular": "DATO NEBULAR",
+    "alerta_binaria": "ALERTA BINARIA"
+}[CANAL]
 
 GUION = Path("guiones/guion.txt")
 TEMA_ACTUAL = Path("guiones/tema_actual.txt")
@@ -48,7 +62,7 @@ if duracion <= 0:
 
 
 # ==========================================================
-# 2. IDENTIFICAR EL TEMA DEL VIDEO
+# 2. IDENTIFICAR EL TEMA
 # ==========================================================
 
 def normalizar(valor):
@@ -81,9 +95,6 @@ def extraer_concepto(tema):
 
     return tema.strip()
 
-
-# Traducciones para mejorar los resultados.
-# Si un tema no aparece aqui, se busca en espanol.
 
 TRADUCCIONES = {
     "pupila": "human eye pupil",
@@ -157,6 +168,9 @@ TRADUCCIONES = {
     "cuervos": "crow bird",
     "medusas": "jellyfish",
     "tardigrados": "tardigrade",
+    "escorpiones": "scorpion arachnid",
+    "escorpion": "scorpion arachnid",
+    "alacranes": "scorpion arachnid",
 
     "volcanes": "volcano",
     "lava": "volcanic lava",
@@ -193,6 +207,20 @@ TRADUCCIONES = {
     "grafeno": "graphene",
     "tabla periodica": "periodic table",
     "fotosintesis": "photosynthesis plant",
+
+    # Ciberseguridad
+    "phishing": "phishing cybersecurity",
+    "malware": "malware computer security",
+    "ransomware": "ransomware cybersecurity",
+    "contraseñas": "password cybersecurity",
+    "contrasenas": "password cybersecurity",
+    "autenticacion de dos factores": "two factor authentication",
+    "redes wifi": "wifi router cybersecurity",
+    "vpn": "virtual private network",
+    "hackers": "computer hacker cybersecurity",
+    "ingenieria social": "social engineering cybersecurity",
+    "robo de identidad": "identity theft cybersecurity",
+    "estafas digitales": "online scam cybersecurity",
 }
 
 
@@ -210,6 +238,7 @@ def preparar_busquedas():
         raise ValueError("El tema actual esta vacio")
 
     concepto = extraer_concepto(tema)
+
     traduccion = TRADUCCIONES.get(concepto)
 
     busquedas = []
@@ -218,6 +247,13 @@ def preparar_busquedas():
         busquedas.append(traduccion)
 
     busquedas.append(concepto)
+
+    if "escorpion" in concepto or "alacran" in concepto:
+        busquedas.extend([
+            "scorpion",
+            "Scorpiones",
+            "scorpion animal"
+        ])
 
     busquedas = list(dict.fromkeys(busquedas))
 
@@ -229,7 +265,7 @@ def preparar_busquedas():
 
 
 # ==========================================================
-# 3. FILTRAR IMAGENES RELACIONADAS
+# 3. FILTRAR IMAGENES
 # ==========================================================
 
 def palabras_clave(busqueda):
@@ -262,6 +298,29 @@ def titulo_relevante(titulo, busquedas):
         urllib.parse.unquote(titulo)
     )
 
+    bloqueadas = (
+        "escudo",
+        "shield",
+        "logo",
+        "logotipo",
+        "emblem",
+        "badge",
+        "football",
+        "futbol",
+        "club",
+        "coat of arms",
+        "heraldry",
+        "bandera",
+        "flag",
+        "icon",
+        "symbol",
+        "team",
+        "mascot"
+    )
+
+    if any(palabra in nombre for palabra in bloqueadas):
+        return False
+
     tokens = set(
         re.findall(r"[a-z0-9]+", nombre)
     )
@@ -276,23 +335,85 @@ def titulo_relevante(titulo, busquedas):
 
 
 # ==========================================================
-# 4. AMPLIAR BUSQUEDAS EN WIKIMEDIA COMMONS
+# 4. BUSCAR IMAGENES EN WIKIMEDIA COMMONS
 # ==========================================================
 
 def generar_busquedas(temas):
     busquedas = []
 
     for tema in temas:
-        # Busqueda normal
         busquedas.append(tema)
 
-        # Busqueda limitada al titulo del archivo
-        busquedas.append(f'intitle:"{tema}"')
-
-        # Buscar archivos con el concepto exacto
-        busquedas.append(f'"{tema}"')
+        if len(tema.split()) == 1:
+            busquedas.append(
+                f'intitle:"{tema}"'
+            )
 
     return list(dict.fromkeys(busquedas))
+
+
+def descargar_url(
+    url,
+    headers,
+    timeout=25,
+    max_bytes=None
+):
+    for intento in range(3):
+        try:
+            solicitud = urllib.request.Request(
+                url,
+                headers=headers
+            )
+
+            with urllib.request.urlopen(
+                solicitud,
+                timeout=timeout
+            ) as respuesta:
+                contenido = respuesta.read(
+                    max_bytes + 1
+                    if max_bytes
+                    else -1
+                )
+
+            if max_bytes and len(contenido) > max_bytes:
+                raise ValueError(
+                    "Archivo demasiado grande"
+                )
+
+            return contenido
+
+        except urllib.error.HTTPError as error:
+            if (
+                error.code not in (
+                    429, 500, 502, 503, 504
+                )
+                or intento == 2
+            ):
+                raise
+
+            pausa = min(
+                12,
+                3 * (intento + 1)
+            )
+
+            print(
+                f"HTTP {error.code}; "
+                f"reintentando en {pausa}s",
+                flush=True
+            )
+
+            time.sleep(pausa)
+
+        except (
+            TimeoutError,
+            urllib.error.URLError
+        ):
+            if intento == 2:
+                raise
+
+            time.sleep(
+                2 * (intento + 1)
+            )
 
 
 def buscar_imagenes(temas, concepto):
@@ -306,8 +427,12 @@ def buscar_imagenes(temas, concepto):
 
     headers = {
         "User-Agent": (
-            "DatoNebular/1.0 "
-            "(automated educational video project)"
+            "DatoNebularAlertaBinaria/2.0 "
+            "(educational video project)"
+        ),
+        "Accept": (
+            "application/json,image/*;q=0.9,"
+            "*/*;q=0.5"
         )
     }
 
@@ -322,13 +447,13 @@ def buscar_imagenes(temas, concepto):
     candidatas = []
     archivos_vistos = set()
 
-    licencias_permitidas = {
+    licencias_permitidas = (
         "cc0",
-        "cc0 1.0",
         "public domain",
         "pd",
-        "pd-old",
-    }
+        "cc-by",
+        "cc by"
+    )
 
     for busqueda in busquedas:
         parametros = {
@@ -341,7 +466,7 @@ def buscar_imagenes(temas, concepto):
             "iiprop": "url|extmetadata|mime",
             "iiurlwidth": 900,
             "format": "json",
-            "formatversion": 2,
+            "formatversion": 2
         }
 
         url = (
@@ -350,16 +475,12 @@ def buscar_imagenes(temas, concepto):
         )
 
         try:
-            peticion = urllib.request.Request(
-                url,
-                headers=headers
+            datos = json.loads(
+                descargar_url(
+                    url,
+                    headers
+                ).decode("utf-8")
             )
-
-            with urllib.request.urlopen(
-                peticion,
-                timeout=25
-            ) as respuesta:
-                datos = json.load(respuesta)
 
             paginas = datos.get(
                 "query", {}
@@ -379,7 +500,8 @@ def buscar_imagenes(temas, concepto):
 
                 if info.get("mime") not in (
                     "image/jpeg",
-                    "image/png"
+                    "image/png",
+                    "image/webp"
                 ):
                     continue
 
@@ -391,10 +513,14 @@ def buscar_imagenes(temas, concepto):
                     "LicenseShortName", {}
                 ).get("value", "").strip()
 
-                if licencia.lower() not in licencias_permitidas:
+                if not licencia.lower().startswith(
+                    licencias_permitidas
+                ):
                     continue
 
-                titulo = pagina.get("title", "")
+                titulo = pagina.get(
+                    "title", ""
+                )
 
                 imagen_url = (
                     info.get("thumburl")
@@ -407,7 +533,6 @@ def buscar_imagenes(temas, concepto):
                 if titulo in archivos_vistos:
                     continue
 
-                # Comprobar relacion con el tema principal
                 if not titulo_relevante(
                     titulo,
                     temas
@@ -416,13 +541,31 @@ def buscar_imagenes(temas, concepto):
 
                 archivos_vistos.add(titulo)
 
+                autor = metadata.get(
+                    "Artist", {}
+                ).get("value", "")
+
+                autor = re.sub(
+                    r"<[^>]+>",
+                    " ",
+                    autor
+                )
+
+                autor = html.unescape(
+                    autor
+                ).strip()
+
                 candidatas.append({
                     "url": imagen_url,
                     "titulo": titulo,
                     "licencia": licencia,
+                    "autor": autor,
                     "fuente": info.get(
                         "descriptionurl", ""
                     ),
+                    "licencia_url": metadata.get(
+                        "LicenseUrl", {}
+                    ).get("value", "")
                 })
 
                 aceptadas += 1
@@ -448,13 +591,17 @@ def buscar_imagenes(temas, concepto):
                 flush=True
             )
 
+        if len(candidatas) >= MAX_IMAGENES * 4:
+            break
+
+        time.sleep(0.6)
+
     print(
         "Total de candidatos:",
         len(candidatas),
         flush=True
     )
 
-    # Variar imagenes entre videos
     random.SystemRandom().shuffle(candidatas)
 
     imagenes = []
@@ -465,26 +612,12 @@ def buscar_imagenes(temas, concepto):
             break
 
         try:
-            peticion = urllib.request.Request(
+            contenido = descargar_url(
                 candidata["url"],
-                headers=headers
+                headers,
+                timeout=25,
+                max_bytes=8_000_000
             )
-
-            with urllib.request.urlopen(
-                peticion,
-                timeout=20
-            ) as respuesta:
-                contenido = respuesta.read(
-                    8_000_001
-                )
-
-            if len(contenido) > 8_000_000:
-                print(
-                    "Imagen demasiado grande:",
-                    candidata["titulo"],
-                    flush=True
-                )
-                continue
 
             imagen = Image.open(
                 io.BytesIO(contenido)
@@ -501,7 +634,9 @@ def buscar_imagenes(temas, concepto):
 
             creditos.append(
                 f"Archivo: {candidata['titulo']}\n"
+                f"Autor: {candidata['autor']}\n"
                 f"Licencia: {candidata['licencia']}\n"
+                f"Licencia URL: {candidata['licencia_url']}\n"
                 f"Fuente: {candidata['fuente']}\n"
             )
 
@@ -517,6 +652,8 @@ def buscar_imagenes(temas, concepto):
                 str(error),
                 flush=True
             )
+
+        time.sleep(0.35)
 
     CREDITOS.write_text(
         "\n".join(creditos)
@@ -663,7 +800,6 @@ if not imagenes:
 
 
 # Preparar imagenes para zoom
-
 fondos = []
 
 for imagen in imagenes:
@@ -699,26 +835,12 @@ def fotograma(tiempo):
         "#0F172A"
     )
 
-    # Cambiar imagen aproximadamente cada 5 segundos.
     numero_cambio = int(
         tiempo // CAMBIO_IMAGEN
     )
 
-    # Distribuir imagenes a lo largo del video.
-    # Si hay pocas, se mantienen durante mas tiempo.
-    numero_escenas = max(
-        1,
-        math.ceil(duracion / CAMBIO_IMAGEN)
-    )
-
-    indice = min(
-        len(fondos) - 1,
-        int(
-            numero_cambio
-            * len(fondos)
-            / numero_escenas
-        )
-    )
+    # Alternar imagenes cada 4 segundos.
+    indice = numero_cambio % len(fondos)
 
     fondo = fondos[indice]
 
@@ -749,7 +871,6 @@ def fotograma(tiempo):
         arriba + 480
     ))
 
-    # Oscurecer imagen para leer subtitulos
     capa = Image.new(
         "RGB",
         (ANCHO, 480),
@@ -778,7 +899,7 @@ def fotograma(tiempo):
 
     d.text(
         (ANCHO // 2, 34),
-        "DATO NEBULAR",
+        NOMBRE_CANAL,
         font=font_marca,
         anchor="mm",
         fill="#67E8F9"

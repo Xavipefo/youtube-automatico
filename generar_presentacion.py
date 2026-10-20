@@ -4,6 +4,7 @@ import random
 import re
 import shutil
 import subprocess
+import unicodedata
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -67,6 +68,18 @@ def limpiar(texto):
     return re.sub(r"\s+", " ", texto).strip()
 
 
+def normalizar(texto):
+    texto = unicodedata.normalize(
+        "NFD",
+        texto.casefold(),
+    )
+    return "".join(
+        caracter
+        for caracter in texto
+        if unicodedata.category(caracter) != "Mn"
+    )
+
+
 def fuente(tamano):
     for ruta in FUENTES:
         if Path(ruta).is_file():
@@ -109,7 +122,10 @@ def buscar_llama():
         if ruta.is_file():
             return str(ruta.resolve())
 
-    for nombre in ["llama-cli", "llama-completion"]:
+    for nombre in [
+        "llama-cli",
+        "llama-completion",
+    ]:
         encontrado = shutil.which(nombre)
         if encontrado:
             return encontrado
@@ -123,65 +139,137 @@ def buscar_llama():
 
 def titulo_respaldo(tema, config):
     tema = limpiar(tema).rstrip(".!?")
-    normalizado = tema.lower()
+    normalizado = normalizar(tema)
 
-    if normalizado.startswith(("por qué ", "por que ")):
+    if normalizado.startswith("por que "):
         titulo = "¿Por qué " + tema[8:] + "?"
 
-    elif normalizado.startswith(("cómo ", "como ")):
+    elif normalizado.startswith("como "):
         titulo = "¿Cómo " + tema[5:] + "?"
 
-    elif normalizado.startswith(("qué ", "que ")):
+    elif normalizado.startswith("que "):
         titulo = "¿Qué " + tema[4:] + "?"
 
-    elif normalizado.startswith(("cuál ", "cual ")):
+    elif normalizado.startswith("cual "):
         titulo = "¿Cuál " + tema[5:] + "?"
 
     else:
-        titulo = config["respaldo"] + tema.lower()
+        titulo = (
+            config["respaldo"] + tema.lower()
+        )
 
     if len(titulo) > 65:
-        titulo = titulo[:62].rsplit(" ", 1)[0] + "..."
+        titulo = (
+            titulo[:62].rsplit(" ", 1)[0]
+            + "..."
+        )
 
     return titulo
+
+
+def validar_titulo(titulo, tema):
+    titulo = limpiar(titulo).strip('"“”')
+
+    if not 12 <= len(titulo) <= 65:
+        return False
+
+    if not re.search(
+        r"[a-záéíóúñ]",
+        titulo,
+        re.IGNORECASE,
+    ):
+        return False
+
+    texto = normalizar(titulo)
+
+    prohibidos = [
+        "eres un experto",
+        "tu tarea es",
+        "instrucciones",
+        "tema obligatorio",
+        "titulo_final",
+        "guion:",
+        "prompt",
+        "llama.cpp",
+        "youtube short",
+        "dato nebular",
+        "alerta binaria",
+        "como modelo",
+        "no incluyas",
+        "devuelve",
+        "genera un",
+        "loading",
+        "error",
+        "reglas obligatorias",
+        "texto generado",
+        "respuesta:",
+        "aqui tienes",
+    ]
+
+    if any(
+        frase in texto
+        for frase in prohibidos
+    ):
+        return False
+
+    if any(
+        simbolo in titulo
+        for simbolo in [
+            "<", ">", "{", "}", "#", "*"
+        ]
+    ):
+        return False
+
+    if titulo.endswith(":"):
+        return False
+
+    if re.search(
+        r"\b(100%|garantizado|infalible)\b",
+        texto,
+        re.IGNORECASE,
+    ):
+        return False
+
+    return True
 
 
 def generar_titulo(tema, guion, config):
     modelo = buscar_modelo()
     ejecutable = buscar_llama()
 
+    respaldo = titulo_respaldo(
+        tema,
+        config,
+    )
+
     if modelo is None or ejecutable is None:
-        print("AVISO: IA no disponible.")
-        return titulo_respaldo(tema, config)
+        print(
+            "AVISO: IA no disponible. "
+            "Usando título de respaldo."
+        )
+        return respaldo
 
     prompt = f"""
 /no_think
 
-Eres un experto en títulos para YouTube Shorts
-sobre {config['enfoque']}.
+Genera un único título en español para un vídeo corto.
 
-TEMA:
-{tema}
+Tema: {tema}
 
-GUION:
-{guion[:2500]}
+Contenido del vídeo:
+{guion[:1800]}
 
-INSTRUCCIONES:
-- Genera UN SOLO título en español.
-- Máximo 65 caracteres.
-- Debe despertar curiosidad.
-- Utiliza lenguaje natural.
-- Puedes añadir un emoji relacionado.
-- No utilices "Descubre" ni "Sabías que".
-- No inventes datos ni afirmaciones.
-- No reveles toda la respuesta.
-- El título debe corresponder al guion.
-- No incluyas hashtags.
-- No menciones nombres de canales.
-- No incluyas explicaciones.
+El título debe:
+- Tener entre 12 y 65 caracteres.
+- Representar fielmente el contenido del vídeo.
+- Ser claro, natural y atractivo.
+- Evitar afirmaciones no demostradas.
+- Evitar exageraciones y promesas absolutas.
+- No incluir hashtags ni nombres de canales.
+- No copiar estas instrucciones.
 
-Responde con este formato exacto:
-TITULO_FINAL: título generado
+Devuelve únicamente una línea con este formato:
+TITULO_FINAL: título
 """
 
     try:
@@ -189,9 +277,9 @@ TITULO_FINAL: título generado
             ejecutable,
             "-m", str(modelo.resolve()),
             "-p", prompt,
-            "-n", "220",
+            "-n", "120",
             "-c", "4096",
-            "--temp", "0.8",
+            "--temp", "0.35",
             "--no-display-prompt",
             "--simple-io",
             "--no-show-timings",
@@ -202,59 +290,75 @@ TITULO_FINAL: título generado
             capture_output=True,
             text=True,
             timeout=240,
+            check=False,
         )
 
         if resultado.returncode != 0:
-            raise RuntimeError(resultado.stderr[-1000:])
+            raise RuntimeError(
+                resultado.stderr[-1000:]
+            )
 
         texto = re.sub(
             r"<think>.*?</think>",
             "",
             resultado.stdout,
-            flags=re.DOTALL | re.IGNORECASE,
+            flags=(
+                re.DOTALL
+                | re.IGNORECASE
+            ),
         )
+
+        if re.search(
+            r"<think>",
+            texto,
+            re.IGNORECASE,
+        ):
+            raise ValueError(
+                "La IA devolvió razonamiento incompleto"
+            )
 
         coincidencias = re.findall(
             r"(?im)^\s*TITULO_FINAL\s*:\s*(.+?)\s*$",
             texto,
         )
 
-        for candidato in coincidencias:
-            titulo = candidato.strip().strip('"“”')
-
-            prohibidos = (
-                "loading",
-                "llama.cpp",
-                "error",
-                "titulo_final",
-                "título_final",
+        if len(coincidencias) != 1:
+            raise ValueError(
+                "La IA no devolvió un único título"
             )
 
-            if any(
-                palabra in titulo.lower()
-                for palabra in prohibidos
-            ):
-                continue
+        titulo = (
+            coincidencias[0]
+            .strip()
+            .strip('"“”')
+        )
 
-            if not 15 <= len(titulo) <= 65:
-                continue
+        if not validar_titulo(
+            titulo,
+            tema,
+        ):
+            raise ValueError(
+                "El título no supera la validación"
+            )
 
-            if not re.search(
-                r"[a-záéíóúñ]",
-                titulo,
-                re.IGNORECASE,
-            ):
-                continue
+        print(
+            "Título generado con IA:",
+            titulo,
+        )
 
-            print("Título generado con IA:", titulo)
-            return titulo
-
-        print("AVISO: Qwen3 no devolvió título válido.")
+        return titulo
 
     except Exception as error:
-        print("AVISO: Error generando título:", error)
+        print(
+            "AVISO: Título de IA rechazado:",
+            error,
+        )
+        print(
+            "Usando título de respaldo:",
+            respaldo,
+        )
 
-    return titulo_respaldo(tema, config)
+        return respaldo
 
 
 # ==========================================
@@ -276,29 +380,50 @@ def generar_texto_miniatura(tema, config):
     relevantes = [
         palabra
         for palabra in palabras
-        if palabra.lower().strip("¿?¡!.,") not in ignorar
+        if palabra.lower().strip(
+            "¿?¡!.,"
+        ) not in ignorar
     ]
 
-    texto = " ".join(relevantes[:5])
+    texto = " ".join(
+        relevantes[:5]
+    )
 
     if not texto:
-        texto = config["miniatura_respaldo"]
+        texto = config[
+            "miniatura_respaldo"
+        ]
 
-    return texto.upper().strip("¿?¡!., ")
+    return texto.upper().strip(
+        "¿?¡!., "
+    )
 
 
-def ajustar_lineas(texto, dibujo, tipografia, max_ancho):
+def ajustar_lineas(
+    texto,
+    dibujo,
+    tipografia,
+    max_ancho,
+):
     palabras = texto.split()
     lineas = []
     actual = ""
 
     for palabra in palabras:
-        prueba = (actual + " " + palabra).strip()
+        prueba = (
+            actual + " " + palabra
+        ).strip()
+
         caja = dibujo.textbbox(
-            (0, 0), prueba, font=tipografia
+            (0, 0),
+            prueba,
+            font=tipografia,
         )
 
-        if caja[2] - caja[0] <= max_ancho:
+        if (
+            caja[2] - caja[0]
+            <= max_ancho
+        ):
             actual = prueba
         else:
             if actual:
@@ -315,12 +440,19 @@ def ajustar_lineas(texto, dibujo, tipografia, max_ancho):
 # FONDOS Y DECORACION
 # ==========================================
 
-def dibujar_degradado(dibujo, color1, color2):
+def dibujar_degradado(
+    dibujo,
+    color1,
+    color2,
+):
     for y in range(ALTO):
         t = y / (ALTO - 1)
 
         color = tuple(
-            int(color1[i] * (1 - t) + color2[i] * t)
+            int(
+                color1[i] * (1 - t)
+                + color2[i] * t
+            )
             for i in range(3)
         )
 
@@ -332,11 +464,19 @@ def dibujar_degradado(dibujo, color1, color2):
 
 
 def decorar_espacio(dibujo):
-    # Se conserva la decoración original.
     for _ in range(130):
-        x = random.randint(0, ANCHO - 1)
-        y = random.randint(0, ALTO - 1)
-        radio = random.randint(1, 4)
+        x = random.randint(
+            0,
+            ANCHO - 1,
+        )
+        y = random.randint(
+            0,
+            ALTO - 1,
+        )
+        radio = random.randint(
+            1,
+            4,
+        )
 
         dibujo.ellipse(
             (
@@ -346,8 +486,13 @@ def decorar_espacio(dibujo):
                 y + radio,
             ),
             fill=(
-                255, 255, 255,
-                random.randint(60, 180)
+                255,
+                255,
+                255,
+                random.randint(
+                    60,
+                    180,
+                ),
             ),
         )
 
@@ -368,9 +513,13 @@ def decorar_espacio(dibujo):
 
 def decorar_digital(dibujo):
     verde = (74, 255, 161, 105)
-    verde_suave = (74, 255, 161, 40)
+    verde_suave = (
+        74,
+        255,
+        161,
+        40,
+    )
 
-    # Cuadrícula tecnológica.
     for x in range(0, ANCHO, 90):
         dibujo.line(
             (x, 0, x, ALTO),
@@ -385,17 +534,30 @@ def decorar_digital(dibujo):
             width=2,
         )
 
-    # Circuitos digitales.
     for _ in range(32):
-        x = random.randint(40, 1030)
-        y = random.randint(80, 900)
+        x = random.randint(
+            40,
+            1030,
+        )
+        y = random.randint(
+            80,
+            900,
+        )
 
-        largo = random.randint(50, 190)
-        direccion = random.choice([-1, 1])
+        largo = random.randint(
+            50,
+            190,
+        )
+        direccion = random.choice(
+            [-1, 1]
+        )
 
         final_x = max(
             20,
-            min(1060, x + direccion * largo)
+            min(
+                1060,
+                x + direccion * largo,
+            ),
         )
 
         dibujo.line(
@@ -406,13 +568,19 @@ def decorar_digital(dibujo):
 
         dibujo.ellipse(
             (
-                final_x - 7, y - 7,
-                final_x + 7, y + 7
+                final_x - 7,
+                y - 7,
+                final_x + 7,
+                y + 7,
             ),
-            fill=(74, 255, 161, 180),
+            fill=(
+                74,
+                255,
+                161,
+                180,
+            ),
         )
 
-    # Símbolo de protección digital.
     escudo = [
         (540, 250),
         (790, 350),
@@ -429,17 +597,26 @@ def decorar_digital(dibujo):
 
     dibujo.line(
         escudo + [escudo[0]],
-        fill=(74, 255, 161, 190),
+        fill=(
+            74,
+            255,
+            161,
+            190,
+        ),
         width=14,
         joint="curve",
     )
 
-    # Candado estilizado.
     dibujo.arc(
         (455, 375, 625, 570),
         start=180,
         end=360,
-        fill=(74, 255, 161, 210),
+        fill=(
+            74,
+            255,
+            161,
+            210,
+        ),
         width=18,
     )
 
@@ -447,18 +624,33 @@ def decorar_digital(dibujo):
         (435, 465, 645, 655),
         radius=24,
         fill=(10, 95, 74, 220),
-        outline=(74, 255, 161, 230),
+        outline=(
+            74,
+            255,
+            161,
+            230,
+        ),
         width=10,
     )
 
     dibujo.ellipse(
         (525, 530, 555, 560),
-        fill=(220, 255, 235, 255),
+        fill=(
+            220,
+            255,
+            235,
+            255,
+        ),
     )
 
     dibujo.line(
         (540, 550, 540, 595),
-        fill=(220, 255, 235, 255),
+        fill=(
+            220,
+            255,
+            235,
+            255,
+        ),
         width=12,
     )
 
@@ -468,19 +660,31 @@ def decorar_digital(dibujo):
 # ==========================================
 
 def crear_miniatura(texto, config):
-    color1, color2 = random.choice(config["colores"])
+    color1, color2 = random.choice(
+        config["colores"]
+    )
 
-    imagen = Image.new("RGB", (ANCHO, ALTO))
-    dibujo = ImageDraw.Draw(imagen, "RGBA")
+    imagen = Image.new(
+        "RGB",
+        (ANCHO, ALTO),
+    )
 
-    dibujar_degradado(dibujo, color1, color2)
+    dibujo = ImageDraw.Draw(
+        imagen,
+        "RGBA",
+    )
+
+    dibujar_degradado(
+        dibujo,
+        color1,
+        color2,
+    )
 
     if config["estilo"] == "espacio":
         decorar_espacio(dibujo)
     else:
         decorar_digital(dibujo)
 
-    # Fondo del título.
     dibujo.rounded_rectangle(
         (45, 980, 1035, 1500),
         radius=45,
@@ -490,7 +694,9 @@ def crear_miniatura(texto, config):
     tamano = 115
 
     while tamano >= 40:
-        tipografia = fuente(tamano)
+        tipografia = fuente(
+            tamano
+        )
 
         lineas = ajustar_lineas(
             texto,
@@ -505,8 +711,13 @@ def crear_miniatura(texto, config):
         tamano -= 5
 
     altura_linea = tamano + 22
-    altura_total = len(lineas) * altura_linea
-    y = 1240 - altura_total // 2
+    altura_total = (
+        len(lineas) * altura_linea
+    )
+
+    y = (
+        1240 - altura_total // 2
+    )
 
     for linea in lineas:
         caja = dibujo.textbbox(
@@ -515,21 +726,35 @@ def crear_miniatura(texto, config):
             font=tipografia,
         )
 
-        ancho_texto = caja[2] - caja[0]
-        x = (ANCHO - ancho_texto) // 2
+        ancho_texto = (
+            caja[2] - caja[0]
+        )
+
+        x = (
+            ANCHO - ancho_texto
+        ) // 2
 
         dibujo.text(
             (x, y),
             linea,
             font=tipografia,
-            fill=(255, 255, 255, 255),
+            fill=(
+                255,
+                255,
+                255,
+                255,
+            ),
             stroke_width=7,
-            stroke_fill=(0, 0, 0, 255),
+            stroke_fill=(
+                0,
+                0,
+                0,
+                255,
+            ),
         )
 
         y += altura_linea
 
-    # Nombre del canal.
     dibujo.rounded_rectangle(
         (90, 1640, 990, 1790),
         radius=35,
@@ -538,9 +763,11 @@ def crear_miniatura(texto, config):
 
     nombre = config["nombre"]
     tamano_nombre = 65
-    tipografia_nombre = fuente(tamano_nombre)
 
-    # Evitar que nombres largos se salgan.
+    tipografia_nombre = fuente(
+        tamano_nombre
+    )
+
     while tamano_nombre > 30:
         caja = dibujo.textbbox(
             (0, 0),
@@ -548,11 +775,17 @@ def crear_miniatura(texto, config):
             font=tipografia_nombre,
         )
 
-        if caja[2] - caja[0] <= 830:
+        if (
+            caja[2] - caja[0]
+            <= 830
+        ):
             break
 
         tamano_nombre -= 3
-        tipografia_nombre = fuente(tamano_nombre)
+
+        tipografia_nombre = fuente(
+            tamano_nombre
+        )
 
     caja = dibujo.textbbox(
         (0, 0),
@@ -560,7 +793,10 @@ def crear_miniatura(texto, config):
         font=tipografia_nombre,
     )
 
-    x = (ANCHO - (caja[2] - caja[0])) // 2
+    x = (
+        ANCHO
+        - (caja[2] - caja[0])
+    ) // 2
 
     dibujo.text(
         (x, 1680),
@@ -609,27 +845,63 @@ def main():
         )
 
     tema = limpiar(
-        TEMA.read_text(encoding="utf-8")
+        TEMA.read_text(
+            encoding="utf-8"
+        )
     )
 
     guion = limpiar(
-        GUION.read_text(encoding="utf-8")
+        GUION.read_text(
+            encoding="utf-8"
+        )
     )
 
     if not tema:
-        raise RuntimeError("El tema está vacío.")
+        raise RuntimeError(
+            "El tema está vacío."
+        )
 
     if len(guion.split()) < 40:
         raise RuntimeError(
             "El guion es demasiado corto."
         )
 
+    # Comprobación adicional para evitar
+    # crear títulos y miniaturas a partir
+    # de instrucciones internas.
+    guion_normalizado = normalizar(guion)
+
+    expresiones_prohibidas = [
+        "eres un experto",
+        "tu tarea es",
+        "tema obligatorio",
+        "reglas obligatorias",
+        "devuelve solamente",
+        "no incluyas titulos",
+        "guion original en espanol",
+        "como modelo de lenguaje",
+    ]
+
+    if any(
+        expresion in guion_normalizado
+        for expresion in expresiones_prohibidas
+    ):
+        raise RuntimeError(
+            "El guion contiene instrucciones "
+            "internas. Presentación cancelada."
+        )
+
     titulo = generar_titulo(
-        tema, guion, config
+        tema,
+        guion,
+        config,
     )
 
-    texto_miniatura = generar_texto_miniatura(
-        tema, config
+    texto_miniatura = (
+        generar_texto_miniatura(
+            tema,
+            config,
+        )
     )
 
     TITULO.parent.mkdir(
@@ -643,7 +915,8 @@ def main():
     )
 
     crear_miniatura(
-        texto_miniatura, config
+        texto_miniatura,
+        config,
     )
 
     print("==============================")
@@ -651,9 +924,17 @@ def main():
     print("==============================")
     print("Canal:", config["nombre"])
     print("Título:", titulo)
-    print("Texto miniatura:", texto_miniatura)
+    print(
+        "Texto miniatura:",
+        texto_miniatura,
+    )
     print("Archivo:", MINIATURA)
-    print("Resolución:", ANCHO, "x", ALTO)
+    print(
+        "Resolución:",
+        ANCHO,
+        "x",
+        ALTO,
+    )
 
 
 if __name__ == "__main__":

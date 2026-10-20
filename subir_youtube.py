@@ -31,6 +31,7 @@ SCOPES = [
 CANALES = {
     "dato_nebular": {
         "nombre": "Dato Nebular",
+        "privacidad": "public",
         "tags": [
             "Dato Nebular",
             "ciencia",
@@ -41,6 +42,7 @@ CANALES = {
     },
     "alerta_binaria": {
         "nombre": "Alerta Binaria",
+        "privacidad": "public",
         "tags": [
             "Alerta Binaria",
             "ciberseguridad",
@@ -100,8 +102,6 @@ def obtener_cliente_youtube():
             "El cliente OAuth no es válido."
         )
 
-    # Comprobar que el token pertenece
-    # al cliente OAuth configurado.
     if (
         datos_token.get("client_id")
         != cliente.get("client_id")
@@ -275,6 +275,9 @@ def guardar_resultado(canal, video_id):
             + video_id
         ),
         "subido": True,
+        "privacidad_solicitada": (
+            CANALES[canal]["privacidad"]
+        ),
     }
 
     RESULTADO.write_text(
@@ -330,7 +333,6 @@ def main():
             "El vídeo está vacío."
         )
 
-    # Evitar resultados antiguos.
     if RESULTADO.exists():
         RESULTADO.unlink()
 
@@ -354,8 +356,10 @@ def main():
 
     youtube = obtener_cliente_youtube()
 
-    # Comprobación obligatoria antes de subir.
+    # Comprobar identidad antes de publicar.
     verificar_canal(youtube, canal)
+
+    privacidad = CANALES[canal]["privacidad"]
 
     cuerpo = {
         "snippet": {
@@ -365,13 +369,13 @@ def main():
             "tags": CANALES[canal]["tags"],
         },
         "status": {
-            "privacyStatus": "private",
+            "privacyStatus": privacidad,
             "selfDeclaredMadeForKids": False,
         },
     }
 
     print("Título:", titulo)
-    print("Privacidad: private")
+    print("Privacidad solicitada:", privacidad)
     print("Iniciando subida...")
 
     media = MediaFileUpload(
@@ -402,8 +406,8 @@ def main():
 
     video_id = respuesta_subida["id"]
 
-    # Guardar el ID inmediatamente:
-    # no repetir la subida si falla la miniatura.
+    # Guardar el ID inmediatamente para evitar
+    # repetir la subida si falla la miniatura.
     guardar_resultado(
         canal,
         video_id,

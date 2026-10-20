@@ -1,0 +1,95 @@
+
+name: Alerta Binaria - Prueba de video
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: alerta-binaria-pruebas
+  cancel-in-progress: false
+
+jobs:
+  generar-video:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Verificar configuracion de Alerta Binaria
+        run: |
+          test -f canales/alerta_binaria/config.json
+          test -f canales/alerta_binaria/temas.json
+          test -f canales/alerta_binaria/historial_temas.json
+          test -f canales/alerta_binaria/prompt.txt
+          python generar_guion_local.py --help | grep -q -- '--canal' || {
+            echo 'Falta instalar el generador multicanal'
+            exit 1
+          }
+
+      - name: Instalar herramientas
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake g++ git curl ffmpeg fonts-dejavu-core
+
+      - name: Instalar librerias Python
+        run: |
+          python -m pip install piper-tts pillow requests
+
+      - name: Preparar IA local
+        run: |
+          git clone --depth 1 https://github.com/ggml-org/llama.cpp
+          cmake -S llama.cpp -B llama.cpp/build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF
+          cmake --build llama.cpp/build --target llama-cli -j 2
+
+      - name: Descargar Qwen3
+        run: |
+          curl -fL --retry 3 -o modelo.gguf \
+            https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q8_0.gguf
+
+      - name: Generar guion de Alerta Binaria
+        run: |
+          python generar_guion_local.py --canal alerta_binaria
+
+      - name: Descargar voz espanola
+        run: |
+          mkdir -p voz
+          curl -fL --retry 3 \
+            -o voz/es_ES-sharvard-medium.onnx \
+            https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx
+          curl -fL --retry 3 \
+            -o voz/es_ES-sharvard-medium.onnx.json \
+            https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx.json
+
+      - name: Generar narracion
+        run: |
+          python generar_voz.py
+
+      - name: Generar video de prueba
+        run: |
+          python generar_video.py
+
+      - name: Guardar archivos para revision
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: alerta-binaria-prueba
+          path: |
+            guiones/guion.txt
+            guiones/tema_actual.txt
+            audio/narracion.wav
+            videos/short.mp4
+            videos/creditos.txt
+          if-no-files-found: warn
+
+      # No publica videos ni modifica el historial.
+      # Activaremos la publicacion tras verificar ambos canales.

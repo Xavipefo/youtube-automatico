@@ -1,0 +1,10 @@
+{
+  "id": "alerta_binaria",
+  "nombre": "Alerta Binaria",
+  "eslogan": "Anticípate a las amenazas digitales",
+  "temas": "canales/alerta_binaria/temas.json",
+  "historial": "canales/alerta_binaria/historial_temas.json",
+  "idioma": "es",
+  "tipo_contenido": "shorts",
+  "publicacion_habilitada": false
+}

@@ -9,9 +9,9 @@ import requests
 
 
 RAIZ = Path(__file__).resolve().parent
-
 DESCRIPCION = RAIZ / "guiones/descripcion.txt"
 RESULTADO = RAIZ / "guiones/instagram_resultado.json"
+ESTADO = RAIZ / "guiones/instagram_estado.json"
 
 API = "https://graph.instagram.com/v24.0"
 
@@ -23,26 +23,24 @@ CANALES = {
 
 def secreto(nombre):
     valor = os.environ.get(nombre, "").strip()
-
     if not valor:
-        raise RuntimeError(
-            f"Falta la variable {nombre}"
-        )
-
+        raise RuntimeError(f"Falta la variable {nombre}")
     return valor
 
 
+def guardar_json(ruta, datos):
+    ruta.parent.mkdir(parents=True, exist_ok=True)
+    ruta.write_text(
+        json.dumps(datos, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+
+
 def peticion(metodo, ruta, token, datos=None):
-    url = API + ruta
-
-    cabeceras = {
-        "Authorization": f"Bearer {token}"
-    }
-
     respuesta = requests.request(
         metodo,
-        url,
-        headers=cabeceras,
+        API + ruta,
+        headers={"Authorization": f"Bearer {token}"},
         data=datos if metodo == "POST" else None,
         params=datos if metodo == "GET" else None,
         timeout=60,
@@ -56,76 +54,50 @@ def peticion(metodo, ruta, token, datos=None):
         )
 
     if not respuesta.ok or "error" in contenido:
-        detalle = contenido.get("error", {})
-        mensaje = detalle.get(
-            "message",
-            "Error desconocido"
-        )
-
-        raise RuntimeError(
-            f"Error de Instagram: {mensaje}"
-        )
+        error = contenido.get("error", {})
+        mensaje = error.get("message", "Error desconocido")
+        raise RuntimeError(f"Error de Instagram: {mensaje}")
 
     return contenido
 
 
 def verificar_cuenta(token, cuenta_esperada, canal):
-    print("Verificando cuenta de Instagram...")
+    print("Verificando cuenta de Instagram...", flush=True)
 
     respuesta = peticion(
         "GET",
         "/me",
         token,
-        {
-            "fields": "id,username"
-        },
+        {"fields": "id,username"},
     )
 
-    cuenta_real = str(
-        respuesta.get("id", "")
-    )
+    cuenta_real = str(respuesta.get("id", ""))
+    usuario_real = respuesta.get("username", "")
 
-    usuario = respuesta.get(
-        "username", ""
-    )
+    usuario_esperado = secreto(
+        "INSTAGRAM_USERNAME_" + canal.upper()
+    ).lstrip("@")
 
-    print("Usuario autorizado:", usuario)
+    print("Usuario autorizado:", usuario_real)
     print("ID autorizado:", cuenta_real)
 
     if cuenta_real != cuenta_esperada:
         raise RuntimeError(
-            "SEGURIDAD: la cuenta de Instagram "
-            "no coincide. Publicación cancelada."
+            "SEGURIDAD: ID de Instagram incorrecto. "
+            "Publicación cancelada."
         )
 
-    # Protección adicional: vincular cada canal
-    # a su nombre de usuario esperado.
-    variable_usuario = (
-        "INSTAGRAM_USERNAME_"
-        + canal.upper()
-    )
-
-    usuario_esperado = os.environ.get(
-        variable_usuario, ""
-    ).strip().lstrip("@")
-
-    if not usuario_esperado:
+    if usuario_real.casefold() != usuario_esperado.casefold():
         raise RuntimeError(
-            "Falta el nombre de usuario esperado: "
-            + variable_usuario
-        )
-
-    if usuario.casefold() != usuario_esperado.casefold():
-        raise RuntimeError(
-            "SEGURIDAD: nombre de usuario "
-            "de Instagram incorrecto."
+            "SEGURIDAD: usuario de Instagram incorrecto. "
+            "Publicación cancelada."
         )
 
     print("Identidad de Instagram verificada.")
 
 
 def crear_contenedor(token, cuenta_id, video_url, texto):
-    print("Creando Reel en Instagram...")
+    print("Creando Reel...", flush=True)
 
     respuesta = peticion(
         "POST",
@@ -141,30 +113,30 @@ def crear_contenedor(token, cuenta_id, video_url, texto):
 
     contenedor_id = respuesta.get("id")
 
-    if not contenedor_id:
+    if not contendor_valido(contenedor_id):
         raise RuntimeError(
             "Instagram no devolvió ID del contenedor."
         )
 
-    return contenedor_id
+    return str(contenedor_id)
+
+
+def contendor_valido(valor):
+    return isinstance(valor, (str, int)) and bool(str(valor))
 
 
 def esperar_procesamiento(token, contenedor_id):
-    print("Esperando procesamiento del vídeo...")
+    print("Esperando procesamiento...", flush=True)
 
     for intento in range(1, 31):
         respuesta = peticion(
             "GET",
             f"/{contenedor_id}",
             token,
-            {
-                "fields": "status_code,status"
-            },
+            {"fields": "status_code,status"},
         )
 
-        estado = respuesta.get(
-            "status_code", ""
-        )
+        estado = respuesta.get("status_code", "")
 
         print(
             f"Comprobación {intento}/30: {estado}",
@@ -176,11 +148,12 @@ def esperar_procesamiento(token, contenedor_id):
 
         if estado in ("ERROR", "EXPIRED"):
             raise RuntimeError(
-                "Instagram no pudo procesar el vídeo: "
+                "Error de procesamiento: "
                 + str(respuesta.get("status", estado))
             )
 
-        time.sleep(10)
+        if intento < 30:
+            time.sleep(10)
 
     raise TimeoutError(
         "Instagram tardó demasiado en procesar el Reel."
@@ -188,51 +161,27 @@ def esperar_procesamiento(token, contenedor_id):
 
 
 def publicar_reel(token, cuenta_id, contenedor_id):
-    print("Publicando Reel...")
+    print("Publicando Reel...", flush=True)
 
     respuesta = peticion(
         "POST",
         f"/{cuenta_id}/media_publish",
         token,
-        {
-            "creation_id": contenedor_id
-        },
+        {"creation_id": contenedor_id},
     )
 
     publicacion_id = respuesta.get("id")
 
-    if not publicacion_id:
+    if not contendor_valido(publicacion_id):
         raise RuntimeError(
             "Instagram no confirmó la publicación."
         )
 
-    return publicacion_id
-
-
-def guardar_resultado(canal, publicacion_id):
-    RESULTADO.parent.mkdir(
-        parents=True,
-        exist_ok=True,
-    )
-
-    RESULTADO.write_text(
-        json.dumps(
-            {
-                "canal": canal,
-                "publicacion_id": publicacion_id,
-                "publicado": True,
-            },
-            ensure_ascii=False,
-            indent=2,
-        ) + "\n",
-        encoding="utf-8",
-    )
+    return str(publicacion_id)
 
 
 def main():
-    canal = os.environ.get(
-        "CANAL", ""
-    ).strip()
+    canal = os.environ.get("CANAL", "").strip()
 
     if canal not in CANALES:
         raise RuntimeError(
@@ -261,37 +210,113 @@ def main():
     ).strip()
 
     if not descripcion:
-        raise RuntimeError(
-            "La descripción está vacía."
-        )
+        raise RuntimeError("La descripción está vacía.")
 
     token = secreto("INSTAGRAM_ACCESS_TOKEN")
     cuenta_id = secreto("INSTAGRAM_USER_ID")
-
-    if RESULTADO.exists():
-        RESULTADO.unlink()
 
     print("==============================")
     print("PUBLICACIÓN EN INSTAGRAM")
     print("Canal:", CANALES[canal])
     print("==============================")
 
-    verificar_cuenta(
-        token,
-        cuenta_id,
-        canal,
-    )
+    # La cuenta se comprueba antes de crear
+    # cualquier contenido en Instagram.
+    verificar_cuenta(token, cuenta_id, canal)
 
-    contenedor_id = crear_contenedor(
-        token,
-        cuenta_id,
-        video_url,
-        descripcion[:2200],
-    )
+    # Si ya hay una publicación confirmada
+    # para este vídeo, el orquestador debe
+    # omitir la llamada a este script.
+    if RESULTADO.exists():
+        datos = json.loads(
+            RESULTADO.read_text(encoding="utf-8")
+        )
 
-    esperar_procesamiento(
-        token,
-        contenedor_id,
+        if (
+            datos.get("canal") == canal
+            and datos.get("publicado") is True
+            and datos.get("publicacion_id")
+        ):
+            print(
+                "Ya existe una publicación confirmada "
+                "en los resultados actuales."
+            )
+            return
+
+        raise RuntimeError(
+            "Existe un resultado anterior no válido. "
+            "Revisa los archivos antes de reintentar."
+        )
+
+    estado_anterior = None
+    if ESTADO.exists():
+        estado_anterior = json.loads(
+            ESTADO.read_text(encoding="utf-8")
+        )
+
+    if estado_anterior:
+        if estado_anterior.get("canal") != canal:
+            raise RuntimeError(
+                "Existe un estado de otro canal."
+            )
+
+        contenedor_id = estado_anterior.get("contenedor_id")
+
+        if not contenedor_id:
+            raise RuntimeError(
+                "Estado anterior incompleto."
+            )
+
+        if estado_anterior.get("video_url") != video_url:
+            raise RuntimeError(
+                "El contenedor existente pertenece "
+                "a otra URL de vídeo."
+            )
+
+        print("Reutilizando contenedor existente.")
+
+    else:
+        contenedor_id = crear_contenedor(
+            token,
+            cuenta_id,
+            video_url,
+            descripcion[:2200],
+        )
+
+        guardar_json(
+            ESTADO,
+            {
+                "canal": canal,
+                "video_url": video_url,
+                "contenedor_id": contenedor_id,
+                "fase": "contenedor_creado",
+            },
+        )
+
+    esperar_procesamiento(token, contenedor_id)
+
+    # Si el envío anterior pudo haber llegado
+    # a Instagram, no repetimos media_publish
+    # sin comprobar manualmente el resultado.
+    if (
+        estado_anterior
+        and estado_anterior.get("fase")
+        == "publicacion_iniciada"
+    ):
+        raise RuntimeError(
+            "La publicación anterior podría haberse "
+            "completado. Comprueba Instagram antes "
+            "de reintentar."
+        )
+
+    guardar_json(
+        ESTADO,
+        {
+            "canal": canal,
+            "video_url": video_url,
+            "contenedor_id": contenedor_id,
+            "fase": "publicacion_iniciada",
+        },
     )
 
     publicacion_id = publicar_reel(
@@ -300,9 +325,24 @@ def main():
         contenedor_id,
     )
 
-    guardar_resultado(
-        canal,
-        publicacion_id,
+    guardar_json(
+        RESULTADO,
+        {
+            "canal": canal,
+            "publicacion_id": publicacion_id,
+            "publicado": True,
+        },
+    )
+
+    guardar_json(
+        ESTADO,
+        {
+            "canal": canal,
+            "video_url": video_url,
+            "contenedor_id": contenedor_id,
+            "publicacion_id": publicacion_id,
+            "fase": "publicado",
+        },
     )
 
     print("Reel publicado correctamente.")

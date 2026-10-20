@@ -1,25 +1,22 @@
 
 import argparse
+import os
 import re
-import subprocess
 import unicodedata
 from pathlib import Path
 
+
 RAIZ = Path(__file__).resolve().parent
-CARPETA_GUIONES = RAIZ / "guiones"
+CARPETA = RAIZ / "guiones"
 
-GUION = CARPETA_GUIONES / "guion.txt"
-TEMA = CARPETA_GUIONES / "tema_actual.txt"
-TITULO = CARPETA_GUIONES / "titulo.txt"
-SALIDA = CARPETA_GUIONES / "descripcion.txt"
-
-MODELO = RAIZ / "modelo.gguf"
-LLAMA = RAIZ / "llama.cpp/build/bin/llama-cli"
+GUION = CARPETA / "guion.txt"
+TEMA = CARPETA / "tema_actual.txt"
+TITULO = CARPETA / "titulo.txt"
+SALIDA = CARPETA / "descripcion.txt"
 
 CONFIGURACIONES = {
     "dato_nebular": {
         "nombre": "Dato Nebular",
-        "enfoque": "divulgación científica",
         "introduccion": (
             "¿Te apasiona descubrir curiosidades científicas?\n"
             "Suscríbete a Dato Nebular para descubrir algo nuevo."
@@ -30,32 +27,31 @@ CONFIGURACIONES = {
         "categorias": {
             "#Astronomia": [
                 "planeta", "estrella", "galaxia",
-                "universo", "nebulosa"
+                "universo", "nebulosa",
             ],
             "#Biologia": [
                 "animal", "celula", "adn",
-                "genetica", "bacteria"
+                "genetica", "bacteria",
             ],
             "#Fisica": [
                 "gravedad", "energia", "atomo",
-                "magnetismo", "radiacion"
+                "magnetismo", "radiacion",
             ],
             "#Tecnologia": [
                 "robot", "inteligencia artificial",
-                "microchip"
+                "microchip",
             ],
             "#Naturaleza": [
-                "volcan", "oceano", "terremoto"
+                "volcan", "oceano", "terremoto",
             ],
             "#CuerpoHumano": [
                 "cerebro", "corazon", "pulmon",
-                "sangre", "musculo"
+                "sangre", "musculo",
             ],
         },
     },
     "alerta_binaria": {
         "nombre": "Alerta Binaria",
-        "enfoque": "ciberseguridad y protección digital",
         "introduccion": (
             "Protege tu privacidad y aprende a reconocer "
             "las amenazas digitales.\n"
@@ -64,35 +60,62 @@ CONFIGURACIONES = {
         ),
         "hashtags": [
             "#Shorts", "#Ciberseguridad",
-            "#SeguridadDigital"
+            "#SeguridadDigital",
         ],
         "categorias": {
             "#EstafasOnline": [
                 "estafa", "fraude", "phishing",
-                "smishing", "engaño"
+                "smishing", "engaño",
             ],
             "#Privacidad": [
                 "privacidad", "datos personales",
-                "rastreo", "permisos"
+                "rastreo", "permisos",
             ],
             "#ProteccionDigital": [
                 "contraseña", "autenticacion",
-                "verificacion", "seguridad"
+                "verificacion", "seguridad",
             ],
             "#InteligenciaArtificial": [
                 "inteligencia artificial",
-                "deepfake", "chatbot"
+                "deepfake", "chatbot",
             ],
-            "#Hackers": [
-                "hacker", "malware",
-                "ransomware", "virus"
+            "#Malware": [
+                "malware", "ransomware",
+                "virus", "troyano",
             ],
             "#WhatsApp": [
-                "whatsapp"
+                "whatsapp",
             ],
         },
     },
 }
+
+PATRONES_INTERNOS = [
+    r"eres un experto",
+    r"tu tarea es",
+    r"tema obligatorio",
+    r"reglas obligatorias",
+    r"devuelve solamente",
+    r"devuelve unicamente",
+    r"no incluyas",
+    r"no inventes",
+    r"guion original en espanol",
+    r"youtube short sobre",
+    r"como modelo de lenguaje",
+    r"llama\.cpp",
+    r"prompt eval",
+]
+
+
+def normalizar(texto):
+    texto = unicodedata.normalize(
+        "NFD", texto.casefold()
+    )
+    return "".join(
+        caracter
+        for caracter in texto
+        if unicodedata.category(caracter) != "Mn"
+    )
 
 
 def leer(ruta):
@@ -101,193 +124,117 @@ def leer(ruta):
             f"No existe el archivo: {ruta}"
         )
 
-    return ruta.read_text(
+    contenido = ruta.read_text(
         encoding="utf-8"
     ).strip()
 
-
-def normalizar(texto):
-    texto = unicodedata.normalize(
-        "NFD", texto.lower()
-    )
-
-    return "".join(
-        caracter
-        for caracter in texto
-        if unicodedata.category(caracter) != "Mn"
-    )
-
-
-def limpiar_respuesta(texto):
-    texto = re.sub(
-        r"<think>.*?</think>",
-        "",
-        texto,
-        flags=re.DOTALL | re.IGNORECASE
-    )
-
-    texto = re.sub(
-        r"<think>.*",
-        "",
-        texto,
-        flags=re.DOTALL | re.IGNORECASE
-    )
-
-    texto = re.sub(
-        r"<\|[^>]+\|>",
-        "",
-        texto
-    )
-
-    texto = re.sub(
-        r"\x1b\[[0-9;]*m",
-        "",
-        texto
-    )
-
-    texto = re.split(
-        r"\n(?:llama_perf_|prompt eval|eval time)",
-        texto,
-        maxsplit=1,
-        flags=re.IGNORECASE
-    )[0]
-
-    texto = re.sub(
-        r"(?<!\w)#[\w]+",
-        "",
-        texto
-    )
-
-    texto = re.sub(
-        r"^(resumen|descripcion|respuesta)\s*:\s*",
-        "",
-        texto.strip(),
-        flags=re.IGNORECASE
-    )
-
-    return " ".join(texto.split()).strip(' "\n')
-
-
-def generar_resumen_ia(tema, titulo, guion, config):
-    prompt = f"""/no_think
-
-Escribe un resumen breve en español para un
-YouTube Short sobre {config['enfoque']}.
-
-TÍTULO:
-{titulo}
-
-TEMA:
-{tema}
-
-CONTENIDO:
-{guion[:1800]}
-
-REGLAS:
-- Resume el contenido real del vídeo.
-- Utiliza entre 20 y 40 palabras.
-- Escribe una o dos frases.
-- No inventes información.
-- No añadas estadísticas inexistentes.
-- No incluyas hashtags.
-- No incluyas llamadas a suscribirse.
-- No menciones otros canales.
-- Devuelve solamente el resumen.
-"""
-
-    resultado = subprocess.run(
-        [
-            str(LLAMA),
-            "-m", str(MODELO),
-            "-p", prompt,
-            "-n", "120",
-            "-c", "4096",
-            "--temp", "0.3",
-            "--no-display-prompt",
-            "--simple-io",
-            "--no-show-timings"
-        ],
-        capture_output=True,
-        text=True,
-        timeout=180,
-        check=False
-    )
-
-    if resultado.returncode != 0:
-        raise RuntimeError(
-            resultado.stderr[-1000:]
-        )
-
-    resumen = limpiar_respuesta(resultado.stdout)
-
-    if not 12 <= len(resumen.split()) <= 55:
+    if not contenido:
         raise ValueError(
-            "Resumen IA demasiado corto o largo"
+            f"El archivo está vacío: {ruta}"
         )
 
-    prohibidos = [
-        "llama.cpp",
-        "tokens predicted",
-        "como modelo",
-        "instrucciones:",
-        "devuelve solamente",
-        "suscribete a dato nebular",
-        "suscribete a alerta binaria",
+    return contenido
+
+
+def comprobar_guion(guion):
+    texto = normalizar(guion)
+
+    for patron in PATRONES_INTERNOS:
+        if re.search(patron, texto):
+            raise ValueError(
+                "El guion contiene instrucciones internas: "
+                + patron
+            )
+
+    if re.search(r"<think>|<\|", guion, re.I):
+        raise ValueError(
+            "El guion contiene etiquetas del modelo"
+        )
+
+    if len(guion.split()) < 30:
+        raise ValueError(
+            "El guion es demasiado corto"
+        )
+
+
+def dividir_frases(guion):
+    texto = " ".join(guion.split())
+
+    return [
+        frase.strip()
+        for frase in re.split(
+            r"(?<=[.!?])\s+",
+            texto,
+        )
+        if frase.strip()
     ]
 
-    texto = normalizar(resumen)
 
-    if any(p in texto for p in prohibidos):
+def es_frase_valida(frase, config):
+    palabras = frase.split()
+
+    if not 6 <= len(palabras) <= 38:
+        return False
+
+    texto = normalizar(frase)
+
+    if any(
+        re.search(patron, texto)
+        for patron in PATRONES_INTERNOS
+    ):
+        return False
+
+    exclusiones = [
+        "suscribete",
+        "sigue a dato nebular",
+        "sigue a alerta binaria",
+        "descubre mas consejos",
+        "no te pierdas",
+    ]
+
+    if any(
+        expresion in texto
+        for expresion in exclusiones
+    ):
+        return False
+
+    if (
+        normalizar(config["nombre"])
+        in texto
+    ):
+        return False
+
+    if "<" in frase or ">" in frase:
+        return False
+
+    return True
+
+
+def crear_resumen(tema, guion, config):
+    frases = [
+        frase
+        for frase in dividir_frases(guion)
+        if es_frase_valida(frase, config)
+    ]
+
+    if not frases:
         raise ValueError(
-            "El resumen contiene texto no valido"
+            "No hay frases válidas para el resumen"
         )
 
+    # Seleccionamos frases del guion validado,
+    # sin generar afirmaciones nuevas con IA.
+    resumen = frases[0]
+
+    if len(frases) > 1:
+        segunda = frases[1]
+
+        if len(
+            (resumen + " " + segunda).split()
+        ) <= 48:
+            resumen += " " + segunda
+
     return resumen
-
-
-def resumen_alternativo(titulo, guion):
-    texto = re.sub(
-        r"<[^>]+>", " ", guion
-    )
-
-    frases = re.split(
-        r"(?<=[.!?])\s+",
-        " ".join(texto.split())
-    )
-
-    validas = []
-
-    for frase in frases:
-        frase = frase.strip()
-        normalizada = normalizar(frase)
-
-        if not 6 <= len(frase.split()) <= 45:
-            continue
-
-        if any(p in normalizada for p in [
-            "suscribete",
-            "sigue a dato nebular",
-            "sigue a alerta binaria",
-            "no te pierdas las proximas"
-        ]):
-            continue
-
-        validas.append(frase)
-
-    if validas:
-        resumen = validas[0]
-
-        if (
-            len(validas) > 1
-            and len(
-                (resumen + " " + validas[1]).split()
-            ) <= 50
-        ):
-            resumen += " " + validas[1]
-
-        return resumen
-
-    return titulo.rstrip(".!?") + "."
 
 
 def generar_hashtags(tema, titulo, guion, config):
@@ -297,16 +244,22 @@ def generar_hashtags(tema, titulo, guion, config):
 
     etiquetas = list(config["hashtags"])
 
-    for etiqueta, palabras in config["categorias"].items():
+    for etiqueta, palabras in (
+        config["categorias"].items()
+    ):
         if any(
-            palabra in contenido
+            normalizar(palabra) in contenido
             for palabra in palabras
         ):
             etiquetas.append(etiqueta)
 
-    return " ".join(
+    # Evitamos descripciones saturadas
+    # de etiquetas.
+    etiquetas = list(
         dict.fromkeys(etiquetas)
-    )[:500]
+    )[:6]
+
+    return " ".join(etiquetas)
 
 
 def main():
@@ -314,18 +267,41 @@ def main():
 
     parser.add_argument(
         "--canal",
-        choices=list(CONFIGURACIONES),
-        default="dato_nebular"
+        choices=sorted(CONFIGURACIONES),
+        default=None,
     )
 
     args = parser.parse_args()
-    config = CONFIGURACIONES[args.canal]
+
+    canal_entorno = os.environ.get(
+        "CANAL", ""
+    ).strip()
+
+    if (
+        args.canal
+        and canal_entorno
+        and args.canal != canal_entorno
+    ):
+        raise RuntimeError(
+            "El canal solicitado no coincide "
+            "con el workflow"
+        )
+
+    canal = (
+        args.canal
+        or canal_entorno
+        or "dato_nebular"
+    )
+
+    config = CONFIGURACIONES[canal]
 
     guion = leer(GUION)
     tema = leer(TEMA)
 
     titulo = (
-        TITULO.read_text(encoding="utf-8").strip()
+        TITULO.read_text(
+            encoding="utf-8"
+        ).strip()
         if TITULO.is_file()
         else tema
     )
@@ -333,35 +309,11 @@ def main():
     if not titulo:
         titulo = tema
 
-    print("Canal:", config["nombre"])
-    print("Tema:", tema)
+    comprobar_guion(guion)
 
-    try:
-        if not MODELO.is_file():
-            raise FileNotFoundError(
-                "No se encuentra modelo.gguf"
-            )
-
-        if not LLAMA.is_file():
-            raise FileNotFoundError(
-                "No se encuentra llama-cli"
-            )
-
-        resumen = generar_resumen_ia(
-            tema, titulo, guion, config
-        )
-
-        print("Resumen generado con Qwen3")
-
-    except Exception as error:
-        print(
-            "Aviso: usando resumen alternativo:",
-            error
-        )
-
-        resumen = resumen_alternativo(
-            titulo, guion
-        )
+    resumen = crear_resumen(
+        tema, guion, config
+    )
 
     hashtags = generar_hashtags(
         tema, titulo, guion, config
@@ -376,17 +328,25 @@ def main():
         + "\n"
     )
 
+    if len(descripcion) > 2200:
+        raise ValueError(
+            "La descripción supera los "
+            "2200 caracteres de Instagram"
+        )
+
     SALIDA.parent.mkdir(
         parents=True,
-        exist_ok=True
+        exist_ok=True,
     )
 
     SALIDA.write_text(
         descripcion,
-        encoding="utf-8"
+        encoding="utf-8",
     )
 
-    print("\nDESCRIPCION FINAL:\n")
+    print("Canal:", config["nombre"])
+    print("Tema:", tema)
+    print("\nDESCRIPCIÓN FINAL:\n")
     print(descripcion)
     print("Archivo guardado:", SALIDA)
 

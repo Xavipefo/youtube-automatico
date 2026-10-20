@@ -184,6 +184,7 @@ jobs:
             guiones/resultado_publicacion.json
             guiones/youtube_resultado.json
             guiones/instagram_resultado.json
+            guiones/instagram_estado.json
             guiones/publicacion_realizada.txt
           if-no-files-found: ignore
           retention-days: 7

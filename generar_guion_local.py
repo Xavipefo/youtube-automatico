@@ -1,13 +1,19 @@
 
 import argparse
 import json
+import os
 import random
 import re
 import subprocess
+import unicodedata
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent
 SALIDA = RAIZ / "guiones"
+LLAMA = RAIZ / "llama.cpp/build/bin/llama-cli"
+MODELO = RAIZ / "modelo.gguf"
+
+MAX_INTENTOS = 4
 
 FRASES = {
     "dato_nebular": [
@@ -15,58 +21,91 @@ FRASES = {
         "Si te gusta la ciencia, suscríbete a Dato Nebular.",
         "Sigue a Dato Nebular para no perderte nuevas curiosidades.",
         "¿Te gustan estos datos? Suscríbete para descubrir más.",
-        "Si quieres aprender algo nuevo cada día, suscríbete a Dato Nebular.",
-        "No te pierdas las próximas curiosidades. ¡Suscríbete a Dato Nebular!",
-        "¿Conocías este dato? Suscríbete para descubrir muchos más.",
-        "La ciencia está llena de sorpresas. ¡Suscríbete a Dato Nebular!",
-        "Si esto te ha sorprendido, sigue a Dato Nebular.",
-        "Descubre algo sorprendente cada día. ¡Suscríbete!"
     ],
     "alerta_binaria": [
-        "Suscríbete a Alerta Binaria para protegerte de las amenazas digitales.",
-        "Sigue a Alerta Binaria para aprender a proteger tu privacidad.",
-        "No te pierdas las próximas alertas. Suscríbete a Alerta Binaria.",
-        "Descubre más consejos de seguridad digital en Alerta Binaria."
-    ]
+        "Suscríbete a Alerta Binaria para aprender más sobre seguridad digital.",
+        "Sigue a Alerta Binaria para proteger mejor tu privacidad.",
+        "Descubre más consejos de ciberseguridad en Alerta Binaria.",
+    ],
 }
+
+PATRONES_PROHIBIDOS = [
+    r"eres un experto",
+    r"tu tarea es",
+    r"tema obligatorio",
+    r"reglas obligatorias",
+    r"instrucciones\s*:",
+    r"escribe solamente",
+    r"escribe aproximadamente",
+    r"devuelve unicamente",
+    r"devuelve solamente",
+    r"texto de la narracion",
+    r"guion original en espanol",
+    r"youtube short sobre",
+    r"no incluyas titulos",
+    r"no incluyas etiquetas",
+    r"no inventes amenazas",
+    r"no proporciones instrucciones",
+    r"no presentes riesgos hipoteticos",
+    r"llama\.cpp",
+    r"tokens predicted",
+    r"prompt eval",
+    r"como modelo de lenguaje",
+    r"como inteligencia artificial",
+    r"^\s*(tema|guion|narracion|respuesta)\s*:",
+]
+
+
+def normalizar(texto):
+    texto = unicodedata.normalize(
+        "NFD", texto.casefold()
+    )
+    return "".join(
+        caracter
+        for caracter in texto
+        if unicodedata.category(caracter) != "Mn"
+    )
 
 
 def leer_lista(ruta):
-    datos = json.loads(ruta.read_text(encoding="utf-8"))
+    datos = json.loads(
+        ruta.read_text(encoding="utf-8")
+    )
 
     if not isinstance(datos, list):
-        raise ValueError(f"{ruta} debe contener una lista JSON")
+        raise ValueError(
+            f"{ruta} debe contener una lista JSON"
+        )
 
-    if not all(isinstance(x, str) for x in datos):
-        raise ValueError(f"{ruta} debe contener textos")
+    if not all(
+        isinstance(x, str) and x.strip()
+        for x in datos
+    ):
+        raise ValueError(
+            f"{ruta} contiene temas no válidos"
+        )
 
     return datos
 
 
 def configuracion(canal):
-    if canal is None:
-        # Compatibilidad con Dato Nebular original
-        return (
-            "dato_nebular",
-            RAIZ / "temas.json",
-            RAIZ / "historial_temas.json",
-            None
-        )
+    carpeta = RAIZ / "canales" / canal
 
-    ruta = RAIZ / "canales" / canal / "config.json"
-
-    datos = json.loads(ruta.read_text(encoding="utf-8"))
+    ruta_config = carpeta / "config.json"
+    datos = json.loads(
+        ruta_config.read_text(encoding="utf-8")
+    )
 
     if datos.get("id") != canal:
-        raise ValueError(
-            f"ID de canal incorrecto en {ruta}"
+        raise RuntimeError(
+            "Configuración de canal incorrecta"
         )
 
-    temas = RAIZ / datos["temas"]
-    historial = RAIZ / datos["historial"]
-    prompt = RAIZ / "canales" / canal / "prompt.txt"
-
-    return canal, temas, historial, prompt
+    return (
+        RAIZ / datos["temas"],
+        RAIZ / datos["historial"],
+        carpeta / "prompt.txt",
+    )
 
 
 def limpiar_guion(texto):
@@ -74,115 +113,276 @@ def limpiar_guion(texto):
         r"<think>.*?</think>",
         "",
         texto,
-        flags=re.DOTALL | re.IGNORECASE
+        flags=re.IGNORECASE | re.DOTALL,
     )
 
     texto = re.sub(
         r"<think>.*",
         "",
         texto,
-        flags=re.DOTALL | re.IGNORECASE
+        flags=re.IGNORECASE | re.DOTALL,
     )
 
-    if "/no_think" in texto:
-        texto = texto.split("/no_think")[-1]
+    texto = re.sub(
+        r"<\|[^>]+\|>",
+        "",
+        texto,
+    )
 
-    lineas = []
+    texto = re.sub(
+        r"\x1b\[[0-9;]*m",
+        "",
+        texto,
+    )
 
-    for linea in texto.splitlines():
-        linea = linea.strip()
+    texto = re.split(
+        r"(?:llama_perf_|prompt eval|eval time)",
+        texto,
+        maxsplit=1,
+        flags=re.IGNORECASE,
+    )[0]
 
-        if not linea:
-            continue
+    texto = re.sub(
+        r"^```(?:text|markdown)?\s*|\s*```$",
+        "",
+        texto.strip(),
+        flags=re.IGNORECASE,
+    )
 
-        if linea.startswith((
-            "Escribe solamente",
-            "Tema:",
-            "Reglas obligatorias:",
-            "- ",
-            "Guion para",
-            "**Guion",
-            "Nota:",
-            "(Nota:",
-            "[ Prompt:",
-            "Exiting",
-            ">"
-        )):
-            continue
-
-        linea = re.sub(
-            r"^\*{0,2}(Inicio|Iniciar|Explicar|Final|Narración)\*{0,2}\s*:\s*",
-            "",
-            linea,
-            flags=re.IGNORECASE
-        )
-
-        linea = linea.replace("**", "").strip()
-
-        if linea:
-            lineas.append(linea)
-
-    return " ".join(lineas).strip()
+    return " ".join(texto.split()).strip()
 
 
 def crear_prompt(tema, ruta_prompt):
-    if ruta_prompt is None:
-        # Prompt original de Dato Nebular
-        return f"""/no_think
-Escribe solamente la narracion de un YouTube Short de curiosidades cientificas en español.
-Tema: {tema}
-Reglas obligatorias:
-- Aproximadamente 100 a 120 palabras.
-- Empieza con una pregunta interesante.
-- Explica el fenomeno de manera sencilla.
-- Termina con una frase sorprendente.
-- No incluyas titulos, etiquetas, notas ni comentarios.
-- No repitas estas instrucciones ni inventes datos cientificos.
-- No incluyas peticiones de suscripcion ni menciones Dato Nebular.
-- Escribe unicamente el texto para narrar."""
-
-    plantilla = ruta_prompt.read_text(encoding="utf-8")
+    plantilla = ruta_prompt.read_text(
+        encoding="utf-8"
+    )
 
     if "{tema}" not in plantilla:
-        raise ValueError(
-            f"Falta {{tema}} en {ruta_prompt}"
+        raise RuntimeError(
+            "El prompt no contiene {tema}"
         )
 
-    return "/no_think\n" + plantilla.replace(
+    instrucciones = plantilla.replace(
         "{tema}", tema
     )
 
+    return (
+        "/no_think\n"
+        + instrucciones
+        + "\n\n"
+        + "IMPORTANTE: Empieza directamente "
+        + "con la primera frase que escuchará "
+        + "el espectador. No copies ninguna "
+        + "instrucción de este mensaje."
+    )
 
-def generar(tema, ruta_prompt):
+
+def generar(tema, ruta_prompt, temperatura):
+    if not LLAMA.is_file():
+        raise FileNotFoundError(
+            "No se encuentra llama-cli"
+        )
+
+    if not MODELO.is_file():
+        raise FileNotFoundError(
+            "No se encuentra modelo.gguf"
+        )
+
     resultado = subprocess.run(
         [
-            str(RAIZ / "llama.cpp/build/bin/llama-cli"),
-            "-m",
-            str(RAIZ / "modelo.gguf"),
-            "-p",
-            crear_prompt(tema, ruta_prompt),
-            "-n",
-            "350",
-            "-c",
-            "2048",
-            "--temp",
-            "0.5",
+            str(LLAMA),
+            "-m", str(MODELO),
+            "-p", crear_prompt(tema, ruta_prompt),
+            "-n", "350",
+            "-c", "4096",
+            "--temp", str(temperatura),
             "--no-display-prompt",
             "--simple-io",
-            "--no-show-timings"
+            "--no-show-timings",
         ],
         cwd=RAIZ,
         capture_output=True,
         text=True,
-        timeout=180
+        timeout=240,
+        check=False,
     )
 
     if resultado.returncode != 0:
         raise RuntimeError(
-            resultado.stderr[-2000:]
+            "Fallo al generar el guion: "
+            + resultado.stderr[-1000:]
         )
 
-    return limpiar_guion(resultado.stdout.strip())
+    return limpiar_guion(resultado.stdout)
+
+
+def validar_guion(guion, tema, canal):
+    if not guion:
+        raise ValueError(
+            "La IA devolvió un texto vacío"
+        )
+
+    palabras = guion.split()
+
+    if len(palabras) < 65:
+        raise ValueError(
+            "El guion es demasiado corto"
+        )
+
+    if len(palabras) > 155:
+        raise ValueError(
+            "El guion es demasiado largo"
+        )
+
+    texto = normalizar(guion)
+
+    for patron in PATRONES_PROHIBIDOS:
+        if re.search(
+            patron,
+            texto,
+            flags=re.IGNORECASE,
+        ):
+            raise ValueError(
+                "El guion contiene instrucciones "
+                f"internas: {patron}"
+            )
+
+    if "{" in guion or "}" in guion:
+        raise ValueError(
+            "El guion contiene marcadores internos"
+        )
+
+    if "<" in guion or ">" in guion:
+        raise ValueError(
+            "El guion contiene etiquetas internas"
+        )
+
+    if re.search(
+        r"(^|\s)[#*]{1,3}\s",
+        guion,
+    ):
+        raise ValueError(
+            "El guion contiene formato Markdown"
+        )
+
+    if re.search(
+        r"\b(?:INSTRUCCIONES|REGLAS|PROMPT)\b",
+        guion,
+        flags=re.IGNORECASE,
+    ):
+        raise ValueError(
+            "El guion contiene instrucciones"
+        )
+
+    nombres = [
+        "Dato Nebular",
+        "Alerta Binaria",
+    ]
+
+    if any(
+        normalizar(nombre) in texto
+        for nombre in nombres
+    ):
+        raise ValueError(
+            "La IA ha incluido el nombre del canal"
+        )
+
+    if len(re.findall(r"[.!?]", guion)) < 3:
+        raise ValueError(
+            "El guion no tiene suficientes frases"
+        )
+
+    # Evitar que la IA repita una misma frase.
+    frases = [
+        normalizar(frase.strip())
+        for frase in re.split(
+            r"(?<=[.!?])\s+",
+            guion,
+        )
+        if len(frase.split()) >= 5
+    ]
+
+    if len(frases) != len(set(frases)):
+        raise ValueError(
+            "El guion contiene frases repetidas"
+        )
+
+    # Esta validación detecta problemas formales.
+    # No garantiza la exactitud científica
+    # ni la veracidad de todas las afirmaciones.
+    return True
+
+
+def seleccionar_tema(temas, historial):
+    utilizados = set(historial)
+
+    disponibles = [
+        tema
+        for tema in temas
+        if tema not in utilizados
+    ]
+
+    if not disponibles:
+        raise RuntimeError(
+            "No quedan temas disponibles"
+        )
+
+    return random.choice(disponibles)
+
+
+def generar_guion_valido(tema, prompt, canal):
+    ultimo_error = None
+
+    for intento in range(1, MAX_INTENTOS + 1):
+        print(
+            f"Generando guion: intento "
+            f"{intento}/{MAX_INTENTOS}",
+            flush=True,
+        )
+
+        try:
+            temperatura = (
+                0.35 if intento % 2 else 0.55
+            )
+
+            guion = generar(
+                tema,
+                prompt,
+                temperatura,
+            )
+
+            validar_guion(
+                guion,
+                tema,
+                canal,
+            )
+
+            print(
+                "Guion validado correctamente.",
+                flush=True,
+            )
+
+            return guion
+
+        except (
+            ValueError,
+            RuntimeError,
+            subprocess.TimeoutExpired,
+        ) as error:
+            ultimo_error = error
+
+            print(
+                "Guion rechazado:",
+                str(error),
+                flush=True,
+            )
+
+    raise RuntimeError(
+        "No se consiguió generar un guion "
+        "válido tras "
+        f"{MAX_INTENTOS} intentos. "
+        f"Último error: {ultimo_error}"
+    )
 
 
 def main():
@@ -192,80 +392,94 @@ def main():
         "--canal",
         choices=sorted(FRASES),
         default=None,
-        help="Selecciona el canal"
     )
 
     args = parser.parse_args()
 
-    canal, ruta_temas, ruta_historial, ruta_prompt = (
-        configuracion(args.canal)
+    canal_entorno = os.environ.get(
+        "CANAL", ""
+    ).strip()
+
+    if (
+        args.canal
+        and canal_entorno
+        and args.canal != canal_entorno
+    ):
+        raise RuntimeError(
+            "El canal solicitado no coincide "
+            "con el canal del workflow"
+        )
+
+    canal = (
+        args.canal
+        or canal_entorno
+        or "dato_nebular"
+    )
+
+    ruta_temas, ruta_historial, ruta_prompt = (
+        configuracion(canal)
     )
 
     temas = leer_lista(ruta_temas)
     historial = leer_lista(ruta_historial)
 
-    utilizados = set(historial)
-
-    disponibles = [
-        tema for tema in temas
-        if tema not in utilizados
-    ]
-
-    print(
-        f"Canal: {canal} | "
-        f"Temas: {len(temas)} | "
-        f"Disponibles: {len(disponibles)}"
+    tema = seleccionar_tema(
+        temas,
+        historial,
     )
 
-    if not disponibles:
-        raise RuntimeError(
-            "No quedan temas disponibles."
-        )
-
-    tema = random.choice(disponibles)
-
+    print("Canal:", canal)
     print("Tema seleccionado:", tema)
 
-    guion = generar(tema, ruta_prompt)
+    # Evitar que se reutilicen archivos de
+    # una generación anterior.
+    SALIDA.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
 
-    if len(guion.split()) < 40:
-        raise RuntimeError(
-            "El guion generado es demasiado corto."
-        )
+    for nombre in [
+        "guion.txt",
+        "tema_actual.txt",
+    ]:
+        ruta = SALIDA / nombre
+        if ruta.exists():
+            ruta.unlink()
 
-    frase = random.choice(FRASES[canal])
+    guion = generar_guion_valido(
+        tema,
+        ruta_prompt,
+        canal,
+    )
 
-    partes = [
-        p.strip()
-        for p in re.split(r"(?<=[.!?])\s+", guion)
-        if p.strip()
-    ]
+    frase = random.choice(
+        FRASES[canal]
+    )
 
-    if len(partes) >= 2:
-        partes.insert(-1, frase)
-        guion = " ".join(partes)
-    else:
-        guion = guion.rstrip() + " " + frase
-
-    SALIDA.mkdir(exist_ok=True)
+    guion_final = (
+        guion.rstrip()
+        + " "
+        + frase
+    )
 
     (SALIDA / "guion.txt").write_text(
-        guion,
-        encoding="utf-8"
+        guion_final,
+        encoding="utf-8",
     )
 
     (SALIDA / "tema_actual.txt").write_text(
         tema,
-        encoding="utf-8"
+        encoding="utf-8",
     )
 
     print(
-        "Guion generado correctamente. "
-        "Palabras:",
-        len(guion.split())
+        "Guion final generado correctamente."
     )
-
-    print(guion)
+    print(
+        "Palabras:",
+        len(guion_final.split()),
+    )
+    print(guion_final)
 
 
 if __name__ == "__main__":

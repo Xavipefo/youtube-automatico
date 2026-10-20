@@ -229,7 +229,7 @@ def validar_guion(guion, tema, canal):
             "El guion es demasiado corto"
         )
 
-    if len(palabras) > 155:
+    if len(palabras) > 500:
         raise ValueError(
             "El guion es demasiado largo"
         )

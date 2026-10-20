@@ -16,6 +16,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
 
+    env:
+      CANAL: dato_nebular
+
     steps:
 
       # 1. Descargar repositorio
@@ -65,17 +68,21 @@ jobs:
             -o modelo.gguf \
             https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q8_0.gguf
 
-      # 7. Generar guion
+      # 7. Generar guion con IA
       - name: Generar guion de prueba
         run: python generar_guion_local.py
 
       # 8. Generar titulo y miniatura
       - name: Generar titulo y miniatura
-        run: python generar_presentacion.py
+        run: |
+          python generar_presentacion.py \
+            --canal dato_nebular
 
       # 9. Generar descripcion con IA
       - name: Generar descripcion y hashtags
-        run: python generar_descripcion.py
+        run: |
+          python generar_descripcion.py \
+            --canal dato_nebular
 
       # 10. Descargar voz espanola
       - name: Descargar voz espanola
@@ -94,7 +101,7 @@ jobs:
       - name: Generar voz artificial
         run: python generar_voz.py
 
-      # 12. Generar video
+      # 12. Generar video vertical
       - name: Generar Short de prueba
         run: python generar_video.py
 
@@ -103,7 +110,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: prueba-guion
+          name: dato-nebular-prueba-guion
           path: |
             guiones/guion.txt
             guiones/tema_actual.txt
@@ -117,17 +124,17 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: prueba-narracion
+          name: dato-nebular-prueba-narracion
           path: audio/narracion.wav
           if-no-files-found: warn
           retention-days: 7
 
-      # 15. Guardar video
+      # 15. Guardar video y miniatura
       - name: Guardar video de prueba
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: prueba-video
+          name: dato-nebular-prueba-video
           path: |
             videos/short.mp4
             videos/creditos.txt
@@ -140,7 +147,7 @@ jobs:
         if: success()
         run: |
           if ! git diff --quiet -- historial_temas.json; then
-            echo "ERROR: El generador modifico historial_temas.json."
+            echo "ERROR: Se modifico historial_temas.json."
             exit 1
           fi
 
@@ -151,11 +158,23 @@ jobs:
 
           echo "Historial de temas sin modificaciones."
 
-      # 17. Confirmar finalizacion
+      # 17. Comprobar archivos generados
+      - name: Verificar video generado
+        if: success()
+        run: |
+          test -s videos/short.mp4
+          test -s guiones/guion.txt
+          test -s guiones/titulo.txt
+          test -s guiones/descripcion.txt
+
+          echo "Video y textos generados correctamente."
+
+      # 18. Confirmar finalizacion
       - name: Prueba completada
         if: success()
         run: |
           echo "VIDEO DE PRUEBA GENERADO."
+          echo "Canal: Dato Nebular."
           echo "Descripcion y hashtags disponibles."
           echo "No se ha ejecutado ningun publicador."
           echo "No se han registrado temas utilizados."

@@ -661,15 +661,15 @@ def main():
         canal,
     )
 
-    frase = random.choice(
-        FRASES[canal]
-    )
+    # Dato Nebular: no añadir la frase
+    # obligatoria de suscripción al final.
+    # Alerta Binaria mantiene el sistema anterior.
 
-    guion_final = (
-        guion.rstrip()
-        + " "
-        + frase
-    )
+    if canal == "dato_nebular":
+        guion_final = guion.rstrip()
+    else:
+        frase = random.choice(FRASES[canal])
+        guion_final = guion.rstrip() + " " + frase
 
     (SALIDA / "guion.txt").write_text(
         guion_final,

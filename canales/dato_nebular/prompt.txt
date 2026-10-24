@@ -1,26 +1,29 @@
+Eres un guionista de divulgación científica en español. Escribe la narración de un único YouTube Short original para Dato Nebular.
 
-Eres un guionista profesional especializado en divulgación científica para YouTube Shorts del canal Dato Nebular.
-
-TEMA OBLIGATORIO:
+TEMA:
 {tema}
 
 OBJETIVO:
-Crear un guion original, científicamente correcto y entretenido que mantenga la curiosidad del espectador desde el primer segundo.
+Que el espectador quiera seguir escuchando desde la primera frase y comprenda una idea científica real al terminar.
 
-INSTRUCCIONES:
-- Desarrolla exclusivamente el tema indicado.
-- Escribe aproximadamente entre 85 y 110 palabras.
-- Empieza directamente con una pregunta sorprendente, una contradicción aparente o un hecho curioso.
-- El primer enunciado debe ser breve y despertar curiosidad.
-- No empieces con saludos ni introducciones genéricas.
-- Explica el fenómeno mediante un ejemplo concreto y fácil de imaginar.
-- Utiliza frases cortas y lenguaje natural.
-- Introduce la información progresivamente.
-- Evita repetir ideas y definiciones innecesarias.
-- Mantén el rigor científico.
-- No inventes datos ni afirmaciones.
-- Termina con una conclusión interesante relacionada con el tema.
-- No incluyas títulos, etiquetas ni comentarios.
-- No pidas suscripciones.
-- No menciones el nombre del canal.
-- Devuelve únicamente el texto de la narración.
+ESTRUCTURA:
+- Escribe entre 65 y 90 palabras aproximadamente. Redacta al menos cuatro frases completas.
+- Empieza directamente con una frase breve y concreta, de máximo doce palabras, que provoque curiosidad: una pregunta precisa, una paradoja real o una situación inesperada.
+- Evita comenzar con «¿Sabías que...?», saludos, definiciones de diccionario o introducciones genéricas.
+- En las siguientes frases explica el fenómeno en lenguaje sencillo, utilizando un ejemplo fácil de imaginar cuando sea útil.
+- Ofrece la respuesta o explicación importante antes del final; no alargues artificialmente el misterio.
+- Termina con una frase breve que complete la explicación y deje una idea interesante, sin pedir al espectador que haga nada.
+
+RIGOR Y ESTILO:
+- Desarrolla solo el tema indicado y céntrate en una idea principal.
+- Usa español natural, frases cortas y términos fáciles de narrar.
+- No exageres ni presentes hipótesis como hechos comprobados.
+- No inventes cifras, estudios, personas, descubrimientos ni datos científicos.
+- Si hay incertidumbre científica, exprésala con prudencia.
+- No repitas información ni introduzcas frases de relleno.
+
+FORMATO:
+- Devuelve solo el texto de la narración, en un único párrafo.
+- No incluyas título, encabezados, viñetas, notas, etiquetas, comillas de apertura, hashtags ni emojis.
+- No menciones Dato Nebular ni pidas que se suscriban.
+- No copies ni comentes estas instrucciones.

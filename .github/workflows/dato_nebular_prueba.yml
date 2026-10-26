@@ -20,27 +20,38 @@ jobs:
       CANAL: dato_nebular
 
     steps:
+      # ======================================
+      # 1. DESCARGAR REPOSITORIO
+      # ======================================
 
-      # 1. Descargar repositorio
       - name: Descargar repositorio
         uses: actions/checkout@v4
         with:
           persist-credentials: false
 
-      # 2. Configurar Python
+      # ======================================
+      # 2. CONFIGURAR PYTHON
+      # ======================================
+
       - name: Configurar Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      # 3. Instalar herramientas
+      # ======================================
+      # 3. INSTALAR HERRAMIENTAS
+      # ======================================
+
       - name: Instalar herramientas
         run: |
           sudo apt-get update
           sudo apt-get install -y \
             cmake g++ git curl ffmpeg fonts-dejavu-core
 
-      # 4. Instalar librerias
+      # ======================================
+      # 4. INSTALAR LIBRERIAS
+      # ======================================
+
       - name: Instalar librerias
         run: |
           python -m pip install \
@@ -48,64 +59,192 @@ jobs:
             pillow \
             requests
 
-      # 5. Preparar IA local
-      - name: Preparar IA local
+      # ======================================
+      # 5. RECUPERAR LLAMA.CPP
+      # ======================================
+
+      - name: Recuperar llama.cpp de cache
+        id: cache_llama
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: llama.cpp
+          key: llama-ubuntu-24-04-cli-v1
+
+      # ======================================
+      # 6. COMPILAR SOLO SI HACE FALTA
+      # ======================================
+
+      - name: Preparar llama.cpp
         run: |
-          git clone --depth 1 \
-            https://github.com/ggml-org/llama.cpp
+          if [ -x llama.cpp/build/bin/llama-cli ]; then
+            echo "llama.cpp recuperado de cache."
+          else
+            echo "Compilando llama.cpp porque no esta en cache."
 
-          cmake -S llama.cpp -B llama.cpp/build \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DGGML_NATIVE=OFF
+            rm -rf llama.cpp
 
-          cmake --build llama.cpp/build \
-            --target llama-cli -j 2
+            git clone --depth 1 \
+              https://github.com/ggml-org/llama.cpp llama.cpp
 
-      # 6. Descargar modelo Qwen3
-      - name: Descargar modelo gratuito
+            cmake -S llama.cpp -B llama.cpp/build \
+              -DCMAKE_BUILD_TYPE=Release \
+              -DGGML_NATIVE=OFF
+
+            cmake --build llama.cpp/build \
+              --target llama-cli -j 2
+          fi
+
+          test -x llama.cpp/build/bin/llama-cli
+
+      # ======================================
+      # 7. GUARDAR LLAMA.CPP EN CACHE
+      # ======================================
+
+      - name: Guardar llama.cpp en cache
+        if: steps.cache_llama.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: llama.cpp
+          key: llama-ubuntu-24-04-cli-v1
+
+      # ======================================
+      # 8. RECUPERAR MODELO QWEN3
+      # ======================================
+
+      - name: Recuperar Qwen3 de cache
+        id: cache_qwen
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: modelo.gguf
+          key: qwen3-1-7b-q8-ubuntu-24-04-v1
+
+      # ======================================
+      # 9. DESCARGAR MODELO SI HACE FALTA
+      # ======================================
+
+      - name: Preparar modelo Qwen3
         run: |
-          curl -fL --retry 3 \
-            -o modelo.gguf \
-            https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q8_0.gguf
+          if [ ! -s modelo.gguf ]; then
+            echo "Descargando modelo Qwen3."
 
-      # 7. Generar guion con IA
+            curl -fL --retry 3 --retry-delay 3 \
+              -o modelo.gguf.tmp \
+              https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q8_0.gguf
+
+            mv modelo.gguf.tmp modelo.gguf
+          else
+            echo "Modelo Qwen3 recuperado de cache."
+          fi
+
+          echo "061b54daade076b5d3362dac252678d17da8c68f07560be70818cace6590cb1a  modelo.gguf" | sha256sum -c -
+
+      # ======================================
+      # 10. GUARDAR QWEN3 EN CACHE
+      # ======================================
+
+      - name: Guardar Qwen3 en cache
+        if: steps.cache_qwen.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: modelo.gguf
+          key: qwen3-1-7b-q8-ubuntu-24-04-v1
+
+      # ======================================
+      # 11. GENERAR GUION
+      # ======================================
+
       - name: Generar guion de prueba
-        run: python generar_guion_local.py
+        run: |
+          python generar_guion_local.py \
+            --canal dato_nebular
 
-      # 8. Generar titulo y miniatura
+      # ======================================
+      # 12. GENERAR TITULO Y MINIATURA
+      # ======================================
+
       - name: Generar titulo y miniatura
         run: |
           python generar_presentacion.py \
             --canal dato_nebular
 
-      # 9. Generar descripcion con IA
+      # ======================================
+      # 13. GENERAR DESCRIPCION
+      # ======================================
+
       - name: Generar descripcion y hashtags
         run: |
           python generar_descripcion.py \
             --canal dato_nebular
 
-      # 10. Descargar voz espanola
-      - name: Descargar voz espanola
+      # ======================================
+      # 14. RECUPERAR VOZ PIPER
+      # ======================================
+
+      - name: Recuperar voz Piper de cache
+        id: cache_piper
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: voz
+          key: piper-es-es-sharvard-medium-v1
+
+      # ======================================
+      # 15. DESCARGAR VOZ SI HACE FALTA
+      # ======================================
+
+      - name: Preparar voz Piper
         run: |
           mkdir -p voz
 
-          curl -fL --retry 3 \
-            -o voz/es_ES-sharvard-medium.onnx \
-            https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx
+          if [ ! -s voz/es_ES-sharvard-medium.onnx ]; then
+            curl -fL --retry 3 --retry-delay 3 \
+              -o voz/es_ES-sharvard-medium.onnx \
+              https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx
+          fi
 
-          curl -fL --retry 3 \
-            -o voz/es_ES-sharvard-medium.onnx.json \
-            https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx.json
+          if [ ! -s voz/es_ES-sharvard-medium.onnx.json ]; then
+            curl -fL --retry 3 --retry-delay 3 \
+              -o voz/es_ES-sharvard-medium.onnx.json \
+              https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx.json
+          fi
 
-      # 11. Generar narracion
+          test -s voz/es_ES-sharvard-medium.onnx
+          test -s voz/es_ES-sharvard-medium.onnx.json
+
+      # ======================================
+      # 16. GUARDAR VOZ EN CACHE
+      # ======================================
+
+      - name: Guardar voz Piper en cache
+        if: steps.cache_piper.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: voz
+          key: piper-es-es-sharvard-medium-v1
+
+      # ======================================
+      # 17. GENERAR NARRACION
+      # ======================================
+
       - name: Generar voz artificial
         run: python generar_voz.py
 
-      # 12. Generar video vertical
+      # ======================================
+      # 18. GENERAR VIDEO
+      # ======================================
+
       - name: Generar Short de prueba
         run: python generar_video.py
 
-      # 13. Guardar guion y descripcion
+      # ======================================
+      # 19. GUARDAR GUION
+      # ======================================
+
       - name: Guardar guion de prueba
         if: always()
         uses: actions/upload-artifact@v4
@@ -119,7 +258,10 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
-      # 14. Guardar narracion
+      # ======================================
+      # 20. GUARDAR NARRACION
+      # ======================================
+
       - name: Guardar narracion de prueba
         if: always()
         uses: actions/upload-artifact@v4
@@ -129,7 +271,10 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
-      # 15. Guardar video y miniatura
+      # ======================================
+      # 21. GUARDAR VIDEO Y MINIATURA
+      # ======================================
+
       - name: Guardar video de prueba
         if: always()
         uses: actions/upload-artifact@v4
@@ -142,40 +287,51 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
-      # 16. Comprobar historial
+      # ======================================
+      # 22. COMPROBAR HISTORIALES
+      # ======================================
+
       - name: Verificar historial de temas
         if: success()
         run: |
-          if ! git diff --quiet -- historial_temas.json; then
-            echo "ERROR: Se modifico historial_temas.json."
-            exit 1
-          fi
+          git diff --exit-code -- \
+            historial_temas.json \
+            canales/dato_nebular/historial_temas.json \
+            canales/alerta_binaria/historial_temas.json
 
-          if [ -n "$(git ls-files --others --exclude-standard -- historial_temas.json)" ]; then
+          if [ -n "$(git ls-files --others --exclude-standard -- historial_temas.json canales/dato_nebular/historial_temas.json canales/alerta_binaria/historial_temas.json)" ]; then
             echo "ERROR: Se creo un historial no registrado."
             exit 1
           fi
 
-          echo "Historial de temas sin modificaciones."
+          echo "Historiales sin modificaciones."
 
-      # 17. Comprobar archivos generados
+      # ======================================
+      # 23. VERIFICAR ARCHIVOS GENERADOS
+      # ======================================
+
       - name: Verificar video generado
         if: success()
         run: |
           test -s videos/short.mp4
+          test -s videos/miniatura.jpg
+          test -s audio/narracion.wav
           test -s guiones/guion.txt
+          test -s guiones/tema_actual.txt
           test -s guiones/titulo.txt
           test -s guiones/descripcion.txt
 
           echo "Video y textos generados correctamente."
 
-      # 18. Confirmar finalizacion
+      # ======================================
+      # 24. CONFIRMACION FINAL
+      # ======================================
+
       - name: Prueba completada
         if: success()
         run: |
           echo "VIDEO DE PRUEBA GENERADO."
           echo "Canal: Dato Nebular."
-          echo "Descripcion y hashtags disponibles."
           echo "No se ha ejecutado ningun publicador."
           echo "No se han registrado temas utilizados."
           echo "No se han enviado cambios a GitHub."

@@ -1,21 +1,12 @@
 """
-Narracion para documentales de Dato Nebular (10-15 minutos).
-Independiente de la automatizacion de Shorts.
+Dato Nebular: narracion larga con ajuste limitado de duracion.
 
-Entrada:
-    videos_largos/trabajo/guion.txt
-    videos_largos/trabajo/capitulos.json
-    voz/es_ES-sharvard-medium.onnx
-    voz/es_ES-sharvard-medium.onnx.json
+Lee el guion largo y sus nueve secciones, narra con Piper y comprueba
+la duracion REAL. Si hace falta, utiliza Qwen3 local para ampliar o
+resumir el desarrollo de algunos capitulos (nunca la apertura o cierre).
 
-Salida:
-    videos_largos/trabajo/audio/narracion.wav
-    videos_largos/trabajo/audio/secciones/*.wav
-    videos_largos/trabajo/audio/timeline.json
-    videos_largos/trabajo/capitulos_youtube.txt
-    videos_largos/trabajo/control_calidad.json (actualizado)
-
-No sube videos, no modifica Shorts ni historiales.
+Solo guarda la nueva narracion, guion, capitulos y timeline cuando el
+resultado final dura entre 10 y 15 minutos. No sube ni publica videos.
 """
 
 import json
@@ -25,142 +16,188 @@ import shutil
 import subprocess
 import tempfile
 import wave
-
 from datetime import datetime, timezone
 from pathlib import Path
 
-
-# ==========================================
-# CONFIGURACION
-# ==========================================
-
 RAIZ = Path(__file__).resolve().parent
-
-TRABAJO = (
-    RAIZ
-    / "videos_largos"
-    / "trabajo"
-)
-
-CAPITULOS = TRABAJO / "capitulos.json"
-
+TRABAJO = RAIZ / "videos_largos" / "trabajo"
 GUION = TRABAJO / "guion.txt"
-
+CAPITULOS = TRABAJO / "capitulos.json"
+TEMA = TRABAJO / "tema.json"
 CONTROL = TRABAJO / "control_calidad.json"
+MODELO = RAIZ / "voz" / "es_ES-sharvard-medium.onnx"
+CONFIG_MODELO = RAIZ / "voz" / "es_ES-sharvard-medium.onnx.json"
 
-MODELO_VOZ = (
-    RAIZ
-    / "voz"
-    / "es_ES-sharvard-medium.onnx"
-)
-
-CONFIG_VOZ = (
-    RAIZ
-    / "voz"
-    / "es_ES-sharvard-medium.onnx.json"
-)
-
-CARPETA_AUDIO = TRABAJO / "audio"
-
-CARPETA_SECCIONES = (
-    CARPETA_AUDIO
-    / "secciones"
-)
-
-AUDIO_FINAL = (
-    CARPETA_AUDIO
-    / "narracion.wav"
-)
-
-TIMELINE = (
-    CARPETA_AUDIO
-    / "timeline.json"
-)
-
-CAPITULOS_YOUTUBE = (
-    TRABAJO
-    / "capitulos_youtube.txt"
-)
-
-# ==========================================
-# DURACION DEL DOCUMENTAL
-# ==========================================
+AUDIO_DIR = TRABAJO / "audio"
+SECCIONES_DIR = AUDIO_DIR / "secciones"
+NARRACION = AUDIO_DIR / "narracion.wav"
+TIMELINE = AUDIO_DIR / "timeline.json"
+CAPITULOS_YOUTUBE = TRABAJO / "capitulos_youtube.txt"
+DIAGNOSTICO = TRABAJO / "diagnostico_duracion.json"
 
 MIN_SEGUNDOS = 600
-
 MAX_SEGUNDOS = 900
 
-# Pausas naturales entre secciones.
+# Objetivos con margen respecto a los limites.
+OBJETIVO_SI_CORTO = 645
+OBJETIVO_SI_LARGO = 850
 
-PAUSA_CAPITULO = 0.40
-
-# Tiempo maximo por seccion.
-
+PAUSA_SEGUNDOS = 0.4
 TIMEOUT_PIPER = 360
 
+# Evitar un consumo indefinido de GitHub Actions.
+MAX_AJUSTES = 6
+INTENTOS_QWEN = 2
+
 
 # ==========================================
-# COMPROBAR ARCHIVOS DE ENTRADA
+# LEER JSON
 # ==========================================
 
-def leer_entrada():
+def leer_json(ruta, defecto=None):
 
-    archivos = (
-        GUION,
-        CAPITULOS,
-        MODELO_VOZ,
-        CONFIG_VOZ
-    )
+    if not ruta.is_file():
+        return defecto
 
-    for ruta in archivos:
-
-        if (
-            not ruta.is_file()
-            or ruta.stat().st_size == 0
-        ):
-
-            raise FileNotFoundError(
-                "Falta un archivo necesario: "
-                f"{ruta}"
-            )
-
-    # Comprobar que Piper esta disponible.
-
-    if shutil.which("piper") is None:
-
-        raise RuntimeError(
-            "No se encuentra Piper. "
-            "Instala piper-tts en el workflow."
-        )
-
-    # Leer informacion de capitulos.
-
-    capitulos = json.loads(
-        CAPITULOS.read_text(
+    return json.loads(
+        ruta.read_text(
             encoding="utf-8"
         )
     )
 
-    # Introduccion + 7 capitulos + cierre.
+
+# ==========================================
+# GUARDAR JSON
+# ==========================================
+
+def guardar_json(ruta, datos):
+
+    ruta.parent.mkdir(
+        parents=True,
+        exist_ok=True
+    )
+
+    temporal = ruta.with_name(
+        ruta.name + ".tmp"
+    )
+
+    temporal.write_text(
+        json.dumps(
+            datos,
+            ensure_ascii=False,
+            indent=2
+        ) + "\n",
+        encoding="utf-8"
+    )
+
+    os.replace(
+        temporal,
+        ruta
+    )
+
+
+# ==========================================
+# GUARDAR TEXTO
+# ==========================================
+
+def guardar_texto(ruta, texto):
+
+    ruta.parent.mkdir(
+        parents=True,
+        exist_ok=True
+    )
+
+    temporal = ruta.with_name(
+        ruta.name + ".tmp"
+    )
+
+    temporal.write_text(
+        texto,
+        encoding="utf-8"
+    )
+
+    os.replace(
+        temporal,
+        ruta
+    )
+
+
+# ==========================================
+# LIMPIAR ESPACIOS
+# ==========================================
+
+def limpio(texto):
+
+    return re.sub(
+        r"\s+",
+        " ",
+        str(texto)
+    ).strip()
+
+
+# ==========================================
+# CONTAR PALABRAS
+# ==========================================
+
+def palabras(texto):
+
+    return len(
+        limpio(texto).split()
+    )
+
+
+# ==========================================
+# VALIDAR ENTRADAS
+# ==========================================
+
+def validar_entradas():
+
+    archivos = (
+        GUION,
+        CAPITULOS,
+        MODELO,
+        CONFIG_MODELO
+    )
+
+    for archivo in archivos:
+
+        if (
+            not archivo.is_file()
+            or archivo.stat().st_size == 0
+        ):
+
+            raise FileNotFoundError(
+                "Falta archivo necesario: "
+                f"{archivo}"
+            )
+
+    if shutil.which("piper") is None:
+
+        raise RuntimeError(
+            "No se encuentra piper. "
+            "El workflow debe instalar piper-tts."
+        )
+
+    secciones = leer_json(
+        CAPITULOS
+    )
 
     if (
-        not isinstance(capitulos, list)
-        or len(capitulos) != 9
+        not isinstance(secciones, list)
+        or len(secciones) != 9
     ):
 
         raise ValueError(
-            "Se esperan 9 secciones: "
-            "apertura, 7 capitulos y cierre."
+            "capitulos.json debe contener "
+            "nueve secciones."
         )
 
-    # ======================================
-    # VALIDAR ORDEN
-    # ======================================
-
     tipos = [
-        seccion.get("tipo")
-        for seccion in capitulos
-        if isinstance(seccion, dict)
+        s.get("tipo")
+        if isinstance(s, dict)
+        else None
+
+        for s in secciones
     ]
 
     estructura = (
@@ -172,35 +209,25 @@ def leer_entrada():
     if tipos != estructura:
 
         raise ValueError(
-            "Orden de secciones incorrecto "
-            "en capitulos.json."
+            "Las secciones deben ser "
+            "apertura, siete capitulos y cierre."
         )
 
     # ======================================
-    # VALIDAR CADA SECCION
+    # VALIDAR TEXTOS
     # ======================================
 
-    for indice, seccion in enumerate(
-        capitulos
+    for i, seccion in enumerate(
+        secciones
     ):
-
-        texto = seccion.get(
-            "texto"
-        )
 
         titulo = seccion.get(
             "titulo"
         )
 
-        if (
-            not isinstance(texto, str)
-            or len(texto.split()) < 20
-        ):
-
-            raise ValueError(
-                "Texto vacio o incompleto "
-                f"en seccion {indice + 1}."
-            )
+        texto = seccion.get(
+            "texto"
+        )
 
         if (
             not isinstance(titulo, str)
@@ -208,82 +235,89 @@ def leer_entrada():
         ):
 
             raise ValueError(
-                "Falta el titulo "
-                f"de la seccion {indice + 1}."
+                f"Titulo no valido en "
+                f"seccion {i + 1}."
+            )
+
+        if (
+            not isinstance(texto, str)
+            or palabras(texto) < 20
+        ):
+
+            raise ValueError(
+                f"Texto insuficiente en "
+                f"seccion {i + 1}."
             )
 
     # ======================================
-    # COMPROBAR COHERENCIA DEL GUION
+    # COMPROBAR GUION COMPLETO
     # ======================================
 
-    guion_completo = GUION.read_text(
-        encoding="utf-8"
-    ).strip()
-
-    guion_capitulos = "\n\n".join(
-        seccion["texto"]
-        for seccion in capitulos
+    original = limpio(
+        GUION.read_text(
+            encoding="utf-8"
+        )
     )
 
-    guion_completo = re.sub(
-        r"\s+",
-        " ",
-        guion_completo
+    unido = limpio(
+        " ".join(
+            s["texto"]
+            for s in secciones
+        )
     )
 
-    guion_capitulos = re.sub(
-        r"\s+",
-        " ",
-        guion_capitulos
-    )
-
-    if guion_completo != guion_capitulos:
+    if original != unido:
 
         raise ValueError(
             "guion.txt y capitulos.json "
-            "no contienen el mismo texto."
+            "no coinciden."
         )
 
-    return capitulos
+    tema = leer_json(
+        TEMA,
+        {}
+    )
+
+    if not isinstance(tema, dict):
+
+        raise ValueError(
+            "tema.json debe ser un objeto."
+        )
+
+    return (
+        secciones,
+        tema
+    )
 
 
 # ==========================================
-# GENERAR AUDIO CON PIPER
+# GENERAR FRAGMENTO CON PIPER
 # ==========================================
 
-def generar_fragmento(
-    texto,
-    destino
-):
+def generar_fragmento(texto, destino):
 
     comando = [
         "piper",
         "--model",
-        str(MODELO_VOZ),
+        str(MODELO),
         "--output_file",
         str(destino)
     ]
 
     resultado = subprocess.run(
         comando,
-        input=texto.strip() + "\n",
+        input=limpio(texto) + "\n",
         text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        cwd=RAIZ,
+        capture_output=True,
         timeout=TIMEOUT_PIPER,
+        cwd=RAIZ,
         check=False
     )
-
-    # ======================================
-    # COMPROBAR RESULTADO
-    # ======================================
 
     if resultado.returncode != 0:
 
         raise RuntimeError(
-            "Piper no pudo generar "
-            "una seccion: "
+            "Error de Piper: "
             + resultado.stderr[-1200:]
         )
 
@@ -293,68 +327,805 @@ def generar_fragmento(
     ):
 
         raise RuntimeError(
-            "Piper genero un audio "
-            "vacio o invalido: "
+            "Piper genero audio vacio: "
             + destino.name
         )
 
 
 # ==========================================
-# ANALIZAR ARCHIVOS WAV
+# LEER INFORMACION WAV
 # ==========================================
 
-def informacion_wav(ruta):
+def info_wav(ruta):
 
     with wave.open(
         str(ruta),
         "rb"
-    ) as wav:
+    ) as audio:
 
         if (
-            wav.getcomptype() != "NONE"
-            or wav.getframerate() <= 0
+            audio.getcomptype() != "NONE"
+            or audio.getframerate() <= 0
+            or audio.getnchannels() not in (1, 2)
+            or audio.getsampwidth() != 2
+            or audio.getnframes() <= 0
         ):
 
             raise ValueError(
-                "Formato WAV no admitido: "
-                + ruta.name
-            )
-
-        if (
-            wav.getnchannels() not in (1, 2)
-            or wav.getsampwidth() != 2
-        ):
-
-            raise ValueError(
-                "Se necesita WAV PCM "
-                "de 16 bits: "
-                + ruta.name
-            )
-
-        if wav.getnframes() == 0:
-
-            raise ValueError(
-                "Audio sin muestras: "
+                "WAV PCM de 16 bits invalido: "
                 + ruta.name
             )
 
         return {
-            "frecuencia": wav.getframerate(),
-            "canales": wav.getnchannels(),
-            "bytes_muestra": wav.getsampwidth(),
-            "frames": wav.getnframes(),
+            "frecuencia": audio.getframerate(),
+
+            "canales": audio.getnchannels(),
+
+            "ancho": audio.getsampwidth(),
+
+            "frames": audio.getnframes(),
+
             "segundos": (
-                wav.getnframes()
-                / wav.getframerate()
-            )
+                audio.getnframes()
+                / audio.getframerate()
+            ),
         }
 
 
 # ==========================================
-# CONVERTIR TIEMPO A FORMATO YOUTUBE
+# CALCULAR DURACION TOTAL
 # ==========================================
 
-def timestamp_youtube(segundos):
+def segundos_totales(piezas):
+
+    voces = sum(
+        pieza["info"]["segundos"]
+        for pieza in piezas
+    )
+
+    pausas = (
+        PAUSA_SEGUNDOS
+        * (len(piezas) - 1)
+    )
+
+    return voces + pausas
+
+
+# ==========================================
+# CALCULAR RITMO DE NARRACION
+# ==========================================
+
+def palabras_por_segundo(
+    secciones,
+    piezas
+):
+
+    duracion_voz = sum(
+        pieza["info"]["segundos"]
+        for pieza in piezas
+    )
+
+    total_palabras = sum(
+        palabras(s["texto"])
+        for s in secciones
+    )
+
+    return (
+        total_palabras
+        / max(1, duracion_voz)
+    )
+
+
+# ==========================================
+# DIVIDIR TEXTO EN FRASES
+# ==========================================
+
+def frases(texto):
+
+    return [
+        parte.strip()
+
+        for parte in re.split(
+            r"(?<=[.!?])\s+",
+            limpio(texto)
+        )
+
+        if parte.strip()
+    ]
+
+
+# ==========================================
+# COMPROBAR TEXTO DE QWEN
+# ==========================================
+
+def comprobar_texto_modelo(texto):
+
+    texto = limpio(
+        texto
+    )
+
+    contiene_etiquetas = (
+        "<" in texto
+        or ">" in texto
+        or "```" in texto
+    )
+
+    formato_incorrecto = re.search(
+        r"(?i)(\bcap[ií]tulo\s+\d+\b|"
+        r"\bcomo modelo de lenguaje\b)",
+        texto
+    )
+
+    contiene_listas = re.search(
+        r"(?:^|\s)[#*•]",
+        texto
+    )
+
+    if (
+        not texto
+        or contiene_etiquetas
+        or formato_incorrecto
+        or contiene_listas
+    ):
+
+        raise ValueError(
+            "Qwen devolvio etiquetas "
+            "o un formato no narrable."
+        )
+
+    if len(
+        frases(texto)
+    ) < 2:
+
+        raise ValueError(
+            "Qwen devolvio muy pocas "
+            "frases completas."
+        )
+
+    return texto
+
+
+# ==========================================
+# REUTILIZAR QWEN3 DEL GENERADOR
+# ==========================================
+
+def obtener_qwen():
+
+    # Se carga unicamente cuando
+    # necesitamos corregir la duracion.
+
+    from generar_guion_largo import (
+        consultar_qwen
+    )
+
+    return consultar_qwen
+
+
+# ==========================================
+# AMPLIAR O RESUMIR UN CAPITULO
+# ==========================================
+
+def corregir_capitulo(
+    texto,
+    titulo,
+    tema,
+    acortar,
+    cantidad
+):
+
+    partes = frases(
+        texto
+    )
+
+    if len(partes) < 5:
+
+        raise ValueError(
+            "Capitulo con muy pocas frases "
+            "para ajustar con seguridad."
+        )
+
+    consulta = obtener_qwen()
+
+    tema_nombre = str(
+        tema.get(
+            "tema",
+            "Tema cientifico"
+        )
+    )
+
+    enfoque = str(
+        tema.get(
+            "enfoque",
+            ""
+        )
+    )
+
+    # ======================================
+    # CASO 1: DOCUMENTAL DEMASIADO LARGO
+    # ======================================
+
+    if acortar:
+
+        primera = partes[0]
+        ultima = partes[-1]
+
+        centro = " ".join(
+            partes[1:-1]
+        )
+
+        originales = palabras(
+            centro
+        )
+
+        meta = max(
+            45,
+            originales - cantidad
+        )
+
+        rango_bajo = max(
+            40,
+            meta - 16
+        )
+
+        rango_alto = (
+            meta + 12
+        )
+
+        prompt = f"""
+Redacta UNICAMENTE una version mas concisa
+del DESARROLLO CENTRAL de este capitulo
+de un documental cientifico en español.
+
+TEMA:
+{tema_nombre}
+
+CAPITULO:
+{titulo}
+
+ENFOQUE:
+{enfoque}
+
+Debes conservar los hechos y la explicacion,
+sin añadir datos, cifras o afirmaciones nuevas.
+
+Conserva las peticiones de Me gusta
+si existen.
+
+Primera frase que se mantiene:
+{primera}
+
+Ultima frase que se mantiene:
+{ultima}
+
+DESARROLLO ORIGINAL:
+{centro}
+
+Escribe entre {rango_bajo} y {rango_alto}
+palabras del desarrollo central.
+
+No incluyas la primera ni la ultima frase.
+
+No utilices Markdown, encabezados,
+etiquetas ni comentarios sobre la tarea.
+
+DEVUELVE SOLO EL DESARROLLO NARRABLE:
+""".strip()
+
+    # ======================================
+    # CASO 2: DOCUMENTAL DEMASIADO CORTO
+    # ======================================
+
+    else:
+
+        minimo = max(
+            18,
+            cantidad - 18
+        )
+
+        maximo = (
+            cantidad + 25
+        )
+
+        prompt = f"""
+Escribe SOLO una breve AMPLIACION para
+insertar dentro de un capitulo de un
+documental cientifico en español.
+
+TEMA:
+{tema_nombre}
+
+CAPITULO:
+{titulo}
+
+ENFOQUE:
+{enfoque}
+
+CAPITULO EXISTENTE:
+{texto}
+
+Explica con una analogia o razonamiento
+adicional un concepto YA mencionado.
+
+No aportes datos nuevos que requieran fuentes,
+cifras, nombres, fechas o descubrimientos.
+
+No repitas ideas ni frases.
+
+Mantén un tono cientifico preciso y natural.
+
+No presentes hipotesis como hechos.
+
+Escribe entre {minimo} y {maximo} palabras.
+
+No cierres el capitulo ni añadas
+llamadas a la accion.
+
+No utilices listas, Markdown ni encabezados.
+
+DEVUELVE SOLO EL TEXTO A INSERTAR:
+""".strip()
+
+    # ======================================
+    # INTENTAR GENERAR CORRECCION
+    # ======================================
+
+    errores = []
+
+    for intento in range(
+        1,
+        INTENTOS_QWEN + 1
+    ):
+
+        try:
+
+            respuesta = (
+                comprobar_texto_modelo(
+                    consulta(
+                        prompt,
+                        max_tokens=(
+                            950
+                            if acortar
+                            else 420
+                        )
+                    )
+                )
+            )
+
+            n = palabras(
+                respuesta
+            )
+
+            # ==================================
+            # VALIDAR RESUMEN
+            # ==================================
+
+            if acortar:
+
+                candidato = limpio(
+                    primera
+                    + " "
+                    + respuesta
+                    + " "
+                    + ultima
+                )
+
+                reduccion = (
+                    palabras(texto)
+                    - palabras(candidato)
+                )
+
+                if not (
+                    12
+                    <= reduccion
+                    <= cantidad + 38
+                ):
+
+                    raise ValueError(
+                        "Reduccion insuficiente "
+                        "o excesiva: "
+                        f"{reduccion} palabras."
+                    )
+
+            # ==================================
+            # VALIDAR AMPLIACION
+            # ==================================
+
+            else:
+
+                if not (
+                    minimo <= n <= maximo
+                ):
+
+                    raise ValueError(
+                        f"Ampliacion de {n} palabras; "
+                        f"solicitadas {minimo}-{maximo}."
+                    )
+
+                posicion = max(
+                    2,
+                    min(
+                        len(partes) - 2,
+                        round(
+                            len(partes) * 0.60
+                        )
+                    )
+                )
+
+                candidato = limpio(
+                    " ".join(
+                        partes[:posicion]
+                        + [respuesta]
+                        + partes[posicion:]
+                    )
+                )
+
+            # ==================================
+            # CONSERVAR LLAMADAS A LA ACCION
+            # ==================================
+
+            anterior = limpio(
+                texto
+            ).casefold()
+
+            nuevo = candidato.casefold()
+
+            llamadas = (
+                "me gusta",
+                "suscríb",
+                "suscrib",
+                "comparte",
+                "compartir"
+            )
+
+            for llamada in llamadas:
+
+                if (
+                    llamada in anterior
+                    and llamada not in nuevo
+                ):
+
+                    raise ValueError(
+                        "El ajuste ha eliminado "
+                        "una llamada a la accion."
+                    )
+
+            if palabras(candidato) < 95:
+
+                raise ValueError(
+                    "El capitulo resultante "
+                    "es demasiado corto."
+                )
+
+            print(
+                f"Qwen aceptado en intento {intento}: "
+                f"{palabras(texto)} -> "
+                f"{palabras(candidato)} palabras",
+                flush=True
+            )
+
+            return candidato
+
+        except (
+            ValueError,
+            RuntimeError,
+            subprocess.TimeoutExpired
+        ) as error:
+
+            errores.append(
+                str(error)
+            )
+
+            print(
+                "Ajuste Qwen rechazado "
+                f"({intento}/{INTENTOS_QWEN}): "
+                f"{error}",
+                flush=True
+            )
+
+    raise RuntimeError(
+        "No se pudo ajustar el capitulo: "
+        + "; ".join(errores)[-500:]
+    )
+
+
+# ==========================================
+# AJUSTAR DURACION DEL DOCUMENTAL
+# ==========================================
+
+def ajustar_duracion(
+    secciones,
+    piezas,
+    carpeta,
+    tema
+):
+
+    inicial = segundos_totales(
+        piezas
+    )
+
+    duracion = inicial
+
+    cambios = []
+
+    # Priorizamos capitulos centrales.
+    # El capitulo 5 queda para el final,
+    # porque contiene la peticion de Me gusta.
+
+    orden = [
+        2,
+        3,
+        4,
+        6,
+        7,
+        1,
+        5
+    ]
+
+    for indice in orden:
+
+        # ==================================
+        # COMPROBAR DURACION
+        # ==================================
+
+        if (
+            MIN_SEGUNDOS
+            <= duracion
+            <= MAX_SEGUNDOS
+        ):
+
+            break
+
+        if len(cambios) >= MAX_AJUSTES:
+
+            break
+
+        acortar = (
+            duracion > MAX_SEGUNDOS
+        )
+
+        objetivo = (
+            OBJETIVO_SI_LARGO
+            if acortar
+            else OBJETIVO_SI_CORTO
+        )
+
+        diferencia = abs(
+            objetivo - duracion
+        )
+
+        pendiente = max(
+            1,
+            MAX_AJUSTES - len(cambios)
+        )
+
+        ritmo = palabras_por_segundo(
+            secciones,
+            piezas
+        )
+
+        incremento_estimado = round(
+            diferencia
+            * ritmo
+            / pendiente
+        )
+
+        # ==================================
+        # LIMITAR CANTIDAD DE TEXTO
+        # ==================================
+
+        if acortar:
+
+            cantidad = max(
+                25,
+                min(
+                    85,
+                    incremento_estimado
+                )
+            )
+
+        else:
+
+            cantidad = max(
+                28,
+                min(
+                    115,
+                    incremento_estimado
+                )
+            )
+
+        anterior = secciones[
+            indice
+        ]["texto"]
+
+        titulo = secciones[
+            indice
+        ]["titulo"]
+
+        print(
+            "Ajustando:",
+            titulo,
+            "-",
+            "resumir"
+            if acortar
+            else "ampliar",
+            f"{cantidad} palabras aprox.",
+            flush=True
+        )
+
+        # ==================================
+        # INTENTAR CAMBIO DE CAPITULO
+        # ==================================
+
+        try:
+
+            candidato = corregir_capitulo(
+                anterior,
+                titulo,
+                tema,
+                acortar,
+                cantidad
+            )
+
+            # ==================================
+            # NARRAR SOLO EL CAPITULO MODIFICADO
+            # ==================================
+
+            nueva_ruta = (
+                carpeta
+                / f"ajuste_{indice:02d}.wav"
+            )
+
+            generar_fragmento(
+                candidato,
+                nueva_ruta
+            )
+
+            nueva_info = info_wav(
+                nueva_ruta
+            )
+
+            vieja_info = piezas[
+                indice
+            ]["info"]
+
+            formato_viejo = (
+                vieja_info["frecuencia"],
+                vieja_info["canales"],
+                vieja_info["ancho"]
+            )
+
+            formato_nuevo = (
+                nueva_info["frecuencia"],
+                nueva_info["canales"],
+                nueva_info["ancho"]
+            )
+
+            if (
+                formato_viejo
+                != formato_nuevo
+            ):
+
+                raise ValueError(
+                    "El nuevo audio tiene "
+                    "un formato diferente."
+                )
+
+            # ==================================
+            # MEDIR MEJORA REAL
+            # ==================================
+
+            delta = (
+                nueva_info["segundos"]
+                - vieja_info["segundos"]
+            )
+
+            resultado = (
+                duracion + delta
+            )
+
+            if acortar:
+
+                mejora_invalida = (
+                    delta >= -1.0
+                    or resultado < MIN_SEGUNDOS
+                )
+
+            else:
+
+                mejora_invalida = (
+                    delta <= 1.0
+                    or resultado > MAX_SEGUNDOS
+                )
+
+            if mejora_invalida:
+
+                raise ValueError(
+                    "El audio corregido no mejora "
+                    "la duracion: "
+                    f"{delta:+.1f} segundos."
+                )
+
+            # ==================================
+            # ACEPTAR EL FRAGMENTO
+            # ==================================
+
+            os.replace(
+                nueva_ruta,
+                piezas[indice]["ruta"]
+            )
+
+            piezas[indice]["info"] = (
+                nueva_info
+            )
+
+            secciones[indice]["texto"] = (
+                candidato
+            )
+
+            secciones[indice]["palabras"] = (
+                palabras(candidato)
+            )
+
+            duracion = segundos_totales(
+                piezas
+            )
+
+            cambios.append({
+
+                "capitulo": indice,
+
+                "titulo": titulo,
+
+                "modo": (
+                    "resumen"
+                    if acortar
+                    else "ampliacion"
+                ),
+
+                "segundos_diferencia": round(
+                    delta,
+                    2
+                ),
+
+                "duracion_acumulada_segundos": (
+                    round(
+                        duracion,
+                        2
+                    )
+                ),
+            })
+
+            print(
+                "Nueva duracion estimada: "
+                f"{duracion / 60:.2f} minutos",
+                flush=True
+            )
+
+        except (
+            ValueError,
+            RuntimeError,
+            subprocess.TimeoutExpired
+        ) as error:
+
+            print(
+                "Se conserva el capitulo "
+                "original:",
+                error,
+                flush=True
+            )
+
+    return (
+        inicial,
+        segundos_totales(piezas),
+        cambios
+    )
+
+
+# ==========================================
+# FORMATO DE TIEMPO YOUTUBE
+# ==========================================
+
+def marca_tiempo(segundos):
 
     total = max(
         0,
@@ -386,125 +1157,50 @@ def timestamp_youtube(segundos):
 
 
 # ==========================================
-# UNIR LAS NARRACIONES
+# MONTAR NARRACION COMPLETA
 # ==========================================
 
-def componer_audio(
+def montar_wav(
+    piezas,
     secciones,
-    carpeta_temporal
+    destino
 ):
 
-    rutas = []
+    formato = piezas[0]["info"]
 
-    parametros = None
+    frecuencia = formato[
+        "frecuencia"
+    ]
 
-    carpeta_fragmentos = (
-        carpeta_temporal
-        / "secciones"
-    )
+    canales = formato[
+        "canales"
+    ]
 
-    carpeta_fragmentos.mkdir(
-        parents=True
-    )
+    ancho = formato[
+        "ancho"
+    ]
 
-    # ======================================
-    # GENERAR LOS NUEVE AUDIOS
-    # ======================================
-
-    for indice, seccion in enumerate(
-        secciones
-    ):
-
-        nombre = (
-            f"{indice:02d}_"
-            f"{seccion['tipo']}.wav"
-        )
-
-        ruta = (
-            carpeta_fragmentos
-            / nombre
-        )
-
-        print(
-            f"Narrando {indice + 1}/9: "
-            f"{seccion['titulo']}",
-            flush=True
-        )
-
-        generar_fragmento(
-            seccion["texto"],
-            ruta
-        )
-
-        info = informacion_wav(
-            ruta
-        )
-
-        formato = (
-            info["frecuencia"],
-            info["canales"],
-            info["bytes_muestra"]
-        )
-
-        if parametros is None:
-
-            parametros = formato
-
-        elif parametros != formato:
-
-            raise ValueError(
-                "Piper genero fragmentos "
-                "con distintos formatos WAV."
-            )
-
-        rutas.append((
-            ruta,
-            info
-        ))
-
-        print(
-            "Duracion:",
-            f"{info['segundos']:.1f}",
-            "segundos",
-            flush=True
-        )
-
-    # ======================================
-    # PREPARAR PAUSAS
-    # ======================================
-
-    frecuencia, canales, bytes_muestra = (
-        parametros
-    )
-
-    frames_pausa = round(
-        frecuencia * PAUSA_CAPITULO
+    pausa_frames = round(
+        PAUSA_SEGUNDOS * frecuencia
     )
 
     silencio = (
-        b"\x00"
-        * (
-            frames_pausa
-            * canales
-            * bytes_muestra
-        )
+        b"\0"
+        * pausa_frames
+        * canales
+        * ancho
     )
 
-    narracion_temporal = (
-        carpeta_temporal
-        / "narracion.wav"
-    )
+    frames = 0
 
-    linea_tiempo = []
-
-    frames_acumulados = 0
+    timeline = []
 
     # ======================================
-    # CREAR AUDIO DEFINITIVO
+    # CREAR ARCHIVO WAV FINAL
     # ======================================
 
     with wave.open(
-        str(narracion_temporal),
+        str(destino),
         "wb"
     ) as salida:
 
@@ -513,37 +1209,62 @@ def componer_audio(
         )
 
         salida.setsampwidth(
-            bytes_muestra
+            ancho
         )
 
         salida.setframerate(
             frecuencia
         )
 
-        for indice, (
-            seccion,
-            (ruta, info)
+        for i, (
+            pieza,
+            seccion
         ) in enumerate(
-            zip(secciones, rutas)
+            zip(
+                piezas,
+                secciones
+            )
         ):
 
+            info = pieza["info"]
+
+            formato_actual = (
+                info["frecuencia"],
+                info["canales"],
+                info["ancho"]
+            )
+
+            formato_esperado = (
+                frecuencia,
+                canales,
+                ancho
+            )
+
+            if (
+                formato_actual
+                != formato_esperado
+            ):
+
+                raise ValueError(
+                    "Formatos WAV inconsistentes."
+                )
+
             inicio = (
-                frames_acumulados
-                / frecuencia
+                frames / frecuencia
             )
 
             # ==================================
-            # AÑADIR NARRACION
+            # AÑADIR FRAGMENTO
             # ==================================
 
             with wave.open(
-                str(ruta),
+                str(pieza["ruta"]),
                 "rb"
-            ) as entrada:
+            ) as origen:
 
                 while True:
 
-                    bloque = entrada.readframes(
+                    bloque = origen.readframes(
                         65536
                     )
 
@@ -554,41 +1275,39 @@ def componer_audio(
                         bloque
                     )
 
-            frames_acumulados += (
-                info["frames"]
-            )
+            frames += info[
+                "frames"
+            ]
 
             fin_voz = (
-                frames_acumulados
-                / frecuencia
+                frames / frecuencia
             )
 
             # ==================================
-            # AÑADIR PAUSA ENTRE CAPITULOS
+            # PAUSA ENTRE SECCIONES
             # ==================================
 
-            if indice < len(secciones) - 1:
+            if i < len(piezas) - 1:
 
                 salida.writeframesraw(
                     silencio
                 )
 
-                frames_acumulados += (
-                    frames_pausa
+                frames += (
+                    pausa_frames
                 )
 
             fin_seccion = (
-                frames_acumulados
-                / frecuencia
+                frames / frecuencia
             )
 
             # ==================================
-            # REGISTRAR TIEMPOS
+            # GUARDAR TIEMPOS
             # ==================================
 
-            linea_tiempo.append({
+            timeline.append({
 
-                "indice": indice,
+                "indice": i,
 
                 "tipo": seccion["tipo"],
 
@@ -596,14 +1315,14 @@ def componer_audio(
 
                 "texto": seccion["texto"],
 
-                "palabras": len(
-                    seccion["texto"].split()
+                "palabras": palabras(
+                    seccion["texto"]
                 ),
 
                 "archivo_audio": str(
                     (
-                        CARPETA_SECCIONES
-                        / ruta.name
+                        SECCIONES_DIR
+                        / pieza["ruta"].name
                     ).relative_to(RAIZ)
                 ),
 
@@ -628,134 +1347,186 @@ def componer_audio(
                 ),
 
                 "marca_youtube": (
-                    timestamp_youtube(inicio)
-                )
-
+                    marca_tiempo(inicio)
+                ),
             })
 
     # ======================================
-    # COMPROBAR AUDIO COMPLETO
+    # COMPROBAR DURACION
     # ======================================
 
-    duracion = informacion_wav(
-        narracion_temporal
+    duracion = info_wav(
+        destino
     )["segundos"]
 
-    duracion_calculada = (
-        frames_acumulados
-        / frecuencia
+    calculada = (
+        frames / frecuencia
     )
 
     if abs(
-        duracion - duracion_calculada
+        duracion - calculada
     ) > 0.01:
 
         raise RuntimeError(
-            "La duracion final del WAV "
-            "no coincide con el montaje."
+            "El WAV final no coincide "
+            "con la suma de fragmentos."
         )
 
     return (
-        narracion_temporal,
-        carpeta_fragmentos,
-        linea_tiempo,
+        timeline,
         duracion
     )
 
 
 # ==========================================
-# GUARDAR JSON
-# ==========================================
-
-def escribir_json(
-    ruta,
-    datos
-):
-
-    temporal = ruta.with_suffix(
-        ruta.suffix + ".tmp"
-    )
-
-    temporal.write_text(
-        json.dumps(
-            datos,
-            ensure_ascii=False,
-            indent=2
-        ) + "\n",
-        encoding="utf-8"
-    )
-
-    os.replace(
-        temporal,
-        ruta
-    )
-
-
-# ==========================================
-# GUARDAR RESULTADOS
+# GUARDAR RESULTADOS VALIDADOS
 # ==========================================
 
 def guardar_resultados(
-    fragmentos,
-    audio,
     secciones,
-    duracion
+    piezas,
+    audio,
+    timeline,
+    duracion,
+    original,
+    cambios
 ):
 
-    CARPETA_AUDIO.mkdir(
+    # ======================================
+    # COMPROBAR LIMITES
+    # ======================================
+
+    if not (
+        MIN_SEGUNDOS
+        <= duracion
+        <= MAX_SEGUNDOS
+    ):
+
+        raise RuntimeError(
+            "La duracion final "
+            "no es valida."
+        )
+
+    for seccion in timeline:
+
+        tiempo_seccion = (
+            seccion["fin_seccion_segundos"]
+            - seccion["inicio_segundos"]
+        )
+
+        if tiempo_seccion < 10:
+
+            raise RuntimeError(
+                "Una seccion dura "
+                "menos de diez segundos."
+            )
+
+    # ======================================
+    # RECONSTRUIR GUION
+    # ======================================
+
+    texto_final = (
+        "\n\n".join(
+            limpio(
+                s["texto"]
+            )
+            for s in secciones
+        )
+        + "\n"
+    )
+
+    cuenta = 0
+
+    for seccion in secciones:
+
+        n = palabras(
+            seccion["texto"]
+        )
+
+        seccion["palabras"] = n
+
+        seccion["palabra_inicial"] = (
+            cuenta
+        )
+
+        cuenta += n
+
+        seccion["palabra_final"] = (
+            cuenta
+        )
+
+    # ======================================
+    # GUARDAR AUDIOS
+    # ======================================
+
+    AUDIO_DIR.mkdir(
         parents=True,
         exist_ok=True
     )
 
-    # ======================================
-    # GUARDAR AUDIOS POR CAPITULOS
-    # ======================================
-
-    if CARPETA_SECCIONES.exists():
+    if SECCIONES_DIR.exists():
 
         shutil.rmtree(
-            CARPETA_SECCIONES
+            SECCIONES_DIR
         )
 
-    shutil.copytree(
-        fragmentos,
-        CARPETA_SECCIONES
+    SECCIONES_DIR.mkdir(
+        parents=True
     )
 
-    # ======================================
-    # GUARDAR AUDIO COMPLETO
-    # ======================================
+    for pieza in piezas:
+
+        shutil.copy2(
+            pieza["ruta"],
+            SECCIONES_DIR
+            / pieza["ruta"].name
+        )
 
     os.replace(
         audio,
-        AUDIO_FINAL
+        NARRACION
     )
 
     # ======================================
-    # GENERAR MARCAS DE TIEMPO
+    # GUARDAR GUION ACTUALIZADO
     # ======================================
 
-    capitulos_texto = "\n".join(
+    guardar_texto(
+        GUION,
+        texto_final
+    )
 
-        (
-            f"{item['marca_youtube']} "
-            f"{item['titulo']}"
+    guardar_json(
+        CAPITULOS,
+        secciones
+    )
+
+    # ======================================
+    # GUARDAR CAPITULOS YOUTUBE
+    # ======================================
+
+    texto_capitulos = (
+        "\n".join(
+
+            f"{s['marca_youtube']} "
+            f"{s['titulo']}"
+
+            for s in timeline
+
         )
+        + "\n"
+    )
 
-        for item in secciones
-
-    ) + "\n"
-
-    CAPITULOS_YOUTUBE.write_text(
-        capitulos_texto,
-        encoding="utf-8"
+    guardar_texto(
+        CAPITULOS_YOUTUBE,
+        texto_capitulos
     )
 
     # ======================================
     # GUARDAR TIMELINE
     # ======================================
 
-    escribir_json(
+    guardar_json(
         TIMELINE,
         {
 
@@ -764,7 +1535,7 @@ def guardar_resultados(
             "formato": "documental_largo",
 
             "archivo_audio": str(
-                AUDIO_FINAL.relative_to(RAIZ)
+                NARRACION.relative_to(RAIZ)
             ),
 
             "duracion_total_segundos": round(
@@ -778,11 +1549,10 @@ def guardar_resultados(
             ),
 
             "pausa_entre_secciones_segundos": (
-                PAUSA_CAPITULO
+                PAUSA_SEGUNDOS
             ),
 
-            "secciones": secciones
-
+            "secciones": timeline,
         }
     )
 
@@ -790,27 +1560,29 @@ def guardar_resultados(
     # ACTUALIZAR CONTROL DE CALIDAD
     # ======================================
 
-    control = {}
+    control = leer_json(
+        CONTROL,
+        {}
+    )
 
-    if CONTROL.is_file():
+    if not isinstance(
+        control,
+        dict
+    ):
 
-        control = json.loads(
-            CONTROL.read_text(
-                encoding="utf-8"
-            )
+        raise ValueError(
+            "control_calidad.json "
+            "debe ser un objeto."
         )
 
-        if not isinstance(
-            control,
-            dict
-        ):
-
-            raise ValueError(
-                "control_calidad.json debe "
-                "contener un objeto JSON."
-            )
-
     control.update({
+
+        "palabras": cuenta,
+
+        "duracion_inicial_segundos": round(
+            original,
+            3
+        ),
 
         "duracion_real_segundos": round(
             duracion,
@@ -824,6 +1596,14 @@ def guardar_resultados(
 
         "audio_validado": True,
 
+        "guion_ajustado_automaticamente": (
+            bool(cambios)
+        ),
+
+        "numero_ajustes": len(
+            cambios
+        ),
+
         "estado": (
             "audio_generado_pendiente_"
             "montaje_y_revision"
@@ -836,50 +1616,21 @@ def guardar_resultados(
         ),
 
         "archivo_audio": str(
-            AUDIO_FINAL.relative_to(RAIZ)
+            NARRACION.relative_to(RAIZ)
         ),
 
         "archivo_timeline": str(
             TIMELINE.relative_to(RAIZ)
-        )
+        ),
 
+        "revision_cientifica_manual_obligatoria": (
+            True
+        ),
     })
 
-    escribir_json(
+    guardar_json(
         CONTROL,
         control
-    )
-
-    # ======================================
-    # MOSTRAR RESULTADO
-    # ======================================
-
-    print(
-        "\nNARRACION COMPLETA GENERADA",
-        flush=True
-    )
-
-    print(
-        f"Duracion: "
-        f"{duracion / 60:.2f} minutos",
-        flush=True
-    )
-
-    print(
-        "Audio:",
-        AUDIO_FINAL.relative_to(RAIZ),
-        flush=True
-    )
-
-    print(
-        "Capitulos de YouTube:\n"
-        + capitulos_texto,
-        flush=True
-    )
-
-    print(
-        "No se ha publicado ningun video.",
-        flush=True
     )
 
 
@@ -889,11 +1640,9 @@ def guardar_resultados(
 
 def main():
 
-    # ======================================
-    # LEER GUION Y CAPITULOS
-    # ======================================
-
-    secciones = leer_entrada()
+    secciones, tema = (
+        validar_entradas()
+    )
 
     TRABAJO.mkdir(
         parents=True,
@@ -901,93 +1650,234 @@ def main():
     )
 
     # ======================================
-    # GENERAR AUDIO TEMPORAL
+    # PREPARAR CARPETA TEMPORAL
     # ======================================
 
     with tempfile.TemporaryDirectory(
         prefix="voz_larga_",
         dir=TRABAJO
-    ) as carpeta:
+    ) as temporal:
 
-        (
-            audio,
-            fragmentos,
-            timeline,
-            duracion
-        ) = componer_audio(
-            secciones,
-            Path(carpeta)
+        carpeta = Path(
+            temporal
         )
 
+        piezas = []
+
         # ==================================
-        # COMPROBAR DURACION
+        # GENERAR NUEVE FRAGMENTOS
+        # ==================================
+
+        for i, seccion in enumerate(
+            secciones
+        ):
+
+            nombre = (
+                f"{i:02d}_"
+                f"{seccion['tipo']}.wav"
+            )
+
+            ruta = (
+                carpeta / nombre
+            )
+
+            print(
+                f"Piper: {i + 1}/9 - "
+                f"{seccion['titulo']}",
+                flush=True
+            )
+
+            generar_fragmento(
+                seccion["texto"],
+                ruta
+            )
+
+            info = info_wav(
+                ruta
+            )
+
+            # ==============================
+            # VALIDAR FORMATO
+            # ==============================
+
+            if piezas:
+
+                previo = piezas[0][
+                    "info"
+                ]
+
+                formato_actual = (
+                    info["frecuencia"],
+                    info["canales"],
+                    info["ancho"]
+                )
+
+                formato_previo = (
+                    previo["frecuencia"],
+                    previo["canales"],
+                    previo["ancho"]
+                )
+
+                if (
+                    formato_actual
+                    != formato_previo
+                ):
+
+                    raise RuntimeError(
+                        "Piper produjo WAV "
+                        "de distinto formato."
+                    )
+
+            piezas.append({
+
+                "ruta": ruta,
+
+                "info": info
+            })
+
+        # ==================================
+        # MEDIR DURACION INICIAL
+        # ==================================
+
+        inicial = segundos_totales(
+            piezas
+        )
+
+        print(
+            "Narracion inicial: "
+            f"{inicial / 60:.2f} minutos",
+            flush=True
+        )
+
+        cambios = []
+
+        estimado = inicial
+
+        # ==================================
+        # AJUSTAR SOLO SI ES NECESARIO
         # ==================================
 
         if not (
             MIN_SEGUNDOS
-            <= duracion
+            <= inicial
             <= MAX_SEGUNDOS
         ):
 
-            total_palabras = sum(
-                seccion["palabras"]
-                for seccion in timeline
+            print(
+                "Ajuste automatico de "
+                "duracion activado "
+                "(Qwen3 local).",
+                flush=True
             )
-
-            ritmo = (
-                total_palabras
-                / (duracion / 60)
-            )
-
-            raise RuntimeError(
-
-                f"Narracion de "
-                f"{duracion / 60:.2f} minutos: "
-
-                "fuera del objetivo "
-                "de 10 a 15 minutos. "
-
-                f"Ritmo medido: "
-                f"{ritmo:.1f} palabras/minuto. "
-
-                "Habra que ajustar la longitud "
-                "del guion antes de montar "
-                "o subir el documental. "
-
-                "No se guarda un audio "
-                "fuera del rango."
-
-            )
-
-        # ==================================
-        # VALIDAR DURACION POR SECCION
-        # ==================================
-
-        if any(
 
             (
-                seccion["fin_seccion_segundos"]
-                - seccion["inicio_segundos"]
-            ) < 10
+                inicial,
+                estimado,
+                cambios
+            ) = ajustar_duracion(
+                secciones,
+                piezas,
+                carpeta,
+                tema
+            )
 
-            for seccion in timeline
+        # ==================================
+        # GUARDAR DIAGNOSTICO
+        # ==================================
 
+        diagnostico = {
+
+            "duracion_inicial_segundos": round(
+                inicial,
+                2
+            ),
+
+            "duracion_tras_ajustes_segundos": round(
+                estimado,
+                2
+            ),
+
+            "objetivo_segundos": [
+                MIN_SEGUNDOS,
+                MAX_SEGUNDOS
+            ],
+
+            "ajustes": cambios,
+
+            "resultado": (
+                "valido"
+                if (
+                    MIN_SEGUNDOS
+                    <= estimado
+                    <= MAX_SEGUNDOS
+                )
+                else "fuera_de_rango"
+            ),
+        }
+
+        guardar_json(
+            DIAGNOSTICO,
+            diagnostico
+        )
+
+        # ==================================
+        # CANCELAR SI NO SE CONSIGUE
+        # ==================================
+
+        if not (
+            MIN_SEGUNDOS
+            <= estimado
+            <= MAX_SEGUNDOS
         ):
 
             raise RuntimeError(
-                "Hay una seccion de menos "
-                "de 10 segundos."
+                "No se consiguio una narracion "
+                "de 10-15 minutos. "
+                f"Inicial: {inicial / 60:.2f} min; "
+                f"final: {estimado / 60:.2f} min. "
+                "No se montara ni subira ningun video. "
+                "Consulta diagnostico_duracion.json."
             )
 
         # ==================================
-        # GUARDAR RESULTADO FINAL
+        # MONTAR AUDIO COMPLETO
+        # ==================================
+
+        audio = (
+            carpeta
+            / "narracion_completa.wav"
+        )
+
+        (
+            timeline,
+            duracion
+        ) = montar_wav(
+            piezas,
+            secciones,
+            audio
+        )
+
+        # ==================================
+        # GUARDAR RESULTADOS
         # ==================================
 
         guardar_resultados(
-            fragmentos,
+            secciones,
+            piezas,
             audio,
             timeline,
-            duracion
+            duracion,
+            inicial,
+            cambios
+        )
+
+        print(
+            "NARRACION LISTA: "
+            f"{duracion / 60:.2f} minutos. "
+            f"Ajustes automaticos: "
+            f"{len(cambios)}. "
+            "Sin publicaciones.",
+            flush=True
         )
 
 

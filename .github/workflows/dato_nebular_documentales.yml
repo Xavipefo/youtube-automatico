@@ -1,0 +1,417 @@
+name: Dato Nebular - Documentales privados
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dato-nebular-documentales
+  cancel-in-progress: false
+
+jobs:
+  documental-privado:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+
+    env:
+      CANAL: dato_nebular
+      COMMONS_USER_AGENT: "DatoNebularDocumentales/1.0 (divulgacion; https://github.com/Xavipefo/youtube-automatico)"
+
+    steps:
+
+      # ======================================
+      # 1. DESCARGAR REPOSITORIO
+      # ======================================
+
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: true
+
+      # ======================================
+      # 2. CONFIGURAR PYTHON
+      # ======================================
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      # ======================================
+      # 3. INSTALAR HERRAMIENTAS
+      # ======================================
+
+      - name: Instalar dependencias del sistema
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            cmake g++ git curl ffmpeg fonts-dejavu-core
+
+      # ======================================
+      # 4. INSTALAR LIBRERIAS
+      # ======================================
+
+      - name: Instalar bibliotecas Python
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install \
+            piper-tts \
+            pillow \
+            requests \
+            google-api-python-client \
+            google-auth-oauthlib \
+            google-auth-httplib2
+
+      # ======================================
+      # 5. RECUPERAR LLAMA.CPP
+      # ======================================
+
+      - name: Recuperar llama.cpp
+        id: llama_cache
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: llama.cpp
+          key: llama-ubuntu-24-04-cli-v1
+
+      # ======================================
+      # 6. PREPARAR LLAMA.CPP
+      # ======================================
+
+      - name: Preparar llama.cpp
+        run: |
+          if [ -x llama.cpp/build/bin/llama-cli ]; then
+            echo "llama.cpp recuperado de cache"
+          else
+            rm -rf llama.cpp
+
+            git clone --depth 1 \
+              https://github.com/ggml-org/llama.cpp \
+              llama.cpp
+
+            cmake -S llama.cpp -B llama.cpp/build \
+              -DCMAKE_BUILD_TYPE=Release \
+              -DGGML_NATIVE=OFF
+
+            cmake --build llama.cpp/build \
+              --target llama-cli -j 2
+          fi
+
+          test -x llama.cpp/build/bin/llama-cli
+
+      # ======================================
+      # 7. GUARDAR LLAMA.CPP
+      # ======================================
+
+      - name: Guardar llama.cpp en cache
+        if: steps.llama_cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: llama.cpp
+          key: llama-ubuntu-24-04-cli-v1
+
+      # ======================================
+      # 8. RECUPERAR QWEN3
+      # ======================================
+
+      - name: Recuperar Qwen3
+        id: qwen_cache
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: modelo.gguf
+          key: qwen3-1-7b-q8-ubuntu-24-04-v1
+
+      # ======================================
+      # 9. PREPARAR QWEN3
+      # ======================================
+
+      - name: Preparar Qwen3
+        run: |
+          if [ ! -s modelo.gguf ]; then
+            echo "Descargando Qwen3 Q8_0"
+
+            curl -fL --retry 3 --retry-delay 3 \
+              -o modelo.gguf.tmp \
+              https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q8_0.gguf
+
+            mv modelo.gguf.tmp modelo.gguf
+          else
+            echo "Qwen3 recuperado de cache"
+          fi
+
+          echo '061b54daade076b5d3362dac252678d17da8c68f07560be70818cace6590cb1a  modelo.gguf' | sha256sum -c -
+
+      # ======================================
+      # 10. GUARDAR QWEN3
+      # ======================================
+
+      - name: Guardar Qwen3 en cache
+        if: steps.qwen_cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: modelo.gguf
+          key: qwen3-1-7b-q8-ubuntu-24-04-v1
+
+      # ======================================
+      # 11. RECUPERAR PIPER
+      # ======================================
+
+      - name: Recuperar Piper
+        id: piper_cache
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: voz
+          key: piper-es-es-sharvard-medium-v1
+
+      # ======================================
+      # 12. PREPARAR VOZ
+      # ======================================
+
+      - name: Preparar voz espanola
+        run: |
+          mkdir -p voz
+
+          if [ ! -s voz/es_ES-sharvard-medium.onnx ]; then
+            curl -fL --retry 3 --retry-delay 3 \
+              -o voz/es_ES-sharvard-medium.onnx \
+              https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx
+          fi
+
+          if [ ! -s voz/es_ES-sharvard-medium.onnx.json ]; then
+            curl -fL --retry 3 --retry-delay 3 \
+              -o voz/es_ES-sharvard-medium.onnx.json \
+              https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx.json
+          fi
+
+          test -s voz/es_ES-sharvard-medium.onnx
+          test -s voz/es_ES-sharvard-medium.onnx.json
+
+      # ======================================
+      # 13. GUARDAR PIPER
+      # ======================================
+
+      - name: Guardar Piper en cache
+        if: steps.piper_cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: voz
+          key: piper-es-es-sharvard-medium-v1
+
+      # ======================================
+      # 14. GENERAR GUION
+      # ======================================
+
+      - name: Generar guion largo
+        run: |
+          python generar_guion_largo.py
+
+      # ======================================
+      # 15. GENERAR NARRACION
+      # ======================================
+
+      - name: Generar narracion por capitulos
+        run: |
+          python generar_voz_larga.py
+
+      # ======================================
+      # 16. PREPARAR IMAGENES
+      # ======================================
+
+      - name: Preparar imagenes y creditos
+        run: |
+          python generar_imagenes_largas.py
+
+      # ======================================
+      # 17. MONTAR DOCUMENTAL
+      # ======================================
+
+      - name: Montar documental horizontal
+        run: |
+          python generar_video_largo.py
+
+      # ======================================
+      # 18. GENERAR PRESENTACION
+      # ======================================
+
+      - name: Generar titulos miniaturas y descripcion
+        run: |
+          python generar_presentacion_larga.py
+
+      # ======================================
+      # 19. GUARDAR ARCHIVOS DE REVISION
+      # ======================================
+
+      - name: Guardar archivos de revision
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dato-nebular-documental-revision
+          path: |
+            videos_largos/trabajo/*.txt
+            videos_largos/trabajo/*.json
+            videos_largos/trabajo/*.jpg
+            videos_largos/trabajo/audio/timeline.json
+          if-no-files-found: warn
+          retention-days: 14
+
+      # ======================================
+      # 20. SUBIR A YOUTUBE EN PRIVADO
+      # ======================================
+
+      - name: Subir documental en privado
+        env:
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
+          YOUTUBE_CHANNEL_ID: ${{ secrets.YOUTUBE_CHANNEL_ID }}
+        run: |
+          python subir_youtube_largo.py
+
+      # ======================================
+      # 21. GUARDAR COMPROBANTE
+      # ======================================
+
+      - name: Guardar comprobante de subida
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dato-nebular-documental-subida
+          path: videos_largos/trabajo/youtube_largo_resultado.json
+          if-no-files-found: ignore
+          retention-days: 30
+
+      # ======================================
+      # 22. REGISTRAR DOCUMENTAL
+      # ======================================
+
+      - name: Guardar historial independiente
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          r = Path(
+              "videos_largos/trabajo/youtube_largo_resultado.json"
+          )
+
+          t = Path(
+              "canales/dato_nebular/historial_largos.json"
+          )
+
+          resultado = json.loads(
+              r.read_text(encoding="utf-8")
+          )
+
+          if resultado.get("privacidad_verificada") is not True:
+              raise RuntimeError(
+                  "No se ha confirmado que YouTube "
+                  "lo guardo privado."
+              )
+
+          actual = (
+              json.loads(t.read_text(encoding="utf-8"))
+              if t.exists()
+              else []
+          )
+
+          if not isinstance(actual, list):
+              raise RuntimeError(
+                  "Historial largo no valido."
+              )
+
+          identificador = resultado["tema_id"]
+
+          ids = [
+              x if isinstance(x, str) else x.get("id")
+              for x in actual
+          ]
+
+          if identificador in ids:
+              raise RuntimeError(
+                  "Este tema ya aparece en el historial. "
+                  "Revisar duplicados."
+              )
+
+          actual.append({
+              "id": identificador,
+              "video_id": resultado["video_id"],
+              "url": resultado["url"],
+              "privacidad": "private",
+              "fecha_utc": resultado["subido_utc"]
+          })
+
+          t.parent.mkdir(
+              parents=True,
+              exist_ok=True
+          )
+
+          t.write_text(
+              json.dumps(
+                  actual,
+                  ensure_ascii=False,
+                  indent=2
+              ) + "\n",
+              encoding="utf-8"
+          )
+          PY
+
+          git config user.name "github-actions[bot]"
+          git config user.email \
+            "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git add \
+            canales/dato_nebular/historial_largos.json
+
+          git commit -m \
+            "Registrar documental privado de Dato Nebular [skip ci]"
+
+          git pull --rebase origin \
+            "${{ github.event.repository.default_branch }}"
+
+          git push origin \
+            HEAD:"${{ github.event.repository.default_branch }}"
+
+      # ======================================
+      # 23. MOSTRAR ENLACE PARA REVISION
+      # ======================================
+
+      - name: Mostrar enlace para revision privada
+        run: |
+          python - <<'PY'
+          import json
+          import os
+
+          from pathlib import Path
+
+          r = json.loads(
+              Path(
+                  "videos_largos/trabajo/youtube_largo_resultado.json"
+              ).read_text(encoding="utf-8")
+          )
+
+          lineas = [
+              "## Dato Nebular: documental privado",
+              "",
+              "Vídeo para revisar: " + r["url"],
+              "",
+              "Privacidad confirmada: **PRIVADO**",
+              "",
+              "Revisa las tres miniaturas, el título, "
+              "la descripción, los créditos y las "
+              "pantallas finales antes de hacerlo público."
+          ]
+
+          with open(
+              os.environ["GITHUB_STEP_SUMMARY"],
+              "a",
+              encoding="utf-8"
+          ) as f:
+              f.write("\n".join(lineas) + "\n")
+          PY

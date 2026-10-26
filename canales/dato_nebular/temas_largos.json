@@ -1,0 +1,163 @@
+
+[
+  {
+    "id": "agujeros-negros",
+    "tema": "Agujeros negros: lo que sabemos y lo que todavía ignoramos",
+    "enfoque": "Un viaje desde la gravedad hasta los límites actuales de la astrofísica, separando observaciones, teorías e incertidumbres.",
+    "capitulos": [
+      "Por qué un agujero negro no es una aspiradora cósmica",
+      "Cómo se forma y qué significa el horizonte de sucesos",
+      "Qué vería un observador desde lejos",
+      "Discos de acreción, chorros y las señales que detectamos",
+      "Cómo se obtiene la imagen de la sombra de un agujero negro",
+      "La radiación de Hawking y sus dificultades de observación",
+      "Qué preguntas siguen abiertas para la física"
+    ],
+    "busquedas_visuales": [
+      "black hole M87 EHT",
+      "black hole accretion disk NASA",
+      "gravitational lensing space",
+      "galactic center Sagittarius A"
+    ]
+  },
+  {
+    "id": "oceano-profundo",
+    "tema": "El océano profundo: cómo existe vida donde apenas llega la luz",
+    "enfoque": "Profundidad, presión, ecosistemas de las fuentes hidrotermales, adaptación animal y retos de exploración.",
+    "capitulos": [
+      "La frontera que separa la superficie del océano profundo",
+      "Cómo cambian la presión, la luz y la temperatura",
+      "Los animales que producen o aprovechan la luz",
+      "La vida alrededor de fuentes hidrotermales",
+      "Cómo se alimentan los organismos de las profundidades",
+      "Los vehículos y métodos para estudiar el fondo marino",
+      "Qué desconocemos todavía de estos ecosistemas"
+    ],
+    "busquedas_visuales": [
+      "deep sea fish NOAA",
+      "hydrothermal vents NOAA",
+      "ROV ocean exploration",
+      "bioluminescent deep sea"
+    ]
+  },
+  {
+    "id": "memoria-cerebro",
+    "tema": "Cómo funciona la memoria y por qué recordamos cosas que nunca ocurrieron",
+    "enfoque": "Neurociencia de la memoria, aprendizaje, recuerdo y reconstrucción sin promesas médicas.",
+    "capitulos": [
+      "Por qué recordar no es reproducir una grabación",
+      "Qué interviene cuando aprendemos una información",
+      "Las funciones del hipocampo y otras regiones cerebrales",
+      "Cómo se consolida y modifica un recuerdo",
+      "Por qué olvidamos y en qué casos nos ayuda",
+      "Cómo aparecen los falsos recuerdos",
+      "Qué se investiga hoy sobre el funcionamiento de la memoria"
+    ],
+    "busquedas_visuales": [
+      "human brain hippocampus anatomy",
+      "neurons microscopy",
+      "brain MRI neuroscience",
+      "synapse microscope"
+    ]
+  },
+  {
+    "id": "voyager",
+    "tema": "Voyager: cómo dos sondas siguen contándonos historias del espacio",
+    "enfoque": "La misión, las asistencias gravitatorias, la alimentación eléctrica y el valor de sus observaciones.",
+    "capitulos": [
+      "Qué pretendía lograr la misión Voyager",
+      "Cómo aprovecharon las asistencias gravitatorias",
+      "Los descubrimientos durante los encuentros planetarios",
+      "Cómo viaja una señal tan lejos",
+      "Por qué disminuye la energía disponible a bordo",
+      "Qué significa entrar en el espacio interestelar",
+      "Qué nos enseña esta misión sobre la exploración científica"
+    ],
+    "busquedas_visuales": [
+      "Voyager spacecraft NASA",
+      "Voyager golden record NASA",
+      "Jupiter Voyager image NASA",
+      "Saturn Voyager spacecraft"
+    ]
+  },
+  {
+    "id": "exoplanetas",
+    "tema": "Exoplanetas: cómo descubrimos mundos que no podemos visitar",
+    "enfoque": "Métodos de tránsito y velocidad radial, espectros y límites en la búsqueda de mundos habitables.",
+    "capitulos": [
+      "Por qué es difícil ver directamente otro planeta",
+      "Cómo revela un tránsito la presencia de un planeta",
+      "Qué nos dice el movimiento de una estrella",
+      "Qué se puede inferir del tamaño y la masa",
+      "Cómo se investigan las atmósferas con espectros",
+      "Qué significa realmente la zona habitable",
+      "Qué preguntas no podemos responder todavía"
+    ],
+    "busquedas_visuales": [
+      "exoplanet transit NASA",
+      "exoplanet artist impression NASA",
+      "James Webb telescope exoplanet spectrum",
+      "radial velocity astronomy illustration"
+    ]
+  },
+  {
+    "id": "superconductores",
+    "tema": "Superconductores: el extraño mundo de la electricidad sin resistencia",
+    "enfoque": "Qué es la superconductividad, por qué requiere condiciones especiales y cómo se aprovecha.",
+    "capitulos": [
+      "Por qué los cables normales se calientan",
+      "Qué significa que desaparezca la resistencia eléctrica",
+      "Cómo se descubrió el fenómeno",
+      "Qué ocurre con los campos magnéticos",
+      "Por qué importa la temperatura crítica",
+      "Aplicaciones en imanes potentes y dispositivos científicos",
+      "Los límites actuales y las preguntas abiertas"
+    ],
+    "busquedas_visuales": [
+      "superconducting magnet MRI",
+      "magnetic levitation superconductor",
+      "particle accelerator superconducting magnets",
+      "superconductor laboratory"
+    ]
+  },
+  {
+    "id": "terremotos",
+    "tema": "Terremotos: qué ocurre bajo nuestros pies antes de que el suelo tiemble",
+    "enfoque": "Tectónica, acumulación de tensión, ondas sísmicas, medición del riesgo y limitaciones de la predicción.",
+    "capitulos": [
+      "Qué sucede en una falla geológica",
+      "Por qué se acumula energía en las rocas",
+      "Cómo empiezan y se propagan las ondas sísmicas",
+      "Qué diferencias existen entre magnitud e intensidad",
+      "Cómo se registra un terremoto y se estima su origen",
+      "Qué podemos y qué no podemos predecir",
+      "Cómo ayuda la ingeniería a reducir los daños"
+    ],
+    "busquedas_visuales": [
+      "earthquake seismograph USGS",
+      "fault geology USGS",
+      "tectonic plates map USGS",
+      "earthquake seismic waves illustration"
+    ]
+  },
+  {
+    "id": "inteligencia-artificial",
+    "tema": "Cómo aprende una inteligencia artificial y por qué también se equivoca",
+    "enfoque": "Explicar datos de entrenamiento, parámetros, predicción, alucinaciones y evaluación con ejemplos claros.",
+    "capitulos": [
+      "Qué significa aprender para un sistema informático",
+      "Cómo se representa la información durante el entrenamiento",
+      "Qué son los parámetros de una red neuronal",
+      "Cómo predicen respuestas los modelos de lenguaje",
+      "Por qué una respuesta convincente puede ser falsa",
+      "Cómo se evalúan y mejoran estos sistemas",
+      "Qué límites tienen y por qué importa supervisarlos"
+    ],
+    "busquedas_visuales": [
+      "neural network visualization",
+      "data center computer servers",
+      "machine learning diagram",
+      "computer processor microchip"
+    ]
+  }
+]

@@ -30,7 +30,7 @@ ANCHO = 540
 ALTO = 960
 FPS = 60
 ALTO_IMAGEN = 480
-CAMBIO_IMAGEN = 4
+
 MAX_IMAGENES = 12
 MAX_RESULTADOS = 50
 
@@ -46,6 +46,12 @@ if CANAL not in (
         f"Canal no válido: {CANAL}"
     )
 
+CAMBIO_IMAGEN = (
+    3 if CANAL == "dato_nebular" else 4
+)
+
+TRANSICION_IMAGEN = 0.25
+
 NOMBRE_CANAL = {
     "dato_nebular": "DATO NEBULAR",
     "alerta_binaria": "ALERTA BINARIA",
@@ -54,6 +60,7 @@ NOMBRE_CANAL = {
 GUION = Path("guiones/guion.txt")
 TEMA = Path("guiones/tema_actual.txt")
 AUDIO = Path("audio/narracion.wav")
+
 SALIDA = Path("videos/short.mp4")
 CREDITOS = Path("videos/creditos.txt")
 
@@ -146,9 +153,7 @@ def categoria(claves, busquedas, evidencias):
 
 CATEGORIAS = [
 
-    # ======================================
     # ALERTA BINARIA
-    # ======================================
 
     categoria(
         "reunion virtual|reuniones virtuales|videollamada|videoconferencia|video llamada|video conferencia|zoom meeting|microsoft teams|google meet",
@@ -228,9 +233,7 @@ CATEGORIAS = [
         "smartphone|mobile phone|cell phone"
     ),
 
-    # ======================================
     # DATO NEBULAR
-    # ======================================
 
     categoria(
         "agujero negro|agujeros negros",
@@ -412,7 +415,7 @@ def detectar_categoria(asunto):
 
 
 # ==========================================
-# DESCARGAR URL
+# DESCARGAR ARCHIVOS
 # ==========================================
 
 def descargar_url(
@@ -506,7 +509,7 @@ def licencia_valida(metadata):
 
 
 # ==========================================
-# VALIDAR RELEVANCIA DE IMAGEN
+# VALIDAR RELEVANCIA
 # ==========================================
 
 def imagen_relevante(
@@ -796,7 +799,7 @@ def buscar_imagenes(cat):
 
 
 # ==========================================
-# FUENTES
+# FUENTES Y TEXTO
 # ==========================================
 
 def fuente(tamano):
@@ -816,10 +819,6 @@ def fuente(tamano):
 
     return ImageFont.load_default()
 
-
-# ==========================================
-# DIVIDIR TEXTO EN LINEAS
-# ==========================================
 
 def dividir_lineas(
     texto,
@@ -978,13 +977,6 @@ def crear_fondo_alternativo(asunto):
 # ==========================================
 
 def crear_fondo_nebular(asunto, variante=0):
-    """
-    Crea escenas científicas abstractas
-    cuando no hay fotografías fiables.
-
-    No representa una fotografía real.
-    """
-
     t = normalizar(asunto)
 
     grupos = [
@@ -1100,14 +1092,12 @@ def crear_fondo_nebular(asunto, variante=0):
 
     d = ImageDraw.Draw(imagen)
 
-    # ======================================
-    # DEGRADADO Y CUADRICULA
-    # ======================================
-
     rejilla = tuple(
         min(255, v + 10)
         for v in oscuro
     )
+
+    # DEGRADADO
 
     for y in range(ALTO_IMAGEN):
         p = y / ALTO_IMAGEN
@@ -1126,6 +1116,8 @@ def crear_fondo_nebular(asunto, variante=0):
             (0, y, ANCHO, y),
             fill=color
         )
+
+    # CUADRICULA
 
     for x in range(0, ANCHO, 54):
         d.line(
@@ -1149,9 +1141,7 @@ def crear_fondo_nebular(asunto, variante=0):
         340 + azar.randint(-25, 25)
     )
 
-    # ======================================
-    # ELEMENTOS VISUALES
-    # ======================================
+    # GRAFICOS SEGUN CATEGORIA
 
     if tipo == "ESPACIO":
 
@@ -1221,10 +1211,7 @@ def crear_fondo_nebular(asunto, variante=0):
             )
 
             d.ellipse(
-                (
-                    x-r, y-r,
-                    x+r, y+r
-                ),
+                (x-r, y-r, x+r, y+r),
                 fill=acento
             )
 
@@ -1250,10 +1237,7 @@ def crear_fondo_nebular(asunto, variante=0):
             )
 
             d.ellipse(
-                (
-                    x-5, y-5,
-                    x+5, y+5
-                ),
+                (x-5, y-5, x+5, y+5),
                 fill=acento
             )
 
@@ -1297,15 +1281,10 @@ def crear_fondo_nebular(asunto, variante=0):
                 width=2
             )
 
-    # ======================================
-    # TITULO DEL TEMA
-    # ======================================
+    # TARJETA DEL TEMA
 
     d.rounded_rectangle(
-        (
-            22, 75,
-            ANCHO-22, 255
-        ),
+        (22, 75, ANCHO-22, 255),
         radius=19,
         fill=(8, 17, 34),
         outline=acento,
@@ -1348,10 +1327,7 @@ def crear_fondo_nebular(asunto, variante=0):
 
     for linea in lineas:
         d.text(
-            (
-                ANCHO//2,
-                y
-            ),
+            (ANCHO//2, y),
             linea,
             font=tipografia,
             anchor="mm",
@@ -1399,12 +1375,6 @@ if not imagenes:
 
     if CANAL == "dato_nebular":
 
-        print(
-            "Usando seis fondos "
-            "científicos temáticos.",
-            flush=True
-        )
-
         imagenes = [
             crear_fondo_nebular(
                 tema,
@@ -1413,13 +1383,12 @@ if not imagenes:
             for i in range(6)
         ]
 
-    else:
-
         print(
-            "Usando el fondo "
-            "alternativo original.",
+            "Usando seis fondos científicos.",
             flush=True
         )
+
+    else:
 
         imagenes = [
             crear_fondo_alternativo(tema)
@@ -1442,18 +1411,13 @@ print(
 
 
 # ==========================================
-# NUEVA SINCRONIZACION DE SUBTITULOS
+# DETECTAR PAUSAS DEL AUDIO
 # ==========================================
 
 def detectar_pausas_audio(
     ruta_audio,
     duracion_total
 ):
-    """
-    Detecta pausas de al menos 120 ms
-    en archivos WAV PCM de 16 bits.
-    """
-
     try:
         with wave.open(
             str(ruta_audio), "rb"
@@ -1553,15 +1517,10 @@ def detectar_pausas_audio(
 
 
 # ==========================================
-# ESTIMACION DE DURACION DE PALABRAS
+# DURACION RELATIVA DE PALABRAS
 # ==========================================
 
 def peso_palabra(palabra):
-    """
-    Estima la duración relativa
-    de cada palabra.
-    """
-
     letras = re.sub(
         r"[^a-záéíóúüñ0-9]",
         "",
@@ -1587,7 +1546,7 @@ def peso_palabra(palabra):
 
 
 # ==========================================
-# CONSTRUIR SUBTITULOS SINCRONIZADOS
+# CREAR SUBTITULOS
 # ==========================================
 
 def construir_subtitulos(
@@ -1595,14 +1554,6 @@ def construir_subtitulos(
     segundos,
     pausas
 ):
-    """
-    Genera bloques de subtítulos
-    con tiempos aproximados.
-
-    Usa las pausas de la narración
-    para ajustar las frases.
-    """
-
     oraciones = [
         frag.split()
         for frag in re.split(
@@ -1614,11 +1565,7 @@ def construir_subtitulos(
 
     if not oraciones:
         return [
-            (
-                0.0,
-                segundos,
-                guion.strip()
-            )
+            (0.0, segundos, guion.strip())
         ]
 
     pesos_oracion = [
@@ -1635,19 +1582,13 @@ def construir_subtitulos(
 
     if total_peso <= 0:
         return [
-            (
-                0.0,
-                segundos,
-                guion.strip()
-            )
+            (0.0, segundos, guion.strip())
         ]
-
-    # ======================================
-    # SINCRONIZAR FINAL DE ORACIONES
-    # ======================================
 
     limites = [0.0]
     acumulado = 0.0
+
+    # LIMITES ENTRE FRASES
 
     for indice, peso in enumerate(
         pesos_oracion[:-1]
@@ -1688,7 +1629,6 @@ def construir_subtitulos(
                     p - esperado
                 )
             )
-
         else:
             frontera = esperado
 
@@ -1708,9 +1648,7 @@ def construir_subtitulos(
         segundos
     )
 
-    # ======================================
-    # DIVIDIR EN BLOQUES CORTOS
-    # ======================================
+    # BLOQUES DE HASTA CUATRO PALABRAS
 
     bloques_finales = []
 
@@ -1840,34 +1778,17 @@ font_marca = fuente(17)
 
 
 # ==========================================
-# GENERAR FOTOGRAMAS
+# PREPARAR ESCENA CON ZOOM
 # ==========================================
 
-def fotograma(tiempo):
-    pantalla = Image.new(
-        "RGB",
-        (ANCHO, ALTO),
-        "#0F172A"
+def preparar_escena(fondo, progreso):
+    progreso = max(
+        0.0,
+        min(1.0, progreso)
     )
-
-    numero_cambio = int(
-        tiempo // CAMBIO_IMAGEN
-    )
-
-    indice = (
-        numero_cambio
-        % len(fondos)
-    )
-
-    fondo = fondos[indice]
-
-    progreso = (
-        tiempo % CAMBIO_IMAGEN
-    ) / CAMBIO_IMAGEN
 
     zoom = (
-        1.0
-        + 0.07 * progreso
+        1.0 + 0.07 * progreso
     )
 
     w = int(
@@ -1891,24 +1812,96 @@ def fotograma(tiempo):
         h - ALTO_IMAGEN
     ) // 2
 
-    superior = imagen_zoom.crop((
+    escena = imagen_zoom.crop((
         izquierda,
         arriba,
         izquierda + ANCHO,
         arriba + ALTO_IMAGEN
     ))
 
-    capa = Image.new(
+    sombra = Image.new(
         "RGB",
         (ANCHO, ALTO_IMAGEN),
         "#07101E"
     )
 
-    superior = Image.blend(
-        superior,
-        capa,
+    return Image.blend(
+        escena,
+        sombra,
         0.25
     )
+
+
+# ==========================================
+# GENERAR FOTOGRAMAS
+# ==========================================
+
+def fotograma(tiempo):
+    pantalla = Image.new(
+        "RGB",
+        (ANCHO, ALTO),
+        "#0F172A"
+    )
+
+    numero_cambio = int(
+        tiempo // CAMBIO_IMAGEN
+    )
+
+    indice = (
+        numero_cambio
+        % len(fondos)
+    )
+
+    dentro = (
+        tiempo % CAMBIO_IMAGEN
+    )
+
+    progreso = (
+        dentro / CAMBIO_IMAGEN
+    )
+
+    superior = preparar_escena(
+        fondos[indice],
+        progreso
+    )
+
+    # ======================================
+    # TRANSICIONES SUAVES - DATO NEBULAR
+    # ======================================
+
+    if (
+        CANAL == "dato_nebular"
+        and len(fondos) > 1
+    ):
+
+        comienzo_fundido = (
+            CAMBIO_IMAGEN
+            - TRANSICION_IMAGEN
+        )
+
+        if dentro >= comienzo_fundido:
+
+            alpha = min(
+                1.0,
+                (
+                    dentro - comienzo_fundido
+                ) / TRANSICION_IMAGEN
+            )
+
+            siguiente = fondos[
+                (indice + 1) % len(fondos)
+            ]
+
+            escena_siguiente = preparar_escena(
+                siguiente,
+                0.0
+            )
+
+            superior = Image.blend(
+                superior,
+                escena_siguiente,
+                alpha
+            )
 
     pantalla.paste(
         superior,
@@ -1938,7 +1931,7 @@ def fotograma(tiempo):
     )
 
     # ======================================
-    # SUBTITULOS MEJORADOS
+    # SUBTITULOS ANIMADOS - DATO NEBULAR
     # ======================================
 
     if (
@@ -1954,13 +1947,108 @@ def fotograma(tiempo):
             ) - 1
         )
 
-        frase = segmentos_subtitulos[
-            indice_subtitulo
-        ][2]
+        inicio_subtitulo, _, frase = (
+            segmentos_subtitulos[
+                indice_subtitulo
+            ]
+        )
+
+        edad = max(
+            0.0,
+            tiempo - inicio_subtitulo
+        )
+
+        entrada = min(
+            1.0,
+            edad / 0.16
+        )
+
+        lineas = dividir_lineas(
+            frase,
+            d,
+            font_sub,
+            ANCHO - 90
+        )
+
+        alto_linea = 39
+
+        altura_texto = (
+            alto_linea * len(lineas)
+        )
+
+        desplazamiento = round(
+            (1.0 - entrada) * 10
+        )
+
+        inicio_y = (
+            378
+            - altura_texto // 2
+            + desplazamiento
+        )
+
+        # FONDO SEMITRANSPARENTE
+
+        ancho_maximo = max(
+            (
+                d.textbbox(
+                    (0, 0),
+                    linea,
+                    font=font_sub
+                )[2]
+                for linea in lineas
+            ),
+            default=0
+        )
+
+        semi_ancho = min(
+            ANCHO // 2 - 22,
+            ancho_maximo // 2 + 24
+        )
+
+        capa = ImageDraw.Draw(
+            pantalla,
+            "RGBA"
+        )
+
+        capa.rounded_rectangle(
+            (
+                ANCHO // 2 - semi_ancho,
+                inicio_y - 10,
+                ANCHO // 2 + semi_ancho,
+                inicio_y + altura_texto + 10
+            ),
+            radius=15,
+            fill=(3, 13, 34, 185)
+        )
+
+        # TEXTO CON BREVE RESALTADO
+
+        for numero, linea in enumerate(lineas):
+
+            color = (
+                "#81E6FF"
+                if edad < 0.18
+                else "#FFFFFF"
+            )
+
+            d.text(
+                (
+                    ANCHO // 2,
+                    inicio_y + numero * alto_linea
+                ),
+                linea,
+                font=font_sub,
+                anchor="mt",
+                fill=color,
+                stroke_width=2,
+                stroke_fill="#000000"
+            )
 
     else:
 
-        # Sistema anterior para Alerta Binaria.
+        # ==================================
+        # SUBTITULOS ORIGINALES ALERTA BINARIA
+        # ==================================
 
         indice_palabra = min(
             len(palabras) - 1,
@@ -1980,36 +2068,33 @@ def fotograma(tiempo):
             ]
         )
 
-    # ======================================
-    # DIBUJAR SUBTITULOS
-    # ======================================
-
-    lineas = dividir_lineas(
-        frase,
-        d,
-        font_sub,
-        ANCHO - 65
-    )
-
-    alto_linea = 39
-
-    y = (
-        390
-        - len(lineas) * alto_linea
-    )
-
-    for linea in lineas:
-        d.text(
-            (ANCHO // 2, y),
-            linea,
-            font=font_sub,
-            anchor="mt",
-            fill="#FFFFFF",
-            stroke_width=3,
-            stroke_fill="#000000"
+        lineas = dividir_lineas(
+            frase,
+            d,
+            font_sub,
+            ANCHO - 65
         )
 
-        y += alto_linea
+        alto_linea = 39
+
+        y = (
+            390
+            - len(lineas) * alto_linea
+        )
+
+        for linea in lineas:
+
+            d.text(
+                (ANCHO // 2, y),
+                linea,
+                font=font_sub,
+                anchor="mt",
+                fill="#FFFFFF",
+                stroke_width=3,
+                stroke_fill="#000000"
+            )
+
+            y += alto_linea
 
     # ======================================
     # MINIJUEGO
@@ -2046,7 +2131,7 @@ def fotograma(tiempo):
 
 
 # ==========================================
-# GENERAR VIDEO CON FFMPEG
+# GENERACION DE VIDEO CON FFMPEG
 # ==========================================
 
 comando = [

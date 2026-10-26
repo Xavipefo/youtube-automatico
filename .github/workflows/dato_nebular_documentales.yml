@@ -5,6 +5,7 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: dato-nebular-documentales
@@ -13,7 +14,7 @@ concurrency:
 jobs:
   documental-privado:
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 90
 
     env:
       CANAL: dato_nebular
@@ -41,7 +42,184 @@ jobs:
           python-version: '3.11'
 
       # ======================================
-      # 3. INSTALAR HERRAMIENTAS
+      # 3. PROTEGER LOS SHORTS
+      # ======================================
+
+      - name: Comprobar horario y actividad de Shorts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+
+        run: |
+          python - <<'PY'
+
+          import json
+          import os
+          import urllib.request
+
+          from datetime import (
+              datetime,
+              timedelta,
+              time,
+              timezone,
+          )
+
+          # ==================================
+          # COMPROBAR PROXIMO SHORT
+          # ==================================
+
+          ahora = datetime.now(
+              timezone.utc
+          )
+
+          # Horarios actuales de Dato Nebular.
+          # Los cron de GitHub utilizan UTC.
+
+          horarios_shorts = [
+              7,
+              13,
+              19,
+          ]
+
+          siguientes = []
+
+          for dia in range(2):
+
+              fecha = (
+                  ahora + timedelta(days=dia)
+              ).date()
+
+              for hora in horarios_shorts:
+
+                  instante = datetime.combine(
+                      fecha,
+                      time(hour=hora),
+                      tzinfo=timezone.utc,
+                  )
+
+                  if instante > ahora:
+                      siguientes.append(instante)
+
+          proximo = min(siguientes)
+
+          minutos_restantes = (
+              proximo - ahora
+          ).total_seconds() / 60
+
+          print(
+              "Siguiente Short programado:",
+              proximo.isoformat(),
+              flush=True,
+          )
+
+          print(
+              "Minutos disponibles:",
+              round(minutos_restantes),
+              flush=True,
+          )
+
+          # El documental dispone de 90 minutos
+          # y reservamos 15 minutos adicionales.
+
+          if minutos_restantes < 105:
+
+              raise SystemExit(
+                  "Documental NO iniciado: "
+                  "demasiado cerca de la "
+                  "proxima publicacion de Shorts. "
+                  "Intentalo en otra franja."
+              )
+
+          # ==================================
+          # CONSULTAR ACTIVIDAD DE GITHUB
+          # ==================================
+
+          token = os.environ["GH_TOKEN"]
+
+          repo = os.environ[
+              "GH_REPOSITORY"
+          ]
+
+          workflows = (
+              "dato_nebular_publicar.yml",
+              "alerta_binaria_publicar.yml",
+          )
+
+          estados_activos = {
+              "queued",
+              "in_progress",
+              "requested",
+              "waiting",
+              "pending",
+          }
+
+          for workflow in workflows:
+
+              url = (
+                  f"https://api.github.com/repos/"
+                  f"{repo}/actions/workflows/"
+                  f"{workflow}/runs?per_page=40"
+              )
+
+              peticion = urllib.request.Request(
+                  url,
+                  headers={
+                      "Authorization": (
+                          f"Bearer {token}"
+                      ),
+                      "Accept": (
+                          "application/vnd.github+json"
+                      ),
+                      "User-Agent": (
+                          "DatoNebular-Documentales"
+                      ),
+                      "X-GitHub-Api-Version": (
+                          "2022-11-28"
+                      ),
+                  },
+              )
+
+              # Si no podemos comprobar el estado,
+              # se cancelara por seguridad.
+
+              with urllib.request.urlopen(
+                  peticion,
+                  timeout=20,
+              ) as respuesta:
+
+                  datos = json.load(
+                      respuesta
+                  )
+
+              activos = [
+                  trabajo
+                  for trabajo in datos.get(
+                      "workflow_runs",
+                      [],
+                  )
+                  if trabajo.get("status")
+                  in estados_activos
+              ]
+
+              if activos:
+
+                  raise SystemExit(
+                      "Documental NO iniciado: "
+                      f"{workflow} tiene "
+                      f"{len(activos)} "
+                      "ejecucion(es) activa(s)."
+                  )
+
+          print(
+              "No hay Shorts activos. "
+              "Generacion autorizada.",
+              flush=True,
+          )
+
+          PY
+
+      # ======================================
+      # 4. INSTALAR HERRAMIENTAS
       # ======================================
 
       - name: Instalar dependencias del sistema
@@ -57,7 +235,7 @@ jobs:
             fonts-dejavu-core
 
       # ======================================
-      # 4. INSTALAR BIBLIOTECAS PYTHON
+      # 5. INSTALAR LIBRERIAS PYTHON
       # ======================================
 
       - name: Instalar bibliotecas Python
@@ -73,7 +251,7 @@ jobs:
             google-auth-httplib2
 
       # ======================================
-      # 5. RECUPERAR LLAMA.CPP DE CACHE
+      # 6. RECUPERAR LLAMA.CPP
       # ======================================
 
       - name: Recuperar llama.cpp
@@ -85,7 +263,7 @@ jobs:
           key: llama-ubuntu-24-04-cli-v1
 
       # ======================================
-      # 6. PREPARAR LLAMA.CPP
+      # 7. PREPARAR LLAMA.CPP
       # ======================================
 
       - name: Preparar llama.cpp
@@ -118,7 +296,7 @@ jobs:
           test -x llama.cpp/build/bin/llama-cli
 
       # ======================================
-      # 7. GUARDAR LLAMA.CPP EN CACHE
+      # 8. GUARDAR LLAMA.CPP
       # ======================================
 
       - name: Guardar llama.cpp en cache
@@ -130,7 +308,7 @@ jobs:
           key: llama-ubuntu-24-04-cli-v1
 
       # ======================================
-      # 8. RECUPERAR MODELO QWEN3
+      # 9. RECUPERAR QWEN3
       # ======================================
 
       - name: Recuperar Qwen3
@@ -142,7 +320,7 @@ jobs:
           key: qwen3-1-7b-q8-ubuntu-24-04-v1
 
       # ======================================
-      # 9. PREPARAR QWEN3
+      # 10. PREPARAR QWEN3
       # ======================================
 
       - name: Preparar Qwen3
@@ -168,7 +346,7 @@ jobs:
           echo '061b54daade076b5d3362dac252678d17da8c68f07560be70818cace6590cb1a  modelo.gguf' | sha256sum -c -
 
       # ======================================
-      # 10. GUARDAR QWEN3 EN CACHE
+      # 11. GUARDAR QWEN3
       # ======================================
 
       - name: Guardar Qwen3 en cache
@@ -180,7 +358,7 @@ jobs:
           key: qwen3-1-7b-q8-ubuntu-24-04-v1
 
       # ======================================
-      # 11. RECUPERAR VOZ PIPER
+      # 12. RECUPERAR PIPER
       # ======================================
 
       - name: Recuperar Piper
@@ -192,7 +370,7 @@ jobs:
           key: piper-es-es-sharvard-medium-v1
 
       # ======================================
-      # 12. PREPARAR VOZ ESPANOLA
+      # 13. PREPARAR VOZ
       # ======================================
 
       - name: Preparar voz espanola
@@ -223,7 +401,7 @@ jobs:
           test -s voz/es_ES-sharvard-medium.onnx.json
 
       # ======================================
-      # 13. GUARDAR PIPER EN CACHE
+      # 14. GUARDAR PIPER
       # ======================================
 
       - name: Guardar Piper en cache
@@ -235,19 +413,15 @@ jobs:
           key: piper-es-es-sharvard-medium-v1
 
       # ======================================
-      # 14. NUEVO: COMPROBACION PREVIA
+      # 15. COMPROBACION PREVIA
       # ======================================
 
       - name: Verificar requisitos previos del documental
         run: |
-          echo "Comprobando configuracion de documentales"
-
           python verificar_documental_largo.py
 
-          echo "Comprobacion previa completada"
-
       # ======================================
-      # 15. GENERAR GUION LARGO
+      # 16. GENERAR GUION LARGO
       # ======================================
 
       - name: Generar guion largo
@@ -255,7 +429,7 @@ jobs:
           python generar_guion_largo.py
 
       # ======================================
-      # 16. GENERAR NARRACION
+      # 17. GENERAR NARRACION
       # ======================================
 
       - name: Generar narracion por capitulos
@@ -263,7 +437,7 @@ jobs:
           python generar_voz_larga.py
 
       # ======================================
-      # 17. PREPARAR IMAGENES Y CREDITOS
+      # 18. PREPARAR IMAGENES Y CREDITOS
       # ======================================
 
       - name: Preparar imagenes y creditos
@@ -271,7 +445,7 @@ jobs:
           python generar_imagenes_largas.py
 
       # ======================================
-      # 18. MONTAR DOCUMENTAL
+      # 19. MONTAR DOCUMENTAL
       # ======================================
 
       - name: Montar documental horizontal
@@ -279,7 +453,7 @@ jobs:
           python generar_video_largo.py
 
       # ======================================
-      # 19. GENERAR PRESENTACION
+      # 20. GENERAR PRESENTACION
       # ======================================
 
       - name: Generar titulos miniaturas y descripcion
@@ -287,7 +461,7 @@ jobs:
           python generar_presentacion_larga.py
 
       # ======================================
-      # 20. GUARDAR ARCHIVOS DE REVISION
+      # 21. GUARDAR ARCHIVOS DE REVISION
       # ======================================
 
       - name: Guardar archivos de revision
@@ -300,12 +474,11 @@ jobs:
             videos_largos/trabajo/*.json
             videos_largos/trabajo/*.jpg
             videos_largos/trabajo/audio/timeline.json
-
           if-no-files-found: warn
           retention-days: 14
 
       # ======================================
-      # 21. SUBIR DOCUMENTAL EN PRIVADO
+      # 22. SUBIR DOCUMENTAL EN PRIVADO
       # ======================================
 
       - name: Subir documental en privado
@@ -318,7 +491,7 @@ jobs:
           python subir_youtube_largo.py
 
       # ======================================
-      # 22. GUARDAR COMPROBANTE DE SUBIDA
+      # 23. GUARDAR COMPROBANTE DE SUBIDA
       # ======================================
 
       - name: Guardar comprobante de subida
@@ -334,7 +507,7 @@ jobs:
           retention-days: 30
 
       # ======================================
-      # 23. GUARDAR HISTORIAL INDEPENDIENTE
+      # 24. GUARDAR HISTORIAL INDEPENDIENTE
       # ======================================
 
       - name: Guardar historial independiente
@@ -459,7 +632,7 @@ jobs:
             HEAD:"${{ github.event.repository.default_branch }}"
 
       # ======================================
-      # 24. MOSTRAR ENLACE DE REVISION
+      # 25. MOSTRAR ENLACE DE REVISION
       # ======================================
 
       - name: Mostrar enlace para revision privada

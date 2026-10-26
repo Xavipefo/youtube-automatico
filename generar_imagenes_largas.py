@@ -1,8 +1,9 @@
-"""Visuales de Dato Nebular: documentales largos, sin publicar.
+"""Visuales por capitulo para los documentales largos de Dato Nebular.
 
-Genera imagenes/, plan_visual.json y creditos_imagenes.txt.
-Lee tema.json y audio/timeline.json. No modifica los Shorts.
-Usa exclusivamente bibliotecas gratuitas y Wikimedia Commons.
+Entradas: videos_largos/trabajo/{tema.json,audio/timeline.json}
+Salidas: imagenes/, plan_visual.json, creditos_imagenes.txt,
+         revision_visual.txt y control_calidad.json.
+No modifica los Shorts, no genera MP4 y no publica.
 """
 
 import hashlib
@@ -17,17 +18,15 @@ import shutil
 import tempfile
 import time
 import unicodedata
-import urllib.error
 import urllib.parse
 import urllib.request
+
 from datetime import datetime, timezone
 from html.parser import HTMLParser
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
-# Compartir las reglas de descripcion y creditos
-# con el modulo de presentacion del documental.
 from generar_presentacion_larga import (
     capitulos_youtube,
     crear_descripcion,
@@ -35,39 +34,30 @@ from generar_presentacion_larga import (
     titulos_y_textos,
 )
 
+
 RAIZ = Path(__file__).resolve().parent
 TRABAJO = RAIZ / "videos_largos" / "trabajo"
 
 TEMA = TRABAJO / "tema.json"
 TIMELINE = TRABAJO / "audio" / "timeline.json"
+
 IMAGENES = TRABAJO / "imagenes"
 PLAN = TRABAJO / "plan_visual.json"
 CREDITOS = TRABAJO / "creditos_imagenes.txt"
+REVISION = TRABAJO / "revision_visual.txt"
 CONTROL = TRABAJO / "control_calidad.json"
 
-# ==========================================
-# CONFIGURACION
-# ==========================================
-
-ANCHO = 1280
-ALTO = 720
+ANCHO, ALTO = 1280, 720
 
 SEGUNDOS_ESCENA = 7.0
 SEGUNDOS_PANTALLA_FINAL = 20.0
 
-MAX_FOTOS_TOTALES = 6
-MAX_FOTOS_POR_BUSQUEDA = 2
-MAX_RESULTADOS = 15
-
+MAX_FOTOS = 6
+MAX_RESULTADOS = 12
+LIMITE_DESCRIPCION_PREVISTA = 4700
 MAX_BYTES_IMAGEN = 9_000_000
 
-# La descripcion admite 5000 bytes.
-# Reservamos 300 bytes de margen.
-MAX_BYTES_DESCRIPCION_PLANIFICADA = 4700
-
-PAUSA_BUSQUEDAS = 0.35
-
-USER_AGENT = os.environ.get(
+AGENTE = os.getenv(
     "COMMONS_USER_AGENT",
     (
         "DatoNebularDocumentales/1.0 "
@@ -78,44 +68,169 @@ USER_AGENT = os.environ.get(
 
 
 # ==========================================
-# LIMPIAR HTML DE WIKIMEDIA
+# BUSQUEDAS ESPECIFICAS POR CAPITULO
 # ==========================================
 
-class LimpiarHTML(HTMLParser):
+# Cada lista tiene siete consultas.
+# Corresponden a los siete capitulos del documental.
+#
+# La apertura y la conclusion utilizan
+# ilustraciones propias.
+
+CONSULTAS = {
+
+    "agujeros-negros": [
+        "black hole gravity",
+        "black hole event horizon",
+        "gravitational lensing black hole",
+        "black hole accretion disk",
+        "M87 black hole Event Horizon Telescope",
+        "Hawking radiation black hole",
+        "Sagittarius A black hole",
+    ],
+
+    "oceano-profundo": [
+        "ocean depth zones",
+        "deep sea pressure",
+        "bioluminescent deep sea fish",
+        "hydrothermal vent ocean",
+        "deep sea food web",
+        "underwater ROV exploration",
+        "deep ocean ecosystem",
+    ],
+
+    "memoria-cerebro": [
+        "brain memory neurons",
+        "learning neuron synapse",
+        "human hippocampus brain",
+        "synaptic plasticity neurons",
+        "brain memory forgetting",
+        "false memory brain",
+        "neuroscience brain research",
+    ],
+
+    "voyager": [
+        "Voyager spacecraft NASA",
+        "Voyager gravitational assist trajectory",
+        "Voyager Jupiter Saturn",
+        "Voyager deep space antenna",
+        "Voyager radioisotope generator",
+        "Voyager heliosphere",
+        "Voyager interstellar space",
+    ],
+
+    "exoplanetas": [
+        "exoplanet star imaging",
+        "exoplanet transit graph",
+        "radial velocity exoplanet",
+        "exoplanet mass radius",
+        "exoplanet transmission spectrum",
+        "habitable zone exoplanet",
+        "exoplanet discovery telescope",
+    ],
+
+    "superconductores": [
+        "electrical wire resistance",
+        "superconductivity experiment",
+        "superconductor history laboratory",
+        "Meissner effect magnetic levitation",
+        "superconductor cryogenic",
+        "superconducting magnet MRI",
+        "superconductivity research laboratory",
+    ],
+
+    "terremotos": [
+        "geological fault earthquake",
+        "tectonic plate stress",
+        "seismic waves earthquake",
+        "earthquake magnitude intensity",
+        "seismograph earthquake",
+        "earthquake prediction seismic",
+        "earthquake resistant building engineering",
+    ],
+
+    "inteligencia-artificial": [
+        "machine learning computer",
+        "training data artificial intelligence",
+        "artificial neural network",
+        "large language model tokens",
+        "artificial intelligence hallucination",
+        "AI model evaluation",
+        "artificial intelligence research computer",
+    ],
+}
+
+
+# ==========================================
+# FILTROS DE BUSQUEDA
+# ==========================================
+
+VACIAS = {
+    "the",
+    "with",
+    "from",
+    "and",
+    "of",
+    "in",
+    "for",
+    "a",
+    "an",
+    "image",
+    "photo",
+    "nasa",
+    "noaa",
+    "science",
+    "diagram",
+    "model",
+    "illustration",
+    "research",
+    "artificial",
+    "computer",
+    "space",
+    "brain",
+}
+
+BLOQUEOS = (
+    "logo",
+    "flag",
+    "meme",
+    "poster",
+    "advertisement",
+    "watermark",
+    "screenshot",
+)
+
+
+# ==========================================
+# LIMPIAR HTML
+# ==========================================
+
+class TextoHTML(HTMLParser):
 
     def __init__(self):
         super().__init__()
-        self.piezas = []
+        self.partes = []
 
-    def handle_data(self, texto):
-        self.piezas.append(texto)
+    def handle_data(self, dato):
+        self.partes.append(dato)
 
 
-def solo_texto(valor):
+def texto_html(valor):
 
-    limpiador = LimpiarHTML()
-
-    limpiador.feed(
-        str(valor or "")
-    )
+    p = TextoHTML()
+    p.feed(str(valor or ""))
 
     return re.sub(
         r"\s+",
         " ",
-        html.unescape(
-            " ".join(limpiador.piezas)
-        )
+        html.unescape(" ".join(p.partes))
     ).strip()
 
 
-def meta_texto(metadatos, campo):
+def metadata(meta, campo):
 
-    return solo_texto(
-        metadatos.get(
-            campo, {}
-        ).get(
-            "value", ""
-        )
+    return texto_html(
+        meta.get(campo, {}).get("value", "")
     )
 
 
@@ -125,20 +240,20 @@ def meta_texto(metadatos, campo):
 
 def normalizar(texto):
 
-    texto = unicodedata.normalize(
+    s = unicodedata.normalize(
         "NFD",
         str(texto).casefold()
     )
 
-    texto = "".join(
-        c for c in texto
+    s = "".join(
+        c for c in s
         if unicodedata.category(c) != "Mn"
     )
 
     return re.sub(
         r"[^a-z0-9]+",
         " ",
-        texto
+        s
     ).strip()
 
 
@@ -146,75 +261,53 @@ def normalizar(texto):
 # GUARDAR JSON
 # ==========================================
 
-def guardar_json(ruta, contenido):
+def guardar_json(ruta, valor):
 
-    temporal = ruta.with_suffix(
-        ruta.suffix + ".tmp"
+    temporal = ruta.with_name(
+        ruta.name + ".tmp"
     )
 
     temporal.write_text(
         json.dumps(
-            contenido,
+            valor,
             ensure_ascii=False,
             indent=2
         ) + "\n",
         encoding="utf-8"
     )
 
-    os.replace(
-        temporal,
-        ruta
-    )
+    os.replace(temporal, ruta)
 
 
 # ==========================================
-# LEER DATOS DEL DOCUMENTAL
+# CARGAR DOCUMENTAL
 # ==========================================
 
-def cargar_datos():
-
-    if (
-        not TEMA.is_file()
-        or not TIMELINE.is_file()
-    ):
-
-        raise FileNotFoundError(
-            "Primero genera tema.json "
-            "y audio/timeline.json"
-        )
+def cargar():
 
     tema = json.loads(
-        TEMA.read_text(
-            encoding="utf-8"
-        )
+        TEMA.read_text(encoding="utf-8")
     )
 
     timeline = json.loads(
-        TIMELINE.read_text(
-            encoding="utf-8"
-        )
+        TIMELINE.read_text(encoding="utf-8")
+    )
+
+    secciones = timeline["secciones"]
+
+    duracion = float(
+        timeline["duracion_total_segundos"]
     )
 
     if (
         not isinstance(tema, dict)
-        or not tema.get("tema")
         or not tema.get("id")
+        or not tema.get("tema")
     ):
 
         raise ValueError(
             "tema.json incompleto"
         )
-
-    secciones = timeline.get(
-        "secciones", []
-    )
-
-    duracion = float(
-        timeline.get(
-            "duracion_total_segundos",
-            0
-        )
-    )
 
     if (
         not isinstance(secciones, list)
@@ -222,8 +315,21 @@ def cargar_datos():
     ):
 
         raise ValueError(
-            "La timeline debe contener "
-            "nueve secciones"
+            "El documental necesita nueve secciones"
+        )
+
+    estructura = (
+        ["apertura"]
+        + ["capitulo"] * 7
+        + ["cierre"]
+    )
+
+    if [
+        s.get("tipo") for s in secciones
+    ] != estructura:
+
+        raise ValueError(
+            "Orden incorrecto de secciones"
         )
 
     if (
@@ -232,140 +338,135 @@ def cargar_datos():
     ):
 
         raise ValueError(
-            "La narracion debe durar "
-            "entre 10 y 15 minutos"
-        )
-
-    if (
-        not isinstance(
-            tema.get("busquedas_visuales"),
-            list
-        )
-        or not tema["busquedas_visuales"]
-    ):
-
-        raise ValueError(
-            "El tema no incluye "
-            "busquedas visuales"
+            "Narracion fuera de 10-15 minutos"
         )
 
     # ======================================
     # VALIDAR TIEMPOS
     # ======================================
 
-    ultimo = 0.0
+    anterior = 0.0
 
-    for indice, seccion in enumerate(
-        secciones
-    ):
+    for sec in secciones:
 
         inicio = float(
-            seccion.get(
-                "inicio_segundos",
-                -1
-            )
+            sec["inicio_segundos"]
         )
 
         fin = float(
-            seccion.get(
-                "fin_seccion_segundos",
-                -1
-            )
+            sec["fin_seccion_segundos"]
         )
 
         if (
-            not seccion.get("titulo")
-            or not math.isfinite(
-                inicio + fin
-            )
-        ):
-
-            raise ValueError(
-                f"Seccion {indice}: "
-                "titulo o tiempos invalidos"
-            )
-
-        if (
-            abs(inicio - ultimo) > 0.15
+            not math.isfinite(inicio)
+            or not math.isfinite(fin)
+            or abs(inicio - anterior) > 0.15
             or fin <= inicio
+            or not isinstance(
+                sec.get("titulo"),
+                str
+            )
+            or not sec["titulo"].strip()
+            or not isinstance(
+                sec.get("texto"),
+                str
+            )
+            or not sec["texto"].strip()
         ):
 
             raise ValueError(
-                f"Seccion {indice}: "
-                "tiempos discontinuos"
+                "Timeline o texto de capitulo incorrecto"
             )
 
-        ultimo = fin
-
-    if abs(
-        ultimo - duracion
-    ) > 0.15:
-
-        raise ValueError(
-            "La timeline no cubre "
-            "la narracion"
-        )
+        anterior = fin
 
     if (
-        duracion
-        - float(
-            secciones[-1][
-                "inicio_segundos"
-            ]
-        )
-        < SEGUNDOS_PANTALLA_FINAL
+        abs(anterior - duracion) > 0.15
+        or duracion - float(
+            secciones[-1]["inicio_segundos"]
+        ) < 20
     ):
 
         raise ValueError(
-            "La conclusion debe durar "
-            "al menos 20 segundos"
+            "Timeline incompleta "
+            "o conclusion demasiado corta"
         )
 
-    return (
-        tema,
-        timeline,
-        secciones,
-        duracion
+    return tema, timeline, secciones, duracion
+
+
+# ==========================================
+# ELEGIR CONSULTAS DEL DOCUMENTAL
+# ==========================================
+
+def consultas_capitulo(tema):
+
+    # Los temas nuevos pueden incluir
+    # busquedas_capitulos en tema.json.
+    #
+    # Si no existen consultas especificas,
+    # se utilizara solamente arte conceptual.
+
+    busquedas = tema.get(
+        "busquedas_capitulos",
+        CONSULTAS.get(
+            tema["id"],
+            []
+        )
     )
 
+    if (
+        not isinstance(busquedas, list)
+        or len(busquedas) != 7
+    ):
+
+        print(
+            "AVISO: sin consultas por capitulo; "
+            "se usara solo arte conceptual.",
+            flush=True
+        )
+
+        return [""] * 7
+
+    return [
+        q.strip()[:110]
+        if isinstance(q, str)
+        else ""
+        for q in busquedas
+    ]
+
 
 # ==========================================
-# CONSULTAS SEGURAS A WIKIMEDIA
+# DESCARGAS DE WIKIMEDIA
 # ==========================================
 
-def obtener_url(
-    url,
-    maximo=2_000_000
-):
+def solicitar(url, limite):
 
     permitidos = {
         "commons.wikimedia.org",
-        "upload.wikimedia.org"
+        "upload.wikimedia.org",
     }
 
     if (
-        urllib.parse.urlsplit(
-            url
-        ).hostname not in permitidos
+        urllib.parse.urlsplit(url).hostname
+        not in permitidos
     ):
 
         raise ValueError(
-            "Dominio no autorizado"
+            "Origen externo no autorizado"
         )
 
-    solicitud = urllib.request.Request(
+    req = urllib.request.Request(
         url,
         headers={
-            "User-Agent": USER_AGENT,
-            "Accept": (
-                "application/json,image/*"
-            )
+            "User-Agent": AGENTE,
+            "Accept": "application/json,image/*",
         }
     )
 
     with urllib.request.urlopen(
-        solicitud,
-        timeout=25
+        req,
+        timeout=22
     ) as respuesta:
 
         destino = urllib.parse.urlsplit(
@@ -375,15 +476,14 @@ def obtener_url(
         if destino not in permitidos:
 
             raise ValueError(
-                "Redireccion a dominio "
-                "no autorizado"
+                "Redireccion no autorizada"
             )
 
         datos = respuesta.read(
-            maximo + 1
+            limite + 1
         )
 
-    if len(datos) > maximo:
+    if len(datos) > limite:
 
         raise ValueError(
             "Archivo demasiado grande"
@@ -393,57 +493,36 @@ def obtener_url(
 
 
 # ==========================================
-# LICENCIAS ACEPTADAS
+# COMPROBAR LICENCIAS
 # ==========================================
 
-def licencia_aceptada(meta):
-
-    nombre = meta_texto(
-        meta,
-        "LicenseShortName"
-    ).upper().replace(
-        "-",
-        " "
-    )
+def licencia(meta):
 
     nombre = re.sub(
         r"\s+",
         " ",
-        nombre
+        metadata(
+            meta,
+            "LicenseShortName"
+        ).upper().replace("-", " ")
     ).strip()
 
-    url = meta_texto(
+    url = metadata(
         meta,
         "LicenseUrl"
     ).rstrip("/") + "/"
 
-    # ======================================
-    # CC0
-    # ======================================
-
-    if nombre in (
-        "CC0",
-        "CC0 1.0"
-    ):
-
-        if url == (
+    if (
+        nombre in {"CC0", "CC0 1.0"}
+        and url == (
             "https://creativecommons.org/"
             "publicdomain/zero/1.0/"
-        ):
-
-            return (
-                "CC0 1.0",
-                url
-            )
-
-    # ======================================
-    # CC BY 3.0 Y CC BY 4.0
-    # ======================================
-
-    for version in (
-        "3.0",
-        "4.0"
+        )
     ):
+
+        return "CC0 1.0", url
+
+    for version in ("3.0", "4.0"):
 
         if (
             nombre == f"CC BY {version}"
@@ -453,133 +532,89 @@ def licencia_aceptada(meta):
             )
         ):
 
-            return (
-                f"CC BY {version}",
-                url
-            )
+            return nombre, url
 
     return None
 
 
 # ==========================================
-# PALABRAS Y CONTENIDO NO DESEADO
+# MEDIR RELEVANCIA DE UNA IMAGEN
 # ==========================================
 
-VACIAS = {
-    "the",
-    "and",
-    "from",
-    "with",
-    "this",
-    "that",
-    "image",
-    "photo",
-    "nasa",
-    "noaa",
-    "usgs",
-    "space",
-    "artist",
-    "concept",
-    "illustration",
-    "view",
-    "for",
-    "model",
-    "showing",
-    "diagram",
-    "science",
-    "of",
-    "in",
-    "a",
-    "an",
-}
-
-EXCLUIR = (
-    "logo",
-    "flag",
-    "poster",
-    "meme",
-    "trademark",
-    "screenshot",
-    "watermark",
-    "advertisement",
-)
-
-
-# ==========================================
-# COMPROBAR RELEVANCIA
-# ==========================================
-
-def coincide_tema(
+def puntuacion(
     titulo,
     descripcion,
     consulta
 ):
 
-    titulo_n = normalizar(
+    nombre = normalizar(
         titulo.replace(
-            "File:", ""
+            "File:",
+            ""
         ).replace(
-            "_", " "
+            "_",
+            " "
         )
     )
 
-    descripcion_n = normalizar(
-        descripcion
-    )[:650]
-
     if any(
-        x in titulo_n
-        for x in EXCLUIR
+        b in nombre
+        for b in BLOQUEOS
     ):
 
-        return False
+        return 0
 
-    claves = {
-        p
-        for p in normalizar(
-            consulta
-        ).split()
+    palabras = {
+        w
+        for w in normalizar(consulta).split()
 
         if (
-            len(p) >= 3
-            and p not in VACIAS
+            len(w) >= 3
+            and w not in VACIAS
         )
     }
 
-    if not claves:
-        return False
+    if not palabras:
+        return 0
 
-    en_titulo = claves.intersection(
-        titulo_n.split()
+    en_titulo = palabras.intersection(
+        nombre.split()
     )
 
-    en_descripcion = claves.intersection(
-        descripcion_n.split()
+    en_descripcion = palabras.intersection(
+        normalizar(descripcion)[:550].split()
     )
 
-    minimo = min(
-        2,
-        len(claves)
+    minimo = (
+        2 if len(palabras) >= 2 else 1
     )
 
-    return (
-        len(en_titulo) >= minimo
-        or (
-            bool(en_titulo)
+    if (
+        len(en_titulo) < minimo
+        and not (
+            en_titulo
             and len(
                 en_titulo | en_descripcion
             ) >= minimo
         )
+    ):
+
+        return 0
+
+    return (
+        len(en_titulo) * 3
+        + len(en_descripcion)
     )
 
 
 # ==========================================
-# BUSCAR FOTOGRAFIAS
+# BUSCAR EN WIKIMEDIA COMMONS
 # ==========================================
 
 def buscar_commons(consulta):
 
     parametros = {
+
         "action": "query",
 
         "generator": "search",
@@ -597,9 +632,7 @@ def buscar_commons(consulta):
 
         "prop": "imageinfo",
 
-        "iiprop": (
-            "url|mime|extmetadata"
-        ),
+        "iiprop": "url|mime|extmetadata",
 
         "iiurlwidth": "1600",
 
@@ -618,28 +651,29 @@ def buscar_commons(consulta):
     url = (
         "https://commons.wikimedia.org/"
         "w/api.php?"
-        + urllib.parse.urlencode(
-            parametros
-        )
+        + urllib.parse.urlencode(parametros)
     )
 
-    respuesta = json.loads(
-        obtener_url(
+    datos = json.loads(
+        solicitar(
             url,
             2_000_000
         ).decode("utf-8")
     )
 
-    opciones = []
+    candidatos = []
 
-    for pagina in respuesta.get(
-        "query", {}
+    for pagina in datos.get(
+        "query",
+        {}
     ).get(
-        "pages", []
+        "pages",
+        []
     ):
 
         infos = pagina.get(
-            "imageinfo", []
+            "imageinfo",
+            []
         )
 
         if not infos:
@@ -650,116 +684,85 @@ def buscar_commons(consulta):
         if info.get("mime") not in (
             "image/jpeg",
             "image/png",
-            "image/webp"
+            "image/webp",
         ):
 
             continue
 
-        metadatos = info.get(
-            "extmetadata", {}
+        meta = info.get(
+            "extmetadata",
+            {}
         )
 
-        licencia = licencia_aceptada(
-            metadatos
-        )
+        lic = licencia(meta)
 
         titulo = pagina.get(
-            "title", ""
+            "title",
+            ""
         )
 
-        descripcion = meta_texto(
-            metadatos,
+        descripcion = metadata(
+            meta,
             "ImageDescription"
         )
 
-        if (
-            not licencia
-            or not coincide_tema(
-                titulo,
-                descripcion,
-                consulta
-            )
-        ):
-
-            continue
-
-        fuente = str(
-            info.get(
-                "descriptionurl"
-            ) or ""
-        ).strip()
-
-        url_imagen = (
-            info.get("thumburl")
-            or info.get("url")
+        score = puntuacion(
+            titulo,
+            descripcion,
+            consulta
         )
 
-        autor = meta_texto(
-            metadatos,
+        if not lic or score == 0:
+            continue
+
+        autor = metadata(
+            meta,
             "Artist"
         )
 
-        if not fuente.startswith(
-            "https://commons.wikimedia.org/wiki/File:"
-        ):
-
-            continue
-
-        if (
-            not url_imagen
-            or urllib.parse.urlsplit(
-                url_imagen
-            ).hostname
-            != "upload.wikimedia.org"
-        ):
-
-            continue
-
-        if (
-            licencia[0].startswith("CC BY")
-            and not autor
-        ):
-
-            continue
-
-        # ==================================
-        # EVITAR METADATOS INMANEJABLES
-        # ==================================
-
-        excesivo = any(
-            len(valor) > maximo
-
-            for valor, maximo in (
-                (titulo, 160),
-                (autor, 175),
-                (fuente, 360)
-            )
+        fuente = str(
+            info.get("descriptionurl") or ""
         )
 
-        if excesivo:
-            continue
+        url_imagen = str(
+            info.get("thumburl")
+            or info.get("url")
+            or ""
+        )
 
         if (
-            "<" in autor
-            or ">" in autor
-            or "<" in titulo
-            or ">" in titulo
+            not fuente.startswith(
+                "https://commons.wikimedia.org/wiki/File:"
+            )
+            or urllib.parse.urlsplit(
+                url_imagen
+            ).hostname != "upload.wikimedia.org"
+            or (
+                lic[0].startswith("CC BY")
+                and not autor
+            )
+            or any(
+                "<" in x or ">" in x
+                for x in (autor, titulo)
+            )
+            or len(autor) > 175
+            or len(titulo) > 160
+            or len(fuente) > 360
         ):
 
             continue
 
-        opciones.append({
+        candidatos.append({
 
             "titulo": titulo,
 
             "autor": (
-                autor
-                or "No indicado (CC0)"
+                autor or "No indicado (CC0)"
             ),
 
-            "licencia": licencia[0],
+            "licencia": lic[0],
 
-            "licencia_url": licencia[1],
+            "licencia_url": lic[1],
 
             "fuente": fuente,
 
@@ -767,34 +770,30 @@ def buscar_commons(consulta):
 
             "busqueda": consulta,
 
+            "relevancia": score,
         })
 
-    return opciones
+    return sorted(
+        candidatos,
+        key=lambda x: -x["relevancia"]
+    )
 
 
 # ==========================================
-# CALCULAR DESCRIPCION ANTES DE DESCARGAR
+# CALCULAR ESPACIO PARA CREDITOS
 # ==========================================
 
-def descripcion_proyectada(
+def bytes_descripcion(
     tema,
     timeline,
     fotos
 ):
 
-    (
-        _,
-        _,
-        resumen
-    ) = titulos_y_textos(
+    _, _, resumen = titulos_y_textos(
         tema
     )
 
-    capitulos = capitulos_youtube(
-        timeline
-    )
-
-    visual_simulado = {
+    simulado = {
 
         "fotografias": fotos,
 
@@ -806,99 +805,83 @@ def descripcion_proyectada(
                 "archivo": (
                     "imagenes/"
                     + f["archivo"]
-                )
+                ),
             }
 
             for f in fotos
-
         ],
     }
 
     creditos = creditos_fotos(
-        visual_simulado
+        simulado
     )
 
     descripcion = crear_descripcion(
         tema,
         resumen,
-        capitulos,
+        capitulos_youtube(timeline),
         creditos
     )
 
     return len(
-        descripcion.encode(
-            "utf-8"
-        )
+        descripcion.encode("utf-8")
     )
 
 
 # ==========================================
-# ADAPTAR FOTOGRAFIAS A 16:9
+# ADAPTAR IMAGEN A FORMATO HORIZONTAL
 # ==========================================
 
-def horizontal(imagen):
+def horizontal(datos):
 
-    imagen = ImageOps.exif_transpose(
-        imagen
-    ).convert(
-        "RGB"
-    )
+    with Image.open(
+        io.BytesIO(datos)
+    ) as original:
+
+        im = ImageOps.exif_transpose(
+            original
+        ).convert("RGB")
 
     if (
-        imagen.width < 600
-        or imagen.height < 380
+        im.width < 600
+        or im.height < 380
     ):
 
         raise ValueError(
-            "Imagen con resolucion insuficiente"
+            "Resolucion insuficiente"
         )
 
-    # ======================================
-    # FONDO DIFUMINADO
-    # ======================================
-
     fondo = ImageOps.fit(
-        imagen,
+        im,
         (ANCHO, ALTO),
         method=Image.Resampling.LANCZOS
     )
 
-    fondo = fondo.filter(
-        ImageFilter.GaussianBlur(24)
-    )
-
     fondo = Image.blend(
-        fondo,
+        fondo.filter(
+            ImageFilter.GaussianBlur(22)
+        ),
         Image.new(
             "RGB",
             (ANCHO, ALTO),
             "#081426"
         ),
-        0.35
+        0.32
     )
 
-    # ======================================
-    # CONSERVAR IMAGEN ORIGINAL
-    # ======================================
-
-    imagen.thumbnail(
+    im.thumbnail(
         (
-            ANCHO - 60,
-            ALTO - 50
+            ANCHO - 50,
+            ALTO - 45
         ),
         Image.Resampling.LANCZOS
     )
 
     fondo.paste(
-        imagen,
+        im,
         (
-            (
-                ANCHO - imagen.width
-            ) // 2,
-
-            (
-                ALTO - imagen.height
-            ) // 2
+            (ANCHO - im.width) // 2,
+            (ALTO - im.height) // 2
         )
     )
 
@@ -906,43 +889,36 @@ def horizontal(imagen):
 
 
 # ==========================================
-# SELECCIONAR Y DESCARGAR FOTOGRAFIAS
+# DESCARGAR FOTOGRAFIAS POR CAPITULO
 # ==========================================
 
 def descargar_fotos(
     tema,
     timeline,
-    carpeta
+    carpeta,
+    consultas
 ):
 
-    consultas = [
+    fotos = []
 
-        x.strip()
+    titulos_vistos = set()
 
-        for x in tema[
-            "busquedas_visuales"
-        ]
+    descartadas = 0
 
-        if (
-            isinstance(x, str)
-            and x.strip()
-        )
+    # Solamente capitulos del 1 al 7.
+    # No reutilizar fotografias de otros
+    # capitulos por defecto.
 
-    ]
+    for seccion, consulta in enumerate(
+        consultas,
+        start=1
+    ):
 
-    consultas = list(
-        dict.fromkeys(
-            consultas
-        )
-    )[:8]
+        if len(fotos) >= MAX_FOTOS:
+            break
 
-    # ======================================
-    # BUSCAR PRIMERO SIN DESCARGAR
-    # ======================================
-
-    grupos = []
-
-    for consulta in consultas:
+        if not consulta:
+            continue
 
         try:
 
@@ -951,208 +927,123 @@ def descargar_fotos(
             )
 
         except (
+            OSError,
             ValueError,
             KeyError,
-            urllib.error.URLError,
             TimeoutError,
-            OSError,
             json.JSONDecodeError
-        ) as error:
+        ) as e:
 
             print(
-                f"Busqueda omitida: "
-                f"{consulta} ({error})",
+                f"Wikimedia no disponible "
+                f"en capitulo {seccion}: {e}",
                 flush=True
             )
 
-            candidatos = []
+            continue
 
-        grupos.append(
-            candidatos
-        )
+        # ==================================
+        # ELEGIR FOTOGRAFIA
+        # ==================================
 
-        time.sleep(
-            PAUSA_BUSQUEDAS
-        )
-
-    # ======================================
-    # SELECCION POR RONDAS
-    # ======================================
-
-    fotos = []
-
-    titulos_usados = set()
-
-    urls_usadas = set()
-
-    bloqueados_por_creditos = 0
-
-    # Primera ronda: una por busqueda.
-    # Segunda ronda: ampliar variedad.
-
-    for ronda in range(
-        MAX_FOTOS_POR_BUSQUEDA
-    ):
-
-        for indice, grupo in enumerate(
-            grupos
-        ):
-
-            if len(fotos) >= MAX_FOTOS_TOTALES:
-                break
-
-            elegidos_grupo = sum(
-                1
-                for f in fotos
-                if f["indice_busqueda"] == indice
-            )
+        for candidato in candidatos:
 
             if (
-                elegidos_grupo
-                >= MAX_FOTOS_POR_BUSQUEDA
+                candidato["titulo"]
+                in titulos_vistos
             ):
 
                 continue
 
-            for candidato in grupo:
+            foto = {
 
-                if (
-                    candidato["titulo"]
-                    in titulos_usados
-                    or candidato["url_descarga"]
-                    in urls_usadas
-                ):
+                **candidato,
 
-                    continue
-
-                nombre = (
+                "archivo": (
                     f"commons_{len(fotos):02d}.jpg"
-                )
+                ),
 
-                propuesta = {
+                "seccion": seccion,
+            }
 
-                    **candidato,
-
-                    "archivo": nombre,
-
-                    "indice_busqueda": indice,
-                }
+            try:
 
                 # ==========================
                 # COMPROBAR CREDITOS
                 # ==========================
 
-                try:
+                if bytes_descripcion(
+                    tema,
+                    timeline,
+                    fotos + [foto]
+                ) > LIMITE_DESCRIPCION_PREVISTA:
 
-                    bytes_previstos = (
-                        descripcion_proyectada(
-                            tema,
-                            timeline,
-                            fotos + [propuesta]
-                        )
-                    )
-
-                except ValueError:
-
-                    bloqueados_por_creditos += 1
-
-                    continue
-
-                if (
-                    bytes_previstos
-                    >
-                    MAX_BYTES_DESCRIPCION_PLANIFICADA
-                ):
-
-                    bloqueados_por_creditos += 1
-
+                    descartadas += 1
                     continue
 
                 # ==========================
-                # DESCARGAR SOLO SI CABE
+                # DESCARGAR IMAGEN
                 # ==========================
 
-                try:
-
-                    datos = obtener_url(
-                        candidato[
-                            "url_descarga"
-                        ],
+                imagen = horizontal(
+                    solicitar(
+                        foto["url_descarga"],
                         MAX_BYTES_IMAGEN
                     )
-
-                    with Image.open(
-                        io.BytesIO(datos)
-                    ) as origen:
-
-                        imagen = horizontal(
-                            origen
-                        )
-
-                    imagen.save(
-                        carpeta / nombre,
-                        "JPEG",
-                        quality=87,
-                        optimize=True
-                    )
-
-                except (
-                    ValueError,
-                    OSError,
-                    urllib.error.URLError,
-                    TimeoutError,
-                    Image.DecompressionBombError
-                ) as error:
-
-                    print(
-                        "Fotografia descartada:",
-                        error,
-                        flush=True
-                    )
-
-                    continue
-
-                # ==========================
-                # REGISTRAR FOTOGRAFIA
-                # ==========================
-
-                fotos.append(
-                    propuesta
                 )
 
-                titulos_usados.add(
-                    candidato["titulo"]
+                imagen.save(
+                    carpeta / foto["archivo"],
+                    "JPEG",
+                    quality=87,
+                    optimize=True
                 )
 
-                urls_usadas.add(
-                    candidato["url_descarga"]
-                )
+            except (
+                OSError,
+                ValueError,
+                TimeoutError,
+                Image.DecompressionBombError
+            ) as e:
 
                 print(
-                    f"Fotografia {len(fotos)}/"
-                    f"{MAX_FOTOS_TOTALES}: "
-                    f"{candidato['titulo']}",
+                    f"Candidato descartado: {e}",
                     flush=True
                 )
 
-                break
+                continue
 
-        if len(fotos) >= MAX_FOTOS_TOTALES:
+            # ==================================
+            # FOTO ACEPTADA
+            # ==================================
+
+            fotos.append(foto)
+
+            titulos_vistos.add(
+                foto["titulo"]
+            )
+
+            print(
+                f"Capitulo {seccion}: "
+                f"foto aceptada: {foto['titulo']}",
+                flush=True
+            )
+
             break
 
-    return (
-        fotos,
-        bloqueados_por_creditos
-    )
+        time.sleep(0.3)
+
+    return fotos, descartadas
 
 
 # ==========================================
-# FUENTES DE TEXTO
+# FUENTES PARA ILUSTRACIONES
 # ==========================================
 
 def fuente(tamano):
 
     rutas = (
+
         "/usr/share/fonts/truetype/"
         "dejavu/DejaVuSans-Bold.ttf",
 
@@ -1173,49 +1064,48 @@ def fuente(tamano):
 
 
 # ==========================================
-# AJUSTAR TEXTO DE ILUSTRACIONES
+# DIVIDIR TEXTO EN LINEAS
 # ==========================================
 
-def lineas_tarjeta(
-    dibujo,
-    titulo,
-    letra,
-    ancho=595
+def envolver(
+    draw,
+    texto,
+    tipografia,
+    ancho=590
 ):
 
     lineas = []
 
     actual = ""
 
-    for palabra in titulo.split():
+    for palabra in texto.split():
 
-        prueba = (
-            actual + " " + palabra
+        nuevo = (
+            actual
+            + " "
+            + palabra
         ).strip()
 
         if (
             actual
-            and dibujo.textbbox(
+            and draw.textbbox(
                 (0, 0),
-                prueba,
-                font=letra
+                nuevo,
+                font=tipografia
             )[2] > ancho
         ):
 
-            lineas.append(
-                actual
-            )
+            lineas.append(actual)
 
             actual = palabra
 
         else:
 
-            actual = prueba
+            actual = nuevo
 
-    if actual:
-        lineas.append(actual)
-
-    return lineas
+    return lineas + (
+        [actual] if actual else []
+    )
 
 
 # ==========================================
@@ -1241,153 +1131,136 @@ def ilustracion(
     )
 
     bases = [
-        (11, 27, 58),
-        (12, 47, 67),
-        (38, 16, 70),
-        (10, 53, 55),
+        (8, 24, 52),
+        (9, 45, 61),
+        (30, 16, 64),
+        (9, 45, 47),
+    ]
+
+    acentos = [
+        (53, 184, 243),
+        (79, 224, 183),
+        (241, 177, 102),
+        (173, 131, 252),
     ]
 
     base = bases[
-        variante % len(bases)
+        variante % 4
     ]
 
-    imagen = Image.new(
+    acento = acentos[
+        variante % 4
+    ]
+
+    img = Image.new(
         "RGB",
         (ANCHO, ALTO),
         base
     )
 
-    d = ImageDraw.Draw(
-        imagen
-    )
+    d = ImageDraw.Draw(img)
 
     # ======================================
-    # DEGRADADO
+    # FONDO
     # ======================================
 
     for y in range(
         0,
         ALTO,
-        3
+        4
     ):
-
-        factor = y / ALTO
 
         color = tuple(
             min(
                 255,
-                int(c + factor * 25)
+                c + int(
+                    y / ALTO * 20
+                )
             )
-
             for c in base
         )
 
         d.rectangle(
             (
-                0,
-                y,
-                ANCHO,
-                y + 2
+                0, y,
+                ANCHO, y + 3
             ),
             fill=color
         )
 
     # ======================================
-    # FIGURAS CONCEPTUALES
+    # FORMAS CONCEPTUALES
     # ======================================
 
-    centro = (
-        940 + rng.randint(-90, 90),
-        325 + rng.randint(-70, 70)
-    )
+    cx, cy = 930, 330
 
-    acento = [
-        (65, 190, 244),
-        (74, 234, 189),
-        (245, 169, 106),
-        (188, 135, 252),
-    ][variante % 4]
-
-    for radio in (
-        115,
-        180,
-        245
+    for r in (
+        105,
+        170,
+        235
     ):
 
         d.ellipse(
             (
-                centro[0] - radio,
-                centro[1] - radio,
-                centro[0] + radio,
-                centro[1] + radio
+                cx-r,
+                cy-r,
+                cx+r,
+                cy+r
             ),
             outline=acento,
             width=3
         )
 
-    # ======================================
-    # PARTICULAS DECORATIVAS
-    # ======================================
+    for _ in range(55):
 
-    for _ in range(80):
-
-        x = rng.randrange(
-            ANCHO
-        )
-
-        y = rng.randrange(
-            ALTO
-        )
-
-        r = rng.choice(
-            (1, 1, 2, 3)
-        )
+        x = rng.randrange(ANCHO)
+        y = rng.randrange(ALTO)
 
         d.ellipse(
             (
-                x-r,
-                y-r,
-                x+r,
-                y+r
+                x-2,
+                y-2,
+                x+2,
+                y+2
             ),
             fill=acento
         )
 
     # ======================================
-    # TARJETA DE CAPITULO
+    # TARJETA
     # ======================================
 
     d.rounded_rectangle(
         (
-            70,
-            155,
-            750,
-            555
+            65, 160,
+            760, 558
         ),
-        radius=26,
-        fill=(5, 13, 30),
+        radius=25,
+        fill=(5, 12, 28),
         outline=acento,
         width=3
     )
 
     d.text(
-        (105, 184),
-        "DATO NEBULAR | DOCUMENTAL",
-        font=fuente(24),
+        (100, 195),
+        "DATO NEBULAR  |  CIENCIA",
+        font=fuente(22),
         fill=acento
     )
 
-    for tamano in range(
+    # ======================================
+    # AJUSTAR TITULO
+    # ======================================
+
+    for tam in range(
         46,
-        23,
+        21,
         -2
     ):
 
-        letra = fuente(
-            tamano
-        )
+        letra = fuente(tam)
 
-        lineas = lineas_tarjeta(
+        lineas = envolver(
             d,
             titulo.upper(),
             letra
@@ -1398,35 +1271,39 @@ def ilustracion(
 
     else:
 
+        tam = 26
+
+        letra = fuente(26)
+
         lineas = [
             "DIVULGACION CIENTIFICA"
         ]
 
-        tamano = 34
-
-        letra = fuente(34)
-
-    y = 265
-
-    for linea in lineas:
+    for i, linea in enumerate(
+        lineas
+    ):
 
         d.text(
-            (105, y),
+            (
+                100,
+                260 + i * (tam + 12)
+            ),
             linea,
             font=letra,
             fill="white"
         )
 
-        y += tamano + 12
-
     d.text(
-        (80, 663),
-        "ILUSTRACION CONCEPTUAL",
-        font=fuente(18),
-        fill=(208, 225, 236)
+        (75, 667),
+        (
+            "ILUSTRACION CONCEPTUAL, "
+            "NO FOTOGRAFIA REAL"
+        ),
+        font=fuente(16),
+        fill=(205, 218, 232)
     )
 
-    imagen.save(
+    img.save(
         destino,
         "JPEG",
         quality=88,
@@ -1435,7 +1312,62 @@ def ilustracion(
 
 
 # ==========================================
-# PLANIFICAR ESCENAS DEL DOCUMENTAL
+# RELACIONAR ESCENA CON NARRACION
+# ==========================================
+
+def referencia_narracion(
+    seccion,
+    inicio,
+    fin
+):
+
+    # Estimacion basada en palabras.
+    # No es alineacion exacta del audio.
+
+    palabras = seccion["texto"].split()
+
+    if not palabras:
+        return ""
+
+    base = float(
+        seccion["inicio_segundos"]
+    )
+
+    tope = float(
+        seccion["fin_seccion_segundos"]
+    )
+
+    progreso = max(
+        0.0,
+        min(
+            1.0,
+            (
+                (inicio + fin) / 2
+                - base
+            ) / max(
+                0.1,
+                tope - base
+            )
+        )
+    )
+
+    pos = min(
+        len(palabras) - 1,
+        int(
+            progreso * len(palabras)
+        )
+    )
+
+    return " ".join(
+        palabras[
+            max(0, pos-7):
+            min(len(palabras), pos+8)
+        ]
+    )
+
+
+# ==========================================
+# PLANIFICAR ESCENAS POR CAPITULO
 # ==========================================
 
 def planificar(
@@ -1443,55 +1375,26 @@ def planificar(
     secciones,
     duracion,
     carpeta,
-    fotos
+    fotos,
+    consultas
 ):
 
-    # Las fotografias se descargan una vez
-    # y pueden reutilizarse entre escenas.
-    # Los creditos no se duplican.
+    fotos_por_seccion = {
+        f["seccion"]: f
+        for f in fotos
+    }
 
-    fotos_por_grupo = {}
-
-    for foto in fotos:
-
-        fotos_por_grupo.setdefault(
-            foto["indice_busqueda"],
-            []
-        ).append(
-            foto
-        )
-
-    grupos = max(
-        1,
-        len([
-            x
-            for x in tema[
-                "busquedas_visuales"
-            ]
-
-            if (
-                isinstance(x, str)
-                and x.strip()
-            )
-        ])
-    )
-
-    grupos = min(
-        grupos,
-        8
+    movimientos = (
+        "zoom_entrada",
+        "paneo_derecha",
+        "zoom_salida",
+        "paneo_izquierda",
     )
 
     escenas = []
 
-    movimientos = (
-        "zoom_entrada",
-        "zoom_salida",
-        "paneo_derecha",
-        "paneo_izquierda",
-    )
-
     # ======================================
-    # RECORRER LOS NUEVE BLOQUES
+    # RECORRER LAS NUEVE SECCIONES
     # ======================================
 
     for i, seccion in enumerate(
@@ -1507,7 +1410,7 @@ def planificar(
         )
 
         # ==================================
-        # RESERVAR LOS ULTIMOS 20 SEGUNDOS
+        # RESERVAR PANTALLA FINAL
         # ==================================
 
         if i == 8:
@@ -1517,13 +1420,20 @@ def planificar(
                 - SEGUNDOS_PANTALLA_FINAL
             )
 
-        disponibles = []
+        if fin <= inicio:
+
+            raise ValueError(
+                "La conclusion no deja "
+                "espacio para pantalla final"
+            )
+
+        opciones = []
 
         # ==================================
-        # CREAR ILUSTRACIONES PROPIAS
+        # GENERAR ILUSTRACIONES
         # ==================================
 
-        for variante in range(3):
+        for variante in range(4):
 
             nombre = (
                 f"concepto_{i:02d}_"
@@ -1537,63 +1447,43 @@ def planificar(
                 carpeta / nombre
             )
 
-            disponibles.append({
-
-                "archivo": nombre,
-
-                "origen": "generado"
-            })
-
-        # ==================================
-        # ASOCIAR BUSQUEDAS POR GRUPOS
-        # ==================================
-
-        grupo = min(
-            grupos - 1,
-            i * grupos // len(secciones)
-        )
-
-        asociadas = fotos_por_grupo.get(
-            grupo,
-            []
-        )
-
-        for foto in asociadas:
-
-            disponibles.append({
-
-                "archivo": foto["archivo"],
-
-                "origen": "commons"
-            })
-
-        if not asociadas and fotos:
-
-            print(
-                f"Seccion {i+1}: "
-                "solo arte conceptual; "
-                "revisar visualmente",
-                flush=True
+            opciones.append(
+                (
+                    nombre,
+                    "generado"
+                )
             )
 
         # ==================================
-        # CREAR ESCENAS
+        # FOTOGRAFIA DEL CAPITULO
+        # ==================================
+
+        if i in fotos_por_seccion:
+
+            opciones.insert(
+                1,
+                (
+                    fotos_por_seccion[i]["archivo"],
+                    "commons"
+                )
+            )
+
+        # ==================================
+        # PLANIFICAR ESCENAS
         # ==================================
 
         actual = inicio
-
         numero = 0
 
-        while actual < fin - 0.01:
+        while actual < fin - 0.0001:
 
             siguiente = min(
                 fin,
                 actual + SEGUNDOS_ESCENA
             )
 
-            elegido = disponibles[
-                (numero + i)
-                % len(disponibles)
+            nombre, origen = opciones[
+                (numero + i) % len(opciones)
             ]
 
             escenas.append({
@@ -1616,24 +1506,38 @@ def planificar(
 
                 "archivo": (
                     "imagenes/"
-                    + elegido["archivo"]
+                    + nombre
                 ),
 
-                "origen": elegido["origen"],
+                "origen": origen,
 
                 "movimiento": movimientos[
-                    (numero + i) % 4
+                    (numero + i)
+                    % len(movimientos)
                 ],
 
                 "tipo": "contenido",
+
+                "consulta_capitulo": (
+                    consultas[i-1]
+                    if 1 <= i <= 7
+                    else ""
+                ),
+
+                "referencia_narracion_aproximada": (
+                    referencia_narracion(
+                        seccion,
+                        actual,
+                        siguiente
+                    )
+                ),
             })
 
             actual = siguiente
-
             numero += 1
 
     # ======================================
-    # PREPARAR PANTALLA FINAL
+    # PANTALLA FINAL
     # ======================================
 
     ilustracion(
@@ -1663,8 +1567,7 @@ def planificar(
         ),
 
         "archivo": (
-            "imagenes/"
-            "pantalla_final.jpg"
+            "imagenes/pantalla_final.jpg"
         ),
 
         "origen": "generado",
@@ -1676,35 +1579,31 @@ def planificar(
     # VERIFICAR CONTINUIDAD
     # ======================================
 
-    ultimo = 0.0
+    anterior = 0.0
 
-    for indice, escena in enumerate(
+    for i, e in enumerate(
         escenas
     ):
 
         if (
             abs(
-                escena["inicio"] - ultimo
+                e["inicio"] - anterior
             ) > 0.15
-
-            or escena["fin"]
-            <= escena["inicio"]
+            or e["fin"] <= e["inicio"]
         ):
 
             raise RuntimeError(
-                "Plan visual discontinuo: "
-                f"escena {indice}"
+                f"Escena {i}: discontinuidad visual"
             )
 
-        ultimo = escena["fin"]
+        anterior = e["fin"]
 
     if abs(
-        ultimo - duracion
+        anterior - duracion
     ) > 0.15:
 
         raise RuntimeError(
-            "El plan visual no cubre "
-            "toda la narracion"
+            "No se cubre el audio completo"
         )
 
     return escenas
@@ -1716,32 +1615,33 @@ def planificar(
 
 def main():
 
+    # ======================================
+    # CARGAR DOCUMENTAL
+    # ======================================
+
     (
         tema,
         timeline,
         secciones,
         duracion
-    ) = cargar_datos()
+    ) = cargar()
+
+    consultas = consultas_capitulo(
+        tema
+    )
 
     # ======================================
-    # COMPROBAR DESCRIPCION SIN FOTOS
+    # COMPROBAR DESCRIPCION BASE
     # ======================================
 
-    base = descripcion_proyectada(
+    if bytes_descripcion(
         tema,
         timeline,
         []
-    )
-
-    if (
-        base
-        > MAX_BYTES_DESCRIPCION_PLANIFICADA
-    ):
+    ) > LIMITE_DESCRIPCION_PREVISTA:
 
         raise RuntimeError(
-            "La descripcion sin fotos "
-            "deja espacio insuficiente "
-            "para creditos"
+            "Descripcion base demasiado larga"
         )
 
     TRABAJO.mkdir(
@@ -1750,37 +1650,36 @@ def main():
     )
 
     # ======================================
-    # PREPARAR IMAGENES TEMPORALES
+    # GENERAR EN CARPETA TEMPORAL
     # ======================================
 
     with tempfile.TemporaryDirectory(
         prefix="visuales_",
         dir=TRABAJO
-    ) as tmp:
+    ) as temporal:
 
-        temporal = Path(
-            tmp
+        carpeta = Path(
+            temporal
         )
 
-        (
-            fotos,
-            descartadas_creditos
-        ) = descargar_fotos(
+        fotos, descartadas = descargar_fotos(
             tema,
             timeline,
-            temporal
+            carpeta,
+            consultas
         )
 
         escenas = planificar(
             tema,
             secciones,
             duracion,
-            temporal,
-            fotos
+            carpeta,
+            fotos,
+            consultas
         )
 
         # ==================================
-        # ELIMINAR FOTOS NO UTILIZADAS
+        # EXCLUIR IMAGENES NO UTILIZADAS
         # ==================================
 
         usados = {
@@ -1795,40 +1694,29 @@ def main():
         }
 
         fotos = [
-
             f for f in fotos
-
             if f["archivo"] in usados
         ]
 
-        for archivo in temporal.glob(
+        for foto in carpeta.glob(
             "commons_*.jpg"
         ):
 
-            if archivo.name not in usados:
-
-                archivo.unlink()
+            if foto.name not in usados:
+                foto.unlink()
 
         # ==================================
-        # COMPROBAR CREDITOS DEFINITIVOS
+        # COMPROBAR CREDITOS
         # ==================================
 
-        simulacion = {
+        creditos = creditos_fotos({
 
             "fotografias": fotos,
 
             "escenas": escenas,
-        }
+        })
 
-        creditos = creditos_fotos(
-            simulacion
-        )
-
-        (
-            _,
-            _,
-            resumen
-        ) = titulos_y_textos(
+        _, _, resumen = titulos_y_textos(
             tema
         )
 
@@ -1839,76 +1727,70 @@ def main():
             creditos
         )
 
-        bytes_descripcion = len(
-            descripcion.encode(
-                "utf-8"
-            )
+        total_bytes = len(
+            descripcion.encode("utf-8")
         )
 
         if (
-            bytes_descripcion
-            > MAX_BYTES_DESCRIPCION_PLANIFICADA
+            total_bytes
+            > LIMITE_DESCRIPCION_PREVISTA
         ):
 
             raise RuntimeError(
-                "Presupuesto de "
-                "atribuciones superado"
+                "Faltan bytes para "
+                "creditos obligatorios"
             )
 
         # ==================================
-        # GUARDAR IMAGENES
+        # ACTUALIZAR CARPETA DE IMAGENES
         # ==================================
 
-        destino_anterior = (
-            IMAGENES.with_name(
-                "imagenes_anteriores_tmp"
-            )
+        copia = IMAGENES.with_name(
+            "imagenes_backup_temporal"
         )
 
-        if destino_anterior.exists():
+        if copia.exists():
 
-            shutil.rmtree(
-                destino_anterior
-            )
+            shutil.rmtree(copia)
 
         if IMAGENES.exists():
 
-            IMAGENES.rename(
-                destino_anterior
-            )
+            IMAGENES.rename(copia)
 
         try:
 
             shutil.copytree(
-                temporal,
+                carpeta,
                 IMAGENES
             )
 
         except Exception:
 
             if IMAGENES.exists():
+                shutil.rmtree(IMAGENES)
 
-                shutil.rmtree(
-                    IMAGENES
-                )
-
-            if destino_anterior.exists():
-
-                destino_anterior.rename(
-                    IMAGENES
-                )
+            if copia.exists():
+                copia.rename(IMAGENES)
 
             raise
 
-        if destino_anterior.exists():
-
-            shutil.rmtree(
-                destino_anterior
-            )
+        if copia.exists():
+            shutil.rmtree(copia)
 
     # ======================================
     # GUARDAR PLAN VISUAL
     # ======================================
+
+    fotos_limpias = [
+
+        {
+            k: v
+            for k, v in f.items()
+            if k != "url_descarga"
+        }
+
+        for f in fotos
+    ]
 
     guardar_json(
         PLAN,
@@ -1929,33 +1811,23 @@ def main():
 
             "escenas": escenas,
 
-            "fotografias": [
+            "fotografias": fotos_limpias,
 
-                {
-                    k: v
-                    for k, v in f.items()
-                    if k != "url_descarga"
-                }
+            "fotografias_limite": MAX_FOTOS,
 
-                for f in fotos
-
-            ],
-
-            "fotografias_limite": (
-                MAX_FOTOS_TOTALES
-            ),
+            "consultas_por_capitulo": consultas,
 
             "descripcion_precalculada_bytes": (
-                bytes_descripcion
+                total_bytes
             ),
 
             "revision_manual_obligatoria": True,
 
             "nota": (
-                "Fotos orientativas por grupos "
-                "de busqueda. Verificar "
-                "pertinencia, licencia y autores "
-                "antes de publicar."
+                "Busquedas por capitulo. "
+                "Referencia narrativa aproximada "
+                "por cantidad de palabras, "
+                "no alineacion de voz."
             ),
         }
     )
@@ -1964,23 +1836,80 @@ def main():
     # GUARDAR CREDITOS
     # ======================================
 
+    CREDITOS.write_text(
+
+        "CREDITOS DE IMAGENES (revisar)\n\n"
+
+        + (
+            "\n\n".join(creditos)
+
+            if creditos
+
+            else (
+                "Sin fotos externas; "
+                "ilustraciones propias."
+            )
+        )
+
+        + "\n",
+
+        encoding="utf-8"
+    )
+
+    # ======================================
+    # GENERAR GUIA DE REVISION VISUAL
+    # ======================================
+
     lineas = [
 
-        "CRÉDITOS DE IMÁGENES "
-        "(revisión manual obligatoria)",
+        "GUIA VISUAL PARA REVISION",
+
+        (
+            "Los fragmentos de voz son aproximados "
+            "(no subtitulos sincronizados)."
+        ),
 
         ""
     ]
 
-    lineas.extend(
-        creditos or [
-            "Sin fotografías externas: "
-            "ilustraciones conceptuales propias."
-        ]
-    )
+    for i in range(1, 8):
 
-    CREDITOS.write_text(
-        "\n\n".join(lineas) + "\n",
+        f = next(
+            (
+                x
+                for x in fotos
+                if x["seccion"] == i
+            ),
+            None
+        )
+
+        lineas.extend([
+
+            f"CAPITULO {i}: "
+            f"{secciones[i]['titulo']}",
+
+            "Consulta: "
+            + (
+                consultas[i-1]
+                or "sin consulta"
+            ),
+
+            (
+                f"Fotografia: {f['titulo']}"
+
+                if f
+
+                else (
+                    "Sin foto externa validada; "
+                    "solo ilustraciones conceptuales."
+                )
+            ),
+
+            ""
+        ])
+
+    REVISION.write_text(
+        "\n".join(lineas) + "\n",
         encoding="utf-8"
     )
 
@@ -1988,17 +1917,18 @@ def main():
     # ACTUALIZAR CONTROL DE CALIDAD
     # ======================================
 
-    if CONTROL.is_file():
+    control = (
 
-        control = json.loads(
+        json.loads(
             CONTROL.read_text(
                 encoding="utf-8"
             )
         )
 
-    else:
+        if CONTROL.is_file()
 
-        control = {}
+        else {}
+    )
 
     if not isinstance(
         control,
@@ -2006,8 +1936,8 @@ def main():
     ):
 
         raise ValueError(
-            "control_calidad.json "
-            "no es un objeto"
+            "control_calidad.json debe "
+            "ser un objeto JSON"
         )
 
     control.update({
@@ -2023,14 +1953,16 @@ def main():
         ),
 
         "fotografias_descartadas_por_creditos": (
-            descartadas_creditos
+            descartadas
         ),
 
         "descripcion_prevista_bytes": (
-            bytes_descripcion
+            total_bytes
         ),
 
         "revision_licencias_pendiente": True,
+
+        "revision_tematico_visual_pendiente": True,
 
         "estado": (
             "imagenes_preparadas_"
@@ -2055,19 +1987,14 @@ def main():
 
     print(
         f"Plan visual: "
-        f"{len(escenas)} escenas, "
-        f"{len(fotos)} fotos externas.",
+        f"{len(escenas)} escenas; "
+        f"fotos validadas: {len(fotos)}; "
+        f"bytes: {total_bytes}",
         flush=True
     )
 
     print(
-        f"Descripcion proyectada: "
-        f"{bytes_descripcion} / 5000 bytes.",
-        flush=True
-    )
-
-    print(
-        "No se ha montado ni publicado "
+        "No se genera ni se publica "
         "ningun video.",
         flush=True
     )

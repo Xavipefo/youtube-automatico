@@ -17,7 +17,7 @@ jobs:
 
     env:
       CANAL: dato_nebular
-      COMMONS_USER_AGENT: "DatoNebularDocumentales/1.0 (divulgacion; https://github.com/Xavipefo/youtube-automatico)"
+      COMMONS_USER_AGENT: "DatoNebularDocumentales/1.0 (divulgacion; https://github.com/${{ github.repository }})"
 
     steps:
 
@@ -47,16 +47,23 @@ jobs:
       - name: Instalar dependencias del sistema
         run: |
           sudo apt-get update
+
           sudo apt-get install -y \
-            cmake g++ git curl ffmpeg fonts-dejavu-core
+            cmake \
+            g++ \
+            git \
+            curl \
+            ffmpeg \
+            fonts-dejavu-core
 
       # ======================================
-      # 4. INSTALAR LIBRERIAS
+      # 4. INSTALAR BIBLIOTECAS PYTHON
       # ======================================
 
       - name: Instalar bibliotecas Python
         run: |
           python -m pip install --upgrade pip
+
           python -m pip install \
             piper-tts \
             pillow \
@@ -66,7 +73,7 @@ jobs:
             google-auth-httplib2
 
       # ======================================
-      # 5. RECUPERAR LLAMA.CPP
+      # 5. RECUPERAR LLAMA.CPP DE CACHE
       # ======================================
 
       - name: Recuperar llama.cpp
@@ -84,26 +91,34 @@ jobs:
       - name: Preparar llama.cpp
         run: |
           if [ -x llama.cpp/build/bin/llama-cli ]; then
+
             echo "llama.cpp recuperado de cache"
+
           else
+
+            echo "Preparando llama.cpp"
+
             rm -rf llama.cpp
 
             git clone --depth 1 \
               https://github.com/ggml-org/llama.cpp \
               llama.cpp
 
-            cmake -S llama.cpp -B llama.cpp/build \
+            cmake -S llama.cpp \
+              -B llama.cpp/build \
               -DCMAKE_BUILD_TYPE=Release \
               -DGGML_NATIVE=OFF
 
             cmake --build llama.cpp/build \
-              --target llama-cli -j 2
+              --target llama-cli \
+              -j 2
+
           fi
 
           test -x llama.cpp/build/bin/llama-cli
 
       # ======================================
-      # 7. GUARDAR LLAMA.CPP
+      # 7. GUARDAR LLAMA.CPP EN CACHE
       # ======================================
 
       - name: Guardar llama.cpp en cache
@@ -115,7 +130,7 @@ jobs:
           key: llama-ubuntu-24-04-cli-v1
 
       # ======================================
-      # 8. RECUPERAR QWEN3
+      # 8. RECUPERAR MODELO QWEN3
       # ======================================
 
       - name: Recuperar Qwen3
@@ -133,21 +148,27 @@ jobs:
       - name: Preparar Qwen3
         run: |
           if [ ! -s modelo.gguf ]; then
+
             echo "Descargando Qwen3 Q8_0"
 
-            curl -fL --retry 3 --retry-delay 3 \
+            curl -fL \
+              --retry 3 \
+              --retry-delay 3 \
               -o modelo.gguf.tmp \
               https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q8_0.gguf
 
             mv modelo.gguf.tmp modelo.gguf
+
           else
+
             echo "Qwen3 recuperado de cache"
+
           fi
 
           echo '061b54daade076b5d3362dac252678d17da8c68f07560be70818cace6590cb1a  modelo.gguf' | sha256sum -c -
 
       # ======================================
-      # 10. GUARDAR QWEN3
+      # 10. GUARDAR QWEN3 EN CACHE
       # ======================================
 
       - name: Guardar Qwen3 en cache
@@ -159,7 +180,7 @@ jobs:
           key: qwen3-1-7b-q8-ubuntu-24-04-v1
 
       # ======================================
-      # 11. RECUPERAR PIPER
+      # 11. RECUPERAR VOZ PIPER
       # ======================================
 
       - name: Recuperar Piper
@@ -171,7 +192,7 @@ jobs:
           key: piper-es-es-sharvard-medium-v1
 
       # ======================================
-      # 12. PREPARAR VOZ
+      # 12. PREPARAR VOZ ESPANOLA
       # ======================================
 
       - name: Preparar voz espanola
@@ -179,22 +200,30 @@ jobs:
           mkdir -p voz
 
           if [ ! -s voz/es_ES-sharvard-medium.onnx ]; then
-            curl -fL --retry 3 --retry-delay 3 \
+
+            curl -fL \
+              --retry 3 \
+              --retry-delay 3 \
               -o voz/es_ES-sharvard-medium.onnx \
               https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx
+
           fi
 
           if [ ! -s voz/es_ES-sharvard-medium.onnx.json ]; then
-            curl -fL --retry 3 --retry-delay 3 \
+
+            curl -fL \
+              --retry 3 \
+              --retry-delay 3 \
               -o voz/es_ES-sharvard-medium.onnx.json \
               https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx.json
+
           fi
 
           test -s voz/es_ES-sharvard-medium.onnx
           test -s voz/es_ES-sharvard-medium.onnx.json
 
       # ======================================
-      # 13. GUARDAR PIPER
+      # 13. GUARDAR PIPER EN CACHE
       # ======================================
 
       - name: Guardar Piper en cache
@@ -206,7 +235,19 @@ jobs:
           key: piper-es-es-sharvard-medium-v1
 
       # ======================================
-      # 14. GENERAR GUION
+      # 14. NUEVO: COMPROBACION PREVIA
+      # ======================================
+
+      - name: Verificar requisitos previos del documental
+        run: |
+          echo "Comprobando configuracion de documentales"
+
+          python verificar_documental_largo.py
+
+          echo "Comprobacion previa completada"
+
+      # ======================================
+      # 15. GENERAR GUION LARGO
       # ======================================
 
       - name: Generar guion largo
@@ -214,7 +255,7 @@ jobs:
           python generar_guion_largo.py
 
       # ======================================
-      # 15. GENERAR NARRACION
+      # 16. GENERAR NARRACION
       # ======================================
 
       - name: Generar narracion por capitulos
@@ -222,7 +263,7 @@ jobs:
           python generar_voz_larga.py
 
       # ======================================
-      # 16. PREPARAR IMAGENES
+      # 17. PREPARAR IMAGENES Y CREDITOS
       # ======================================
 
       - name: Preparar imagenes y creditos
@@ -230,7 +271,7 @@ jobs:
           python generar_imagenes_largas.py
 
       # ======================================
-      # 17. MONTAR DOCUMENTAL
+      # 18. MONTAR DOCUMENTAL
       # ======================================
 
       - name: Montar documental horizontal
@@ -238,7 +279,7 @@ jobs:
           python generar_video_largo.py
 
       # ======================================
-      # 18. GENERAR PRESENTACION
+      # 19. GENERAR PRESENTACION
       # ======================================
 
       - name: Generar titulos miniaturas y descripcion
@@ -246,7 +287,7 @@ jobs:
           python generar_presentacion_larga.py
 
       # ======================================
-      # 19. GUARDAR ARCHIVOS DE REVISION
+      # 20. GUARDAR ARCHIVOS DE REVISION
       # ======================================
 
       - name: Guardar archivos de revision
@@ -259,11 +300,12 @@ jobs:
             videos_largos/trabajo/*.json
             videos_largos/trabajo/*.jpg
             videos_largos/trabajo/audio/timeline.json
+
           if-no-files-found: warn
           retention-days: 14
 
       # ======================================
-      # 20. SUBIR A YOUTUBE EN PRIVADO
+      # 21. SUBIR DOCUMENTAL EN PRIVADO
       # ======================================
 
       - name: Subir documental en privado
@@ -271,11 +313,12 @@ jobs:
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
           YOUTUBE_CHANNEL_ID: ${{ secrets.YOUTUBE_CHANNEL_ID }}
+
         run: |
           python subir_youtube_largo.py
 
       # ======================================
-      # 21. GUARDAR COMPROBANTE
+      # 22. GUARDAR COMPROBANTE DE SUBIDA
       # ======================================
 
       - name: Guardar comprobante de subida
@@ -283,86 +326,123 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: dato-nebular-documental-subida
-          path: videos_largos/trabajo/youtube_largo_resultado.json
+
+          path: |
+            videos_largos/trabajo/youtube_largo_resultado.json
+
           if-no-files-found: ignore
           retention-days: 30
 
       # ======================================
-      # 22. REGISTRAR DOCUMENTAL
+      # 23. GUARDAR HISTORIAL INDEPENDIENTE
       # ======================================
 
       - name: Guardar historial independiente
         run: |
           python - <<'PY'
+
           import json
           from pathlib import Path
 
-          r = Path(
+          resultado_ruta = Path(
               "videos_largos/trabajo/youtube_largo_resultado.json"
           )
 
-          t = Path(
+          historial_ruta = Path(
               "canales/dato_nebular/historial_largos.json"
           )
 
           resultado = json.loads(
-              r.read_text(encoding="utf-8")
+              resultado_ruta.read_text(
+                  encoding="utf-8"
+              )
           )
 
           if resultado.get("privacidad_verificada") is not True:
+
               raise RuntimeError(
-                  "No se ha confirmado que YouTube "
-                  "lo guardo privado."
+                  "La privacidad del documental "
+                  "no esta confirmada."
               )
 
-          actual = (
-              json.loads(t.read_text(encoding="utf-8"))
-              if t.exists()
-              else []
-          )
+          if resultado.get("canal") != "dato_nebular":
 
-          if not isinstance(actual, list):
               raise RuntimeError(
-                  "Historial largo no valido."
+                  "El resultado no corresponde "
+                  "a Dato Nebular."
               )
 
-          identificador = resultado["tema_id"]
+          if historial_ruta.exists():
 
-          ids = [
-              x if isinstance(x, str) else x.get("id")
-              for x in actual
+              historial = json.loads(
+                  historial_ruta.read_text(
+                      encoding="utf-8"
+                  )
+              )
+
+          else:
+
+              historial = []
+
+          if not isinstance(historial, list):
+
+              raise RuntimeError(
+                  "El historial de documentales "
+                  "no es una lista."
+              )
+
+          tema_id = resultado["tema_id"]
+
+          registrados = [
+              item
+              if isinstance(item, str)
+              else item.get("id")
+              for item in historial
           ]
 
-          if identificador in ids:
+          if tema_id in registrados:
+
               raise RuntimeError(
-                  "Este tema ya aparece en el historial. "
-                  "Revisar duplicados."
+                  "El tema ya esta registrado. "
+                  "Comprueba si existe un duplicado."
               )
 
-          actual.append({
-              "id": identificador,
+          historial.append({
+
+              "id": tema_id,
+
               "video_id": resultado["video_id"],
+
               "url": resultado["url"],
+
               "privacidad": "private",
+
               "fecha_utc": resultado["subido_utc"]
+
           })
 
-          t.parent.mkdir(
+          historial_ruta.parent.mkdir(
               parents=True,
               exist_ok=True
           )
 
-          t.write_text(
+          historial_ruta.write_text(
               json.dumps(
-                  actual,
+                  historial,
                   ensure_ascii=False,
                   indent=2
               ) + "\n",
               encoding="utf-8"
           )
+
+          print(
+              "Historial de documentales actualizado."
+          )
+
           PY
 
           git config user.name "github-actions[bot]"
+
           git config user.email \
             "41898282+github-actions[bot]@users.noreply.github.com"
 
@@ -370,7 +450,7 @@ jobs:
             canales/dato_nebular/historial_largos.json
 
           git commit -m \
-            "Registrar documental privado de Dato Nebular [skip ci]"
+            "Registrar documental privado Dato Nebular [skip ci]"
 
           git pull --rebase origin \
             "${{ github.event.repository.default_branch }}"
@@ -379,39 +459,62 @@ jobs:
             HEAD:"${{ github.event.repository.default_branch }}"
 
       # ======================================
-      # 23. MOSTRAR ENLACE PARA REVISION
+      # 24. MOSTRAR ENLACE DE REVISION
       # ======================================
 
       - name: Mostrar enlace para revision privada
         run: |
           python - <<'PY'
+
           import json
           import os
 
           from pathlib import Path
 
-          r = json.loads(
-              Path(
-                  "videos_largos/trabajo/youtube_largo_resultado.json"
-              ).read_text(encoding="utf-8")
+          ruta = Path(
+              "videos_largos/trabajo/youtube_largo_resultado.json"
+          )
+
+          resultado = json.loads(
+              ruta.read_text(
+                  encoding="utf-8"
+              )
           )
 
           lineas = [
+
               "## Dato Nebular: documental privado",
+
               "",
-              "Vídeo para revisar: " + r["url"],
+
+              "Vídeo para revisar: "
+              + resultado["url"],
+
               "",
+
               "Privacidad confirmada: **PRIVADO**",
+
               "",
-              "Revisa las tres miniaturas, el título, "
-              "la descripción, los créditos y las "
-              "pantallas finales antes de hacerlo público."
+
+              "Antes de hacerlo público, revisa "
+              "el documental completo, los títulos, "
+              "las miniaturas y la descripción.",
+
+              "",
+
+              "Añade las pantallas finales "
+              "interactivas en YouTube Studio."
+
           ]
 
           with open(
               os.environ["GITHUB_STEP_SUMMARY"],
               "a",
               encoding="utf-8"
-          ) as f:
-              f.write("\n".join(lineas) + "\n")
+          ) as archivo:
+
+              archivo.write(
+                  "\n".join(lineas) + "\n"
+              )
+
           PY

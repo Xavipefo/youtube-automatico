@@ -20,15 +20,28 @@ jobs:
       CANAL: alerta_binaria
 
     steps:
+
+      # ======================================
+      # 1. DESCARGAR REPOSITORIO
+      # ======================================
+
       - name: Descargar repositorio
         uses: actions/checkout@v4
         with:
           persist-credentials: true
 
+      # ======================================
+      # 2. CONFIGURAR PYTHON
+      # ======================================
+
       - name: Configurar Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+
+      # ======================================
+      # 3. VERIFICAR CANAL
+      # ======================================
 
       - name: Verificar configuracion del canal
         run: |
@@ -64,11 +77,19 @@ jobs:
           print("Canal verificado: Alerta Binaria")
           PY
 
+      # ======================================
+      # 4. INSTALAR HERRAMIENTAS
+      # ======================================
+
       - name: Instalar herramientas
         run: |
           sudo apt-get update
           sudo apt-get install -y \
             cmake g++ git curl ffmpeg fonts-dejavu-core
+
+      # ======================================
+      # 5. INSTALAR LIBRERIAS PYTHON
+      # ======================================
 
       - name: Instalar librerias Python
         run: |
@@ -81,56 +102,191 @@ jobs:
             google-auth-oauthlib \
             google-auth-httplib2
 
-      - name: Preparar IA local
+      # ======================================
+      # 6. RECUPERAR LLAMA.CPP
+      # ======================================
+
+      - name: Recuperar llama.cpp de cache
+        id: cache_llama
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: llama.cpp
+          key: llama-ubuntu-24-04-cli-v1
+
+      # ======================================
+      # 7. COMPILAR SOLO SI HACE FALTA
+      # ======================================
+
+      - name: Preparar IA local si hace falta
         run: |
-          git clone --depth 1 \
-            https://github.com/ggml-org/llama.cpp
+          if [ -x llama.cpp/build/bin/llama-cli ]; then
+            echo "llama.cpp recuperado de cache. No hay que compilar."
+          else
+            echo "Compilando llama.cpp por primera vez..."
 
-          cmake -S llama.cpp -B llama.cpp/build \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DGGML_NATIVE=OFF
+            rm -rf llama.cpp
 
-          cmake --build llama.cpp/build \
-            --target llama-cli -j 2
+            git clone --depth 1 \
+              https://github.com/ggml-org/llama.cpp llama.cpp
 
-      - name: Descargar modelo Qwen3
+            cmake -S llama.cpp -B llama.cpp/build \
+              -DCMAKE_BUILD_TYPE=Release \
+              -DGGML_NATIVE=OFF
+
+            cmake --build llama.cpp/build \
+              --target llama-cli -j 2
+          fi
+
+          test -x llama.cpp/build/bin/llama-cli
+
+      # ======================================
+      # 8. GUARDAR LLAMA.CPP
+      # ======================================
+
+      - name: Guardar llama.cpp en cache
+        if: steps.cache_llama.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: llama.cpp
+          key: llama-ubuntu-24-04-cli-v1
+
+      # ======================================
+      # 9. RECUPERAR QWEN3
+      # ======================================
+
+      - name: Recuperar modelo Qwen3 de cache
+        id: cache_modelo
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: modelo.gguf
+          key: qwen3-1-7b-q8-ubuntu-24-04-v1
+
+      # ======================================
+      # 10. DESCARGAR QWEN3 SI HACE FALTA
+      # ======================================
+
+      - name: Descargar modelo Qwen3 solo si hace falta
         run: |
-          curl -fL --retry 3 \
-            -o modelo.gguf \
-            https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q8_0.gguf
+          if [ ! -s modelo.gguf ]; then
+            echo "Descargando Qwen3 desde Hugging Face..."
+
+            curl -fL --retry 3 --retry-delay 3 \
+              -o modelo.gguf.tmp \
+              https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q8_0.gguf
+
+            mv modelo.gguf.tmp modelo.gguf
+          else
+            echo "Qwen3 recuperado de cache."
+          fi
+
+          echo "061b54daade076b5d3362dac252678d17da8c68f07560be70818cace6590cb1a  modelo.gguf" | sha256sum -c -
+
+      # ======================================
+      # 11. GUARDAR QWEN3
+      # ======================================
+
+      - name: Guardar modelo Qwen3 en cache
+        if: steps.cache_modelo.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: modelo.gguf
+          key: qwen3-1-7b-q8-ubuntu-24-04-v1
+
+      # ======================================
+      # 12. GENERAR GUION
+      # ======================================
 
       - name: Generar guion
         run: |
           python generar_guion_local.py \
             --canal alerta_binaria
 
+      # ======================================
+      # 13. GENERAR TITULO Y MINIATURA
+      # ======================================
+
       - name: Generar titulo y miniatura
         run: |
           python generar_presentacion.py \
             --canal alerta_binaria
+
+      # ======================================
+      # 14. GENERAR DESCRIPCION
+      # ======================================
 
       - name: Generar descripcion
         run: |
           python generar_descripcion.py \
             --canal alerta_binaria
 
-      - name: Descargar voz espanola
+      # ======================================
+      # 15. RECUPERAR VOZ PIPER
+      # ======================================
+
+      - name: Recuperar voz Piper de cache
+        id: cache_piper
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: voz
+          key: piper-es-es-sharvard-medium-v1
+
+      # ======================================
+      # 16. DESCARGAR VOZ SI HACE FALTA
+      # ======================================
+
+      - name: Descargar voz si hace falta
         run: |
           mkdir -p voz
 
-          curl -fL --retry 3 \
-            -o voz/es_ES-sharvard-medium.onnx \
-            https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx
+          if [ ! -s voz/es_ES-sharvard-medium.onnx ]; then
+            curl -fL --retry 3 --retry-delay 3 \
+              -o voz/es_ES-sharvard-medium.onnx \
+              https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx
+          fi
 
-          curl -fL --retry 3 \
-            -o voz/es_ES-sharvard-medium.onnx.json \
-            https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx.json
+          if [ ! -s voz/es_ES-sharvard-medium.onnx.json ]; then
+            curl -fL --retry 3 --retry-delay 3 \
+              -o voz/es_ES-sharvard-medium.onnx.json \
+              https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx.json
+          fi
+
+          test -s voz/es_ES-sharvard-medium.onnx
+          test -s voz/es_ES-sharvard-medium.onnx.json
+
+      # ======================================
+      # 17. GUARDAR VOZ PIPER
+      # ======================================
+
+      - name: Guardar voz Piper en cache
+        if: steps.cache_piper.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: voz
+          key: piper-es-es-sharvard-medium-v1
+
+      # ======================================
+      # 18. GENERAR NARRACION
+      # ======================================
 
       - name: Generar narracion
         run: python generar_voz.py
 
+      # ======================================
+      # 19. GENERAR VIDEO
+      # ======================================
+
       - name: Generar video
         run: python generar_video.py
+
+      # ======================================
+      # 20. VERIFICAR ARCHIVOS
+      # ======================================
 
       - name: Verificar archivos generados
         run: |
@@ -138,6 +294,10 @@ jobs:
           test -s guiones/guion.txt
           test -s guiones/titulo.txt
           test -s guiones/descripcion.txt
+
+      # ======================================
+      # 21. GUARDAR ARCHIVOS GENERADOS
+      # ======================================
 
       - name: Guardar archivos generados
         if: always()
@@ -155,6 +315,10 @@ jobs:
             guiones/descripcion.txt
           if-no-files-found: warn
           retention-days: 7
+
+      # ======================================
+      # 22. PUBLICAR EN REDES
+      # ======================================
 
       - name: Publicar en YouTube e Instagram
         id: publicar
@@ -175,6 +339,10 @@ jobs:
           python publicar_redes.py \
             --canal alerta_binaria
 
+      # ======================================
+      # 23. GUARDAR RESULTADOS
+      # ======================================
+
       - name: Guardar resultados de publicacion
         if: always()
         uses: actions/upload-artifact@v4
@@ -189,6 +357,10 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+      # ======================================
+      # 24. REGISTRAR TEMA UTILIZADO
+      # ======================================
+
       - name: Registrar tema utilizado
         if: steps.publicar.outcome == 'success' || steps.publicar.outcome == 'failure'
         run: |
@@ -198,6 +370,10 @@ jobs:
           else
             echo "No hay publicaciones confirmadas."
           fi
+
+      # ======================================
+      # 25. GUARDAR HISTORIAL
+      # ======================================
 
       - name: Guardar historial del canal
         if: always()
@@ -216,12 +392,20 @@ jobs:
             git push origin HEAD:${{ github.event.repository.default_branch }}
           fi
 
+      # ======================================
+      # 26. COMPROBAR RESULTADO FINAL
+      # ======================================
+
       - name: Comprobar resultado final
         if: steps.publicar.outcome == 'failure'
         run: |
           echo "ERROR: una o ambas plataformas han fallado."
           echo "Comprueba los resultados antes de reintentar."
           exit 1
+
+      # ======================================
+      # 27. CONFIRMACION
+      # ======================================
 
       - name: Confirmacion
         if: steps.publicar.outcome == 'success'

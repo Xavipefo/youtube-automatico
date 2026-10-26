@@ -339,8 +339,7 @@ def validar_guion(guion, tema, canal):
 
     palabras = guion.split()
 
-    # MEJORA 02:
-    # Dato Nebular utiliza limites específicos.
+    # Dato Nebular utiliza limites especificos.
     # Alerta Binaria mantiene los anteriores.
 
     if canal == "dato_nebular":
@@ -450,26 +449,381 @@ def validar_guion(guion, tema, canal):
 
 
 # ==========================================
-# SELECCION DE TEMAS
+# SELECCION INTELIGENTE DE TEMAS
 # ==========================================
 
-def seleccionar_tema(temas, historial):
-    utilizados = set(historial)
+def concepto_dato_nebular(tema):
+    """
+    Compara asuntos aunque se haya cambiado
+    la pregunta inicial.
+    """
 
-    disponibles = [
-        tema
-        for tema in temas
-        if tema not in utilizados
-    ]
+    texto = normalizar(
+        " ".join(tema.strip().split())
+    )
+
+    texto = re.sub(
+        r"[^a-z0-9\s]",
+        " ",
+        texto
+    )
+
+    texto = re.sub(
+        r"\s+",
+        " ",
+        texto
+    ).strip()
+
+    texto = re.sub(
+        r"^(?:como funcionan?|como se estudian?|"
+        r"que tienen? de sorprendente)\s+",
+        "",
+        texto,
+    )
+
+    return texto.strip()
+
+
+def clasificar_tema_dato_nebular(tema):
+    """
+    Clasifica los temas en cuatro categorias
+    mediante palabras clave.
+    """
+
+    texto = normalizar(tema)
+
+    # ======================================
+    # ESPACIO Y FISICA
+    # ======================================
+
+    espacio_fisica = (
+        "planeta",
+        "estrella",
+        "galaxia",
+        "nebulosa",
+        "agujero negro",
+        "satelite",
+        "asteroide",
+        "meteorito",
+        "cometa",
+        "supernova",
+        "orbita",
+        "gravedad",
+        "gravitac",
+        "relatividad",
+        "cuantic",
+        "radiacion",
+        "foton",
+        "electron",
+        "proton",
+        "neutron",
+        "fisica",
+        "onda",
+        "magnet",
+        "aceleracion",
+        "fusion nuclear",
+        "fision nuclear",
+        "hidrogeno",
+        "jupiter",
+        "saturno",
+        "neptuno",
+        "pluton",
+        "venus",
+        "urano",
+        "el sol",
+        "solar",
+        "la luna",
+        "lunas",
+        "hubble",
+        "webb",
+        "telescopio",
+        "astronomic",
+        "exoplaneta",
+        "espacial",
+        "cosmos",
+        "universo",
+        "energia oscura",
+        "materia oscura",
+        "marte",
+        "disco de acrecion",
+    )
+
+    # ======================================
+    # NATURALEZA Y FENOMENOS EXTREMOS
+    # ======================================
+
+    naturaleza = (
+        "oceano",
+        "abisal",
+        "profundidad",
+        "antart",
+        "desierto",
+        "volcan",
+        "tornado",
+        "huracan",
+        "tormenta",
+        "rayos",
+        "tsunami",
+        "terremoto",
+        "geiser",
+        "cueva",
+        "duna",
+        "aurora polar",
+        "animal",
+        "especie",
+        "depredador",
+        "tiburon",
+        "orca",
+        "pulpo",
+        "sepia",
+        "camaleon",
+        "serpiente",
+        "tardigrado",
+        "medusa",
+        "cachalote",
+        "pinguino",
+        "cocodrilo",
+        "canguro",
+        "flamenco",
+        "gecko",
+        "ajolote",
+        "lobo",
+        "luciernaga",
+        "albatros",
+        "cactus",
+        "arrecife",
+        "coral",
+        "tropical",
+        "migracion",
+        "oso polar",
+        "elefante",
+        "pez",
+        "peces",
+        "murcielago",
+        "escarabajo",
+        "hormiga",
+        "rana",
+        "plancton",
+        "fosa marina",
+        "fosas marinas",
+    )
+
+    # ======================================
+    # CUERPO HUMANO
+    # ======================================
+
+    cuerpo = (
+        "cerebro",
+        "memoria",
+        "sueno",
+        "dormir",
+        "neurona",
+        "corazon",
+        "pulmon",
+        "sangre",
+        "globulo",
+        "musculo",
+        "hueso",
+        "insulina",
+        "higado",
+        "rinon",
+        "el ojo",
+        "los ojos",
+        "oido",
+        "piel",
+        "estomago",
+        "hormona",
+        "sistema inmun",
+        "anticuerpo",
+        "gusto",
+        "olfato",
+        "diente",
+        "fatiga",
+        "respiracion",
+        "parpadeo",
+        "reflejo",
+        "temperatura corporal",
+        "tos",
+        "hipo",
+        "estornudo",
+        "bostezo",
+        "dolor",
+        "adrenalina",
+        "lagrima",
+        "cicatrizacion",
+        "microbiota",
+        "cartilago",
+        "tendon",
+        "fiebre",
+        "papila gustativa",
+    )
+
+    # ======================================
+    # CLASIFICACION
+    # ======================================
+
+    if any(
+        clave in texto
+        for clave in espacio_fisica
+    ):
+        return "espacio_fisica"
+
+    if any(
+        clave in texto
+        for clave in naturaleza
+    ):
+        return "naturaleza"
+
+    if any(
+        clave in texto
+        for clave in cuerpo
+    ):
+        return "cuerpo"
+
+    return "otros"
+
+
+def seleccionar_tema(temas, historial, canal):
+
+    # ======================================
+    # ALERTA BINARIA
+    # ======================================
+    # Mantener su funcionamiento original.
+
+    if canal != "dato_nebular":
+
+        utilizados = set(historial)
+
+        disponibles = [
+            tema
+            for tema in temas
+            if tema not in utilizados
+        ]
+
+        if not disponibles:
+            raise RuntimeError(
+                "No quedan temas disponibles"
+            )
+
+        return random.choice(
+            disponibles
+        )
+
+    # ======================================
+    # DATO NEBULAR
+    # ======================================
+    # Excluir los asuntos ya utilizados.
+
+    utilizados = {
+        concepto_dato_nebular(tema)
+        for tema in historial
+    }
+
+    disponibles_por_concepto = {}
+
+    for tema in temas:
+
+        concepto = concepto_dato_nebular(
+            tema
+        )
+
+        if (
+            concepto
+            and concepto not in utilizados
+        ):
+            disponibles_por_concepto.setdefault(
+                concepto,
+                tema
+            )
+
+    disponibles = list(
+        disponibles_por_concepto.values()
+    )
 
     if not disponibles:
         raise RuntimeError(
-            "No quedan temas disponibles"
+            "No quedan temas disponibles "
+            "en Dato Nebular"
         )
 
-    return random.choice(
-        disponibles
+    # ======================================
+    # AGRUPACION POR CATEGORIAS
+    # ======================================
+
+    grupos = {
+        "espacio_fisica": [],
+        "naturaleza": [],
+        "cuerpo": [],
+        "otros": [],
+    }
+
+    for tema in disponibles:
+
+        categoria = clasificar_tema_dato_nebular(
+            tema
+        )
+
+        grupos[categoria].append(
+            tema
+        )
+
+    # ======================================
+    # PESOS DE SELECCION
+    # ======================================
+    # Espacio y fisica: 35 %
+    # Naturaleza: 25 %
+    # Cuerpo humano: 20 %
+    # Otros: 20 %
+
+    pesos = {
+        "espacio_fisica": 35,
+        "naturaleza": 25,
+        "cuerpo": 20,
+        "otros": 20,
+    }
+
+    # Excluir grupos sin temas disponibles.
+
+    categorias = [
+        categoria
+        for categoria in grupos
+        if grupos[categoria]
+    ]
+
+    # Seleccionar categoria por probabilidad.
+
+    categoria = random.choices(
+        categorias,
+        weights=[
+            pesos[categoria]
+            for categoria in categorias
+        ],
+        k=1,
+    )[0]
+
+    # Escoger un tema de la categoria.
+
+    tema = random.choice(
+        grupos[categoria]
     )
+
+    # ======================================
+    # INFORMACION PARA GITHUB ACTIONS
+    # ======================================
+
+    print(
+        "Categoría seleccionada:",
+        categoria,
+        flush=True,
+    )
+
+    print(
+        "Temas disponibles:",
+        len(disponibles),
+        flush=True,
+    )
+
+    return tema
 
 
 # ==========================================
@@ -532,6 +886,7 @@ def generar_guion_valido(
             RuntimeError,
             subprocess.TimeoutExpired,
         ) as error:
+
             ultimo_error = error
 
             print(
@@ -622,9 +977,14 @@ def main():
         ruta_historial
     )
 
+    # ======================================
+    # NUEVA SELECCION INTELIGENTE
+    # ======================================
+
     tema = seleccionar_tema(
         temas,
         historial,
+        canal,
     )
 
     print(
@@ -645,14 +1005,20 @@ def main():
     )
 
     # Eliminar archivos anteriores.
+
     for nombre in [
         "guion.txt",
         "tema_actual.txt",
     ]:
+
         ruta = SALIDA / nombre
 
         if ruta.exists():
             ruta.unlink()
+
+    # ======================================
+    # GENERACION DEL GUION
+    # ======================================
 
     guion = generar_guion_valido(
         tema,
@@ -660,15 +1026,26 @@ def main():
         canal,
     )
 
-    # MEJORA 01:
-    # No añadir suscripción a Dato Nebular.
-    # Alerta Binaria conserva su cierre original.
+    # Dato Nebular no añade suscripción.
+    # Alerta Binaria conserva su cierre.
 
     if canal == "dato_nebular":
         guion_final = guion.rstrip()
+
     else:
-        frase = random.choice(FRASES[canal])
-        guion_final = guion.rstrip() + " " + frase
+        frase = random.choice(
+            FRASES[canal]
+        )
+
+        guion_final = (
+            guion.rstrip()
+            + " "
+            + frase
+        )
+
+    # ======================================
+    # GUARDAR ARCHIVOS
+    # ======================================
 
     (SALIDA / "guion.txt").write_text(
         guion_final,

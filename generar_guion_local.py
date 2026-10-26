@@ -66,8 +66,6 @@ PATRONES_PROHIBIDOS = [
     r"^\s*(tema|guion|narracion|respuesta)\s*:",
 ]
 
-# Evita aceptar atribuciones o cifras que
-# necesitarían una verificación externa.
 PATRONES_DATOS_NO_VERIFICADOS = [
     r"\b\d+(?:[.,]\d+)?\s*%",
     r"\bsegun (?:un |una )?(?:estudio|informe|investigacion)",
@@ -101,7 +99,7 @@ def limpiar_guion(texto):
     Extrae únicamente la respuesta generada
     por llama-cli.
 
-    El formato observado en GitHub Actions es:
+    Formato observado en GitHub Actions:
     Loading model...
     [información técnica]
     > /no_think [prompt] ... (truncated)
@@ -118,8 +116,6 @@ def limpiar_guion(texto):
         texto,
     )
 
-    # Separar los mensajes de inicialización
-    # y el prompt mostrado por llama-cli.
     marcador = re.search(
         r"\.\.\.\s*\(truncated\)",
         texto,
@@ -143,7 +139,6 @@ def limpiar_guion(texto):
             "de la respuesta de Qwen3"
         )
 
-    # Eliminar cierre del modo interactivo.
     texto = re.split(
         r"\s*>\s*Exiting\.\.\.",
         texto,
@@ -151,7 +146,6 @@ def limpiar_guion(texto):
         flags=re.IGNORECASE,
     )[0]
 
-    # Eliminar estadísticas de llama.cpp.
     texto = re.split(
         r"(?:llama_perf_|prompt eval|eval time)",
         texto,
@@ -159,7 +153,6 @@ def limpiar_guion(texto):
         flags=re.IGNORECASE,
     )[0]
 
-    # Eliminar razonamiento completo.
     texto = re.sub(
         r"<think>.*?</think>",
         "",
@@ -167,7 +160,6 @@ def limpiar_guion(texto):
         flags=re.IGNORECASE | re.DOTALL,
     )
 
-    # No aceptar razonamiento incompleto.
     if re.search(
         r"<think>|</think>",
         texto,
@@ -177,7 +169,6 @@ def limpiar_guion(texto):
             "Qwen3 devolvió razonamiento incompleto"
         )
 
-    # Eliminar marcadores especiales del modelo.
     texto = re.sub(
         r"<\|[^>]+\|>",
         "",
@@ -348,14 +339,25 @@ def validar_guion(guion, tema, canal):
 
     palabras = guion.split()
 
-    if len(palabras) < MIN_PALABRAS:
+    # MEJORA 02:
+    # Dato Nebular utiliza limites específicos.
+    # Alerta Binaria mantiene los anteriores.
+
+    if canal == "dato_nebular":
+        minimo, maximo = 55, 110
+    else:
+        minimo, maximo = MIN_PALABRAS, MAX_PALABRAS
+
+    if len(palabras) < minimo:
         raise ValueError(
-            "El guion es demasiado corto"
+            f"Guion demasiado corto: {len(palabras)} palabras "
+            f"(mínimo {minimo})"
         )
 
-    if len(palabras) > MAX_PALABRAS:
+    if len(palabras) > maximo:
         raise ValueError(
-            "El guion es demasiado largo"
+            f"Guion demasiado largo: {len(palabras)} palabras "
+            f"(máximo {maximo})"
         )
 
     texto = normalizar(guion)
@@ -432,9 +434,6 @@ def validar_guion(guion, tema, canal):
             "El guion contiene frases repetidas"
         )
 
-    # Estas expresiones requieren verificación
-    # externa. No debemos aceptar automáticamente
-    # estadísticas ni estudios inventados.
     for patron in PATRONES_DATOS_NO_VERIFICADOS:
         if re.search(
             patron,
@@ -661,9 +660,9 @@ def main():
         canal,
     )
 
-    # Dato Nebular: no añadir la frase
-    # obligatoria de suscripción al final.
-    # Alerta Binaria mantiene el sistema anterior.
+    # MEJORA 01:
+    # No añadir suscripción a Dato Nebular.
+    # Alerta Binaria conserva su cierre original.
 
     if canal == "dato_nebular":
         guion_final = guion.rstrip()

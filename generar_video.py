@@ -13,14 +13,19 @@ import urllib.parse
 import urllib.request
 import urllib.error
 import wave
-from pathlib import Path
+import sys
 
+from array import array
+from bisect import bisect_right
+from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 from minijuego import Minijuego
 
+
 # ==========================================
-# CONFIGURACION ORIGINAL
+# CONFIGURACION GENERAL
 # ==========================================
+
 ANCHO = 540
 ALTO = 960
 FPS = 60
@@ -53,7 +58,8 @@ SALIDA = Path("videos/short.mp4")
 CREDITOS = Path("videos/creditos.txt")
 
 SALIDA.parent.mkdir(
-    parents=True, exist_ok=True
+    parents=True,
+    exist_ok=True
 )
 
 for archivo in (GUION, TEMA, AUDIO):
@@ -88,7 +94,7 @@ if duracion <= 0:
 
 
 # ==========================================
-# TEXTOS Y CATEGORIAS
+# FUNCIONES DE TEXTO
 # ==========================================
 
 def normalizar(valor):
@@ -135,12 +141,14 @@ def categoria(claves, busquedas, evidencias):
 
 
 # ==========================================
-# CATEGORIAS VISUALES CONTROLADAS
+# CATEGORIAS VISUALES
 # ==========================================
 
 CATEGORIAS = [
 
-    # -------- ALERTA BINARIA --------
+    # ======================================
+    # ALERTA BINARIA
+    # ======================================
 
     categoria(
         "reunion virtual|reuniones virtuales|videollamada|videoconferencia|video llamada|video conferencia|zoom meeting|microsoft teams|google meet",
@@ -220,7 +228,9 @@ CATEGORIAS = [
         "smartphone|mobile phone|cell phone"
     ),
 
-    # -------- DATO NEBULAR --------
+    # ======================================
+    # DATO NEBULAR
+    # ======================================
 
     categoria(
         "agujero negro|agujeros negros",
@@ -354,7 +364,7 @@ BLOQUEOS = [
 
 
 # ==========================================
-# RECONOCER CATEGORIA
+# DETECTAR CATEGORIA
 # ==========================================
 
 def detectar_categoria(asunto):
@@ -402,7 +412,7 @@ def detectar_categoria(asunto):
 
 
 # ==========================================
-# CONEXION A WIKIMEDIA COMMONS
+# DESCARGAR URL
 # ==========================================
 
 def descargar_url(
@@ -440,6 +450,7 @@ def descargar_url(
             urllib.error.URLError,
             TimeoutError
         ) as error:
+
             ultimo_error = error
 
             if (
@@ -464,7 +475,7 @@ def descargar_url(
 
 
 # ==========================================
-# VALIDAR LICENCIAS
+# VALIDAR LICENCIA
 # ==========================================
 
 def licencia_valida(metadata):
@@ -476,7 +487,11 @@ def licencia_valida(metadata):
 
     clave = normalizar(
         licencia
-    ).replace(" ", "").replace("-", "")
+    ).replace(
+        " ", ""
+    ).replace(
+        "-", ""
+    )
 
     permitida = (
         clave.startswith("cc0")
@@ -491,7 +506,7 @@ def licencia_valida(metadata):
 
 
 # ==========================================
-# FILTRAR IMAGENES IRRELEVANTES
+# VALIDAR RELEVANCIA DE IMAGEN
 # ==========================================
 
 def imagen_relevante(
@@ -549,7 +564,6 @@ def buscar_imagenes(cat):
             "Sin imágenes externas.",
             encoding="utf-8"
         )
-
         return []
 
     api = (
@@ -582,8 +596,7 @@ def buscar_imagenes(cat):
             "gsrnamespace": 6,
             "gsrlimit": MAX_RESULTADOS,
             "prop": "imageinfo",
-            "iiprop":
-                "url|extmetadata|mime",
+            "iiprop": "url|extmetadata|mime",
             "iiurlwidth": 900,
             "format": "json",
             "formatversion": 2,
@@ -743,16 +756,11 @@ def buscar_imagenes(cat):
             )
 
             creditos.append(
-                f"Archivo: "
-                f"{candidata['titulo']}\n"
-                f"Autor: "
-                f"{candidata['autor']}\n"
-                f"Licencia: "
-                f"{candidata['licencia']}\n"
-                f"Licencia URL: "
-                f"{candidata['licencia_url']}\n"
-                f"Fuente: "
-                f"{candidata['fuente']}\n"
+                f"Archivo: {candidata['titulo']}\n"
+                f"Autor: {candidata['autor']}\n"
+                f"Licencia: {candidata['licencia']}\n"
+                f"Licencia URL: {candidata['licencia_url']}\n"
+                f"Fuente: {candidata['fuente']}\n"
             )
 
             print(
@@ -788,7 +796,7 @@ def buscar_imagenes(cat):
 
 
 # ==========================================
-# FUENTES Y FUNCIONES GRAFICAS
+# FUENTES
 # ==========================================
 
 def fuente(tamano):
@@ -808,6 +816,10 @@ def fuente(tamano):
 
     return ImageFont.load_default()
 
+
+# ==========================================
+# DIVIDIR TEXTO EN LINEAS
+# ==========================================
 
 def dividir_lineas(
     texto,
@@ -943,8 +955,7 @@ def crear_fondo_alternativo(asunto):
     paso = 35
 
     inicio_y = (
-        235
-        - len(lineas) * paso // 2
+        235 - len(lineas) * paso // 2
     )
 
     for i, linea in enumerate(lineas):
@@ -963,13 +974,10 @@ def crear_fondo_alternativo(asunto):
 
 
 # ==========================================
-# NUEVOS FONDOS - DATO NEBULAR
+# FONDOS CIENTIFICOS - DATO NEBULAR
 # ==========================================
 
-def crear_fondo_nebular(
-    asunto,
-    variante=0
-):
+def crear_fondo_nebular(asunto, variante=0):
     """
     Crea escenas científicas abstractas
     cuando no hay fotografías fiables.
@@ -1142,7 +1150,7 @@ def crear_fondo_nebular(
     )
 
     # ======================================
-    # ELEMENTOS VISUALES POR CATEGORIA
+    # ELEMENTOS VISUALES
     # ======================================
 
     if tipo == "ESPACIO":
@@ -1358,7 +1366,7 @@ def crear_fondo_nebular(
 
 
 # ==========================================
-# PREPARAR FONDOS
+# PREPARAR IMAGENES
 # ==========================================
 
 print(
@@ -1434,10 +1442,394 @@ print(
 
 
 # ==========================================
-# SUBTITULOS Y MINIJUEGO
+# NUEVA SINCRONIZACION DE SUBTITULOS
+# ==========================================
+
+def detectar_pausas_audio(
+    ruta_audio,
+    duracion_total
+):
+    """
+    Detecta pausas de al menos 120 ms
+    en archivos WAV PCM de 16 bits.
+    """
+
+    try:
+        with wave.open(
+            str(ruta_audio), "rb"
+        ) as archivo:
+
+            if (
+                archivo.getsampwidth() != 2
+                or archivo.getcomptype() != "NONE"
+                or archivo.getnchannels() not in (1, 2)
+            ):
+                return []
+
+            frecuencia = archivo.getframerate()
+
+            ventana = max(
+                1,
+                round(frecuencia * 0.02)
+            )
+
+            energias = []
+
+            while True:
+                datos = archivo.readframes(
+                    ventana
+                )
+
+                if not datos:
+                    break
+
+                muestras = array("h")
+                muestras.frombytes(datos)
+
+                if sys.byteorder != "little":
+                    muestras.byteswap()
+
+                energias.append(
+                    sum(
+                        abs(m)
+                        for m in muestras
+                    ) / max(1, len(muestras))
+                )
+
+        if not energias:
+            return []
+
+        referencia = sorted(energias)[
+            int(
+                (len(energias) - 1)
+                * 0.90
+            )
+        ]
+
+        umbral = max(
+            70,
+            referencia * 0.07
+        )
+
+        silencios = []
+        inicio = None
+
+        for i, energia in enumerate(
+            energias + [float("inf")]
+        ):
+
+            if energia < umbral:
+
+                if inicio is None:
+                    inicio = i
+
+            elif inicio is not None:
+
+                if i - inicio >= 6:
+
+                    instante = (
+                        inicio + i
+                    ) * 0.01
+
+                    if (
+                        0.2 < instante
+                        < duracion_total - 0.2
+                    ):
+                        silencios.append(
+                            instante
+                        )
+
+                inicio = None
+
+        return silencios
+
+    except (
+        OSError,
+        ValueError,
+        EOFError,
+        wave.Error
+    ):
+        return []
+
+
+# ==========================================
+# ESTIMACION DE DURACION DE PALABRAS
+# ==========================================
+
+def peso_palabra(palabra):
+    """
+    Estima la duración relativa
+    de cada palabra.
+    """
+
+    letras = re.sub(
+        r"[^a-záéíóúüñ0-9]",
+        "",
+        palabra.lower()
+    )
+
+    peso = max(
+        2.0,
+        len(letras) ** 0.75
+    )
+
+    if palabra.endswith(
+        (".", "?", "!")
+    ):
+        peso += 1.5
+
+    elif palabra.endswith(
+        (",", ";", ":")
+    ):
+        peso += 0.6
+
+    return peso
+
+
+# ==========================================
+# CONSTRUIR SUBTITULOS SINCRONIZADOS
+# ==========================================
+
+def construir_subtitulos(
+    guion,
+    segundos,
+    pausas
+):
+    """
+    Genera bloques de subtítulos
+    con tiempos aproximados.
+
+    Usa las pausas de la narración
+    para ajustar las frases.
+    """
+
+    oraciones = [
+        frag.split()
+        for frag in re.split(
+            r"(?<=[.!?])\s+",
+            guion.strip()
+        )
+        if frag.strip()
+    ]
+
+    if not oraciones:
+        return [
+            (
+                0.0,
+                segundos,
+                guion.strip()
+            )
+        ]
+
+    pesos_oracion = [
+        sum(
+            peso_palabra(p)
+            for p in frase
+        )
+        for frase in oraciones
+    ]
+
+    total_peso = sum(
+        pesos_oracion
+    )
+
+    if total_peso <= 0:
+        return [
+            (
+                0.0,
+                segundos,
+                guion.strip()
+            )
+        ]
+
+    # ======================================
+    # SINCRONIZAR FINAL DE ORACIONES
+    # ======================================
+
+    limites = [0.0]
+    acumulado = 0.0
+
+    for indice, peso in enumerate(
+        pesos_oracion[:-1]
+    ):
+
+        acumulado += peso
+
+        esperado = (
+            segundos
+            * acumulado
+            / total_peso
+        )
+
+        min_final = (
+            segundos
+            - 0.1 * (
+                len(oraciones)
+                - indice
+                - 1
+            )
+        )
+
+        candidatas = [
+            p for p in pausas
+            if (
+                limites[-1] + 0.12
+                < p < min_final
+                and abs(
+                    p - esperado
+                ) <= 0.9
+            )
+        ]
+
+        if candidatas:
+            frontera = min(
+                candidatas,
+                key=lambda p: abs(
+                    p - esperado
+                )
+            )
+
+        else:
+            frontera = esperado
+
+        frontera = min(
+            min_final,
+            max(
+                limites[-1] + 0.1,
+                frontera
+            )
+        )
+
+        limites.append(
+            frontera
+        )
+
+    limites.append(
+        segundos
+    )
+
+    # ======================================
+    # DIVIDIR EN BLOQUES CORTOS
+    # ======================================
+
+    bloques_finales = []
+
+    for indice, palabras_frase in enumerate(
+        oraciones
+    ):
+
+        grupos = []
+        grupo = []
+
+        for palabra in palabras_frase:
+            propuesta = grupo + [
+                palabra
+            ]
+
+            if grupo and (
+                len(propuesta) > 4
+                or len(
+                    " ".join(propuesta)
+                ) > 32
+            ):
+
+                grupos.append(
+                    grupo
+                )
+
+                grupo = [
+                    palabra
+                ]
+
+            else:
+                grupo = propuesta
+
+        if grupo:
+            grupos.append(
+                grupo
+            )
+
+        pesos = [
+            sum(
+                peso_palabra(p)
+                for p in g
+            )
+            for g in grupos
+        ]
+
+        suma = sum(pesos)
+        acumulado = 0.0
+
+        inicio_frase, fin_frase = limites[
+            indice:indice + 2
+        ]
+
+        for grupo, peso in zip(
+            grupos,
+            pesos
+        ):
+
+            inicio = (
+                inicio_frase
+                + (fin_frase - inicio_frase)
+                * acumulado / suma
+            )
+
+            acumulado += peso
+
+            fin = (
+                inicio_frase
+                + (fin_frase - inicio_frase)
+                * acumulado / suma
+            )
+
+            bloques_finales.append((
+                inicio,
+                fin,
+                " ".join(grupo)
+            ))
+
+    return bloques_finales
+
+
+# ==========================================
+# PREPARAR SUBTITULOS
 # ==========================================
 
 palabras = texto.split()
+
+segmentos_subtitulos = []
+inicios_subtitulos = []
+
+if CANAL == "dato_nebular":
+
+    pausas = detectar_pausas_audio(
+        AUDIO,
+        duracion
+    )
+
+    segmentos_subtitulos = construir_subtitulos(
+        texto,
+        duracion,
+        pausas
+    )
+
+    inicios_subtitulos = [
+        inicio
+        for inicio, _, _ in segmentos_subtitulos
+    ]
+
+    print(
+        f"Subtítulos: "
+        f"{len(segmentos_subtitulos)} bloques; "
+        f"pausas detectadas: {len(pausas)}",
+        flush=True
+    )
+
+
+# ==========================================
+# ELEMENTOS DEL VIDEO
+# ==========================================
 
 juego = Minijuego(
     duracion
@@ -1546,26 +1938,51 @@ def fotograma(tiempo):
     )
 
     # ======================================
-    # SUBTITULOS
+    # SUBTITULOS MEJORADOS
     # ======================================
 
-    indice_palabra = min(
-        len(palabras) - 1,
-        int(
-            tiempo / duracion
-            * len(palabras)
+    if (
+        CANAL == "dato_nebular"
+        and segmentos_subtitulos
+    ):
+
+        indice_subtitulo = max(
+            0,
+            bisect_right(
+                inicios_subtitulos,
+                tiempo
+            ) - 1
         )
-    )
 
-    inicio = (
-        indice_palabra // 5
-    ) * 5
+        frase = segmentos_subtitulos[
+            indice_subtitulo
+        ][2]
 
-    frase = " ".join(
-        palabras[
-            inicio:inicio + 5
-        ]
-    )
+    else:
+
+        # Sistema anterior para Alerta Binaria.
+
+        indice_palabra = min(
+            len(palabras) - 1,
+            int(
+                tiempo / duracion
+                * len(palabras)
+            )
+        )
+
+        inicio = (
+            indice_palabra // 5
+        ) * 5
+
+        frase = " ".join(
+            palabras[
+                inicio:inicio + 5
+            ]
+        )
+
+    # ======================================
+    # DIBUJAR SUBTITULOS
+    # ======================================
 
     lineas = dividir_lineas(
         frase,

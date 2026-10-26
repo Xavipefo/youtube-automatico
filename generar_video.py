@@ -18,18 +18,14 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 from minijuego import Minijuego
 
-
 # ==========================================
-# CONFIGURACION GENERAL
+# CONFIGURACION ORIGINAL
 # ==========================================
-
 ANCHO = 540
 ALTO = 960
 FPS = 60
-
 ALTO_IMAGEN = 480
 CAMBIO_IMAGEN = 4
-
 MAX_IMAGENES = 12
 MAX_RESULTADOS = 50
 
@@ -42,45 +38,29 @@ if CANAL not in (
     "alerta_binaria"
 ):
     raise ValueError(
-        f"Canal no valido: {CANAL}"
+        f"Canal no válido: {CANAL}"
     )
 
 NOMBRE_CANAL = {
     "dato_nebular": "DATO NEBULAR",
-    "alerta_binaria": "ALERTA BINARIA"
+    "alerta_binaria": "ALERTA BINARIA",
 }[CANAL]
 
 GUION = Path("guiones/guion.txt")
 TEMA = Path("guiones/tema_actual.txt")
 AUDIO = Path("audio/narracion.wav")
-
 SALIDA = Path("videos/short.mp4")
 CREDITOS = Path("videos/creditos.txt")
 
 SALIDA.parent.mkdir(
-    parents=True,
-    exist_ok=True
+    parents=True, exist_ok=True
 )
 
-
-# ==========================================
-# LECTURA DE ARCHIVOS
-# ==========================================
-
-if not GUION.exists():
-    raise FileNotFoundError(
-        "No existe guiones/guion.txt"
-    )
-
-if not TEMA.exists():
-    raise FileNotFoundError(
-        "No existe guiones/tema_actual.txt"
-    )
-
-if not AUDIO.exists():
-    raise FileNotFoundError(
-        "No existe audio/narracion.wav"
-    )
+for archivo in (GUION, TEMA, AUDIO):
+    if not archivo.is_file():
+        raise FileNotFoundError(
+            f"Falta el archivo: {archivo}"
+        )
 
 texto = GUION.read_text(
     encoding="utf-8"
@@ -90,14 +70,9 @@ tema = TEMA.read_text(
     encoding="utf-8"
 ).strip()
 
-if not texto:
+if not texto or not tema:
     raise ValueError(
-        "El guion esta vacio"
-    )
-
-if not tema:
-    raise ValueError(
-        "El tema esta vacio"
+        "El guion o el tema están vacíos"
     )
 
 with wave.open(str(AUDIO), "rb") as wav:
@@ -108,18 +83,18 @@ with wave.open(str(AUDIO), "rb") as wav:
 
 if duracion <= 0:
     raise ValueError(
-        "La narracion esta vacia"
+        "La narración está vacía"
     )
 
 
 # ==========================================
-# NORMALIZACION
+# TEXTOS Y CATEGORIAS
 # ==========================================
 
 def normalizar(valor):
     valor = unicodedata.normalize(
         "NFD",
-        valor.lower()
+        str(valor).lower()
     )
 
     valor = "".join(
@@ -135,10 +110,10 @@ def normalizar(valor):
 
 
 def contiene_frase(texto, frase):
-    texto = " " + normalizar(texto) + " "
-    frase = " " + normalizar(frase) + " "
-
-    return frase in texto
+    return (
+        " " + normalizar(frase) + " "
+        in " " + normalizar(texto) + " "
+    )
 
 
 def limpiar_html(valor):
@@ -151,490 +126,203 @@ def limpiar_html(valor):
     ).strip()
 
 
+def categoria(claves, busquedas, evidencias):
+    return {
+        "claves": claves.split("|"),
+        "busquedas": busquedas.split("|"),
+        "evidencias": evidencias.split("|"),
+    }
+
+
 # ==========================================
 # CATEGORIAS VISUALES CONTROLADAS
 # ==========================================
-
-# Cada categoria incluye:
-# - palabras que permiten reconocer el tema
-# - busquedas concretas en Wikimedia
-# - evidencias exigidas en el titulo
-#
-# No se utilizan palabras genericas como
-# "seguridad", "digital" o "riesgo" para
-# seleccionar imagenes.
-
 
 CATEGORIAS = [
 
     # -------- ALERTA BINARIA --------
 
-    {
-        "claves": [
-            "reunion virtual",
-            "reuniones virtuales",
-            "videollamada",
-            "videoconferencia",
-            "video llamada",
-            "video conferencia",
-            "zoom meeting",
-            "microsoft teams",
-            "google meet"
-        ],
-        "busquedas": [
-            "video conference webcam",
-            "video conferencing",
-            "video call computer"
-        ],
-        "evidencias": [
-            "video conference",
-            "videoconference",
-            "video conferencing",
-            "video call",
-            "videocall",
-            "videollamada",
-            "webcam meeting"
-        ]
-    },
+    categoria(
+        "reunion virtual|reuniones virtuales|videollamada|videoconferencia|video llamada|video conferencia|zoom meeting|microsoft teams|google meet",
+        "video conference webcam|video conferencing|video call computer",
+        "video conference|videoconference|video conferencing|video call|videocall|videollamada|webcam meeting"
+    ),
 
-    {
-        "claves": [
-            "phishing",
-            "correo falso",
-            "correo fraudulento",
-            "correo sospechoso"
-        ],
-        "busquedas": [
-            "phishing email",
-            "phishing attack"
-        ],
-        "evidencias": [
-            "phishing",
-            "fraudulent email"
-        ]
-    },
+    categoria(
+        "phishing|correo falso|correo fraudulento|correo sospechoso",
+        "phishing email|phishing attack",
+        "phishing|fraudulent email"
+    ),
 
-    {
-        "claves": [
-            "smishing",
-            "sms falso",
-            "sms fraudulento"
-        ],
-        "busquedas": [
-            "smishing",
-            "sms phishing"
-        ],
-        "evidencias": [
-            "smishing",
-            "sms phishing"
-        ]
-    },
+    categoria(
+        "smishing|sms falso|sms fraudulento",
+        "smishing|sms phishing",
+        "smishing|sms phishing"
+    ),
 
-    {
-        "claves": [
-            "codigo qr",
-            "quishing",
-            "qr fraudulento"
-        ],
-        "busquedas": [
-            "QR code",
-            "QR code scanning"
-        ],
-        "evidencias": [
-            "qr code",
-            "qr-code",
-            "qrcode"
-        ]
-    },
+    categoria(
+        "codigo qr|quishing|qr fraudulento",
+        "QR code|QR code scanning",
+        "qr code|qr-code|qrcode"
+    ),
 
-    {
-        "claves": [
-            "contrasena",
-            "contrasenas",
-            "password",
-            "gestor de claves"
-        ],
-        "busquedas": [
-            "password manager",
-            "password login"
-        ],
-        "evidencias": [
-            "password manager",
-            "password login",
-            "password authentication"
-        ]
-    },
+    categoria(
+        "contrasena|contrasenas|password|gestor de claves",
+        "password manager|password login",
+        "password manager|password login|password authentication"
+    ),
 
-    {
-        "claves": [
-            "doble factor",
-            "dos factores",
-            "autenticacion",
-            "verificacion en dos pasos",
-            "2fa",
-            "mfa"
-        ],
-        "busquedas": [
-            "two factor authentication",
-            "authenticator app"
-        ],
-        "evidencias": [
-            "two factor authentication",
-            "two-factor authentication",
-            "authenticator app",
-            "multi-factor authentication"
-        ]
-    },
+    categoria(
+        "doble factor|dos factores|autenticacion|verificacion en dos pasos|2fa|mfa",
+        "two factor authentication|authenticator app",
+        "two factor authentication|two-factor authentication|authenticator app|multi-factor authentication"
+    ),
 
-    {
-        "claves": [
-            "wifi",
-            "wi fi",
-            "router",
-            "red inalambrica"
-        ],
-        "busquedas": [
-            "wifi router",
-            "wireless router"
-        ],
-        "evidencias": [
-            "wifi router",
-            "wireless router",
-            "wireless access point"
-        ]
-    },
+    categoria(
+        "wifi|wi fi|router|red inalambrica",
+        "wifi router|wireless router",
+        "wifi router|wireless router|wireless access point"
+    ),
 
-    {
-        "claves": [
-            "ransomware"
-        ],
-        "busquedas": [
-            "ransomware"
-        ],
-        "evidencias": [
-            "ransomware"
-        ]
-    },
+    categoria(
+        "ransomware",
+        "ransomware",
+        "ransomware"
+    ),
 
-    {
-        "claves": [
-            "malware",
-            "virus informatico",
-            "software malicioso"
-        ],
-        "busquedas": [
-            "computer malware",
-            "malware"
-        ],
-        "evidencias": [
-            "malware",
-            "computer virus"
-        ]
-    },
+    categoria(
+        "malware|virus informatico|software malicioso",
+        "computer malware|malware",
+        "malware|computer virus"
+    ),
 
-    {
-        "claves": [
-            "vpn",
-            "red privada virtual"
-        ],
-        "busquedas": [
-            "virtual private network"
-        ],
-        "evidencias": [
-            "virtual private network",
-            "vpn"
-        ]
-    },
+    categoria(
+        "vpn|red privada virtual",
+        "virtual private network",
+        "virtual private network|vpn"
+    ),
 
-    {
-        "claves": [
-            "robo de identidad",
-            "suplantacion de identidad"
-        ],
-        "busquedas": [
-            "identity theft"
-        ],
-        "evidencias": [
-            "identity theft"
-        ]
-    },
+    categoria(
+        "robo de identidad|suplantacion de identidad",
+        "identity theft",
+        "identity theft"
+    ),
 
-    {
-        "claves": [
-            "copia de seguridad",
-            "backup"
-        ],
-        "busquedas": [
-            "data backup",
-            "backup hard drive"
-        ],
-        "evidencias": [
-            "data backup",
-            "backup drive",
-            "backup storage"
-        ]
-    },
+    categoria(
+        "copia de seguridad|backup",
+        "data backup|backup hard drive",
+        "data backup|backup drive|backup storage"
+    ),
 
-    {
-        "claves": [
-            "telefono movil",
-            "smartphone",
-            "aplicacion movil"
-        ],
-        "busquedas": [
-            "smartphone mobile phone"
-        ],
-        "evidencias": [
-            "smartphone",
-            "mobile phone",
-            "cell phone"
-        ]
-    },
+    categoria(
+        "telefono movil|smartphone|aplicacion movil",
+        "smartphone mobile phone",
+        "smartphone|mobile phone|cell phone"
+    ),
 
     # -------- DATO NEBULAR --------
 
-    {
-        "claves": [
-            "agujero negro",
-            "agujeros negros"
-        ],
-        "busquedas": [
-            "black hole astronomy",
-            "black hole M87"
-        ],
-        "evidencias": [
-            "black hole",
-            "m87"
-        ]
-    },
+    categoria(
+        "agujero negro|agujeros negros",
+        "black hole astronomy|black hole M87",
+        "black hole|m87"
+    ),
 
-    {
-        "claves": [
-            "galaxia",
-            "galaxias",
-            "via lactea",
-            "andromeda"
-        ],
-        "busquedas": [
-            "spiral galaxy",
-            "Milky Way galaxy"
-        ],
-        "evidencias": [
-            "galaxy",
-            "milky way",
-            "andromeda"
-        ]
-    },
+    categoria(
+        "galaxia|galaxias|via lactea|andromeda",
+        "spiral galaxy|Milky Way galaxy",
+        "galaxy|milky way|andromeda"
+    ),
 
-    {
-        "claves": [
-            "luna",
-            "lunar"
-        ],
-        "busquedas": [
-            "moon lunar surface"
-        ],
-        "evidencias": [
-            "moon",
-            "lunar surface"
-        ]
-    },
+    categoria(
+        "luna|lunar",
+        "moon lunar surface",
+        "moon|lunar surface"
+    ),
 
-    {
-        "claves": [
-            "sol",
-            "superficie solar"
-        ],
-        "busquedas": [
-            "sun solar surface"
-        ],
-        "evidencias": [
-            "sun",
-            "solar surface",
-            "solar photosphere"
-        ]
-    },
+    categoria(
+        "sol|superficie solar",
+        "sun solar surface",
+        "sun|solar surface|solar photosphere"
+    ),
 
-    {
-        "claves": [
-            "cerebro"
-        ],
-        "busquedas": [
-            "human brain anatomy"
-        ],
-        "evidencias": [
-            "human brain",
-            "brain anatomy"
-        ]
-    },
+    categoria(
+        "cerebro",
+        "human brain anatomy",
+        "human brain|brain anatomy"
+    ),
 
-    {
-        "claves": [
-            "corazon"
-        ],
-        "busquedas": [
-            "human heart anatomy"
-        ],
-        "evidencias": [
-            "human heart",
-            "heart anatomy"
-        ]
-    },
+    categoria(
+        "corazon",
+        "human heart anatomy",
+        "human heart|heart anatomy"
+    ),
 
-    {
-        "claves": [
-            "pupila",
-            "iris",
-            "ojo humano"
-        ],
-        "busquedas": [
-            "human eye iris"
-        ],
-        "evidencias": [
-            "human eye",
-            "eye iris",
-            "eye pupil"
-        ]
-    },
+    categoria(
+        "pupila|iris|ojo humano",
+        "human eye iris",
+        "human eye|eye iris|eye pupil"
+    ),
 
-    {
-        "claves": [
-            "adn",
-            "dna"
-        ],
-        "busquedas": [
-            "DNA double helix"
-        ],
-        "evidencias": [
-            "dna",
-            "double helix"
-        ]
-    },
+    categoria(
+        "adn|dna",
+        "DNA double helix",
+        "dna|double helix"
+    ),
 
-    {
-        "claves": [
-            "pulpo",
-            "pulpos"
-        ],
-        "busquedas": [
-            "octopus underwater"
-        ],
-        "evidencias": [
-            "octopus"
-        ]
-    },
+    categoria(
+        "pulpo|pulpos",
+        "octopus underwater",
+        "octopus"
+    ),
 
-    {
-        "claves": [
-            "escorpion",
-            "escorpiones",
-            "alacran"
-        ],
-        "busquedas": [
-            "scorpion arachnid"
-        ],
-        "evidencias": [
-            "scorpion"
-        ]
-    },
+    categoria(
+        "escorpion|escorpiones|alacran",
+        "scorpion arachnid",
+        "scorpion"
+    ),
 
-    {
-        "claves": [
-            "volcan",
-            "volcanes",
-            "lava"
-        ],
-        "busquedas": [
-            "volcano lava"
-        ],
-        "evidencias": [
-            "volcano",
-            "volcanic lava"
-        ]
-    },
+    categoria(
+        "volcan|volcanes|lava",
+        "volcano lava",
+        "volcano|volcanic lava"
+    ),
 
-    {
-        "claves": [
-            "terremoto",
-            "terremotos"
-        ],
-        "busquedas": [
-            "earthquake damage"
-        ],
-        "evidencias": [
-            "earthquake"
-        ]
-    },
+    categoria(
+        "terremoto|terremotos",
+        "earthquake damage",
+        "earthquake"
+    ),
 
-    {
-        "claves": [
-            "tornado",
-            "tornados"
-        ],
-        "busquedas": [
-            "tornado weather"
-        ],
-        "evidencias": [
-            "tornado"
-        ]
-    },
+    categoria(
+        "tornado|tornados",
+        "tornado weather",
+        "tornado"
+    ),
 
-    {
-        "claves": [
-            "aurora boreal",
-            "auroras polares"
-        ],
-        "busquedas": [
-            "aurora borealis"
-        ],
-        "evidencias": [
-            "aurora borealis",
-            "northern lights"
-        ]
-    },
+    categoria(
+        "aurora boreal|auroras polares",
+        "aurora borealis",
+        "aurora borealis|northern lights"
+    ),
 
-    {
-        "claves": [
-            "telescopio",
-            "telescopios"
-        ],
-        "busquedas": [
-            "astronomical telescope"
-        ],
-        "evidencias": [
-            "astronomical telescope",
-            "space telescope",
-            "telescope observatory"
-        ]
-    },
+    categoria(
+        "telescopio|telescopios",
+        "astronomical telescope",
+        "astronomical telescope|space telescope|telescope observatory"
+    ),
 
-    {
-        "claves": [
-            "robot industrial",
-            "robots industriales"
-        ],
-        "busquedas": [
-            "industrial robot arm"
-        ],
-        "evidencias": [
-            "industrial robot",
-            "robot arm"
-        ]
-    },
+    categoria(
+        "robot industrial|robots industriales",
+        "industrial robot arm",
+        "industrial robot|robot arm"
+    ),
 
-    {
-        "claves": [
-            "microprocesador",
-            "microprocesadores"
-        ],
-        "busquedas": [
-            "microprocessor chip"
-        ],
-        "evidencias": [
-            "microprocessor",
-            "computer chip"
-        ]
-    }
+    categoria(
+        "microprocesador|microprocesadores",
+        "microprocessor chip",
+        "microprocessor|computer chip"
+    ),
 ]
 
 
@@ -661,7 +349,7 @@ BLOQUEOS = [
     "book cover",
     "album cover",
     "meme",
-    "cartoon"
+    "cartoon",
 ]
 
 
@@ -669,14 +357,14 @@ BLOQUEOS = [
 # RECONOCER CATEGORIA
 # ==========================================
 
-def detectar_categoria(tema):
+def detectar_categoria(asunto):
     coincidencias = []
 
-    for categoria in CATEGORIAS:
+    for cat in CATEGORIAS:
         claves = [
             clave
-            for clave in categoria["claves"]
-            if contiene_frase(tema, clave)
+            for clave in cat["claves"]
+            if contiene_frase(asunto, clave)
         ]
 
         if claves:
@@ -686,16 +374,15 @@ def detectar_categoria(tema):
             )
 
             coincidencias.append(
-                (puntuacion, categoria)
+                (puntuacion, cat)
             )
 
     if not coincidencias:
         print(
-            "AVISO: Tema sin categoria "
+            "AVISO: Tema sin categoría "
             "visual reconocida.",
             flush=True
         )
-
         return None
 
     coincidencias.sort(
@@ -703,15 +390,15 @@ def detectar_categoria(tema):
         reverse=True
     )
 
-    categoria = coincidencias[0][1]
+    cat = coincidencias[0][1]
 
     print(
-        "Categoria detectada:",
-        categoria["busquedas"],
+        "Categoría detectada:",
+        cat["busquedas"],
         flush=True
     )
 
-    return categoria
+    return cat
 
 
 # ==========================================
@@ -728,13 +415,13 @@ def descargar_url(
 
     for intento in range(3):
         try:
-            solicitud = urllib.request.Request(
+            req = urllib.request.Request(
                 url,
                 headers=headers
             )
 
             with urllib.request.urlopen(
-                solicitud,
+                req,
                 timeout=timeout
             ) as respuesta:
                 contenido = respuesta.read(
@@ -777,7 +464,7 @@ def descargar_url(
 
 
 # ==========================================
-# LICENCIAS
+# VALIDAR LICENCIAS
 # ==========================================
 
 def licencia_valida(metadata):
@@ -789,9 +476,7 @@ def licencia_valida(metadata):
 
     clave = normalizar(
         licencia
-    ).replace(" ", "")
-
-    clave = clave.replace("-", "")
+    ).replace(" ", "").replace("-", "")
 
     permitida = (
         clave.startswith("cc0")
@@ -802,29 +487,24 @@ def licencia_valida(metadata):
         or clave == "pd"
     )
 
-    if permitida:
-        return licencia
-
-    return None
+    return licencia if permitida else None
 
 
 # ==========================================
-# FILTRO DE RELEVANCIA
+# FILTRAR IMAGENES IRRELEVANTES
 # ==========================================
 
 def imagen_relevante(
     titulo,
     metadata,
-    categoria
+    cat
 ):
-    nombre = titulo.replace(
-        "File:", ""
-    ).replace(
-        "Archivo:", ""
-    )
-
     nombre = urllib.parse.unquote(
-        nombre
+        titulo.replace(
+            "File:", ""
+        ).replace(
+            "Archivo:", ""
+        )
     ).replace("_", " ")
 
     descripcion = limpiar_html(
@@ -833,53 +513,40 @@ def imagen_relevante(
         ).get("value", "")
     )
 
-    for bloqueo in BLOQUEOS:
-        if contiene_frase(
-            nombre,
-            bloqueo
-        ):
-            return False
-
-    # Es obligatorio que el nombre del
-    # archivo contenga una evidencia
-    # concreta de la categoria.
-    coincide = any(
-        contiene_frase(
-            nombre,
-            evidencia
-        )
-        for evidencia in categoria["evidencias"]
-    )
-
-    if not coincide:
+    if any(
+        contiene_frase(nombre, bloqueo)
+        for bloqueo in BLOQUEOS
+    ):
         return False
 
-    # La descripcion puede servir para
-    # descartar resultados, pero nunca
-    # para sustituir la evidencia del titulo.
-    for bloqueo in [
-        "coat of arms",
-        "football club",
-        "company logo",
-        "national flag"
-    ]:
-        if contiene_frase(
-            descripcion,
-            bloqueo
-        ):
-            return False
+    if not any(
+        contiene_frase(nombre, evidencia)
+        for evidencia in cat["evidencias"]
+    ):
+        return False
+
+    if any(
+        contiene_frase(descripcion, bloqueo)
+        for bloqueo in (
+            "coat of arms",
+            "football club",
+            "company logo",
+            "national flag"
+        )
+    ):
+        return False
 
     return True
 
 
 # ==========================================
-# BUSCAR Y DESCARGAR IMAGENES
+# BUSCAR IMAGENES EN WIKIMEDIA
 # ==========================================
 
-def buscar_imagenes(categoria):
-    if categoria is None:
+def buscar_imagenes(cat):
+    if cat is None:
         CREDITOS.write_text(
-            "Sin imagenes externas.",
+            "Sin imágenes externas.",
             encoding="utf-8"
         )
 
@@ -894,21 +561,19 @@ def buscar_imagenes(categoria):
         "User-Agent":
             "DatoNebularAlertaBinaria/3.0 "
             "(educational video project)",
-        "Accept":
-            "application/json,image/*"
+        "Accept": "application/json,image/*",
     }
 
     candidatas = []
     vistos = set()
 
     print(
-        "Busquedas principales:",
-        categoria["busquedas"],
+        "Búsquedas principales:",
+        cat["busquedas"],
         flush=True
     )
 
-    for busqueda in categoria["busquedas"]:
-
+    for busqueda in cat["busquedas"]:
         parametros = {
             "action": "query",
             "generator": "search",
@@ -921,7 +586,7 @@ def buscar_imagenes(categoria):
                 "url|extmetadata|mime",
             "iiurlwidth": 900,
             "format": "json",
-            "formatversion": 2
+            "formatversion": 2,
         }
 
         url = (
@@ -970,10 +635,7 @@ def buscar_imagenes(categoria):
                     "title", ""
                 )
 
-                if (
-                    not titulo
-                    or titulo in vistos
-                ):
+                if not titulo or titulo in vistos:
                     continue
 
                 metadata = info.get(
@@ -990,7 +652,7 @@ def buscar_imagenes(categoria):
                 if not imagen_relevante(
                     titulo,
                     metadata,
-                    categoria
+                    cat
                 ):
                     continue
 
@@ -1020,14 +682,14 @@ def buscar_imagenes(categoria):
                     ),
                     "fuente": info.get(
                         "descriptionurl", ""
-                    )
+                    ),
                 })
 
                 aceptadas += 1
 
             print(
-                f"Busqueda: {busqueda}",
-                f"Revisadas: {len(paginas)}",
+                f"Búsqueda: {busqueda} | "
+                f"Revisadas: {len(paginas)} | "
                 f"Candidatas: {aceptadas}",
                 flush=True
             )
@@ -1081,12 +743,16 @@ def buscar_imagenes(categoria):
             )
 
             creditos.append(
-                f"Archivo: {candidata['titulo']}\n"
-                f"Autor: {candidata['autor']}\n"
-                f"Licencia: {candidata['licencia']}\n"
+                f"Archivo: "
+                f"{candidata['titulo']}\n"
+                f"Autor: "
+                f"{candidata['autor']}\n"
+                f"Licencia: "
+                f"{candidata['licencia']}\n"
                 f"Licencia URL: "
                 f"{candidata['licencia_url']}\n"
-                f"Fuente: {candidata['fuente']}\n"
+                f"Fuente: "
+                f"{candidata['fuente']}\n"
             )
 
             print(
@@ -1108,12 +774,12 @@ def buscar_imagenes(categoria):
     CREDITOS.write_text(
         "\n".join(creditos)
         if creditos
-        else "Sin imagenes externas.",
+        else "Sin imágenes externas.",
         encoding="utf-8"
     )
 
     print(
-        "TOTAL DE IMAGENES DESCARGADAS:",
+        "TOTAL DE IMÁGENES DESCARGADAS:",
         len(imagenes),
         flush=True
     )
@@ -1122,7 +788,7 @@ def buscar_imagenes(categoria):
 
 
 # ==========================================
-# FUENTES
+# FUENTES Y FUNCIONES GRAFICAS
 # ==========================================
 
 def fuente(tamano):
@@ -1130,11 +796,11 @@ def fuente(tamano):
         "/usr/share/fonts/truetype/"
         "dejavu/DejaVuSans-Bold.ttf",
         "/usr/share/fonts/truetype/"
-        "liberation2/LiberationSans-Bold.ttf"
+        "liberation2/LiberationSans-Bold.ttf",
     ]
 
     for ruta in rutas:
-        if Path(ruta).exists():
+        if Path(ruta).is_file():
             return ImageFont.truetype(
                 ruta,
                 tamano
@@ -1142,10 +808,6 @@ def fuente(tamano):
 
     return ImageFont.load_default()
 
-
-# ==========================================
-# DIVIDIR TEXTO
-# ==========================================
 
 def dividir_lineas(
     texto,
@@ -1225,37 +887,26 @@ def recortar(
 
 
 # ==========================================
-# FONDO ALTERNATIVO
+# FONDO ORIGINAL - ALERTA BINARIA
 # ==========================================
 
-def crear_fondo_alternativo(tema):
+def crear_fondo_alternativo(asunto):
     fondo = Image.new(
         "RGB",
         (ANCHO, ALTO_IMAGEN),
         "#142B45"
     )
 
-    d = ImageDraw.Draw(
-        fondo
-    )
+    d = ImageDraw.Draw(fondo)
 
-    # Elementos decorativos.
-    for x in range(
-        0,
-        ANCHO,
-        45
-    ):
+    for x in range(0, ANCHO, 45):
         d.line(
             (x, 0, x, ALTO_IMAGEN),
             fill="#1E3A5F",
             width=1
         )
 
-    for y in range(
-        0,
-        ALTO_IMAGEN,
-        45
-    ):
+    for y in range(0, ALTO_IMAGEN, 45):
         d.line(
             (0, y, ANCHO, y),
             fill="#1E3A5F",
@@ -1273,19 +924,17 @@ def crear_fondo_alternativo(tema):
     font_tema = fuente(25)
 
     lineas = dividir_lineas(
-        tema.upper(),
+        asunto.upper(),
         d,
         font_tema,
         ANCHO - 110
     )
 
-    # Evitar que los temas largos
-    # se salgan del fondo.
     if len(lineas) > 5:
         font_tema = fuente(20)
 
         lineas = dividir_lineas(
-            tema.upper(),
+            asunto.upper(),
             d,
             font_tema,
             ANCHO - 110
@@ -1314,6 +963,401 @@ def crear_fondo_alternativo(tema):
 
 
 # ==========================================
+# NUEVOS FONDOS - DATO NEBULAR
+# ==========================================
+
+def crear_fondo_nebular(
+    asunto,
+    variante=0
+):
+    """
+    Crea escenas científicas abstractas
+    cuando no hay fotografías fiables.
+
+    No representa una fotografía real.
+    """
+
+    t = normalizar(asunto)
+
+    grupos = [
+        (
+            "ESPACIO",
+            (
+                "galax", "estrell", "planet",
+                "nebul", "univers", "luna",
+                "solar", "telescop", "orbita",
+                "saturn", "jupiter", "neptuno",
+                "urano", "pluton", "venus",
+                "exoplan", "astro", "meteor",
+                "comet", "agujero negro"
+            )
+        ),
+        (
+            "CUERPO HUMANO",
+            (
+                "cerebro", "corazon", "pulmon",
+                "hues", "muscul", "neurona",
+                "sangre", "piel", "diente",
+                "oido", "memoria", "sueno",
+                "hormon", "rinon", "higado"
+            )
+        ),
+        (
+            "NATURALEZA",
+            (
+                "oceano", "animal", "bosqu",
+                "plant", "volcan", "tornad",
+                "huracan", "arrecife", "marino",
+                "tiburon", "pulpo", "hormiga",
+                "serpient", "desiert", "rios",
+                "agua", "flora", "fauna",
+                "terremot", "cueva"
+            )
+        ),
+        (
+            "TECNOLOGIA",
+            (
+                "robot", "digital", "datos",
+                "codigo", "ordenador", "circuit",
+                "internet", "microproces",
+                "inteligencia artificial",
+                "bateria", "dron", "redes",
+                "comput", "laser"
+            )
+        ),
+        (
+            "FISICA",
+            (
+                "energia", "magnet", "foton",
+                "electric", "fisica",
+                "aceleracion", "cuantic",
+                "radiacion", "gravedad",
+                "presion", "ondas",
+                "temperatura", "molecul",
+                "atomo"
+            )
+        ),
+    ]
+
+    tipo = next(
+        (
+            nombre
+            for nombre, claves in grupos
+            if any(
+                clave in t
+                for clave in claves
+            )
+        ),
+        "CIENCIA"
+    )
+
+    colores = {
+        "ESPACIO": (
+            (7, 15, 43),
+            (91, 147, 245)
+        ),
+        "CUERPO HUMANO": (
+            (30, 14, 49),
+            (235, 111, 165)
+        ),
+        "NATURALEZA": (
+            (8, 39, 39),
+            (88, 223, 176)
+        ),
+        "TECNOLOGIA": (
+            (8, 24, 40),
+            (89, 216, 235)
+        ),
+        "FISICA": (
+            (28, 19, 43),
+            (244, 188, 104)
+        ),
+        "CIENCIA": (
+            (18, 23, 49),
+            (152, 157, 244)
+        ),
+    }
+
+    oscuro, acento = colores[tipo]
+
+    azar = random.Random(
+        f"{t}-{variante}"
+    )
+
+    imagen = Image.new(
+        "RGB",
+        (ANCHO, ALTO_IMAGEN),
+        oscuro
+    )
+
+    d = ImageDraw.Draw(imagen)
+
+    # ======================================
+    # DEGRADADO Y CUADRICULA
+    # ======================================
+
+    rejilla = tuple(
+        min(255, v + 10)
+        for v in oscuro
+    )
+
+    for y in range(ALTO_IMAGEN):
+        p = y / ALTO_IMAGEN
+
+        color = tuple(
+            int(
+                oscuro[c] * (
+                    1 - p * 0.38
+                )
+                + acento[c] * p * 0.38
+            )
+            for c in range(3)
+        )
+
+        d.line(
+            (0, y, ANCHO, y),
+            fill=color
+        )
+
+    for x in range(0, ANCHO, 54):
+        d.line(
+            (x, 0, x, ALTO_IMAGEN),
+            fill=rejilla,
+            width=1
+        )
+
+    for y in range(0, ALTO_IMAGEN, 54):
+        d.line(
+            (0, y, ANCHO, y),
+            fill=rejilla,
+            width=1
+        )
+
+    cx = (
+        300 + azar.randint(-55, 55)
+    )
+
+    cy = (
+        340 + azar.randint(-25, 25)
+    )
+
+    # ======================================
+    # ELEMENTOS VISUALES POR CATEGORIA
+    # ======================================
+
+    if tipo == "ESPACIO":
+
+        for _ in range(55):
+            x = azar.randrange(ANCHO)
+            y = azar.randrange(ALTO_IMAGEN)
+
+            r = azar.choice(
+                (1, 1, 2)
+            )
+
+            d.ellipse(
+                (x-r, y-r, x+r, y+r),
+                fill=(165, 205, 255)
+            )
+
+        for radio in (70, 105, 140):
+            d.ellipse(
+                (
+                    cx-radio,
+                    cy-radio//2,
+                    cx+radio,
+                    cy+radio//2
+                ),
+                outline=acento,
+                width=2
+            )
+
+        d.ellipse(
+            (
+                cx-33,
+                cy-33,
+                cx+33,
+                cy+33
+            ),
+            fill=acento
+        )
+
+    elif tipo in (
+        "CUERPO HUMANO",
+        "NATURALEZA"
+    ):
+
+        puntos = [
+            (
+                azar.randrange(45, 495),
+                azar.randrange(255, 465)
+            )
+            for _ in range(13)
+        ]
+
+        for i, (x, y) in enumerate(puntos):
+
+            for a, b in puntos[i+1:]:
+                if (
+                    (a-x)**2 + (b-y)**2
+                    < 105**2
+                ):
+                    d.line(
+                        (x, y, a, b),
+                        fill=acento,
+                        width=2
+                    )
+
+            r = azar.randint(
+                5, 12
+            )
+
+            d.ellipse(
+                (
+                    x-r, y-r,
+                    x+r, y+r
+                ),
+                fill=acento
+            )
+
+    elif tipo == "TECNOLOGIA":
+
+        for _ in range(13):
+            x = azar.randrange(
+                25, 500
+            )
+
+            y = azar.randrange(
+                260, 460
+            )
+
+            d.line(
+                (
+                    x, y,
+                    x+40, y,
+                    x+40, y+22
+                ),
+                fill=acento,
+                width=3
+            )
+
+            d.ellipse(
+                (
+                    x-5, y-5,
+                    x+5, y+5
+                ),
+                fill=acento
+            )
+
+    else:
+
+        for fase in range(3):
+            puntos = []
+
+            for x in range(
+                20, ANCHO, 5
+            ):
+                y = int(
+                    345 + 35 * math.sin(
+                        x / 37
+                        + fase
+                        + variante
+                    )
+                )
+
+                puntos.append(
+                    (x, y + fase * 15)
+                )
+
+            d.line(
+                puntos,
+                fill=acento,
+                width=3
+            )
+
+        for radio in (
+            38, 75, 112
+        ):
+            d.ellipse(
+                (
+                    cx-radio,
+                    cy-radio,
+                    cx+radio,
+                    cy+radio
+                ),
+                outline=acento,
+                width=2
+            )
+
+    # ======================================
+    # TITULO DEL TEMA
+    # ======================================
+
+    d.rounded_rectangle(
+        (
+            22, 75,
+            ANCHO-22, 255
+        ),
+        radius=19,
+        fill=(8, 17, 34),
+        outline=acento,
+        width=2
+    )
+
+    d.text(
+        (44, 88),
+        tipo,
+        font=fuente(17),
+        fill=acento
+    )
+
+    titulo = asunto.strip(
+        "¿?¡! "
+    ).upper()
+
+    for tamano in range(
+        27, 16, -1
+    ):
+        tipografia = fuente(tamano)
+
+        lineas = dividir_lineas(
+            titulo,
+            d,
+            tipografia,
+            ANCHO - 87
+        )
+
+        if len(lineas) <= 4:
+            break
+
+    paso = tamano + 6
+
+    y = (
+        148
+        - (len(lineas) - 1)
+        * paso // 2
+    )
+
+    for linea in lineas:
+        d.text(
+            (
+                ANCHO//2,
+                y
+            ),
+            linea,
+            font=tipografia,
+            anchor="mm",
+            fill="white",
+            stroke_width=1,
+            stroke_fill=(8, 17, 34)
+        )
+
+        y += paso
+
+    return imagen
+
+
+# ==========================================
 # PREPARAR FONDOS
 # ==========================================
 
@@ -1329,40 +1373,58 @@ print(
     flush=True
 )
 
-categoria = detectar_categoria(
+categoria_encontrada = detectar_categoria(
     tema
 )
 
 imagenes = buscar_imagenes(
-    categoria
+    categoria_encontrada
 )
 
 if not imagenes:
+
     print(
-        "AVISO: No hay fotografias "
+        "AVISO: No hay fotografías "
         "suficientemente fiables.",
         flush=True
     )
 
-    print(
-        "Se utilizara un fondo tematico.",
-        flush=True
-    )
+    if CANAL == "dato_nebular":
 
-    imagenes = [
-        crear_fondo_alternativo(tema)
-    ]
-
-fondos = []
-
-for imagen in imagenes:
-    fondos.append(
-        recortar(
-            imagen,
-            ANCHO + 60,
-            ALTO_IMAGEN + 60
+        print(
+            "Usando seis fondos "
+            "científicos temáticos.",
+            flush=True
         )
+
+        imagenes = [
+            crear_fondo_nebular(
+                tema,
+                variante=i
+            )
+            for i in range(6)
+        ]
+
+    else:
+
+        print(
+            "Usando el fondo "
+            "alternativo original.",
+            flush=True
+        )
+
+        imagenes = [
+            crear_fondo_alternativo(tema)
+        ]
+
+fondos = [
+    recortar(
+        imagen,
+        ANCHO + 60,
+        ALTO_IMAGEN + 60
     )
+    for imagen in imagenes
+]
 
 print(
     "Total de fondos:",
@@ -1372,7 +1434,7 @@ print(
 
 
 # ==========================================
-# PREPARAR SUBTITULOS Y MINIJUEGO
+# SUBTITULOS Y MINIJUEGO
 # ==========================================
 
 palabras = texto.split()
@@ -1386,7 +1448,7 @@ font_marca = fuente(17)
 
 
 # ==========================================
-# GENERAR FOTOGRAMA
+# GENERAR FOTOGRAMAS
 # ==========================================
 
 def fotograma(tiempo):
@@ -1465,7 +1527,10 @@ def fotograma(tiempo):
         pantalla
     )
 
-    # Nombre del canal.
+    # ======================================
+    # NOMBRE DEL CANAL
+    # ======================================
+
     d.rounded_rectangle(
         (140, 15, 400, 53),
         radius=15,
@@ -1480,7 +1545,10 @@ def fotograma(tiempo):
         fill="#67E8F9"
     )
 
-    # Subtitulos.
+    # ======================================
+    # SUBTITULOS
+    # ======================================
+
     indice_palabra = min(
         len(palabras) - 1,
         int(
@@ -1526,7 +1594,10 @@ def fotograma(tiempo):
 
         y += alto_linea
 
-    # Minijuego en mitad inferior.
+    # ======================================
+    # MINIJUEGO
+    # ======================================
+
     juego_img = juego.dibujar(
         tiempo
     )
@@ -1536,7 +1607,10 @@ def fotograma(tiempo):
         (0, ALTO_IMAGEN)
     )
 
-    # Separador.
+    # ======================================
+    # SEPARADOR
+    # ======================================
+
     d = ImageDraw.Draw(
         pantalla
     )
@@ -1578,11 +1652,11 @@ comando = [
     "-b:a", "128k",
     "-t", str(duracion),
     "-movflags", "+faststart",
-    str(SALIDA)
+    str(SALIDA),
 ]
 
 print(
-    "Generando video...",
+    "Generando vídeo...",
     flush=True
 )
 
@@ -1610,7 +1684,7 @@ try:
 except BrokenPipeError:
     raise RuntimeError(
         "FFmpeg ha cerrado la entrada "
-        "antes de terminar el video"
+        "antes de terminar el vídeo"
     )
 
 finally:
@@ -1622,11 +1696,11 @@ finally:
 
 if proceso.wait() != 0:
     raise RuntimeError(
-        "FFmpeg fallo al generar el video"
+        "FFmpeg falló al generar el vídeo"
     )
 
 print(
-    "VIDEO GENERADO CORRECTAMENTE",
+    "VÍDEO GENERADO CORRECTAMENTE",
     flush=True
 )
 
@@ -1637,13 +1711,13 @@ print(
 )
 
 print(
-    "Duracion:",
+    "Duración:",
     round(duracion, 1),
     flush=True
 )
 
 print(
-    "Imagenes:",
+    "Imágenes:",
     len(fondos),
     flush=True
 )

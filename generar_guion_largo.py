@@ -1,13 +1,17 @@
-"""Guiones largos de Dato Nebular, independientes de los Shorts.
+"""Generador de documentales de Dato Nebular.
 
-Nueve secciones: apertura, siete capitulos y cierre.
-Qwen3/llama.cpp crea los textos y se ajustan los excesos
-de longitud por frases completas.
+Fase 8: narrativa científica optimizada.
+Nueve secciones: apertura, siete capítulos y conclusión.
 
-IMPORTANTE:
+Mantiene compatibilidad con:
+- generar_voz_larga.py
+- auditar_guion_largo_nebular.py
+- generar_imagenes_largas.py
+- generar_video_largo.py
+- subir_youtube_largo.py
+
 La respuesta de llama-cli se obtiene mediante -o.
-Nunca se utiliza stdout como narracion porque contiene
-el menu interactivo y mensajes tecnicos.
+Nunca se utiliza stdout como narración.
 """
 
 import json
@@ -22,39 +26,18 @@ from pathlib import Path
 
 
 # ==========================================
-# RUTAS
+# CONFIGURACIÓN
 # ==========================================
 
 RAIZ = Path(__file__).resolve().parent
 
-TEMAS = (
-    RAIZ
-    / "canales/dato_nebular/temas_largos.json"
-)
+TEMAS = RAIZ / "canales/dato_nebular/temas_largos.json"
+HISTORIAL = RAIZ / "canales/dato_nebular/historial_largos.json"
 
-HISTORIAL = (
-    RAIZ
-    / "canales/dato_nebular/historial_largos.json"
-)
-
-TRABAJO = (
-    RAIZ / "videos_largos/trabajo"
-)
+TRABAJO = RAIZ / "videos_largos/trabajo"
 
 MODELO = RAIZ / "modelo.gguf"
-
-LLAMA = (
-    RAIZ / "llama.cpp/build/bin/llama-cli"
-)
-
-
-# ==========================================
-# CONFIGURACION
-# ==========================================
-
-# Objetivo minimo, objetivo maximo,
-# minimo admitido, maximo admitido,
-# objetivo de recorte.
+LLAMA = RAIZ / "llama.cpp/build/bin/llama-cli"
 
 RANGOS = {
     "apertura": (80, 145, 72, 155, 132),
@@ -70,14 +53,13 @@ MAX_TOTAL = 2200
 MARCADOR = "FIN_CONSIGNA_DATO_NEBULAR_9F31"
 
 CTA = (
-    "Si quieres seguir descubriendo ciencia, "
-    "suscríbete a Dato Nebular, "
-    "deja tu Me gusta y comparte este vídeo."
+    "Si quieres más ciencia, suscríbete a Dato Nebular, "
+    "dale a Me gusta y comparte el vídeo."
 )
 
 
 # ==========================================
-# LEER JSON
+# LEER Y GUARDAR JSON
 # ==========================================
 
 def leer_json(ruta, defecto=None):
@@ -92,15 +74,9 @@ def leer_json(ruta, defecto=None):
         )
 
     return json.loads(
-        ruta.read_text(
-            encoding="utf-8"
-        )
+        ruta.read_text(encoding="utf-8")
     )
 
-
-# ==========================================
-# GUARDAR JSON
-# ==========================================
 
 def guardar_json(ruta, datos):
 
@@ -117,39 +93,19 @@ def guardar_json(ruta, datos):
         encoding="utf-8"
     )
 
-    os.replace(
-        temporal,
-        ruta
-    )
+    os.replace(temporal, ruta)
 
-
-# ==========================================
-# CONTAR PALABRAS
-# ==========================================
 
 def contar(texto):
 
-    return len(
-        texto.split()
-    )
+    return len(texto.split())
 
 
 # ==========================================
-# LIMPIAR TEXTO GENERADO
+# LIMPIAR RESPUESTAS DE QWEN
 # ==========================================
 
 def limpiar(texto):
-
-    """
-    Limpia marcadores conocidos de Qwen3.
-
-    Las etiquetas desconocidas se conservan
-    para que la validacion pueda detectarlas.
-
-    No se procesa aqui el banner interactivo:
-    ese banner ya queda excluido al leer
-    exclusivamente la respuesta Assistant.
-    """
 
     texto = re.sub(
         r"\x1b\[[0-9;]*[A-Za-z]",
@@ -157,30 +113,15 @@ def limpiar(texto):
         str(texto)
     )
 
-    texto = texto.replace(
-        "\r",
-        "\n"
-    )
-
-    # ======================================
-    # ELIMINAR MARCADOR DEL PROMPT
-    # ======================================
+    texto = texto.replace("\r", "\n")
 
     if MARCADOR in texto:
-
-        texto = texto.rsplit(
-            MARCADOR,
-            1
-        )[-1]
+        texto = texto.rsplit(MARCADOR, 1)[-1]
 
     texto = texto.replace(
         "<<<FIN_INSTRUCCIONES_DATO_NEBULAR>>>",
         " "
     )
-
-    # ======================================
-    # ELIMINAR TOKENS DE CONVERSACION
-    # ======================================
 
     texto = re.sub(
         r"<\|[^\r\n<>]{1,100}\|>",
@@ -189,20 +130,10 @@ def limpiar(texto):
     )
 
     texto = re.sub(
-        (
-            r"(?i)</?(?:"
-            r"s|im_start|im_end|assistant|"
-            r"user|system|final|answer|"
-            r"text|p|br"
-            r")\s*/?>"
-        ),
+        r"(?i)</?(?:s|im_start|im_end|assistant|user|system|final|answer|text|p|br)\s*/?>",
         " ",
         texto
     )
-
-    # ======================================
-    # ELIMINAR RAZONAMIENTO DE QWEN
-    # ======================================
 
     texto = re.sub(
         r"(?is)<think\s*>.*?</think\s*>",
@@ -210,110 +141,64 @@ def limpiar(texto):
         texto
     )
 
-    if re.search(
-        r"(?i)</think\s*>",
-        texto
-    ):
+    if re.search(r"(?i)</think\s*>", texto):
 
         texto = re.split(
             r"(?i)</think\s*>",
             texto
         )[-1]
 
-    if re.search(
-        r"(?i)<think\s*>",
-        texto
-    ):
+    if re.search(r"(?i)<think\s*>", texto):
 
         raise ValueError(
-            "Qwen devolvio razonamiento "
-            "sin cerrar: <think>"
+            "Qwen devolvió razonamiento sin cerrar."
         )
 
-    # ======================================
-    # ELIMINAR REGISTROS TECNICOS
-    # ======================================
-
-    inicio_log = re.compile(
-        (
-            r"(?i)^\s*(?:"
-            r"llama_[\w.-]+\s*[:=]|"
-            r"llama\s+build\s*[:=]|"
-            r"prompt eval|"
-            r"eval time|"
-            r"total time|"
-            r"sample time|"
-            r"load time|"
-            r"main\s*[:=]|"
-            r"ggml_[\w.-]+\s*[:=]|"
-            r"system_info\s*[:=]|"
-            r"\[\s*end of text\s*\]"
-            r")"
-        )
+    patron_logs = re.compile(
+        r"(?i)^\s*(?:"
+        r"llama_[\w.-]+\s*[:=]|"
+        r"llama\s+build\s*[:=]|"
+        r"prompt eval|"
+        r"eval time|"
+        r"total time|"
+        r"sample time|"
+        r"load time|"
+        r"main\s*[:=]|"
+        r"ggml_[\w.-]+\s*[:=]|"
+        r"system_info\s*[:=]|"
+        r"\[\s*end of text\s*\]"
+        r")"
     )
 
     lineas = []
 
     for linea in texto.splitlines():
 
-        if inicio_log.search(linea):
+        if patron_logs.search(linea):
             continue
 
-        lineas.append(
-            linea
-        )
+        lineas.append(linea)
 
-    texto = "\n".join(
-        lineas
-    )
-
-    # ======================================
-    # ELIMINAR ROLES AISLADOS
-    # ======================================
+    texto = "\n".join(lineas)
 
     texto = re.sub(
-        (
-            r"(?im)^\s*"
-            r"(?:assistant|system|user)"
-            r"\s*:?\s*$"
-        ),
+        r"(?im)^\s*(?:assistant|system|user)\s*:?\s*$",
         "",
         texto
     )
 
-    # ======================================
-    # QUITAR MARKDOWN ENVOLVENTE
-    # ======================================
-
     texto = texto.strip()
 
     coincidencia = re.fullmatch(
-        (
-            r"(?s)```"
-            r"(?:text|plaintext)?"
-            r"\s*\n(.*?)\n```"
-        ),
+        r"(?s)```(?:text|plaintext)?\s*\n(.*?)\n```",
         texto
     )
 
     if coincidencia:
-
         texto = coincidencia.group(1).strip()
 
-    # ======================================
-    # QUITAR ENCABEZADOS
-    # ======================================
-
     texto = re.sub(
-        (
-            r"(?im)^\s*(?:"
-            r"Apertura|"
-            r"Conclusi[oó]n|"
-            r"Narraci[oó]n|"
-            r"Cap[ií]tulo\s*\d+|"
-            r"Texto final"
-            r")\s*:\s*"
-        ),
+        r"(?im)^\s*(?:Apertura|Conclusi[oó]n|Narraci[oó]n|Cap[ií]tulo\s*\d+|Texto final)\s*:\s*",
         "",
         texto
     )
@@ -326,32 +211,10 @@ def limpiar(texto):
 
 
 # ==========================================
-# EXTRAER EXCLUSIVAMENTE LA RESPUESTA
+# EXTRAER RESPUESTA DEL MODELO
 # ==========================================
 
 def extraer_respuesta_del_registro(registro):
-
-    """
-    CORRECCION PRINCIPAL.
-
-    llama-cli imprime en stdout un menu:
-
-        /read <file>
-        /glob <pattern>
-
-    Esas etiquetas NO son una respuesta
-    de Qwen3 y no deben entrar en el guion.
-
-    Con -o, llama-cli guarda un registro
-    separado por los roles:
-
-        User:
-        ...
-        Assistant:
-        ...
-
-    Extraemos exclusivamente Assistant.
-    """
 
     bloques = re.split(
         r"(?m)^Assistant:[ \t]*$",
@@ -361,25 +224,14 @@ def extraer_respuesta_del_registro(registro):
     if len(bloques) < 2:
 
         raise ValueError(
-            "llama-cli no guardo ninguna "
-            "respuesta Assistant: "
-            "en el archivo de salida. "
-            "No se acepta stdout como guion."
+            "llama-cli no guardó una respuesta "
+            "Assistant válida."
         )
 
     respuesta = bloques[-1].strip()
 
-    # ======================================
-    # ELIMINAR BLOQUE DE RAZONAMIENTO
-    # ======================================
-
     respuesta = re.sub(
-        (
-            r"(?is)"
-            r"\[Start thinking\]"
-            r".*?"
-            r"\[End thinking\]"
-        ),
+        r"(?is)\[Start thinking\].*?\[End thinking\]",
         " ",
         respuesta
     )
@@ -390,15 +242,14 @@ def extraer_respuesta_del_registro(registro):
     ):
 
         raise ValueError(
-            "Bloque de razonamiento "
-            "de Qwen incompleto"
+            "Bloque de razonamiento incompleto."
         )
 
     return respuesta
 
 
 # ==========================================
-# CONSULTAR QWEN3
+# CONSULTAR INTELIGENCIA ARTIFICIAL
 # ==========================================
 
 def consultar_qwen(
@@ -407,28 +258,11 @@ def consultar_qwen(
     temperatura=0.65
 ):
 
-    """
-    Genera texto utilizando Qwen3 local.
-
-    Esta funcion mantiene la misma firma
-    que utiliza generar_voz_larga.py.
-
-    La salida de consola no se interpreta
-    como narracion.
-    """
-
-    if (
-        not LLAMA.is_file()
-        or not MODELO.is_file()
-    ):
+    if not LLAMA.is_file() or not MODELO.is_file():
 
         raise FileNotFoundError(
             "Falta llama-cli o modelo.gguf"
         )
-
-    # ======================================
-    # PREPARAR PROMPT
-    # ======================================
 
     entrada = (
         "/no_think\n"
@@ -443,10 +277,6 @@ def consultar_qwen(
         exist_ok=True
     )
 
-    # ======================================
-    # ARCHIVO TEMPORAL DE CONVERSACION
-    # ======================================
-
     with tempfile.TemporaryDirectory(
         prefix="respuesta_qwen_",
         dir=TRABAJO
@@ -457,48 +287,20 @@ def consultar_qwen(
             / "conversacion.txt"
         )
 
-        # ==================================
-        # COMANDO LLAMA.CPP
-        # ==================================
-
         comando = [
             str(LLAMA),
-
-            "-m",
-            str(MODELO),
-
-            "-p",
-            entrada,
-
-            "-n",
-            str(max_tokens),
-
-            "-c",
-            "8192",
-
-            "--temp",
-            str(temperatura),
-
+            "-m", str(MODELO),
+            "-p", entrada,
+            "-n", str(max_tokens),
+            "-c", "8192",
+            "--temp", str(temperatura),
             "--no-display-prompt",
-
             "--simple-io",
-
             "--no-show-timings",
-
             "--log-disable",
-
             "--single-turn",
-
-            # NUEVO:
-            # Guardar la conversacion en archivo.
-
-            "-o",
-            str(salida),
+            "-o", str(salida),
         ]
-
-        # ==================================
-        # EJECUTAR QWEN3
-        # ==================================
 
         resultado = subprocess.run(
             comando,
@@ -512,15 +314,9 @@ def consultar_qwen(
         if resultado.returncode != 0:
 
             raise RuntimeError(
-                "Qwen3 fallo (codigo "
-                + str(resultado.returncode)
-                + "): "
+                "Qwen3 falló: "
                 + resultado.stderr[-900:]
             )
-
-        # ==================================
-        # COMPROBAR ARCHIVO DE RESPUESTA
-        # ==================================
 
         if (
             not salida.is_file()
@@ -528,65 +324,43 @@ def consultar_qwen(
         ):
 
             raise RuntimeError(
-                "llama-cli no creo el archivo "
-                "de respuesta. "
-                "No se utiliza stdout porque "
-                "incluye el menu de comandos."
+                "llama-cli no creó el archivo "
+                "de respuesta."
             )
 
-        # ==================================
-        # LEER SOLO LA NARRACION
-        # ==================================
-
-        texto_crudo = (
-            extraer_respuesta_del_registro(
-                salida.read_text(
-                    encoding="utf-8",
-                    errors="replace"
-                )
+        texto_crudo = extraer_respuesta_del_registro(
+            salida.read_text(
+                encoding="utf-8",
+                errors="replace"
             )
         )
 
-    # ======================================
-    # LIMPIAR RESPUESTA
-    # ======================================
-
-    texto = limpiar(
-        texto_crudo
-    )
+    texto = limpiar(texto_crudo)
 
     if not texto:
 
         raise ValueError(
-            "Qwen3 devolvio "
-            "una respuesta vacia"
+            "Qwen3 devolvió una respuesta vacía."
         )
 
     return texto
 
 
 # ==========================================
-# DIVIDIR EN FRASES
+# VALIDACIÓN DE TEXTO
 # ==========================================
 
 def dividir_frases(texto):
 
     return [
-
         frase.strip()
-
         for frase in re.split(
             r"(?<=[.!?…])\s+",
             texto.strip()
         )
-
         if frase.strip()
     ]
 
-
-# ==========================================
-# DIAGNOSTICAR ETIQUETAS
-# ==========================================
 
 def resumen_etiquetas(texto):
 
@@ -597,18 +371,11 @@ def resumen_etiquetas(texto):
 
     restos = []
 
-    for simbolo in (
-        "<", ">", "{", "}"
-    ):
+    for simbolo in ("<", ">", "{", "}"):
 
-        if (
-            simbolo in texto
-            and not etiquetas
-        ):
+        if simbolo in texto and not etiquetas:
 
-            posicion = texto.find(
-                simbolo
-            )
+            posicion = texto.find(simbolo)
 
             restos.append(
                 repr(
@@ -620,35 +387,18 @@ def resumen_etiquetas(texto):
             )
 
     return (
-        ", ".join(
-            repr(x)
-            for x in etiquetas[:4]
-        )
-        or
-        "; ".join(
-            restos[:2]
-        )
+        ", ".join(repr(x) for x in etiquetas[:4])
+        or "; ".join(restos[:2])
     )
 
 
-# ==========================================
-# VALIDAR FORMATO
-# ==========================================
-
-def comprobar_formato(
-    texto,
-    nombre
-):
+def comprobar_formato(texto, nombre):
 
     if not texto:
 
         raise ValueError(
-            f"{nombre}: sin narracion"
+            f"{nombre}: sin narración."
         )
-
-    # ======================================
-    # ETIQUETAS INTERNAS
-    # ======================================
 
     etiquetas = re.findall(
         r"<[^<>\n]{0,90}>",
@@ -656,14 +406,7 @@ def comprobar_formato(
     )
 
     hay_plantilla = re.search(
-        (
-            r"(?i)(?:"
-            r"\{\{|\}\}|"
-            r"\{%|%\}|"
-            r"```|"
-            r"<\||\|>"
-            r")"
-        ),
+        r"(?i)(?:\{\{|\}\}|\{%|%\}|```|<\||\|>)",
         texto
     )
 
@@ -674,19 +417,12 @@ def comprobar_formato(
         or "}" in texto
     ):
 
-        detalle = resumen_etiquetas(
-            texto
-        )
+        detalle = resumen_etiquetas(texto)
 
         raise ValueError(
             f"{nombre}: etiquetas internas "
-            f"detectadas "
-            f"[{detalle or 'marcador de plantilla'}]"
+            f"detectadas [{detalle}]."
         )
-
-    # ======================================
-    # INSTRUCCIONES O REGISTROS
-    # ======================================
 
     patron = (
         r"(?i)(?:"
@@ -705,15 +441,11 @@ def comprobar_formato(
         r")"
     )
 
-    if re.search(
-        patron,
-        texto
-    ):
+    if re.search(patron, texto):
 
         raise ValueError(
-            f"{nombre}: instrucciones "
-            "o registros mezclados "
-            "con la narracion"
+            f"{nombre}: instrucciones mezcladas "
+            "con la narración."
         )
 
     if re.search(
@@ -722,20 +454,13 @@ def comprobar_formato(
     ):
 
         raise ValueError(
-            f"{nombre}: listas o Markdown"
+            f"{nombre}: formato Markdown no permitido."
         )
 
-    # ======================================
-    # FRASES COMPLETAS
-    # ======================================
-
-    if len(
-        dividir_frases(texto)
-    ) < 3:
+    if len(dividir_frases(texto)) < 3:
 
         raise ValueError(
-            f"{nombre}: menos de "
-            "tres frases completas"
+            f"{nombre}: menos de tres frases completas."
         )
 
     if not re.search(
@@ -744,13 +469,12 @@ def comprobar_formato(
     ):
 
         raise ValueError(
-            f"{nombre}: termina con "
-            "una frase incompleta"
+            f"{nombre}: termina con una frase incompleta."
         )
 
 
 # ==========================================
-# AJUSTAR EXTENSION POR FRASES
+# AJUSTAR EXTENSIÓN
 # ==========================================
 
 def seleccionar_frases(
@@ -760,18 +484,14 @@ def seleccionar_frases(
     meta
 ):
 
-    oraciones = dividir_frases(
-        texto
-    )
+    oraciones = dividir_frases(texto)
 
     salida = []
     actual = 0
 
     for frase in oraciones:
 
-        n = contar(
-            frase
-        )
+        n = contar(frase)
 
         if actual + n > maximo:
             break
@@ -783,33 +503,24 @@ def seleccionar_frases(
         ):
             break
 
-        salida.append(
-            frase
-        )
-
+        salida.append(frase)
         actual += n
 
-        if (
-            actual >= meta
-            and actual >= minimo
-        ):
+        if actual >= meta and actual >= minimo:
             break
 
     if actual < minimo:
 
         raise ValueError(
-            "No hay suficientes frases "
-            "completas para recortar "
-            f"({actual} de {minimo} palabras)"
+            "No hay suficientes frases completas "
+            f"para recortar ({actual}/{minimo})."
         )
 
-    return " ".join(
-        salida
-    )
+    return " ".join(salida)
 
 
 # ==========================================
-# ASEGURAR CTA FINAL
+# CIERRE DEL DOCUMENTAL
 # ==========================================
 
 def asegurar_cta(texto):
@@ -826,9 +537,7 @@ def asegurar_cta(texto):
         or "like" in t
     )
 
-    tiene_compartir = (
-        "compart" in t
-    )
+    tiene_compartir = "compart" in t
 
     if (
         tiene_sub
@@ -838,15 +547,11 @@ def asegurar_cta(texto):
 
         return texto
 
-    return (
-        texto.rstrip()
-        + " "
-        + CTA
-    )
+    return texto.rstrip() + " " + CTA
 
 
 # ==========================================
-# AJUSTAR TEXTO DE CADA SECCION
+# VALIDAR LONGITUD DE CADA SECCIÓN
 # ==========================================
 
 def ajustar_texto(
@@ -863,42 +568,24 @@ def ajustar_texto(
         meta
     ) = RANGOS[tipo]
 
-    comprobar_formato(
-        texto,
-        titulo
-    )
+    comprobar_formato(texto, titulo)
 
-    inicial = contar(
-        texto
-    )
+    inicial = contar(texto)
 
     if tipo == "cierre":
-
-        texto = asegurar_cta(
-            texto
-        )
-
-    # ======================================
-    # RECORTAR SI EXCEDE EL LIMITE
-    # ======================================
+        texto = asegurar_cta(texto)
 
     if contar(texto) > admitido_max:
 
         if tipo == "cierre":
 
-            oraciones = dividir_frases(
-                texto
-            )
+            oraciones = dividir_frases(texto)
 
             sin_cta = [
-
                 frase
-
                 for frase in oraciones
-
                 if not any(
                     palabra in frase.casefold()
-
                     for palabra in (
                         "suscrib",
                         "suscríb",
@@ -909,27 +596,20 @@ def ajustar_texto(
                 )
             ]
 
-            cuerpo = " ".join(
-                sin_cta
-            )
+            cuerpo = " ".join(sin_cta)
 
-            presupuesto = (
-                meta - contar(CTA)
-            )
+            presupuesto = meta - contar(CTA)
 
             texto = seleccionar_frases(
                 cuerpo,
-
                 max(
                     42,
                     admitido_min - contar(CTA)
                 ),
-
                 max(
                     50,
                     admitido_max - contar(CTA)
                 ),
-
                 presupuesto
             ) + " " + CTA
 
@@ -943,40 +623,22 @@ def ajustar_texto(
             )
 
         print(
-            f"{titulo}: ajustado "
-            f"de {inicial} "
-            f"a {contar(texto)} palabras",
+            f"{titulo}: ajustado de "
+            f"{inicial} a {contar(texto)} palabras.",
             flush=True
         )
 
-    # ======================================
-    # COMPROBAR LONGITUD
-    # ======================================
+    numero = contar(texto)
 
-    numero = contar(
-        texto
-    )
-
-    if not (
-        admitido_min
-        <= numero
-        <= admitido_max
-    ):
+    if not admitido_min <= numero <= admitido_max:
 
         raise ValueError(
-            f"{titulo}: {numero} palabras "
-            f"(admitidas "
-            f"{admitido_min}-{admitido_max})"
+            f"{titulo}: {numero} palabras. "
+            f"Rango admitido: "
+            f"{admitido_min}-{admitido_max}."
         )
 
-    comprobar_formato(
-        texto,
-        titulo
-    )
-
-    # ======================================
-    # VALIDAR CTA DE CONCLUSION
-    # ======================================
+    comprobar_formato(texto, titulo)
 
     if tipo == "cierre":
 
@@ -995,68 +657,50 @@ def ajustar_texto(
         ):
 
             raise ValueError(
-                "La conclusion ha perdido "
-                "la llamada a la accion"
+                "La conclusión ha perdido "
+                "la llamada a la acción."
             )
 
     return texto
 
 
 # ==========================================
-# ELEGIR TEMA
+# SELECCIÓN DE TEMAS
 # ==========================================
 
 def elegir_tema():
 
-    temas = leer_json(
-        TEMAS
-    )
+    temas = leer_json(TEMAS)
 
     historial = leer_json(
         HISTORIAL,
         []
     )
 
-    if (
-        not isinstance(temas, list)
-        or not temas
-    ):
+    if not isinstance(temas, list) or not temas:
 
         raise ValueError(
-            "temas_largos.json debe "
-            "ser una lista no vacia"
+            "temas_largos.json debe contener "
+            "una lista de temas."
         )
 
-    if not isinstance(
-        historial,
-        list
-    ):
+    if not isinstance(historial, list):
 
         raise ValueError(
-            "historial_largos.json "
-            "debe ser una lista"
+            "historial_largos.json debe ser una lista."
         )
 
     usados = {
-
         item
         if isinstance(item, str)
         else item.get("id")
-
         for item in historial
-
-        if isinstance(
-            item,
-            (str, dict)
-        )
+        if isinstance(item, (str, dict))
     }
 
     disponibles = [
-
         tema
-
         for tema in temas
-
         if (
             isinstance(tema, dict)
             and tema.get("id") not in usados
@@ -1066,55 +710,35 @@ def elegir_tema():
     if not disponibles:
 
         raise RuntimeError(
-            "No quedan temas nuevos "
-            "de documentales"
+            "No quedan temas nuevos de documentales."
         )
 
-    tema = random.choice(
-        disponibles
-    )
+    tema = random.choice(disponibles)
 
     if (
-        not isinstance(
-            tema.get("tema"),
-            str
-        )
+        not isinstance(tema.get("tema"), str)
         or not tema["tema"].strip()
-        or not isinstance(
-            tema.get("capitulos"),
-            list
-        )
+        or not isinstance(tema.get("capitulos"), list)
         or len(tema["capitulos"]) != 7
     ):
 
         raise ValueError(
-            "Tema sin titulo o "
-            "sin sus siete capitulos"
+            "El tema no contiene los siete capítulos."
         )
 
     return tema
 
 
 # ==========================================
-# TITULO DE CAPITULO
+# OBTENER TÍTULO DE CAPÍTULO
 # ==========================================
 
-def titulo_capitulo(
-    item,
-    indice
-):
+def titulo_capitulo(item, indice):
 
-    if (
-        isinstance(item, str)
-        and item.strip()
-    ):
-
+    if isinstance(item, str) and item.strip():
         return item.strip()
 
-    if isinstance(
-        item,
-        dict
-    ):
+    if isinstance(item, dict):
 
         for campo in (
             "titulo",
@@ -1123,22 +747,19 @@ def titulo_capitulo(
         ):
 
             if (
-                isinstance(
-                    item.get(campo),
-                    str
-                )
+                isinstance(item.get(campo), str)
                 and item[campo].strip()
             ):
 
                 return item[campo].strip()
 
     raise ValueError(
-        f"Capitulo {indice} mal configurado"
+        f"Capítulo {indice} mal configurado."
     )
 
 
 # ==========================================
-# CONSTRUIR PROMPT
+# FASE 8: PROMPTS NARRATIVOS MEJORADOS
 # ==========================================
 
 def prompt_seccion(
@@ -1149,88 +770,245 @@ def prompt_seccion(
     intento
 ):
 
-    minimo, maximo, _, _, _ = (
-        RANGOS[tipo]
+    minimo, maximo, _, _, _ = RANGOS[tipo]
+
+    capitulos = [
+        titulo_capitulo(item, indice)
+        for indice, item in enumerate(
+            tema["capitulos"],
+            start=1
+        )
+    ]
+
+    titulos = (
+        ["Apertura"]
+        + capitulos
+        + ["Conclusión"]
     )
+
+    try:
+
+        posicion = titulos.index(nombre)
+
+    except ValueError:
+
+        posicion = (
+            0
+            if tipo == "apertura"
+            else 8
+            if tipo == "cierre"
+            else 1
+        )
+
+    # ======================================
+    # MAPA COMPLETO DEL DOCUMENTAL
+    # ======================================
+
+    mapa = " | ".join(
+        f"{numero + 1}. {titulo}"
+        for numero, titulo in enumerate(capitulos)
+    )
+
+    # ======================================
+    # RECORDAR LAS SECCIONES ANTERIORES
+    # ======================================
 
     anterior = (
-        " ".join(
-            previos[-2:]
-        )[-950:]
-        if previos
-        else "ninguno"
+        "Ninguno; esta es la primera sección."
     )
 
-    detalle = {
+    if previos:
 
-        "apertura": (
-            "Empieza con una pregunta intrigante. "
-            "Abre una incognita y promete "
-            "explicaciones, sin adelantar "
-            "todas las respuestas."
-        ),
+        partes = []
 
-        "capitulo": (
-            "Desarrolla el concepto con una "
-            "explicacion rigurosa, un ejemplo "
-            "comprensible y una transicion natural. "
-            "No repitas capitulos anteriores."
-        ),
+        if len(previos) >= 2:
 
-        "cierre": (
-            "Resume las conclusiones, plantea "
-            "una pregunta final y recomienda "
-            "suscribirse a Dato Nebular, "
-            "dar Me gusta y compartir."
-        ),
-    }[tipo]
+            partes.append(
+                "Sección anterior a la última: "
+                + previos[-2][-380:]
+            )
+
+        partes.append(
+            "Sección inmediata anterior: "
+            + previos[-1][-600:]
+        )
+
+        anterior = " ".join(partes)
+
+    # ======================================
+    # APERTURA: GANCHO CIENTÍFICO
+    # ======================================
+
+    if tipo == "apertura":
+
+        objetivo = (
+            "Inicia DIRECTAMENTE con un fenómeno "
+            "científico concreto que pueda imaginarse "
+            "o con un contraste verificable. "
+
+            "En las dos primeras frases explica "
+            "por qué importa. "
+
+            "Formula la pregunta central sin aplazar "
+            "artificialmente la respuesta; "
+            "ofrece una primera pista real. "
+
+            "Anuncia el recorrido con naturalidad, "
+            "sin enumerar capítulos. "
+
+            "No saludes, no pidas suscripciones "
+            "ni uses la frase 'en este vídeo'. "
+
+            "No empieces siempre con una pregunta."
+        )
+
+    # ======================================
+    # DESARROLLO: EXPLICACIONES Y RETENCIÓN
+    # ======================================
+
+    elif tipo == "capitulo":
+
+        proximo = (
+            titulos[posicion + 1]
+            if posicion + 1 < 8
+            else "Conclusión"
+        )
+
+        objetivo = (
+            f"Esta sección desarrolla ÚNICAMENTE: "
+            f"{nombre}. "
+
+            "Comienza con el punto científico principal, "
+            "sin repasar todo lo anterior. "
+
+            "A continuación explica el mecanismo "
+            "(causa y efecto), usa un ejemplo visual "
+            "preciso y termina con una consecuencia "
+            "que ayude a comprenderlo. "
+
+            f"Si encaja, enlaza suavemente hacia "
+            f"'{proximo}', pero sin anunciar un "
+            "capítulo nuevo ni prometer secretos. "
+
+            "Distingue observaciones, modelos e "
+            "hipótesis cuando proceda. "
+
+            "No repitas definiciones de "
+            "secciones anteriores."
+        )
+
+    # ======================================
+    # CONCLUSIÓN: RECOMPENSA Y SUSCRIPCIÓN
+    # ======================================
+
+    else:
+
+        objetivo = (
+            "Resuelve con claridad la pregunta "
+            "que dejó la apertura. "
+
+            "Relaciona dos o tres ideas científicas "
+            "que se hayan explicado, sin enumerar "
+            "todos los capítulos ni añadir datos nuevos. "
+
+            "Cierra con una consecuencia memorable "
+            "pero comprobable. "
+
+            "Integra naturalmente UNA invitación breve "
+            "a suscribirse a Dato Nebular, "
+            "dar Me gusta y compartir. "
+
+            "No añadas preguntas artificiales "
+            "ni una segunda despedida."
+        )
+
+    # ======================================
+    # REINTENTOS
+    # ======================================
 
     aviso = (
-
-        "En el intento anterior no se respeto "
-        "el formato o la extension. "
-        "Corrige el problema. "
-
+        "La propuesta anterior no superó el control: "
+        "cambia la redacción, respeta la extensión "
+        "y termina con una frase completa. "
         if intento > 1
-
         else ""
     )
 
+    # ======================================
+    # PROMPT DEFINITIVO
+    # ======================================
+
     return (
-        f"Escribe SOLO la voz de la seccion "
-        f"'{nombre}' de un documental "
-        f"cientifico en ESPANOL. "
+        "Eres un divulgador científico y guionista "
+        "de documentales en español de España. "
 
-        f"Tema: {tema['tema']}. "
+        "Escribe EXCLUSIVAMENTE la narración de "
+        "una sección, con ritmo humano, "
+        "claridad y precisión. "
 
-        f"Enfoque: {tema.get('enfoque', '')}. "
+        "Tema general: "
+        + str(tema["tema"])
+        + ". "
 
-        f"{detalle} {aviso}"
+        "Enfoque concreto: "
+        + str(tema.get("enfoque", ""))
+        + ". "
 
-        f"Extension solicitada: "
-        f"{minimo}-{maximo} palabras. "
+        "Mapa editorial de los siete capítulos: "
+        + mapa
+        + ". "
 
-        "No inventes estudios, cifras, "
-        "fechas o nombres; distingue "
-        "hechos de hipotesis. "
+        "Sección que debes escribir ahora: "
+        + nombre
+        + ". "
 
-        "Evita relleno y repeticiones, "
-        "usa frases completas y naturales. "
+        "Misión narrativa: "
+        + objetivo
+        + " "
 
-        f"Contexto anterior (no copiar): "
-        f"{anterior}. "
+        "CONTINUIDAD: "
+        + anterior
+        + " "
 
-        "Nada de titulos, Markdown, "
-        "etiquetas, instrucciones "
-        "ni introducciones. "
+        "Escribe entre "
+        + str(minimo)
+        + " y "
+        + str(maximo)
+        + " palabras. "
 
-        "No copies el prompt: escribe "
-        "solamente el texto hablado."
+        "Cada tres o cuatro frases debe aparecer "
+        "un concepto, ejemplo o consecuencia nueva; "
+        "evita relleno, analogías dudosas "
+        "y frases repetidas. "
+
+        "Usa oraciones variadas, "
+        "comprensibles al escucharlas. "
+
+        "En ciencia: no inventes estudios, "
+        "datos exactos, fechas ni fuentes. "
+
+        "Cuando haya incertidumbre, "
+        "dilo con naturalidad. "
+
+        "No expreses opiniones como si fueran "
+        "resultados científicos. "
+
+        "No incluyas encabezados, numeración, "
+        "marcas de tiempo, acotaciones de edición, "
+        "emojis, Markdown, etiquetas ni notas. "
+
+        "No copies el mapa, la continuidad "
+        "ni estas instrucciones. "
+
+        "Devuelve solo un párrafo "
+        "de texto oral en español. "
+
+        + aviso
     )
 
 
 # ==========================================
-# GENERAR Y VALIDAR UNA SECCION
+# GENERAR CADA SECCIÓN
 # ==========================================
 
 def generar_seccion(
@@ -1272,9 +1050,7 @@ def generar_seccion(
                 )
             )
 
-            inicial = contar(
-                texto
-            )
+            inicial = contar(texto)
 
             texto = ajustar_texto(
                 texto,
@@ -1283,10 +1059,8 @@ def generar_seccion(
             )
 
             print(
-                f"{titulo}: {contar(texto)} "
-                f"palabras "
-                f"(original {inicial}; "
-                f"intento {intento})",
+                f"{titulo}: {contar(texto)} palabras "
+                f"(original {inicial}; intento {intento})",
                 flush=True
             )
 
@@ -1298,13 +1072,9 @@ def generar_seccion(
             subprocess.TimeoutExpired
         ) as error:
 
-            mensaje = str(
-                error
-            )
+            mensaje = str(error)
 
-            errores.append(
-                mensaje
-            )
+            errores.append(mensaje)
 
             print(
                 f"{titulo}, intento "
@@ -1312,10 +1082,6 @@ def generar_seccion(
                 f"rechazado: {mensaje}",
                 flush=True
             )
-
-            # ==================================
-            # GUARDAR DIAGNOSTICO
-            # ==================================
 
             TRABAJO.mkdir(
                 parents=True,
@@ -1327,45 +1093,31 @@ def generar_seccion(
                 / "diagnostico_guion.json"
             )
 
-            previo = leer_json(
-                ruta,
-                {}
-            )
+            previo = leer_json(ruta, {})
 
-            if not isinstance(
-                previo,
-                dict
-            ):
-
+            if not isinstance(previo, dict):
                 previo = {}
 
             previo.setdefault(
                 "rechazos",
                 []
             ).append({
-
                 "seccion": titulo,
-
                 "intento": intento,
-
                 "motivo": mensaje,
-
                 "muestra_texto": (
                     texto[:700]
                     if texto
                     else ""
-                ),
+                )
             })
 
-            guardar_json(
-                ruta,
-                previo
-            )
+            guardar_json(ruta, previo)
 
     raise RuntimeError(
-        "No se consiguio una seccion valida: "
-        f"{titulo}. "
-        f"Motivos: {'; '.join(errores)[-300:]}"
+        "No se consiguió una sección válida: "
+        f"{titulo}. Motivos: "
+        f"{'; '.join(errores)[-300:]}"
     )
 
 
@@ -1385,10 +1137,7 @@ def generar_documental(tema):
     apartados.extend(
         (
             "capitulo",
-            titulo_capitulo(
-                item,
-                indice
-            )
+            titulo_capitulo(item, indice)
         )
 
         for indice, item in enumerate(
@@ -1398,24 +1147,16 @@ def generar_documental(tema):
     )
 
     apartados.append(
-        (
-            "cierre",
-            "Conclusión"
-        )
+        ("cierre", "Conclusión")
     )
 
     total = 0
 
     # ======================================
-    # GENERAR NUEVE SECCIONES
+    # GENERAR LAS NUEVE SECCIONES
     # ======================================
 
-    for indice, (
-        tipo,
-        titulo
-    ) in enumerate(
-        apartados
-    ):
+    for indice, (tipo, titulo) in enumerate(apartados):
 
         texto = generar_seccion(
             tema,
@@ -1424,46 +1165,31 @@ def generar_documental(tema):
             previos
         )
 
-        n = contar(
-            texto
-        )
+        n = contar(texto)
 
         secciones.append({
-
             "indice": indice,
-
             "tipo": tipo,
-
             "titulo": titulo,
-
             "texto": texto,
-
             "palabras": n,
-
             "palabra_inicial": total,
-
-            "palabra_final": total + n,
+            "palabra_final": total + n
         })
 
         total += n
 
-        previos.append(
-            texto
-        )
+        previos.append(texto)
 
     # ======================================
-    # LONGITUD TOTAL
+    # COMPROBAR EXTENSIÓN TOTAL
     # ======================================
 
-    if not (
-        MIN_TOTAL
-        <= total
-        <= MAX_TOTAL
-    ):
+    if not MIN_TOTAL <= total <= MAX_TOTAL:
 
         raise RuntimeError(
-            f"Guion completo de {total} "
-            "palabras fuera del margen "
+            f"Guion completo de {total} palabras "
+            f"fuera del margen "
             f"{MIN_TOTAL}-{MAX_TOTAL}."
         )
 
@@ -1504,36 +1230,25 @@ def generar_documental(tema):
     guardar_json(
         TRABAJO / "control_calidad.json",
         {
-
             "canal": "dato_nebular",
-
             "tema_id": tema["id"],
-
             "palabras": total,
-
             "secciones": 9,
 
             "duracion_pendiente_piper": True,
 
-            "revision_cientifica_manual_obligatoria": (
-                True
-            ),
+            "revision_cientifica_manual_obligatoria": True,
 
-            "creado_utc": (
-                datetime.now(
-                    timezone.utc
-                ).isoformat()
-            ),
+            "creado_utc": datetime.now(
+                timezone.utc
+            ).isoformat(),
 
-            "estado": (
-                "guion_generado_pendiente_voz"
-            ),
+            "estado": "guion_generado_pendiente_voz"
         }
     )
 
     print(
-        f"GUION COMPLETO: "
-        f"{total} palabras "
+        f"GUION COMPLETO: {total} palabras "
         "en 9 secciones",
         flush=True
     )
@@ -1542,14 +1257,14 @@ def generar_documental(tema):
 
 
 # ==========================================
-# MAIN
+# PROGRAMA PRINCIPAL
 # ==========================================
 
 def main():
 
     print(
         "Generador de documentales largos: "
-        "Dato Nebular",
+        "Dato Nebular — Fase 8",
         flush=True
     )
 
@@ -1561,11 +1276,8 @@ def main():
         flush=True
     )
 
-    generar_documental(
-        tema
-    )
+    generar_documental(tema)
 
 
 if __name__ == "__main__":
-
     main()

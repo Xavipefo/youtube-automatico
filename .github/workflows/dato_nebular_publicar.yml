@@ -35,8 +35,14 @@ jobs:
       - name: Instalar herramientas
         run: |
           sudo apt-get update
+
           sudo apt-get install -y \
-            cmake g++ git curl ffmpeg fonts-dejavu-core
+            cmake \
+            g++ \
+            git \
+            curl \
+            ffmpeg \
+            fonts-dejavu-core
 
       - name: Instalar librerias
         run: |
@@ -48,6 +54,10 @@ jobs:
             google-api-python-client \
             google-auth-oauthlib \
             google-auth-httplib2
+
+      # ======================================
+      # LLAMA.CPP
+      # ======================================
 
       - name: Recuperar llama.cpp de cache
         id: cache_llama
@@ -63,18 +73,21 @@ jobs:
             echo "llama.cpp recuperado: no se compila de nuevo."
           else
             echo "No hay compilacion guardada. Preparando llama.cpp..."
+
             rm -rf llama.cpp
 
             git clone --depth 1 \
               https://github.com/ggml-org/llama.cpp \
               llama.cpp
 
-            cmake -S llama.cpp -B llama.cpp/build \
+            cmake -S llama.cpp \
+              -B llama.cpp/build \
               -DCMAKE_BUILD_TYPE=Release \
               -DGGML_NATIVE=OFF
 
             cmake --build llama.cpp/build \
-              --target llama-cli -j 2
+              --target llama-cli \
+              -j 2
           fi
 
           test -x llama.cpp/build/bin/llama-cli
@@ -86,6 +99,10 @@ jobs:
         with:
           path: llama.cpp
           key: llama-ubuntu-24-04-cli-v1
+
+      # ======================================
+      # MODELO QWEN3
+      # ======================================
 
       - name: Recuperar Qwen3 4B Instruct de cache
         id: cache_modelo
@@ -100,7 +117,9 @@ jobs:
           if [ ! -s modelo.gguf ]; then
             echo "Descargando Qwen3 4B Instruct 2507 por primera vez..."
 
-            curl -fL --retry 3 --retry-delay 3 \
+            curl -fL \
+              --retry 3 \
+              --retry-delay 3 \
               -o modelo.gguf.tmp \
               https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/main/Qwen3-4B-Instruct-2507-Q4_K_M.gguf
 
@@ -119,6 +138,10 @@ jobs:
           path: modelo.gguf
           key: qwen3-4b-instruct-2507-q4km-ubuntu-24-04-v1
 
+      # ======================================
+      # GUIÓN Y PRESENTACIÓN
+      # ======================================
+
       - name: Generar guion con IA
         run: |
           python generar_guion_local.py \
@@ -134,6 +157,10 @@ jobs:
           python generar_descripcion.py \
             --canal dato_nebular
 
+      # ======================================
+      # VOZ
+      # ======================================
+
       - name: Recuperar voz Piper de cache
         id: cache_piper
         uses: actions/cache/restore@v4
@@ -147,13 +174,17 @@ jobs:
           mkdir -p voz
 
           if [ ! -s voz/es_ES-sharvard-medium.onnx ]; then
-            curl -fL --retry 3 --retry-delay 3 \
+            curl -fL \
+              --retry 3 \
+              --retry-delay 3 \
               -o voz/es_ES-sharvard-medium.onnx \
               https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx
           fi
 
           if [ ! -s voz/es_ES-sharvard-medium.onnx.json ]; then
-            curl -fL --retry 3 --retry-delay 3 \
+            curl -fL \
+              --retry 3 \
+              --retry-delay 3 \
               -o voz/es_ES-sharvard-medium.onnx.json \
               https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx.json
           fi
@@ -170,13 +201,19 @@ jobs:
           key: piper-es-es-sharvard-medium-v1
 
       - name: Generar voz artificial
-        run: python generar_voz.py
-
-      - name: Generar Short con comparacion visual A/B
-        run: python generar_video_nebular.py
+        run: |
+          python generar_voz.py
 
       # ======================================
-      # FASE 14: CLIPS CIENTIFICOS
+      # MONTAJE DEL SHORT
+      # ======================================
+
+      - name: Generar Short con comparacion visual A/B
+        run: |
+          python generar_video_nebular.py
+
+      # ======================================
+      # FASES 14-17: RECURSOS VISUALES
       # ======================================
 
       - name: Insertar clips cientificos en Short
@@ -186,6 +223,14 @@ jobs:
           python insertar_clips_nebular.py --tipo short
 
       # ======================================
+      # FASE 18: AUDITORÍA VISUAL
+      # ======================================
+
+      - name: Fase 18 - Auditar montaje visual del Short
+        run: |
+          python auditar_visuales_nebular.py --tipo short
+
+      # ======================================
       # CONTROL DE CALIDAD
       # ======================================
 
@@ -193,6 +238,10 @@ jobs:
         run: |
           python comprobar_calidad_short.py \
             --canal dato_nebular
+
+      # ======================================
+      # GUARDAR RESULTADOS
+      # ======================================
 
       - name: Guardar guion
         if: always()
@@ -229,8 +278,15 @@ jobs:
             videos/miniatura.jpg
             videos/formato_nebular.json
             videos/informe_clips_nebular.json
+            videos/auditoria_visual_fase18.json
+            videos/revision_visual_fase18.txt
+            videos/contacto_visual_fase18.jpg
           if-no-files-found: warn
           retention-days: 7
+
+      # ======================================
+      # PUBLICAR
+      # ======================================
 
       - name: Publicar en YouTube e Instagram
         id: publicar
@@ -253,6 +309,10 @@ jobs:
           python publicar_redes.py \
             --canal dato_nebular
 
+      # ======================================
+      # REGISTRAR TEMA
+      # ======================================
+
       - name: Registrar tema utilizado
         if: steps.publicar.outcome == 'success' || steps.publicar.outcome == 'failure'
         run: |
@@ -262,6 +322,10 @@ jobs:
           else
             echo "No hubo publicaciones confirmadas."
           fi
+
+      # ======================================
+      # HISTORIAL
+      # ======================================
 
       - name: Guardar historial de temas
         if: always()

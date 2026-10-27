@@ -21,16 +21,29 @@ jobs:
       COMMONS_USER_AGENT: "DatoNebularDocumentales/1.0 (divulgacion; https://github.com/${{ github.repository }})"
 
     steps:
+
+      # ======================================
+      # 1. DESCARGAR REPOSITORIO
+      # ======================================
+
       - name: Descargar repositorio
         uses: actions/checkout@v4
         with:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: true
 
+      # ======================================
+      # 2. CONFIGURAR PYTHON
+      # ======================================
+
       - name: Configurar Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+
+      # ======================================
+      # 3. PROTEGER PUBLICACIONES DE SHORTS
+      # ======================================
 
       - name: Comprobar horario y actividad de Shorts
         env:
@@ -90,7 +103,8 @@ jobs:
               raise SystemExit(
                   "Documental NO iniciado: "
                   "demasiado cerca de la "
-                  "proxima publicacion de Shorts."
+                  "proxima publicacion de Shorts. "
+                  "Intentalo en otra franja."
               )
 
           token = os.environ["GH_TOKEN"]
@@ -157,6 +171,10 @@ jobs:
           )
           PY
 
+      # ======================================
+      # 4. INSTALAR DEPENDENCIAS
+      # ======================================
+
       - name: Instalar dependencias del sistema
         run: |
           sudo apt-get update
@@ -181,6 +199,10 @@ jobs:
             google-auth-oauthlib \
             google-auth-httplib2
 
+      # ======================================
+      # 5. RECUPERAR LLAMA.CPP
+      # ======================================
+
       - name: Recuperar llama.cpp
         id: llama_cache
         uses: actions/cache/restore@v4
@@ -188,6 +210,10 @@ jobs:
         with:
           path: llama.cpp
           key: llama-ubuntu-24-04-cli-v1
+
+      # ======================================
+      # 6. PREPARAR LLAMA.CPP
+      # ======================================
 
       - name: Preparar llama.cpp
         run: |
@@ -214,6 +240,10 @@ jobs:
 
           test -x llama.cpp/build/bin/llama-cli
 
+      # ======================================
+      # 7. GUARDAR LLAMA.CPP
+      # ======================================
+
       - name: Guardar llama.cpp en cache
         if: steps.llama_cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -222,6 +252,10 @@ jobs:
           path: llama.cpp
           key: llama-ubuntu-24-04-cli-v1
 
+      # ======================================
+      # 8. RECUPERAR QWEN3
+      # ======================================
+
       - name: Recuperar Qwen3
         id: qwen_cache
         uses: actions/cache/restore@v4
@@ -229,6 +263,10 @@ jobs:
         with:
           path: modelo.gguf
           key: qwen3-1-7b-q8-ubuntu-24-04-v1
+
+      # ======================================
+      # 9. PREPARAR QWEN3
+      # ======================================
 
       - name: Preparar Qwen3
         run: |
@@ -248,6 +286,10 @@ jobs:
 
           echo '061b54daade076b5d3362dac252678d17da8c68f07560be70818cace6590cb1a  modelo.gguf' | sha256sum -c -
 
+      # ======================================
+      # 10. GUARDAR QWEN3
+      # ======================================
+
       - name: Guardar Qwen3 en cache
         if: steps.qwen_cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -256,6 +298,10 @@ jobs:
           path: modelo.gguf
           key: qwen3-1-7b-q8-ubuntu-24-04-v1
 
+      # ======================================
+      # 11. RECUPERAR VOZ ORIGINAL
+      # ======================================
+
       - name: Recuperar Piper
         id: piper_cache
         uses: actions/cache/restore@v4
@@ -263,6 +309,10 @@ jobs:
         with:
           path: voz
           key: piper-es-es-sharvard-medium-v1
+
+      # ======================================
+      # 12. PREPARAR VOZ ORIGINAL
+      # ======================================
 
       - name: Preparar voz espanola
         run: |
@@ -287,6 +337,10 @@ jobs:
           test -s voz/es_ES-sharvard-medium.onnx
           test -s voz/es_ES-sharvard-medium.onnx.json
 
+      # ======================================
+      # 13. GUARDAR VOZ ORIGINAL
+      # ======================================
+
       - name: Guardar Piper en cache
         if: steps.piper_cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -296,7 +350,7 @@ jobs:
           key: piper-es-es-sharvard-medium-v1
 
       # ======================================
-      # FASE 9: VOZ DAVEFX OPCIONAL
+      # 14. RECUPERAR DAVEFX
       # ======================================
 
       - name: Recuperar voz DaveFX de cache
@@ -309,11 +363,16 @@ jobs:
             voz/es_ES-davefx-medium.onnx.json
           key: piper-es-es-davefx-medium-v1
 
+      # ======================================
+      # 15. DESCARGAR DAVEFX
+      # ======================================
+
       - name: Descargar voz DaveFX opcional
         run: |
           mkdir -p voz
 
           if [ ! -s voz/es_ES-davefx-medium.onnx ]; then
+
             if curl -fL --retry 2 --retry-delay 3 \
               -o voz/es_ES-davefx-medium.onnx.tmp \
               https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/davefx/medium/es_ES-davefx-medium.onnx; then
@@ -321,12 +380,15 @@ jobs:
               mv voz/es_ES-davefx-medium.onnx.tmp voz/es_ES-davefx-medium.onnx
 
             else
+
               rm -f voz/es_ES-davefx-medium.onnx.tmp
               echo "DaveFX no disponible. Se utilizara Sharvard."
+
             fi
           fi
 
           if [ -s voz/es_ES-davefx-medium.onnx ] && [ ! -s voz/es_ES-davefx-medium.onnx.json ]; then
+
             if curl -fL --retry 2 --retry-delay 3 \
               -o voz/es_ES-davefx-medium.onnx.json.tmp \
               https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/davefx/medium/es_ES-davefx-medium.onnx.json; then
@@ -334,10 +396,16 @@ jobs:
               mv voz/es_ES-davefx-medium.onnx.json.tmp voz/es_ES-davefx-medium.onnx.json
 
             else
+
               rm -f voz/es_ES-davefx-medium.onnx.json.tmp
               echo "DaveFX incompleta. Se utilizara Sharvard."
+
             fi
           fi
+
+      # ======================================
+      # 16. GUARDAR DAVEFX
+      # ======================================
 
       - name: Guardar voz DaveFX en cache
         if: steps.davefx_cache.outputs.cache-hit != 'true'
@@ -349,45 +417,89 @@ jobs:
             voz/es_ES-davefx-medium.onnx.json
           key: piper-es-es-davefx-medium-v1
 
+      # ======================================
+      # 17. VERIFICAR DOCUMENTAL
+      # ======================================
+
       - name: Verificar requisitos previos del documental
         run: |
           python verificar_documental_largo.py
+
+      # ======================================
+      # 18. GENERAR GUION
+      # ======================================
 
       - name: Generar guion largo
         run: |
           python generar_guion_largo.py
 
+      # ======================================
+      # 19. GENERAR VOZ
+      # ======================================
+
       - name: Generar narracion por capitulos
         run: |
           python generar_voz_larga.py
+
+      # ======================================
+      # 20. MEJORAR VOZ
+      # ======================================
 
       - name: Mejorar voz del documental con respaldo
         run: |
           python mejorar_voz_larga_nebular.py
 
+      # ======================================
+      # 21. AUDITORIA EDITORIAL
+      # ======================================
+
       - name: Auditar guion definitivo antes del montaje
         run: |
           python auditar_guion_largo_nebular.py
+
+      # ======================================
+      # 22. PREPARAR IMAGENES
+      # ======================================
 
       - name: Preparar imagenes y creditos
         run: |
           python generar_imagenes_largas.py
 
       # ======================================
-      # FASE 10: OPTIMIZACIÓN VISUAL
+      # 23. OPTIMIZACION VISUAL
       # ======================================
 
       - name: Optimizar escenas conceptuales del documental
         run: |
           python optimizar_visuales_largos_nebular.py
 
+      # ======================================
+      # 24. MONTAR DOCUMENTAL
+      # ======================================
+
       - name: Montar documental horizontal
         run: |
           python generar_video_largo.py
 
+      # ======================================
+      # 25. GENERAR PRESENTACION
+      # ======================================
+
       - name: Generar titulos miniaturas y descripcion
         run: |
           python generar_presentacion_larga.py
+
+      # ======================================
+      # 26. FASE 11: REVISAR PRESENTACION
+      # ======================================
+
+      - name: Revisar titulos miniaturas y paquete editorial
+        run: |
+          python revisar_presentacion_larga_nebular.py
+
+      # ======================================
+      # 27. GUARDAR ARCHIVOS DE REVISION
+      # ======================================
 
       - name: Guardar archivos de revision
         if: always()
@@ -404,6 +516,10 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
 
+      # ======================================
+      # 28. SUBIR EXCLUSIVAMENTE EN PRIVADO
+      # ======================================
+
       - name: Subir documental en privado
         env:
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
@@ -411,6 +527,10 @@ jobs:
           YOUTUBE_CHANNEL_ID: ${{ secrets.YOUTUBE_CHANNEL_ID }}
         run: |
           python subir_youtube_largo.py
+
+      # ======================================
+      # 29. GUARDAR COMPROBANTE
+      # ======================================
 
       - name: Guardar comprobante de subida
         if: always()
@@ -421,6 +541,10 @@ jobs:
             videos_largos/trabajo/youtube_largo_resultado.json
           if-no-files-found: ignore
           retention-days: 30
+
+      # ======================================
+      # 30. GUARDAR HISTORIAL
+      # ======================================
 
       - name: Guardar historial independiente
         run: |
@@ -455,12 +579,15 @@ jobs:
               )
 
           if historial_ruta.exists():
+
               historial = json.loads(
                   historial_ruta.read_text(
                       encoding="utf-8"
                   )
               )
+
           else:
+
               historial = []
 
           if not isinstance(historial, list):
@@ -527,6 +654,10 @@ jobs:
 
           git push origin \
             HEAD:"${{ github.event.repository.default_branch }}"
+
+      # ======================================
+      # 31. MOSTRAR ENLACE DE REVISION
+      # ======================================
 
       - name: Mostrar enlace para revision privada
         run: |

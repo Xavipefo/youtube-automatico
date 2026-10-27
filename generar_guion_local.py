@@ -1,4 +1,3 @@
-
 import argparse
 import json
 import os
@@ -36,6 +35,11 @@ FRASES = {
         "Descubre más consejos de ciberseguridad en Alerta Binaria.",
     ],
 }
+
+
+# ==========================================
+# PATRONES PROHIBIDOS
+# ==========================================
 
 PATRONES_PROHIBIDOS = [
     r"eres un experto",
@@ -78,13 +82,14 @@ PATRONES_DATOS_NO_VERIFICADOS = [
 
 
 # ==========================================
-# TEXTO
+# NORMALIZACION DE TEXTO
 # ==========================================
 
 def normalizar(texto):
+
     texto = unicodedata.normalize(
         "NFD",
-        texto.casefold(),
+        texto.casefold()
     )
 
     return "".join(
@@ -94,35 +99,26 @@ def normalizar(texto):
     )
 
 
+# ==========================================
+# LIMPIEZA DE GUIONES GENERADOS
+# ==========================================
+
 def limpiar_guion(texto):
-    """
-    Extrae únicamente la respuesta generada
-    por llama-cli.
-
-    Formato observado en GitHub Actions:
-    Loading model...
-    [información técnica]
-    > /no_think [prompt] ... (truncated)
-    [narración real]
-    > Exiting...
-
-    Si no puede identificar el límite entre
-    prompt y respuesta, rechaza la salida.
-    """
 
     texto = re.sub(
         r"\x1b\[[0-9;]*m",
         "",
-        texto,
+        texto
     )
 
     marcador = re.search(
         r"\.\.\.\s*\(truncated\)",
         texto,
-        flags=re.IGNORECASE,
+        flags=re.IGNORECASE
     )
 
     if marcador:
+
         texto = texto[marcador.end():]
 
     elif any(
@@ -134,6 +130,7 @@ def limpiar_guion(texto):
             "/no_think Escribe",
         ]
     ):
+
         raise ValueError(
             "No se pudo separar el prompt "
             "de la respuesta de Qwen3"
@@ -143,28 +140,29 @@ def limpiar_guion(texto):
         r"\s*>\s*Exiting\.\.\.",
         texto,
         maxsplit=1,
-        flags=re.IGNORECASE,
+        flags=re.IGNORECASE
     )[0]
 
     texto = re.split(
         r"(?:llama_perf_|prompt eval|eval time)",
         texto,
         maxsplit=1,
-        flags=re.IGNORECASE,
+        flags=re.IGNORECASE
     )[0]
 
     texto = re.sub(
         r"<think>.*?</think>",
         "",
         texto,
-        flags=re.IGNORECASE | re.DOTALL,
+        flags=re.IGNORECASE | re.DOTALL
     )
 
     if re.search(
         r"<think>|</think>",
         texto,
-        flags=re.IGNORECASE,
+        flags=re.IGNORECASE
     ):
+
         raise ValueError(
             "Qwen3 devolvió razonamiento incompleto"
         )
@@ -172,14 +170,14 @@ def limpiar_guion(texto):
     texto = re.sub(
         r"<\|[^>]+\|>",
         "",
-        texto,
+        texto
     )
 
     texto = re.sub(
         r"^```(?:text|markdown)?\s*|\s*```$",
         "",
         texto.strip(),
-        flags=re.IGNORECASE,
+        flags=re.IGNORECASE
     )
 
     texto = " ".join(
@@ -187,6 +185,7 @@ def limpiar_guion(texto):
     ).strip()
 
     if not texto:
+
         raise ValueError(
             "No se ha extraído ninguna narración"
         )
@@ -195,10 +194,11 @@ def limpiar_guion(texto):
 
 
 # ==========================================
-# ARCHIVOS Y CONFIGURACION
+# LECTURA DE ARCHIVOS
 # ==========================================
 
 def leer_lista(ruta):
+
     datos = json.loads(
         ruta.read_text(
             encoding="utf-8"
@@ -206,6 +206,7 @@ def leer_lista(ruta):
     )
 
     if not isinstance(datos, list):
+
         raise ValueError(
             f"{ruta} debe contener una lista JSON"
         )
@@ -215,6 +216,7 @@ def leer_lista(ruta):
         and elemento.strip()
         for elemento in datos
     ):
+
         raise ValueError(
             f"{ruta} contiene temas no válidos"
         )
@@ -222,7 +224,12 @@ def leer_lista(ruta):
     return datos
 
 
+# ==========================================
+# CONFIGURACION POR CANAL
+# ==========================================
+
 def configuracion(canal):
+
     carpeta = RAIZ / "canales" / canal
 
     ruta_config = carpeta / "config.json"
@@ -234,6 +241,7 @@ def configuracion(canal):
     )
 
     if datos.get("id") != canal:
+
         raise RuntimeError(
             "Configuración de canal incorrecta"
         )
@@ -246,22 +254,24 @@ def configuracion(canal):
 
 
 # ==========================================
-# PROMPT
+# PREPARAR PROMPT
 # ==========================================
 
 def crear_prompt(tema, ruta_prompt):
+
     plantilla = ruta_prompt.read_text(
         encoding="utf-8"
     )
 
     if "{tema}" not in plantilla:
+
         raise RuntimeError(
             "El prompt no contiene {tema}"
         )
 
     instrucciones = plantilla.replace(
         "{tema}",
-        tema,
+        tema
     )
 
     return (
@@ -276,23 +286,26 @@ def crear_prompt(tema, ruta_prompt):
 
 
 # ==========================================
-# GENERACION CON QWEN3
+# GENERACION CON IA LOCAL QWEN3
 # ==========================================
 
 def generar(tema, ruta_prompt, temperatura):
+
     if not LLAMA.is_file():
+
         raise FileNotFoundError(
             "No se encuentra llama-cli"
         )
 
     if not MODELO.is_file():
+
         raise FileNotFoundError(
             "No se encuentra modelo.gguf"
         )
 
     prompt = crear_prompt(
         tema,
-        ruta_prompt,
+        ruta_prompt
     )
 
     comando = [
@@ -313,10 +326,11 @@ def generar(tema, ruta_prompt, temperatura):
         capture_output=True,
         text=True,
         timeout=240,
-        check=False,
+        check=False
     )
 
     if resultado.returncode != 0:
+
         raise RuntimeError(
             "Fallo al generar el guion: "
             + resultado.stderr[-1000:]
@@ -328,64 +342,86 @@ def generar(tema, ruta_prompt, temperatura):
 
 
 # ==========================================
-# VALIDACION
+# VALIDACION DEL GUION
 # ==========================================
 
 def validar_guion(guion, tema, canal):
+
     if not guion:
+
         raise ValueError(
             "La IA devolvió un texto vacío"
         )
 
     palabras = guion.split()
 
-    # Dato Nebular utiliza limites especificos.
-    # Alerta Binaria mantiene los anteriores.
+    # Limites diferentes para cada canal.
 
     if canal == "dato_nebular":
+
         minimo, maximo = 55, 110
+
     else:
-        minimo, maximo = MIN_PALABRAS, MAX_PALABRAS
+
+        minimo, maximo = (
+            MIN_PALABRAS,
+            MAX_PALABRAS
+        )
 
     if len(palabras) < minimo:
+
         raise ValueError(
-            f"Guion demasiado corto: {len(palabras)} palabras "
+            f"Guion demasiado corto: "
+            f"{len(palabras)} palabras "
             f"(mínimo {minimo})"
         )
 
     if len(palabras) > maximo:
+
         raise ValueError(
-            f"Guion demasiado largo: {len(palabras)} palabras "
+            f"Guion demasiado largo: "
+            f"{len(palabras)} palabras "
             f"(máximo {maximo})"
         )
 
     texto = normalizar(guion)
 
+    # Detectar instrucciones internas.
+
     for patron in PATRONES_PROHIBIDOS:
+
         if re.search(
             patron,
             texto,
-            flags=re.IGNORECASE | re.MULTILINE,
+            flags=re.IGNORECASE | re.MULTILINE
         ):
+
             raise ValueError(
                 "El guion contiene instrucciones "
                 f"internas: {patron}"
             )
 
+    # Detectar marcadores.
+
     if "{" in guion or "}" in guion:
+
         raise ValueError(
             "El guion contiene marcadores internos"
         )
 
     if "<" in guion or ">" in guion:
+
         raise ValueError(
             "El guion contiene etiquetas internas"
         )
 
+    # Detectar formato Markdown.
+
     if re.search(
         r"(^|\s)[#*]{1,3}\s",
-        guion,
+        guion
     ):
+
         raise ValueError(
             "El guion contiene formato Markdown"
         )
@@ -393,11 +429,14 @@ def validar_guion(guion, tema, canal):
     if re.search(
         r"\b(?:INSTRUCCIONES|REGLAS|PROMPT)\b",
         guion,
-        flags=re.IGNORECASE,
+        flags=re.IGNORECASE
     ):
+
         raise ValueError(
             "El guion contiene instrucciones"
         )
+
+    # Evitar que la IA añada el nombre del canal.
 
     nombres = [
         "Dato Nebular",
@@ -408,37 +447,48 @@ def validar_guion(guion, tema, canal):
         normalizar(nombre) in texto
         for nombre in nombres
     ):
+
         raise ValueError(
             "La IA ha incluido el nombre del canal"
         )
 
+    # Comprobar estructura narrativa.
+
     if len(
         re.findall(r"[.!?]", guion)
     ) < 3:
+
         raise ValueError(
             "El guion no tiene suficientes frases"
         )
+
+    # Detectar repeticiones.
 
     frases = [
         normalizar(frase.strip())
         for frase in re.split(
             r"(?<=[.!?])\s+",
-            guion,
+            guion
         )
         if len(frase.split()) >= 5
     ]
 
     if len(frases) != len(set(frases)):
+
         raise ValueError(
             "El guion contiene frases repetidas"
         )
 
+    # Comprobar cifras y atribuciones.
+
     for patron in PATRONES_DATOS_NO_VERIFICADOS:
+
         if re.search(
             patron,
             texto,
-            flags=re.IGNORECASE,
+            flags=re.IGNORECASE
         ):
+
             raise ValueError(
                 "El guion contiene una cifra "
                 "o atribución no verificada: "
@@ -449,14 +499,10 @@ def validar_guion(guion, tema, canal):
 
 
 # ==========================================
-# SELECCION INTELIGENTE DE TEMAS
+# DETECCION DE CONCEPTOS
 # ==========================================
 
 def concepto_dato_nebular(tema):
-    """
-    Compara asuntos aunque se haya cambiado
-    la pregunta inicial.
-    """
 
     texto = normalizar(
         " ".join(tema.strip().split())
@@ -478,23 +524,21 @@ def concepto_dato_nebular(tema):
         r"^(?:como funcionan?|como se estudian?|"
         r"que tienen? de sorprendente)\s+",
         "",
-        texto,
+        texto
     )
 
     return texto.strip()
 
 
+# ==========================================
+# CLASIFICACION DE TEMAS
+# ==========================================
+
 def clasificar_tema_dato_nebular(tema):
-    """
-    Clasifica los temas en cuatro categorias
-    mediante palabras clave.
-    """
 
     texto = normalizar(tema)
 
-    # ======================================
-    # ESPACIO Y FISICA
-    # ======================================
+    # Espacio y fisica.
 
     espacio_fisica = (
         "planeta",
@@ -548,9 +592,7 @@ def clasificar_tema_dato_nebular(tema):
         "disco de acrecion",
     )
 
-    # ======================================
-    # NATURALEZA Y FENOMENOS EXTREMOS
-    # ======================================
+    # Naturaleza y fenomenos extremos.
 
     naturaleza = (
         "oceano",
@@ -608,9 +650,7 @@ def clasificar_tema_dato_nebular(tema):
         "fosas marinas",
     )
 
-    # ======================================
-    # CUERPO HUMANO
-    # ======================================
+    # Cuerpo humano.
 
     cuerpo = (
         "cerebro",
@@ -658,37 +698,46 @@ def clasificar_tema_dato_nebular(tema):
         "papila gustativa",
     )
 
-    # ======================================
-    # CLASIFICACION
-    # ======================================
-
     if any(
         clave in texto
         for clave in espacio_fisica
     ):
+
         return "espacio_fisica"
 
     if any(
         clave in texto
         for clave in naturaleza
     ):
+
         return "naturaleza"
 
     if any(
         clave in texto
         for clave in cuerpo
     ):
+
         return "cuerpo"
 
     return "otros"
 
 
+# ==========================================
+# FASE 2: SELECCION INTELIGENTE
+# ==========================================
+
 def seleccionar_tema(temas, historial, canal):
+
+    """
+    Dato Nebular utiliza el selector inteligente.
+
+    Alerta Binaria conserva su funcionamiento
+    de seleccion independiente.
+    """
 
     # ======================================
     # ALERTA BINARIA
     # ======================================
-    # Mantener su funcionamiento original.
 
     if canal != "dato_nebular":
 
@@ -701,6 +750,7 @@ def seleccionar_tema(temas, historial, canal):
         ]
 
         if not disponibles:
+
             raise RuntimeError(
                 "No quedan temas disponibles"
             )
@@ -712,144 +762,39 @@ def seleccionar_tema(temas, historial, canal):
     # ======================================
     # DATO NEBULAR
     # ======================================
-    # Excluir los asuntos ya utilizados.
 
-    utilizados = {
-        concepto_dato_nebular(tema)
-        for tema in historial
-    }
+    from priorizar_temas_nebular import elegir_tema
 
-    disponibles_por_concepto = {}
-
-    for tema in temas:
-
-        concepto = concepto_dato_nebular(
-            tema
-        )
-
-        if (
-            concepto
-            and concepto not in utilizados
-        ):
-            disponibles_por_concepto.setdefault(
-                concepto,
-                tema
-            )
-
-    disponibles = list(
-        disponibles_por_concepto.values()
+    return elegir_tema(
+        temas,
+        historial,
+        clasificar_tema_dato_nebular
     )
-
-    if not disponibles:
-        raise RuntimeError(
-            "No quedan temas disponibles "
-            "en Dato Nebular"
-        )
-
-    # ======================================
-    # AGRUPACION POR CATEGORIAS
-    # ======================================
-
-    grupos = {
-        "espacio_fisica": [],
-        "naturaleza": [],
-        "cuerpo": [],
-        "otros": [],
-    }
-
-    for tema in disponibles:
-
-        categoria = clasificar_tema_dato_nebular(
-            tema
-        )
-
-        grupos[categoria].append(
-            tema
-        )
-
-    # ======================================
-    # PESOS DE SELECCION
-    # ======================================
-    # Espacio y fisica: 35 %
-    # Naturaleza: 25 %
-    # Cuerpo humano: 20 %
-    # Otros: 20 %
-
-    pesos = {
-        "espacio_fisica": 35,
-        "naturaleza": 25,
-        "cuerpo": 20,
-        "otros": 20,
-    }
-
-    # Excluir grupos sin temas disponibles.
-
-    categorias = [
-        categoria
-        for categoria in grupos
-        if grupos[categoria]
-    ]
-
-    # Seleccionar categoria por probabilidad.
-
-    categoria = random.choices(
-        categorias,
-        weights=[
-            pesos[categoria]
-            for categoria in categorias
-        ],
-        k=1,
-    )[0]
-
-    # Escoger un tema de la categoria.
-
-    tema = random.choice(
-        grupos[categoria]
-    )
-
-    # ======================================
-    # INFORMACION PARA GITHUB ACTIONS
-    # ======================================
-
-    print(
-        "Categoría seleccionada:",
-        categoria,
-        flush=True,
-    )
-
-    print(
-        "Temas disponibles:",
-        len(disponibles),
-        flush=True,
-    )
-
-    return tema
 
 
 # ==========================================
-# REINTENTOS Y DIAGNOSTICO
+# REINTENTOS DE GENERACION
 # ==========================================
 
-def generar_guion_valido(
-    tema,
-    prompt,
-    canal,
-):
+def generar_guion_valido(tema, prompt, canal):
+
     ultimo_error = None
 
     for intento in range(
         1,
-        MAX_INTENTOS + 1,
+        MAX_INTENTOS + 1
     ):
+
         print(
             f"Generando guion: intento "
             f"{intento}/{MAX_INTENTOS}",
-            flush=True,
+            flush=True
         )
 
         guion = None
 
         try:
+
             temperatura = (
                 0.35
                 if intento % 2
@@ -859,24 +804,24 @@ def generar_guion_valido(
             guion = generar(
                 tema,
                 prompt,
-                temperatura,
+                temperatura
             )
 
             validar_guion(
                 guion,
                 tema,
-                canal,
+                canal
             )
 
             print(
                 "Guion validado correctamente.",
-                flush=True,
+                flush=True
             )
 
             print(
                 "Palabras del guion:",
                 len(guion.split()),
-                flush=True,
+                flush=True
             )
 
             return guion
@@ -884,7 +829,7 @@ def generar_guion_valido(
         except (
             ValueError,
             RuntimeError,
-            subprocess.TimeoutExpired,
+            subprocess.TimeoutExpired
         ) as error:
 
             ultimo_error = error
@@ -892,26 +837,27 @@ def generar_guion_valido(
             print(
                 "Guion rechazado:",
                 str(error),
-                flush=True,
+                flush=True
             )
 
             if guion is not None:
+
                 print(
                     "Palabras generadas:",
                     len(guion.split()),
-                    flush=True,
+                    flush=True
                 )
 
                 print(
                     "INICIO DEL TEXTO RECHAZADO:\n",
                     guion[:1500],
-                    flush=True,
+                    flush=True
                 )
 
                 print(
                     "\nFIN DEL TEXTO RECHAZADO:\n",
                     guion[-500:],
-                    flush=True,
+                    flush=True
                 )
 
     raise RuntimeError(
@@ -927,19 +873,20 @@ def generar_guion_valido(
 # ==========================================
 
 def main():
+
     parser = argparse.ArgumentParser()
 
     parser.add_argument(
         "--canal",
         choices=sorted(FRASES),
-        default=None,
+        default=None
     )
 
     args = parser.parse_args()
 
     canal_entorno = os.environ.get(
         "CANAL",
-        "",
+        ""
     ).strip()
 
     if (
@@ -947,6 +894,7 @@ def main():
         and canal_entorno
         and args.canal != canal_entorno
     ):
+
         raise RuntimeError(
             "El canal solicitado no coincide "
             "con el canal del workflow"
@@ -959,9 +907,14 @@ def main():
     )
 
     if canal not in FRASES:
+
         raise RuntimeError(
             "Canal no reconocido: " + canal
         )
+
+    # ======================================
+    # CARGAR ARCHIVOS
+    # ======================================
 
     (
         ruta_temas,
@@ -978,33 +931,33 @@ def main():
     )
 
     # ======================================
-    # NUEVA SELECCION INTELIGENTE
+    # SELECCION INTELIGENTE
     # ======================================
 
     tema = seleccionar_tema(
         temas,
         historial,
-        canal,
+        canal
     )
 
     print(
         "Canal:",
         canal,
-        flush=True,
+        flush=True
     )
 
     print(
         "Tema seleccionado:",
         tema,
-        flush=True,
+        flush=True
     )
 
     SALIDA.mkdir(
         parents=True,
-        exist_ok=True,
+        exist_ok=True
     )
 
-    # Eliminar archivos anteriores.
+    # Eliminar guiones anteriores.
 
     for nombre in [
         "guion.txt",
@@ -1017,22 +970,24 @@ def main():
             ruta.unlink()
 
     # ======================================
-    # GENERACION DEL GUION
+    # GENERAR GUION
     # ======================================
 
     guion = generar_guion_valido(
         tema,
         ruta_prompt,
-        canal,
+        canal
     )
 
-    # Dato Nebular no añade suscripción.
+    # Dato Nebular no incorpora CTA adicional.
     # Alerta Binaria conserva su cierre.
 
     if canal == "dato_nebular":
+
         guion_final = guion.rstrip()
 
     else:
+
         frase = random.choice(
             FRASES[canal]
         )
@@ -1049,29 +1004,29 @@ def main():
 
     (SALIDA / "guion.txt").write_text(
         guion_final,
-        encoding="utf-8",
+        encoding="utf-8"
     )
 
     (SALIDA / "tema_actual.txt").write_text(
         tema,
-        encoding="utf-8",
+        encoding="utf-8"
     )
 
     print(
         "Guion final generado correctamente.",
-        flush=True,
+        flush=True
     )
 
     print(
         "Palabras totales:",
         len(guion_final.split()),
-        flush=True,
+        flush=True
     )
 
     print(
         "GUION FINAL:\n",
         guion_final,
-        flush=True,
+        flush=True
     )
 
 

@@ -1,4 +1,9 @@
-"""Fase 15: clips reales y esquemas científicos animados (integración Fase 14).
+"""Fase 16: sincronización aproximada de recursos con frases del guion.
+
+Integra las Fases 14 y 15: clips con licencia + animaciones locales.
+
+IMPORTANTE: tiempos estimados por longitud de frase; NO hay reconocimiento
+preciso del audio ni alineación palabra por palabra.
 
 MODO SHORT: después de generar_video_nebular.py y antes del control de calidad.
 MODO LARGO: después de generar_presentacion_larga.py y antes de revisar_presentacion_larga_nebular.py.
@@ -15,7 +20,6 @@ import argparse
 import html
 import json
 import math
-import wave
 import os
 import re
 import shutil
@@ -24,19 +28,12 @@ import tempfile
 import unicodedata
 import urllib.parse
 import urllib.request
-
 from datetime import datetime, timezone
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-
-# ==========================================
-# CONFIGURACIÓN GENERAL
-# ==========================================
-
 BASE = Path(__file__).resolve().parent
-
 MAX_DESC = 4900
 MAX_BYTES = 26_000_000
 MAX_CANDIDATOS = 12
@@ -45,11 +42,6 @@ AGENTE = os.getenv(
     "COMMONS_USER_AGENT",
     "DatoNebular/15.0 (divulgacion cientifica; https://github.com/Xavipefo/youtube-automatico)",
 )
-
-
-# ==========================================
-# CATEGORÍAS DE VÍDEOS REALES
-# ==========================================
 
 CATEGORIAS = (
     ("agujero negro", "black hole astronomy", ("black hole", "m87")),
@@ -103,141 +95,33 @@ CATEGORIAS = (
 )
 
 
-# ==========================================
-# BÚSQUEDAS PARA DOCUMENTALES
-# ==========================================
-
-CONSULTAS_LARGOS = {
-    "agujeros-negros": [
-        "black hole",
-        "black hole animation",
-        "gravitational lensing",
-        "black hole disk",
-        "m87 black hole",
-        "stars galaxy",
-        "milky way",
-    ],
-
-    "oceano-profundo": [
-        "ocean underwater",
-        "deep sea",
-        "jellyfish ocean",
-        "hydrothermal vent",
-        "deep ocean fish",
-        "underwater robot",
-        "coral reef",
-    ],
-
-    "memoria-cerebro": [
-        "brain neuroscience",
-        "neurons microscope",
-        "human brain",
-        "neuron signals",
-        "brain imaging",
-        "brain science",
-        "neurons",
-    ],
-
-    "voyager": [
-        "voyager spacecraft",
-        "jupiter planet",
-        "saturn rings",
-        "spacecraft antenna",
-        "space probe",
-        "solar system",
-        "milky way",
-    ],
-
-    "exoplanetas": [
-        "exoplanet",
-        "stars planets",
-        "telescope astronomy",
-        "exoplanet",
-        "planet atmosphere",
-        "solar system",
-        "observatory telescope",
-    ],
-
-    "superconductores": [
-        "electrical wires",
-        "superconductor",
-        "science laboratory",
-        "magnetic levitation",
-        "cryogenic liquid nitrogen",
-        "MRI magnet",
-        "physics lab",
-    ],
-
-    "terremotos": [
-        "earthquake",
-        "tectonic plates",
-        "earthquake damage",
-        "seismograph",
-        "seismic activity",
-        "geological fault",
-        "earthquake building",
-    ],
-
-    "inteligencia-artificial": [
-        "computer data center",
-        "computer coding",
-        "neural network",
-        "computer chips",
-        "robotics",
-        "computer screen",
-        "science lab",
-    ],
-}
-
-
-# ==========================================
-# NORMALIZAR TEXTO
-# ==========================================
+# ===============================================================
+# TEXTO Y NORMALIZACIÓN
+# ===============================================================
 
 def normalizar(texto):
-
     texto = unicodedata.normalize(
         "NFD",
         str(texto).casefold(),
     )
-
     texto = "".join(
         c for c in texto
         if unicodedata.category(c) != "Mn"
     )
+    return re.sub(r"[^a-z0-9]+", " ", texto).strip()
 
-    return re.sub(
-        r"[^a-z0-9]+",
-        " ",
-        texto,
-    ).strip()
-
-
-# ==========================================
-# LIMPIAR HTML
-# ==========================================
 
 def limpiar_html(texto):
-
     return re.sub(
         r"\s+",
         " ",
         html.unescape(
-            re.sub(
-                r"<[^>]*>",
-                " ",
-                texto or "",
-            )
+            re.sub(r"<[^>]*>", " ", texto or "")
         ),
     ).strip()
 
 
-# ==========================================
-# CONSULTAR API
-# ==========================================
-
 def consultar_json(url, headers=None):
-
     cab = {
         "User-Agent": AGENTE,
         "Accept": "application/json",
@@ -255,26 +139,14 @@ def consultar_json(url, headers=None):
         solicitud,
         timeout=18,
     ) as respuesta:
-
         return json.loads(
-            respuesta.read(
-                1_800_000
-            ).decode("utf-8")
+            respuesta.read(1_800_000).decode("utf-8")
         )
 
-
-# ==========================================
-# COMPROBAR URL
-# ==========================================
 
 def url_segura(url, origen):
-
     try:
-
-        parsed = urllib.parse.urlsplit(
-            url
-        )
-
+        parsed = urllib.parse.urlsplit(url)
     except ValueError:
         return False
 
@@ -285,9 +157,7 @@ def url_segura(url, origen):
     ):
         return False
 
-    host = (
-        parsed.hostname or ""
-    ).lower()
+    host = (parsed.hostname or "").lower()
 
     if origen == "commons":
         return host == "upload.wikimedia.org"
@@ -298,15 +168,8 @@ def url_segura(url, origen):
     return False
 
 
-# ==========================================
-# LICENCIAS
-# ==========================================
-
 def licencia_comercial(nombre):
-
-    clave = normalizar(
-        nombre
-    ).replace(" ", "")
+    clave = normalizar(nombre).replace(" ", "")
 
     if clave in (
         "cc0",
@@ -319,27 +182,16 @@ def licencia_comercial(nombre):
         return "libre"
 
     if clave.startswith("ccby") and not any(
-        x in clave
-        for x in ("sa", "nd", "nc")
+        x in clave for x in ("sa", "nd", "nc")
     ):
         return "atribucion"
 
     return None
 
 
-# ==========================================
-# IDENTIFICAR CONCEPTO
-# ==========================================
-
 def contiene_concepto(texto, concepto):
-
-    palabras = normalizar(
-        texto
-    ).split()
-
-    objetivo = normalizar(
-        concepto
-    ).split()
+    palabras = normalizar(texto).split()
+    objetivo = normalizar(concepto).split()
 
     if not objetivo:
         return False
@@ -347,10 +199,7 @@ def contiene_concepto(texto, concepto):
     for i in range(
         len(palabras) - len(objetivo) + 1
     ):
-
-        tramo = palabras[
-            i:i + len(objetivo)
-        ]
+        tramo = palabras[i:i + len(objetivo)]
 
         if all(
             a == b
@@ -359,28 +208,17 @@ def contiene_concepto(texto, concepto):
                 and len(b) >= 5
                 and a[:5] == b[:5]
             )
-            for a, b in zip(
-                tramo,
-                objetivo,
-            )
+            for a, b in zip(tramo, objetivo)
         ):
             return True
 
     return False
 
 
-# ==========================================
-# BUSCAR CONCEPTO ESPECÍFICO
-# ==========================================
-
 def consulta_especifica(texto):
-
     opciones = [
         c for c in CATEGORIAS
-        if contiene_concepto(
-            texto,
-            c[0],
-        )
+        if contiene_concepto(texto, c[0])
     ]
 
     if not opciones:
@@ -394,12 +232,11 @@ def consulta_especifica(texto):
     return mejor[1], mejor[2]
 
 
-# ==========================================
-# WIKIMEDIA COMMONS
-# ==========================================
+# ===============================================================
+# BÚSQUEDA EN WIKIMEDIA COMMONS
+# ===============================================================
 
 def fuentes_commons(consulta, terminos):
-
     parametros = {
         "action": "query",
         "generator": "search",
@@ -418,23 +255,17 @@ def fuentes_commons(consulta, terminos):
     )
 
     try:
-
-        respuesta = consultar_json(
-            endpoint
-        )
-
+        respuesta = consultar_json(endpoint)
     except (
         OSError,
         ValueError,
         TimeoutError,
     ) as error:
-
         print(
             "Wikimedia no responde:",
             error,
             flush=True,
         )
-
         return []
 
     encontrados = []
@@ -442,14 +273,8 @@ def fuentes_commons(consulta, terminos):
     for pagina in respuesta.get(
         "query", {}
     ).get("pages", []):
-
         info = next(
-            iter(
-                pagina.get(
-                    "imageinfo",
-                    [],
-                )
-            ),
+            iter(pagina.get("imageinfo", [])),
             None,
         )
 
@@ -460,14 +285,8 @@ def fuentes_commons(consulta, terminos):
         ):
             continue
 
-        titulo = pagina.get(
-            "title",
-            "",
-        )
-
-        clave = normalizar(
-            titulo
-        )
+        titulo = pagina.get("title", "")
+        clave = normalizar(titulo)
 
         if not any(
             normalizar(t) in clave
@@ -488,17 +307,11 @@ def fuentes_commons(consulta, terminos):
             continue
 
         if int(
-            info.get(
-                "size",
-                MAX_BYTES + 1,
-            )
+            info.get("size", MAX_BYTES + 1)
         ) > MAX_BYTES:
             continue
 
-        enlace = info.get(
-            "url",
-            "",
-        )
+        enlace = info.get("url", "")
 
         if not url_segura(
             enlace,
@@ -507,36 +320,26 @@ def fuentes_commons(consulta, terminos):
             continue
 
         meta = info.get(
-            "extmetadata",
-            {},
+            "extmetadata", {}
         )
 
         def campo(nombre):
-
             return limpiar_html(
                 meta.get(
-                    nombre,
-                    {},
+                    nombre, {}
                 ).get("value", "")
             )
 
         licencia = campo(
             "LicenseShortName"
         )
-
         tipo = licencia_comercial(
             licencia
         )
-
-        autor = campo(
-            "Artist"
-        )
-
+        autor = campo("Artist")
         pagina_fuente = info.get(
-            "descriptionurl",
-            "",
+            "descriptionurl", ""
         )
-
         licencia_url = campo(
             "LicenseUrl"
         )
@@ -559,24 +362,20 @@ def fuentes_commons(consulta, terminos):
             "autor": autor or "Wikimedia Commons",
             "licencia": licencia,
             "licencia_url": licencia_url,
-            "requiere_atribucion": (
-                tipo == "atribucion"
-            ),
+            "requiere_atribucion": tipo == "atribucion",
             "consulta": consulta,
         })
 
     return encontrados
 
 
-# ==========================================
-# PEXELS
-# ==========================================
+# ===============================================================
+# BÚSQUEDA EN PEXELS
+# ===============================================================
 
 def fuentes_pexels(consulta):
-
     clave = os.getenv(
-        "PEXELS_API_KEY",
-        "",
+        "PEXELS_API_KEY", ""
     ).strip()
 
     if not clave:
@@ -591,33 +390,25 @@ def fuentes_pexels(consulta):
     )
 
     try:
-
         datos = consultar_json(
             url,
             {"Authorization": clave},
         )
-
     except (
         OSError,
         ValueError,
         TimeoutError,
     ) as error:
-
         print(
             "Pexels no responde:",
             error,
             flush=True,
         )
-
         return []
 
     salida = []
 
-    for video in datos.get(
-        "videos",
-        [],
-    ):
-
+    for video in datos.get("videos", []):
         if float(
             video.get("duration") or 0
         ) < 4.2:
@@ -627,8 +418,7 @@ def fuentes_pexels(consulta):
             (
                 v
                 for v in video.get(
-                    "video_files",
-                    [],
+                    "video_files", []
                 )
                 if (
                     v.get("file_type") == "video/mp4"
@@ -642,18 +432,14 @@ def fuentes_pexels(consulta):
                 )
             ),
             key=lambda v: abs(
-                int(
-                    v.get("height") or 0
-                ) - 720
+                int(v.get("height") or 0) - 720
             ),
         )
 
         if not archivos:
             continue
 
-        autor = video.get(
-            "user"
-        ) or {}
+        autor = video.get("user") or {}
 
         salida.append({
             "origen": "pexels",
@@ -665,9 +451,7 @@ def fuentes_pexels(consulta):
                 "Pexels",
             ),
             "licencia": "Pexels License",
-            "licencia_url": (
-                "https://www.pexels.com/license/"
-            ),
+            "licencia_url": "https://www.pexels.com/license/",
             "requiere_atribucion": False,
             "consulta": consulta,
         })
@@ -675,24 +459,15 @@ def fuentes_pexels(consulta):
     return salida
 
 
-# ==========================================
-# DESCARGAR VÍDEO
-# ==========================================
+# ===============================================================
+# DESCARGA Y PREPARACIÓN DE CLIPS
+# ===============================================================
 
 def descargar_video(asset, destino):
+    url = asset["url_archivo"]
+    origen = asset["origen"]
 
-    url = asset[
-        "url_archivo"
-    ]
-
-    origen = asset[
-        "origen"
-    ]
-
-    if not url_segura(
-        url,
-        origen,
-    ):
+    if not url_segura(url, origen):
         raise ValueError(
             "Origen de descarga no permitido"
         )
@@ -708,7 +483,6 @@ def descargar_video(asset, destino):
         solicitud,
         timeout=25,
     ) as respuesta:
-
         if not url_segura(
             respuesta.geturl(),
             origen,
@@ -731,12 +505,8 @@ def descargar_video(asset, destino):
 
         total = 0
 
-        with destino.open(
-            "wb"
-        ) as salida:
-
+        with destino.open("wb") as salida:
             while True:
-
                 fragmento = respuesta.read(
                     256 * 1024
                 )
@@ -751,9 +521,7 @@ def descargar_video(asset, destino):
                         "Se supera el límite de descarga"
                     )
 
-                salida.write(
-                    fragmento
-                )
+                salida.write(fragmento)
 
     if total < 45_000:
         raise ValueError(
@@ -761,12 +529,7 @@ def descargar_video(asset, destino):
         )
 
 
-# ==========================================
-# EJECUTAR FFMPEG
-# ==========================================
-
 def ejecutar(comando, max_espera=240):
-
     resultado = subprocess.run(
         comando,
         text=True,
@@ -783,12 +546,7 @@ def ejecutar(comando, max_espera=240):
     return resultado.stdout
 
 
-# ==========================================
-# ANALIZAR ARCHIVO
-# ==========================================
-
 def sondeo(ruta):
-
     return json.loads(
         ejecutar([
             "ffprobe",
@@ -807,29 +565,22 @@ def sondeo(ruta):
 
 
 def duracion_video(datos):
-
     return float(
         datos["format"]["duration"]
     )
 
 
 def tiene_video(datos):
-
     return any(
         p.get("codec_type") == "video"
-        for p in datos.get(
-            "streams",
-            [],
-        )
+        for p in datos.get("streams", [])
     )
 
 
-# ==========================================
-# OBTENER CANDIDATOS
-# ==========================================
-
-def obtener_candidatos(consulta, terminos):
-
+def obtener_candidatos(
+    consulta,
+    terminos,
+):
     return (
         fuentes_pexels(consulta)
         + fuentes_commons(
@@ -839,10 +590,6 @@ def obtener_candidatos(consulta, terminos):
     )
 
 
-# ==========================================
-# PREPARAR CLIP
-# ==========================================
-
 def preparar_clip(
     asset,
     directorio,
@@ -851,7 +598,6 @@ def preparar_clip(
     width,
     height,
 ):
-
     extension = (
         ".mp4"
         if asset["origen"] == "pexels"
@@ -868,28 +614,20 @@ def preparar_clip(
         / f"clip_{indice}.mp4"
     )
 
-    descargar_video(
-        asset,
-        original,
-    )
+    descargar_video(asset, original)
 
-    metadata = sondeo(
-        original
-    )
+    metadata = sondeo(original)
 
-    if not tiene_video(
-        metadata
-    ):
+    if not tiene_video(metadata):
         raise ValueError(
             "El recurso no contiene vídeo"
         )
 
-    if duracion_video(
-        metadata
-    ) < segundos + 0.08:
+    if duracion_video(metadata) < (
+        segundos + 0.08
+    ):
         raise ValueError(
-            "El vídeo es más corto que "
-            "el fragmento requerido"
+            "El vídeo es más corto que el fragmento requerido"
         )
 
     filtro = (
@@ -939,106 +677,303 @@ def preparar_clip(
     return normalizado
 
 
-# ==========================================
-# PLANIFICAR CLIPS PARA SHORTS
-# ==========================================
+# ===============================================================
+# FASE 16: SINCRONIZACIÓN POR FRASES
+# ===============================================================
 
-def programar_short(
-    duracion,
-    tema,
-    formato,
-):
+def frases_de_guion(texto):
+    """Separa las frases escritas en el guion."""
 
-    criterio = consulta_especifica(
-        tema
-    )
+    texto = re.sub(
+        r"\s+",
+        " ",
+        str(texto),
+    ).strip()
 
-    if (
-        not criterio
-        or duracion < 10
-    ):
+    if not texto:
         return []
 
-    tamano = (
-        (540, 240)
-        if formato.startswith("clasico")
-        else (540, 590)
+    return [
+        f.strip()
+        for f in re.split(
+            r"(?<=[.!?;:])\s+",
+            texto,
+        )
+        if len(f.strip().split()) >= 2
+    ] or [texto]
+
+
+def frases_con_tiempos(texto, inicio, fin):
+    """Estima tiempos según longitud de las frases.
+
+    No realiza reconocimiento de voz ni alineación exacta.
+    """
+
+    frases = frases_de_guion(texto)
+
+    if not frases or fin <= inicio:
+        return []
+
+    pesos = [
+        max(1, len(f.split()))
+        + (
+            1.2
+            if f[-1:] in ".!?;:"
+            else 0
+        )
+        for f in frases
+    ]
+
+    total = sum(pesos)
+    acumulado = 0.0
+    salida = []
+
+    for frase, peso in zip(
+        frases,
+        pesos,
+    ):
+        comienzo = (
+            inicio
+            + (fin - inicio)
+            * acumulado
+            / total
+        )
+
+        acumulado += peso
+
+        termino = (
+            inicio
+            + (fin - inicio)
+            * acumulado
+            / total
+        )
+
+        salida.append({
+            "frase": frase,
+            "inicio_frase_estimado": comienzo,
+            "fin_frase_estimado": termino,
+        })
+
+    return salida
+
+
+def crear_candidato(
+    frase,
+    inicio,
+    fin,
+    duracion,
+    ancho,
+    alto,
+    y,
+    seccion,
+    clase,
+    criterio=None,
+    esquema=None,
+):
+    segundos = min(
+        duracion,
+        max(
+            0,
+            fin - inicio - 0.18,
+        ),
+    )
+
+    if segundos < (
+        2.0
+        if clase == "clip"
+        else 1.8
+    ):
+        return None
+
+    comienzo = (
+        inicio
+        + min(
+            0.35,
+            (fin - inicio) * 0.12,
+        )
+    )
+
+    comienzo = min(
+        comienzo,
+        fin - segundos - 0.08,
+    )
+
+    if comienzo < inicio - 0.01:
+        return None
+
+    dato = {
+        "inicio": round(
+            comienzo,
+            3,
+        ),
+        "duracion": round(
+            segundos,
+            3,
+        ),
+        "width": ancho,
+        "height": alto,
+        "y": y,
+        "seccion": seccion,
+        "frase_narrada": frase[:350],
+        "alineacion": (
+            "estimada_por_extension_de_frases"
+        ),
+        "inicio_frase_estimado": round(
+            inicio,
+            3,
+        ),
+    }
+
+    if clase == "clip":
+        dato.update({
+            "busqueda": criterio[0],
+            "terminos": criterio[1],
+        })
+    else:
+        dato["esquema"] = esquema
+
+    return dato
+
+
+def sin_cruce(a, b, separacion=0.40):
+    return (
+        a["inicio"]
+        + a["duracion"]
+        + separacion
+        <= b["inicio"]
+        or b["inicio"]
+        + b["duracion"]
+        + separacion
+        <= a["inicio"]
+    )
+
+
+# ===============================================================
+# PLANIFICAR RECURSOS PARA SHORTS
+# ===============================================================
+
+def planificar_semantico_short(
+    duracion,
+    guion,
+    formato,
+):
+    if duracion < 8:
+        return [], []
+
+    clasico = formato.startswith(
+        "clasico"
+    )
+
+    width = 540
+
+    height = (
+        240
+        if clasico
+        else 590
     )
 
     y = (
         70
-        if formato.startswith("clasico")
+        if clasico
         else 120
     )
 
-    segundos = min(
-        3.8,
+    segmentos = frases_con_tiempos(
+        guion,
+        0.45,
         max(
-            2.5,
-            duracion / 8,
+            0.5,
+            duracion - 0.45,
         ),
     )
 
-    pos = [
-        max(
-            1.2,
-            duracion * 0.22,
-        ),
-        duracion * 0.63,
+    clips = []
+    posibles_animaciones = []
+
+    for item in segmentos:
+        frase = item["frase"]
+
+        inicio = item[
+            "inicio_frase_estimado"
+        ]
+
+        fin = item[
+            "fin_frase_estimado"
+        ]
+
+        criterio = consulta_especifica(
+            frase
+        )
+
+        esquema = buscar_esquema(
+            frase
+        )
+
+        if criterio and len(clips) < 2:
+            candidato = crear_candidato(
+                frase,
+                inicio,
+                fin,
+                3.5,
+                width,
+                height,
+                y,
+                "short",
+                "clip",
+                criterio=criterio,
+            )
+
+            if candidato and all(
+                sin_cruce(
+                    candidato,
+                    c,
+                    0.8,
+                )
+                for c in clips
+            ):
+                clips.append(candidato)
+
+        if esquema:
+            candidato = crear_candidato(
+                frase,
+                inicio,
+                fin,
+                3.2,
+                width,
+                height,
+                y,
+                "short",
+                "animacion",
+                esquema=esquema,
+            )
+
+            if candidato:
+                posibles_animaciones.append(
+                    candidato
+                )
+
+    independientes = [
+        a
+        for a in posibles_animaciones
+        if all(
+            sin_cruce(a, c, 0.6)
+            for c in clips
+        )
     ]
 
-    if duracion > 48:
+    animaciones = (
+        independientes
+        or posibles_animaciones
+    )[:1]
 
-        pos.insert(
-            1,
-            duracion * 0.42,
-        )
-
-    resultado = []
-
-    for inicio in pos:
-
-        inicio = min(
-            inicio,
-            duracion - segundos - 0.4,
-        )
-
-        if (
-            inicio > 0
-            and all(
-                abs(
-                    inicio - e["inicio"]
-                ) > segundos + 1
-                for e in resultado
-            )
-        ):
-
-            resultado.append({
-                "inicio": round(
-                    inicio,
-                    2,
-                ),
-                "duracion": round(
-                    segundos,
-                    2,
-                ),
-                "busqueda": criterio[0],
-                "terminos": criterio[1],
-                "width": tamano[0],
-                "height": tamano[1],
-                "y": y,
-                "seccion": "short",
-            })
-
-    return resultado
+    return clips, animaciones
 
 
-# ==========================================
-# PLANIFICAR CLIPS PARA DOCUMENTALES
-# ==========================================
+# ===============================================================
+# PLANIFICAR RECURSOS PARA DOCUMENTALES
+# ===============================================================
 
-def programar_largo(timeline, tema):
-
+def planificar_semantico_largo(timeline):
     secciones = timeline.get(
         "secciones",
         [],
@@ -1046,114 +981,144 @@ def programar_largo(timeline, tema):
 
     if len(secciones) != 9:
         raise ValueError(
-            "Faltan nueve secciones en timeline.json"
+            "Se esperaban nueve secciones en timeline.json"
         )
 
-    tema_id = str(
-        tema.get(
-            "id",
-            "",
-        )
-    )
-
-    consultas = CONSULTAS_LARGOS.get(
-        tema_id,
-        [],
-    )
-
-    plan = []
+    clips = []
+    animaciones = []
 
     for capitulo in range(1, 8):
-
         seccion = secciones[
             capitulo
         ]
+
+        texto = seccion.get(
+            "texto",
+            "",
+        )
+
+        if (
+            not isinstance(texto, str)
+            or not texto.strip()
+        ):
+            continue
 
         inicio = float(
             seccion["inicio_segundos"]
         )
 
         fin = float(
-            seccion["fin_seccion_segundos"]
+            seccion.get(
+                "fin_voz_segundos",
+                seccion["fin_seccion_segundos"],
+            )
         )
 
-        if fin - inicio < 9:
+        if fin - inicio < 10:
             continue
 
-        if capitulo - 1 < len(
-            consultas
-        ):
+        fragmentos = frases_con_tiempos(
+            texto,
+            inicio,
+            fin,
+        )
 
-            busqueda = consultas[
-                capitulo - 1
+        clip_elegido = None
+        candidatas_animacion = []
+
+        for item in fragmentos:
+            frase = item["frase"]
+
+            inicio_f = item[
+                "inicio_frase_estimado"
             ]
 
-            terminos = (
-                busqueda.split()[0],
-            )
-
-        else:
+            fin_f = item[
+                "fin_frase_estimado"
+            ]
 
             criterio = consulta_especifica(
-                str(
-                    seccion.get(
-                        "titulo",
-                        "",
-                    )
-                )
-                + " "
-                + tema.get(
-                    "tema",
-                    "",
-                )
+                frase
             )
 
-            if not criterio:
-                continue
+            esquema = buscar_esquema(
+                frase
+            )
 
-            busqueda, terminos = criterio
+            if criterio and clip_elegido is None:
+                clip_elegido = crear_candidato(
+                    frase,
+                    inicio_f,
+                    fin_f,
+                    4.5,
+                    1280,
+                    720,
+                    0,
+                    capitulo,
+                    "clip",
+                    criterio=criterio,
+                )
 
-        segundos = 4.5
+            if esquema:
+                candidato = crear_candidato(
+                    frase,
+                    inicio_f,
+                    fin_f,
+                    4.6,
+                    1280,
+                    720,
+                    0,
+                    capitulo,
+                    "animacion",
+                    esquema=esquema,
+                )
 
-        posicion = min(
-            inicio + max(
-                4,
-                (fin - inicio) * 0.25,
-            ),
-            fin - segundos - 0.5,
-        )
+                if candidato:
+                    candidatas_animacion.append(
+                        candidato
+                    )
 
-        if posicion <= inicio:
-            continue
+        if clip_elegido:
+            clips.append(
+                clip_elegido
+            )
 
-        plan.append({
-            "inicio": round(
-                posicion,
-                2,
-            ),
-            "duracion": segundos,
-            "busqueda": busqueda,
-            "terminos": terminos,
-            "width": 1280,
-            "height": 720,
-            "y": 0,
-            "seccion": capitulo,
-        })
+        independientes = [
+            a
+            for a in candidatas_animacion
+            if (
+                not clip_elegido
+                or sin_cruce(
+                    a,
+                    clip_elegido,
+                    0.6,
+                )
+            )
+        ]
 
-    return plan
+        if (
+            independientes
+            or candidatas_animacion
+        ):
+            animaciones.append(
+                (
+                    independientes
+                    or candidatas_animacion
+                )[0]
+            )
+
+    return clips, animaciones
 
 
-# ==========================================
+# ===============================================================
 # CRÉDITOS
-# ==========================================
+# ===============================================================
 
 def lineas_creditos(items):
-
     resultado = []
     vistos = set()
 
     for clip in items:
-
         if clip["fuente"] in vistos:
             continue
 
@@ -1161,26 +1126,19 @@ def lineas_creditos(items):
             clip["fuente"]
         )
 
-        autor = clip[
-            "autor"
-        ][:85]
-
-        nombre = clip[
-            "titulo"
-        ][:90]
+        autor = clip["autor"][:85]
+        nombre = clip["titulo"][:90]
 
         if clip["origen"] == "pexels":
-
             linea = (
                 f"Pexels — {autor}: "
                 f"{clip['fuente']}"
             )
-
         else:
-
             linea = (
                 f"Wikimedia Commons — {nombre}; "
-                f"{autor}; {clip['licencia']} "
+                f"{autor}; "
+                f"{clip['licencia']} "
                 f"({clip['licencia_url']}): "
                 f"{clip['fuente']}"
             )
@@ -1192,14 +1150,12 @@ def lineas_creditos(items):
     return resultado
 
 
-# ==========================================
-# RUTAS DE SALIDA
-# ==========================================
+# ===============================================================
+# RUTAS DE ARCHIVOS
+# ===============================================================
 
 def salida_videos(tipo):
-
     if tipo == "short":
-
         carpeta = BASE / "videos"
 
         return (
@@ -1210,9 +1166,7 @@ def salida_videos(tipo):
         )
 
     carpeta = (
-        BASE
-        / "videos_largos"
-        / "trabajo"
+        BASE / "videos_largos" / "trabajo"
     )
 
     return (
@@ -1223,9 +1177,9 @@ def salida_videos(tipo):
     )
 
 
-# ==========================================
-# MEZCLAR VÍDEOS Y ANIMACIONES
-# ==========================================
+# ===============================================================
+# MONTAJE FINAL CON FFMPEG
+# ===============================================================
 
 def mezclar(
     original,
@@ -1234,7 +1188,6 @@ def mezclar(
     width,
     height,
 ):
-
     comando = [
         "ffmpeg",
         "-nostdin",
@@ -1246,23 +1199,18 @@ def mezclar(
     ]
 
     for clip in clips:
-
         comando += [
             "-i",
-            str(
-                clip["archivo_local"]
-            ),
+            str(clip["archivo_local"]),
         ]
 
     cadenas = []
-
     anterior = "[0:v]"
 
     for indice, item in enumerate(
         clips,
         start=1,
     ):
-
         inicio = item["inicio"]
 
         fin = round(
@@ -1320,13 +1268,8 @@ def mezclar(
         max_espera=1600,
     )
 
-    viejo = sondeo(
-        original
-    )
-
-    nuevo = sondeo(
-        destino
-    )
+    viejo = sondeo(original)
+    nuevo = sondeo(destino)
 
     if not (
         tiene_video(nuevo)
@@ -1367,9 +1310,9 @@ def mezclar(
         )
 
 
-# =====================================================
-# FASE 15: ESQUEMAS CIENTÍFICOS ANIMADOS
-# =====================================================
+# ===============================================================
+# FASE 15: ESQUEMAS ANIMADOS
+# ===============================================================
 
 ESQUEMAS = (
     (
@@ -1382,7 +1325,6 @@ ESQUEMAS = (
         "ADN",
         "Doble hélice: esquema",
     ),
-
     (
         "neurona",
         (
@@ -1394,7 +1336,6 @@ ESQUEMAS = (
         "NEURONAS",
         "Transmisión de señales: esquema",
     ),
-
     (
         "sismica",
         (
@@ -1408,7 +1349,6 @@ ESQUEMAS = (
         "SISMOS",
         "Ondas sísmicas: esquema",
     ),
-
     (
         "orbita",
         (
@@ -1424,7 +1364,6 @@ ESQUEMAS = (
         "ÓRBITAS",
         "Trayectorias: no a escala",
     ),
-
     (
         "magnetico",
         (
@@ -1436,7 +1375,6 @@ ESQUEMAS = (
         "MAGNETISMO",
         "Líneas de campo: esquema",
     ),
-
     (
         "onda",
         (
@@ -1449,7 +1387,6 @@ ESQUEMAS = (
         "ONDAS",
         "Propagación de ondas: esquema",
     ),
-
     (
         "microbio",
         (
@@ -1460,7 +1397,6 @@ ESQUEMAS = (
         "MICROSCOPÍA",
         "Organismos: ilustración",
     ),
-
     (
         "estrella",
         (
@@ -1479,22 +1415,14 @@ ESQUEMAS = (
 )
 
 
-# ==========================================
-# DETECTAR ESQUEMA
-# ==========================================
-
 def buscar_esquema(texto):
-
     limpio = (
-        " "
-        + normalizar(texto)
-        + " "
+        " " + normalizar(texto) + " "
     )
 
     opciones = []
 
     for item in ESQUEMAS:
-
         coincidencias = [
             clave
             for clave in item[1]
@@ -1506,39 +1434,27 @@ def buscar_esquema(texto):
         ]
 
         if coincidencias:
-
             opciones.append((
-                max(
-                    map(
-                        len,
-                        coincidencias,
-                    )
-                ),
+                max(map(len, coincidencias)),
                 item,
             ))
 
-    if not opciones:
-        return None
+    return (
+        max(
+            opciones,
+            key=lambda p: p[0],
+        )[1]
+        if opciones
+        else None
+    )
 
-    return max(
-        opciones,
-        key=lambda p: p[0],
-    )[1]
-
-
-# ==========================================
-# TIPOGRAFÍA PARA ANIMACIONES
-# ==========================================
 
 def fuente_diagrama(tamano):
-
     for ruta in (
         "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
         "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf",
     ):
-
         if Path(ruta).is_file():
-
             return ImageFont.truetype(
                 ruta,
                 tamano,
@@ -1547,10 +1463,6 @@ def fuente_diagrama(tamano):
     return ImageFont.load_default()
 
 
-# ==========================================
-# DIBUJAR TEXTO CENTRADO
-# ==========================================
-
 def texto_centrado(
     d,
     xy,
@@ -1558,7 +1470,6 @@ def texto_centrado(
     tipografia,
     color,
 ):
-
     d.text(
         xy,
         texto,
@@ -1568,9 +1479,9 @@ def texto_centrado(
     )
 
 
-# ==========================================
-# DIBUJAR ANIMACIÓN CIENTÍFICA
-# ==========================================
+# ===============================================================
+# GENERADOR DE ANIMACIONES 2D
+# ===============================================================
 
 def dibujar_diagrama(
     tipo,
@@ -1578,70 +1489,36 @@ def dibujar_diagrama(
     ancho,
     alto,
 ):
-
     fondo = Image.new(
         "RGB",
         (ancho, alto),
         (7, 20, 35),
     )
 
-    d = ImageDraw.Draw(
-        fondo
-    )
+    d = ImageDraw.Draw(fondo)
 
     k = min(
         ancho / 720,
         alto / 405,
     )
 
-    escala = lambda n: max(
-        1,
-        round(n * k),
-    )
+    def escala(n):
+        return max(1, round(n * k))
 
-    color = (
-        99,
-        222,
-        244,
-    )
-
-    secundario = (
-        254,
-        190,
-        111,
-    )
-
-    blanco = (
-        238,
-        250,
-        255,
-    )
+    color = (99, 222, 244)
+    secundario = (254, 190, 111)
+    blanco = (238, 250, 255)
 
     w, h = ancho, alto
-
-    cx = round(
-        w * 0.5
-    )
-
-    cy = round(
-        h * 0.53
-    )
-
+    cx = round(w * 0.5)
+    cy = round(h * 0.53)
     t = progreso * 2 * math.pi
-
-    # ======================================
-    # CUADRÍCULA DE FONDO
-    # ======================================
 
     for x in range(
         0,
         w,
-        max(
-            15,
-            round(w / 18),
-        ),
+        max(15, round(w / 18)),
     ):
-
         d.line(
             (x, 0, x, h),
             fill=(14, 33, 49),
@@ -1651,12 +1528,8 @@ def dibujar_diagrama(
     for y in range(
         0,
         h,
-        max(
-            15,
-            round(h / 11),
-        ),
+        max(15, round(h / 11)),
     ):
-
         d.line(
             (0, y, w, y),
             fill=(14, 33, 49),
@@ -1664,22 +1537,17 @@ def dibujar_diagrama(
         )
 
     ancho_fig = w * 0.33
-
-    alto_fig = h * 0.23
-
     linea = escala(4)
 
     # ======================================
-    # ANIMACIÓN ADN
+    # ADN
     # ======================================
 
     if tipo == "adn":
-
         prev1 = None
         prev2 = None
 
         for i in range(54):
-
             y = round(
                 h * 0.29
                 + (h * 0.44) * i / 53
@@ -1698,7 +1566,6 @@ def dibujar_diagrama(
             )
 
             if i % 5 == 0:
-
                 d.line(
                     (x1, y, x2, y),
                     fill=(88, 180, 200),
@@ -1706,21 +1573,14 @@ def dibujar_diagrama(
                 )
 
             if prev1 is not None:
-
                 d.line(
-                    (
-                        prev1,
-                        (x1, y),
-                    ),
+                    (prev1, (x1, y)),
                     fill=color,
                     width=linea,
                 )
 
                 d.line(
-                    (
-                        prev2,
-                        (x2, y),
-                    ),
+                    (prev2, (x2, y)),
                     fill=secundario,
                     width=linea,
                 )
@@ -1729,11 +1589,10 @@ def dibujar_diagrama(
             prev2 = (x2, y)
 
     # ======================================
-    # ANIMACIÓN NEURONAS
+    # NEURONAS
     # ======================================
 
     elif tipo == "neurona":
-
         puntos = [
             (0.19, 0.54),
             (0.38, 0.40),
@@ -1757,16 +1616,10 @@ def dibujar_diagrama(
         )
 
         for x, y in pts:
-
             r = escala(18)
 
             d.ellipse(
-                (
-                    x-r,
-                    y-r,
-                    x+r,
-                    y+r,
-                ),
+                (x-r, y-r, x+r, y+r),
                 fill=(29, 100, 126),
                 outline=blanco,
                 width=linea,
@@ -1774,9 +1627,7 @@ def dibujar_diagrama(
 
         tramo = min(
             2,
-            int(
-                progreso * 3.999
-            ),
+            int(progreso * 3.999),
         )
 
         q = min(
@@ -1797,25 +1648,18 @@ def dibujar_diagrama(
         r = escala(12)
 
         d.ellipse(
-            (
-                x-r,
-                y-r,
-                x+r,
-                y+r,
-            ),
+            (x-r, y-r, x+r, y+r),
             fill=secundario,
         )
 
     # ======================================
-    # ANIMACIÓN SISMOS
+    # ONDAS SÍSMICAS
     # ======================================
 
     elif tipo == "sismica":
-
         fx, fy = cx, cy
 
         for i in range(4):
-
             p = (
                 progreso * 1.5
                 + i / 4
@@ -1824,9 +1668,7 @@ def dibujar_diagrama(
             r = (
                 escala(25)
                 + round(
-                    p
-                    * min(w, h)
-                    * 0.37
+                    p * min(w, h) * 0.37
                 )
             )
 
@@ -1854,14 +1696,13 @@ def dibujar_diagrama(
         )
 
     # ======================================
-    # ANIMACIÓN ÓRBITAS Y ESTRELLAS
+    # ÓRBITAS Y ASTRONOMÍA
     # ======================================
 
     elif tipo in (
         "orbita",
         "estrella",
     ):
-
         r0 = escala(26)
 
         d.ellipse(
@@ -1877,14 +1718,8 @@ def dibujar_diagrama(
         for i, radio in enumerate(
             (0.17, 0.30)
         ):
-
-            rx = round(
-                w * radio
-            )
-
-            ry = round(
-                h * radio * 0.70
-            )
+            rx = round(w * radio)
+            ry = round(h * radio * 0.70)
 
             d.ellipse(
                 (
@@ -1910,9 +1745,7 @@ def dibujar_diagrama(
                 ry * math.sin(ang)
             )
 
-            rr = escala(
-                10 + 4*i
-            )
+            rr = escala(10 + 4*i)
 
             d.ellipse(
                 (
@@ -1925,18 +1758,12 @@ def dibujar_diagrama(
             )
 
     # ======================================
-    # ANIMACIÓN MAGNETISMO
+    # MAGNETISMO
     # ======================================
 
     elif tipo == "magnetico":
-
-        barw = round(
-            w * 0.23
-        )
-
-        barh = round(
-            h * 0.095
-        )
+        barw = round(w * 0.23)
+        barh = round(h * 0.095)
 
         d.rounded_rectangle(
             (
@@ -1961,12 +1788,8 @@ def dibujar_diagrama(
         )
 
         for i in range(1, 5):
-
             rr = round(
-                h * (
-                    0.12
-                    + i * 0.07
-                )
+                h * (0.12 + i * 0.07)
             )
 
             d.arc(
@@ -1996,20 +1819,14 @@ def dibujar_diagrama(
             )
 
     # ======================================
-    # ANIMACIÓN ONDAS
+    # ONDAS
     # ======================================
 
     elif tipo == "onda":
-
-        for desplazamiento in (
-            0,
-            1,
-        ):
-
+        for desplazamiento in (0, 1):
             puntos = []
 
             for i in range(130):
-
                 x = round(
                     w * (
                         0.12
@@ -2027,14 +1844,9 @@ def dibujar_diagrama(
                 )
 
                 if desplazamiento:
+                    y += round(h * 0.14)
 
-                    y += round(
-                        h * 0.14
-                    )
-
-                puntos.append(
-                    (x, y)
-                )
+                puntos.append((x, y))
 
             d.line(
                 puntos,
@@ -2048,22 +1860,14 @@ def dibujar_diagrama(
             )
 
     # ======================================
-    # ANIMACIÓN MICROORGANISMOS
+    # MICROORGANISMOS
     # ======================================
 
     elif tipo == "microbio":
-
         for i, ox in enumerate(
             (-0.23, 0, 0.23)
         ):
-
-            p = (
-                progreso + i / 3
-            ) % 1.0
-
-            x = cx + round(
-                w * ox
-            )
+            x = cx + round(w * ox)
 
             y = cy + round(
                 h * 0.025
@@ -2071,13 +1875,11 @@ def dibujar_diagrama(
             )
 
             rx = escala(
-                39
-                + 4 * math.sin(t + i)
+                39 + 4 * math.sin(t + i)
             )
 
             ry = escala(
-                22
-                + 4 * math.cos(t + i)
+                22 + 4 * math.cos(t + i)
             )
 
             d.ellipse(
@@ -2107,9 +1909,9 @@ def dibujar_diagrama(
     return fondo
 
 
-# ==========================================
-# PREPARAR ANIMACIÓN
-# ==========================================
+# ===============================================================
+# CREAR ANIMACIÓN MP4
+# ===============================================================
 
 def preparar_animacion(
     ventana,
@@ -2117,18 +1919,9 @@ def preparar_animacion(
     carpeta,
     indice,
 ):
-
-    ancho = ventana[
-        "width"
-    ]
-
-    alto = ventana[
-        "height"
-    ]
-
-    segundos = ventana[
-        "duracion"
-    ]
+    ancho = ventana["width"]
+    alto = ventana["height"]
+    segundos = ventana["duracion"]
 
     fps_dibujo = 12
 
@@ -2196,37 +1989,24 @@ def preparar_animacion(
     )
 
     try:
-
-        for n in range(
-            frames
-        ):
-
+        for n in range(frames):
             imagen = dibujar_diagrama(
                 esquema[0],
-                n / max(
-                    1,
-                    frames-1,
-                ),
+                n / max(1, frames-1),
                 ancho_r,
                 alto_r,
             )
 
-            d = ImageDraw.Draw(
-                imagen
-            )
+            d = ImageDraw.Draw(imagen)
 
             maxletra = max(
                 13,
-                round(
-                    alto_r * 0.053
-                ),
+                round(alto_r * 0.053),
             )
 
-            pequeño = max(
+            pequeno = max(
                 11,
-                round(
-                    alto_r * 0.039
-                ),
+                round(alto_r * 0.039),
             )
 
             texto_centrado(
@@ -2236,9 +2016,7 @@ def preparar_animacion(
                     maxletra + 9,
                 ),
                 esquema[2],
-                fuente_diagrama(
-                    maxletra
-                ),
+                fuente_diagrama(maxletra),
                 (239, 250, 255),
             )
 
@@ -2246,12 +2024,10 @@ def preparar_animacion(
                 d,
                 (
                     ancho_r // 2,
-                    alto_r - pequeño*1.4,
+                    alto_r - pequeno * 1.4,
                 ),
                 esquema[3],
-                fuente_diagrama(
-                    pequeño
-                ),
+                fuente_diagrama(pequeno),
                 (164, 230, 239),
             )
 
@@ -2266,26 +2042,20 @@ def preparar_animacion(
             errors="replace",
         )
 
-        if proceso.wait(
-            timeout=75
-        ):
-
+        if proceso.wait(timeout=75):
             raise RuntimeError(
                 "Animación FFmpeg: "
                 + error[-500:]
             )
 
     except Exception:
-
         if proceso.poll() is None:
             proceso.kill()
 
         proceso.wait()
-
         raise
 
     finally:
-
         if (
             proceso.stdin
             and not proceso.stdin.closed
@@ -2306,219 +2076,31 @@ def preparar_animacion(
     return salida
 
 
-# ==========================================
-# PLANIFICAR ANIMACIONES
-# ==========================================
-
-def programar_esquemas(
-    tipo,
-    tema,
-    guion,
-    timeline,
-    capitulos,
-    formato,
-    duracion,
-):
-
-    if tipo == "short":
-
-        esquema = buscar_esquema(
-            tema + " " + guion
-        )
-
-        if (
-            not esquema
-            or duracion < 8
-        ):
-            return []
-
-        clasico = formato.startswith(
-            "clasico"
-        )
-
-        segundos = min(
-            3.4,
-            max(
-                2.6,
-                duracion * 0.14,
-            ),
-        )
-
-        inicio = 0.5
-
-        if inicio + segundos > duracion * 0.38:
-
-            segundos = min(
-                segundos,
-                max(
-                    2.0,
-                    duracion * 0.32,
-                ),
-            )
-
-        return [{
-            "inicio": round(
-                inicio,
-                3,
-            ),
-            "duracion": round(
-                segundos,
-                3,
-            ),
-            "width": 540,
-            "height": (
-                240
-                if clasico
-                else 590
-            ),
-            "y": (
-                70
-                if clasico
-                else 120
-            ),
-            "seccion": "short",
-            "esquema": esquema,
-        }]
-
-    if (
-        not isinstance(
-            capitulos,
-            list,
-        )
-        or len(capitulos) != 9
-    ):
-        return []
-
-    if len(
-        timeline.get(
-            "secciones",
-            [],
-        )
-    ) != 9:
-        return []
-
-    plan = []
-
-    for i in range(
-        1,
-        8,
-    ):
-
-        seccion = timeline[
-            "secciones"
-        ][i]
-
-        cap = capitulos[i]
-
-        if not isinstance(
-            cap,
-            dict,
-        ):
-            continue
-
-        texto = (
-            str(
-                cap.get(
-                    "titulo",
-                    "",
-                )
-            )
-            + " "
-            + str(
-                cap.get(
-                    "texto",
-                    "",
-                )
-            )[:1400]
-        )
-
-        esquema = buscar_esquema(
-            texto
-        )
-
-        if not esquema:
-            continue
-
-        inicio = float(
-            seccion[
-                "inicio_segundos"
-            ]
-        )
-
-        fin = float(
-            seccion[
-                "fin_seccion_segundos"
-            ]
-        )
-
-        segundos = 4.6
-
-        ubicacion = (
-            inicio
-            + (fin - inicio) * 0.59
-        )
-
-        if ubicacion + segundos >= fin - 3:
-            continue
-
-        plan.append({
-            "inicio": round(
-                ubicacion,
-                3,
-            ),
-            "duracion": segundos,
-            "width": 1280,
-            "height": 720,
-            "y": 0,
-            "seccion": i,
-            "esquema": esquema,
-        })
-
-    return plan
-
-
-# ==========================================
+# ===============================================================
 # EVITAR SOLAPAMIENTOS
-# ==========================================
+# ===============================================================
 
 def no_solapados(
     plan_clips,
     plan_anima,
 ):
-
     validos = []
 
     for a in plan_anima:
-
         if all(
-            (
-                a["inicio"]
-                + a["duracion"]
-                + 0.25
-                <= c["inicio"]
-            )
-            or (
-                c["inicio"]
-                + c["duracion"]
-                + 0.25
-                <= a["inicio"]
-            )
+            sin_cruce(a, c, 0.25)
             for c in plan_clips
         ):
-
-            validos.append(
-                a
-            )
+            validos.append(a)
 
     return validos
 
 
-# ==========================================
+# ===============================================================
 # PROGRAMA PRINCIPAL
-# ==========================================
+# ===============================================================
 
 def main():
-
     parser = argparse.ArgumentParser()
 
     parser.add_argument(
@@ -2532,15 +2114,10 @@ def main():
 
     args = parser.parse_args()
 
-    # ======================================
-    # SEGURIDAD DEL CANAL
-    # ======================================
-
     if os.getenv(
         "CANAL",
         "dato_nebular",
     ) != "dato_nebular":
-
         raise RuntimeError(
             "Solo Dato Nebular; "
             "Alerta Binaria no se modifica"
@@ -2550,36 +2127,23 @@ def main():
         not shutil.which("ffmpeg")
         or not shutil.which("ffprobe")
     ):
-
         raise RuntimeError(
             "Se requieren FFmpeg y FFprobe"
         )
 
-    # ======================================
-    # LOCALIZAR ARCHIVOS
-    # ======================================
-
-    (
-        video,
-        descripcion,
-        creditos,
-        informe,
-    ) = salida_videos(
-        args.tipo
+    video, descripcion, creditos, informe = (
+        salida_videos(args.tipo)
     )
 
     if (
         not video.is_file()
         or not descripcion.is_file()
     ):
-
         raise FileNotFoundError(
             "Faltan el MP4 o su descripción"
         )
 
-    meta_video = sondeo(
-        video
-    )
+    meta_video = sondeo(video)
 
     duracion = duracion_video(
         meta_video
@@ -2590,7 +2154,6 @@ def main():
     # ======================================
 
     if args.tipo == "short":
-
         tema = (
             BASE
             / "guiones/tema_actual.txt"
@@ -2605,34 +2168,28 @@ def main():
             encoding="utf-8"
         ).strip()
 
+        config = json.loads(
+            (
+                BASE
+                / "videos/formato_nebular.json"
+            ).read_text(
+                encoding="utf-8"
+            )
+        )
+
         formato = str(
-            json.loads(
-                (
-                    BASE
-                    / "videos/formato_nebular.json"
-                ).read_text(
-                    encoding="utf-8"
-                )
-            ).get(
+            config.get(
                 "formato",
                 "cientifico",
             )
         )
 
-        plan_clips = programar_short(
-            duracion,
-            tema,
-            formato,
-        )
-
-        plan_animaciones = programar_esquemas(
-            "short",
-            tema,
-            guion,
-            {},
-            [],
-            formato,
-            duracion,
+        plan_clips, plan_animaciones = (
+            planificar_semantico_short(
+                duracion,
+                guion,
+                formato,
+            )
         )
 
         ancho = 540
@@ -2643,7 +2200,6 @@ def main():
     # ======================================
 
     else:
-
         trabajo = (
             BASE
             / "videos_largos/trabajo"
@@ -2651,7 +2207,8 @@ def main():
 
         tema_obj = json.loads(
             (
-                trabajo / "tema.json"
+                trabajo
+                / "tema.json"
             ).read_text(
                 encoding="utf-8"
             )
@@ -2673,32 +2230,10 @@ def main():
             )
         )
 
-        capitulos = json.loads(
-            (
-                trabajo
-                / "capitulos.json"
-            ).read_text(
-                encoding="utf-8"
+        plan_clips, plan_animaciones = (
+            planificar_semantico_largo(
+                timeline
             )
-        )
-
-        guion = ""
-
-        formato = "documental"
-
-        plan_clips = programar_largo(
-            timeline,
-            tema_obj,
-        )
-
-        plan_animaciones = programar_esquemas(
-            "largo",
-            tema,
-            guion,
-            timeline,
-            capitulos,
-            formato,
-            duracion,
         )
 
         ancho = 1280
@@ -2710,42 +2245,34 @@ def main():
 
     registro = {
         "canal": "dato_nebular",
-
         "formato": args.tipo,
-
         "tema": tema,
-
         "fecha_utc": datetime.now(
             timezone.utc
         ).isoformat(),
-
-        "modo": (
-            "clips_reales_y_esquemas_2d_fase15"
+        "modo": "fase16_semantica_frases_aproximada",
+        "precision_sincronizacion": (
+            "estimada_por_palabras_no_forzada"
         ),
-
+        "fuente_texto": (
+            "guion.txt en Shorts, "
+            "timeline definitivo en largos"
+        ),
         "clips_planificados": len(
             plan_clips
         ),
-
         "esquemas_planificados": len(
             plan_animaciones
         ),
-
         "clips_incorporados": 0,
-
         "animaciones_incorporadas": 0,
-
         "clips": [],
-
         "animaciones": [],
-
         "avisos": [],
-
         "narracion_original_conservada": True,
-
         "esquemas_no_son_simulaciones_exactas": True,
-
         "revision_humana_recomendada": True,
+        "tiempos_audio_precisos": False,
     }
 
     informe.parent.mkdir(
@@ -2754,9 +2281,7 @@ def main():
     )
 
     usados = set()
-
     seleccionados = []
-
     animaciones = []
 
     texto_original = descripcion.read_text(
@@ -2769,28 +2294,19 @@ def main():
         )
 
     # ======================================
-    # BUSCAR RECURSOS Y RENDERIZAR
+    # BUSCAR CLIPS REALES
     # ======================================
 
     try:
-
         with tempfile.TemporaryDirectory(
             prefix="visuales_nebular_",
             dir=video.parent,
         ) as tmp:
-
-            temporal = Path(
-                tmp
-            )
-
-            # ==================================
-            # FASE 14: CLIPS REALES
-            # ==================================
+            temporal = Path(tmp)
 
             for i, ventana in enumerate(
                 plan_clips
             ):
-
                 opciones = obtener_candidatos(
                     ventana["busqueda"],
                     ventana["terminos"],
@@ -2799,7 +2315,6 @@ def main():
                 elegido = None
 
                 for opcion in opciones:
-
                     if (
                         opcion["fuente"] in usados
                         or not opcion[
@@ -2809,7 +2324,6 @@ def main():
                         continue
 
                     try:
-
                         local = preparar_clip(
                             opcion,
                             temporal,
@@ -2845,7 +2359,6 @@ def main():
                                 "utf-8"
                             )
                         ) > MAX_DESC:
-
                             raise ValueError(
                                 "La atribución no cabe "
                                 "en la descripción"
@@ -2865,7 +2378,6 @@ def main():
                         RuntimeError,
                         subprocess.TimeoutExpired,
                     ) as error:
-
                         print(
                             "Clip descartado:",
                             str(error)[:180],
@@ -2873,7 +2385,6 @@ def main():
                         )
 
                 if elegido:
-
                     seleccionados.append(
                         elegido
                     )
@@ -2883,16 +2394,15 @@ def main():
                     )
 
                 else:
-
                     registro["avisos"].append(
-                        "Sin clip seguro para "
+                        f"Sin clip seguro para "
                         f"{ventana['seccion']}: "
                         f"{ventana['busqueda']}"
                     )
 
-            # ==================================
-            # EVITAR SOLAPAMIENTOS
-            # ==================================
+            # ======================================
+            # PREPARAR ANIMACIONES
+            # ======================================
 
             plan_animaciones = no_solapados(
                 seleccionados,
@@ -2901,29 +2411,23 @@ def main():
 
             registro[
                 "esquemas_planificados"
-            ] = len(
-                plan_animaciones
-            )
-
-            # ==================================
-            # FASE 15: ANIMACIONES
-            # ==================================
+            ] = len(plan_animaciones)
 
             for i, ventana in enumerate(
                 plan_animaciones
             ):
-
                 try:
-
                     esquema = ventana[
                         "esquema"
                     ]
 
-                    archivo_local = preparar_animacion(
-                        ventana,
-                        esquema,
-                        temporal,
-                        i,
+                    archivo_local = (
+                        preparar_animacion(
+                            ventana,
+                            esquema,
+                            temporal,
+                            i,
+                        )
                     )
 
                     animaciones.append({
@@ -2939,15 +2443,14 @@ def main():
                     RuntimeError,
                     subprocess.TimeoutExpired,
                 ) as error:
-
                     registro["avisos"].append(
                         f"Animación {i} omitida: "
                         f"{str(error)[:160]}"
                     )
 
-            # ==================================
-            # COMBINAR CLIPS Y ANIMACIONES
-            # ==================================
+            # ======================================
+            # COMBINAR LOS RECURSOS
+            # ======================================
 
             composicion = sorted(
                 seleccionados + animaciones,
@@ -2955,9 +2458,9 @@ def main():
             )
 
             if composicion:
-
                 temporal_mp4 = (
-                    temporal / "resultado.mp4"
+                    temporal
+                    / "resultado.mp4"
                 )
 
                 mezclar(
@@ -2968,12 +2471,11 @@ def main():
                     alto,
                 )
 
-                # ==============================
-                # ACTUALIZAR CRÉDITOS
-                # ==============================
+                # ======================================
+                # PREPARAR CRÉDITOS
+                # ======================================
 
                 if seleccionados:
-
                     creditos_extra = "\n".join(
                         lineas_creditos(
                             seleccionados
@@ -2988,11 +2490,13 @@ def main():
                     )
 
                     if len(
-                        desc_nueva.encode("utf-8")
+                        desc_nueva.encode(
+                            "utf-8"
+                        )
                     ) > MAX_DESC:
-
                         raise ValueError(
-                            "La descripción supera el límite"
+                            "La descripción supera "
+                            "el límite"
                         )
 
                     creditos_actuales = (
@@ -3010,12 +2514,18 @@ def main():
                         + "\n"
                     )
 
-                    desc_tmp = descripcion.with_name(
-                        descripcion.name + ".f15tmp"
+                    desc_tmp = (
+                        descripcion.with_name(
+                            descripcion.name
+                            + ".f15tmp"
+                        )
                     )
 
-                    cred_tmp = creditos.with_name(
-                        creditos.name + ".f15tmp"
+                    cred_tmp = (
+                        creditos.with_name(
+                            creditos.name
+                            + ".f15tmp"
+                        )
                     )
 
                     desc_tmp.write_text(
@@ -3029,13 +2539,12 @@ def main():
                     )
 
                 else:
-
                     desc_tmp = None
                     cred_tmp = None
 
-                # ==============================
-                # SUSTITUIR MP4
-                # ==============================
+                # ======================================
+                # GUARDAR VÍDEO RESULTANTE
+                # ======================================
 
                 os.replace(
                     temporal_mp4,
@@ -3043,7 +2552,6 @@ def main():
                 )
 
                 if desc_tmp is not None:
-
                     os.replace(
                         desc_tmp,
                         descripcion,
@@ -3054,21 +2562,17 @@ def main():
                         creditos,
                     )
 
-                # ==============================
+                # ======================================
                 # REGISTRAR RESULTADOS
-                # ==============================
+                # ======================================
 
                 registro[
                     "clips_incorporados"
-                ] = len(
-                    seleccionados
-                )
+                ] = len(seleccionados)
 
                 registro[
                     "animaciones_incorporadas"
-                ] = len(
-                    animaciones
-                )
+                ] = len(animaciones)
 
                 registro["clips"] = [
                     {
@@ -3089,6 +2593,14 @@ def main():
                         "seccion": a["seccion"],
                         "esquema": a["esquema"][0],
                         "etiqueta": a["esquema"][3],
+                        "frase_narrada": a.get(
+                            "frase_narrada",
+                            "",
+                        ),
+                        "alineacion": a.get(
+                            "alineacion",
+                            "",
+                        ),
                     }
                     for a in animaciones
                 ]
@@ -3099,14 +2611,13 @@ def main():
         RuntimeError,
         subprocess.TimeoutExpired,
     ) as error:
-
         registro["avisos"].append(
             "Se mantuvo el montaje base: "
             + str(error)[:350]
         )
 
         print(
-            "Render Fase 15 no aplicado:",
+            "Render Fase 16 no aplicado:",
             error,
             flush=True,
         )
@@ -3125,7 +2636,7 @@ def main():
     )
 
     print(
-        f"Fase 15: "
+        f"Fase 16: "
         f"{registro['clips_incorporados']} clips, "
         f"{registro['animaciones_incorporadas']} animaciones; "
         f"{informe}",

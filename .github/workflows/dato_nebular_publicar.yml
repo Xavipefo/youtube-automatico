@@ -1,4 +1,3 @@
-
 name: Dato Nebular Automatico
 
 on:
@@ -22,6 +21,7 @@ jobs:
       CANAL: dato_nebular
 
     steps:
+
       # ======================================
       # 1. DESCARGAR REPOSITORIO
       # ======================================
@@ -246,7 +246,16 @@ jobs:
         run: python generar_video.py
 
       # ======================================
-      # 19. GUARDAR GUION
+      # 19. CONTROL DE CALIDAD
+      # ======================================
+
+      - name: Verificar calidad tecnica del Short
+        run: |
+          python comprobar_calidad_short.py \
+            --canal dato_nebular
+
+      # ======================================
+      # 20. GUARDAR GUION
       # ======================================
 
       - name: Guardar guion
@@ -259,11 +268,12 @@ jobs:
             guiones/tema_actual.txt
             guiones/titulo.txt
             guiones/descripcion.txt
+            guiones/control_calidad_short.json
           if-no-files-found: warn
           retention-days: 7
 
       # ======================================
-      # 20. GUARDAR NARRACION
+      # 21. GUARDAR NARRACION
       # ======================================
 
       - name: Guardar narracion
@@ -276,7 +286,7 @@ jobs:
           retention-days: 7
 
       # ======================================
-      # 21. GUARDAR VIDEO
+      # 22. GUARDAR VIDEO
       # ======================================
 
       - name: Guardar video
@@ -292,7 +302,7 @@ jobs:
           retention-days: 7
 
       # ======================================
-      # 22. PUBLICAR EN REDES
+      # 23. PUBLICAR EN REDES
       # ======================================
 
       - name: Publicar en YouTube e Instagram
@@ -315,7 +325,7 @@ jobs:
             --canal dato_nebular
 
       # ======================================
-      # 23. REGISTRAR TEMA
+      # 24. REGISTRAR TEMA
       # ======================================
 
       - name: Registrar tema utilizado
@@ -329,7 +339,7 @@ jobs:
           fi
 
       # ======================================
-      # 24. GUARDAR HISTORIAL
+      # 25. GUARDAR HISTORIAL
       # ======================================
 
       - name: Guardar historial de temas
@@ -350,7 +360,7 @@ jobs:
           fi
 
       # ======================================
-      # 25. COMPROBAR PUBLICACIONES
+      # 26. COMPROBAR PUBLICACIONES
       # ======================================
 
       - name: Comprobar publicaciones

@@ -1,6 +1,6 @@
-"""Fase 16: sincronización aproximada de recursos con frases del guion.
+"""Fase 17: fotografías por frase + clips reales + esquemas animados.
 
-Integra las Fases 14 y 15: clips con licencia + animaciones locales.
+Integra las Fases 14-16 y añade fotos Wikimedia verificadas por concepto.
 
 IMPORTANTE: tiempos estimados por longitud de frase; NO hay reconocimiento
 preciso del audio ni alineación palabra por palabra.
@@ -9,7 +9,8 @@ MODO SHORT: después de generar_video_nebular.py y antes del control de calidad.
 MODO LARGO: después de generar_presentacion_larga.py y antes de revisar_presentacion_larga_nebular.py.
 
 - No modifica la narración ni utiliza sonido de los clips.
-- Alterna clips reales con esquemas animados solo para conceptos reconocidos.
+- Alterna clips reales, fotos con zoom suave y esquemas científicos.
+- Solo inserta fotos cuya descripción/archivo coincida con un concepto reconocido.
 - No sustituye las fotografías si no encuentra un recurso visual pertinente.
 - Mantiene el minijuego/subtítulos de Shorts y la pantalla final de largos.
 - Pexels opcional: PEXELS_API_KEY (gratuita). Wikimedia no requiere clave.
@@ -28,59 +29,225 @@ import tempfile
 import unicodedata
 import urllib.parse
 import urllib.request
+
 from datetime import datetime, timezone
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import (
+    Image,
+    ImageDraw,
+    ImageFont,
+    ImageOps,
+    UnidentifiedImageError,
+)
+
+
+# ===============================================================
+# CONFIGURACIÓN GENERAL
+# ===============================================================
 
 BASE = Path(__file__).resolve().parent
+
 MAX_DESC = 4900
 MAX_BYTES = 26_000_000
 MAX_CANDIDATOS = 12
 
 AGENTE = os.getenv(
     "COMMONS_USER_AGENT",
-    "DatoNebular/15.0 (divulgacion cientifica; https://github.com/Xavipefo/youtube-automatico)",
+    "DatoNebular/17.0 (divulgacion cientifica; https://github.com/Xavipefo/youtube-automatico)",
 )
 
+
+# ===============================================================
+# CATEGORÍAS CIENTÍFICAS
+# ===============================================================
+
 CATEGORIAS = (
-    ("agujero negro", "black hole astronomy", ("black hole", "m87")),
-    ("galaxia", "galaxy astronomy", ("galaxy", "andromeda")),
-    ("via lactea", "milky way night sky", ("milky way",)),
-    ("nebulosa", "nebula astronomy", ("nebula",)),
-    ("exoplaneta", "exoplanet astronomy animation", ("exoplanet",)),
-    ("jupiter", "jupiter planet", ("jupiter",)),
-    ("saturno", "saturn planet", ("saturn",)),
-    ("marte", "mars planet", ("mars",)),
-    ("luna", "moon lunar surface", ("moon", "lunar")),
-    ("sol", "sun solar surface", ("sun", "solar")),
-    ("estrella", "stars night sky", ("stars", "star")),
-    ("cohete", "rocket launch", ("rocket", "launch")),
-    ("voyager", "voyager spacecraft", ("voyager",)),
-    ("telescopio", "telescope astronomy", ("telescope",)),
-    ("aurora", "aurora borealis timelapse", ("aurora",)),
-    ("cerebro", "brain neuroscience", ("brain",)),
-    ("neurona", "neuron microscopic", ("neuron",)),
-    ("corazon", "human heart beating", ("heart",)),
-    ("adn", "DNA molecule", ("dna",)),
-    ("bacteria", "bacteria microscope", ("bacteria",)),
-    ("celula", "cell microscopy", ("cell",)),
-    ("virus", "virus microscope", ("virus", "virion")),
-    ("volcan", "volcano eruption", ("volcano",)),
-    ("terremoto", "earthquake seismograph", ("earthquake", "seismograph")),
-    ("tornado", "tornado storm", ("tornado",)),
-    ("huracan", "hurricane satellite", ("hurricane",)),
-    ("oceano", "ocean underwater", ("ocean", "underwater")),
-    ("abismo", "deep ocean creatures", ("ocean", "deep sea")),
-    ("profundo", "deep sea underwater", ("deep sea", "underwater")),
-    ("coral", "coral reef underwater", ("coral",)),
-    ("pulpo", "octopus underwater", ("octopus",)),
-    ("tiburon", "shark swimming underwater", ("shark",)),
-    ("abeja", "bee flower pollination", ("bee",)),
-    ("hormiga", "ants insect macro", ("ant", "ants")),
-    ("glaciar", "glacier ice", ("glacier",)),
-    ("robot", "robot industrial arm", ("robot",)),
-    ("microprocesador", "computer microchip", ("microchip", "chip")),
+    (
+        "agujero negro",
+        "black hole astronomy",
+        ("black hole", "m87"),
+    ),
+    (
+        "galaxia",
+        "galaxy astronomy",
+        ("galaxy", "andromeda"),
+    ),
+    (
+        "via lactea",
+        "milky way night sky",
+        ("milky way",),
+    ),
+    (
+        "nebulosa",
+        "nebula astronomy",
+        ("nebula",),
+    ),
+    (
+        "exoplaneta",
+        "exoplanet astronomy animation",
+        ("exoplanet",),
+    ),
+    (
+        "jupiter",
+        "jupiter planet",
+        ("jupiter",),
+    ),
+    (
+        "saturno",
+        "saturn planet",
+        ("saturn",),
+    ),
+    (
+        "marte",
+        "mars planet",
+        ("mars",),
+    ),
+    (
+        "luna",
+        "moon lunar surface",
+        ("moon", "lunar"),
+    ),
+    (
+        "sol",
+        "sun solar surface",
+        ("sun", "solar"),
+    ),
+    (
+        "estrella",
+        "stars night sky",
+        ("stars", "star"),
+    ),
+    (
+        "cohete",
+        "rocket launch",
+        ("rocket", "launch"),
+    ),
+    (
+        "voyager",
+        "voyager spacecraft",
+        ("voyager",),
+    ),
+    (
+        "telescopio",
+        "telescope astronomy",
+        ("telescope",),
+    ),
+    (
+        "aurora",
+        "aurora borealis timelapse",
+        ("aurora",),
+    ),
+    (
+        "cerebro",
+        "brain neuroscience",
+        ("brain",),
+    ),
+    (
+        "neurona",
+        "neuron microscopic",
+        ("neuron",),
+    ),
+    (
+        "corazon",
+        "human heart beating",
+        ("heart",),
+    ),
+    (
+        "adn",
+        "DNA molecule",
+        ("dna",),
+    ),
+    (
+        "bacteria",
+        "bacteria microscope",
+        ("bacteria",),
+    ),
+    (
+        "celula",
+        "cell microscopy",
+        ("cell",),
+    ),
+    (
+        "virus",
+        "virus microscope",
+        ("virus", "virion"),
+    ),
+    (
+        "volcan",
+        "volcano eruption",
+        ("volcano",),
+    ),
+    (
+        "terremoto",
+        "earthquake seismograph",
+        ("earthquake", "seismograph"),
+    ),
+    (
+        "tornado",
+        "tornado storm",
+        ("tornado",),
+    ),
+    (
+        "huracan",
+        "hurricane satellite",
+        ("hurricane",),
+    ),
+    (
+        "oceano",
+        "ocean underwater",
+        ("ocean", "underwater"),
+    ),
+    (
+        "abismo",
+        "deep ocean creatures",
+        ("ocean", "deep sea"),
+    ),
+    (
+        "profundo",
+        "deep sea underwater",
+        ("deep sea", "underwater"),
+    ),
+    (
+        "coral",
+        "coral reef underwater",
+        ("coral",),
+    ),
+    (
+        "pulpo",
+        "octopus underwater",
+        ("octopus",),
+    ),
+    (
+        "tiburon",
+        "shark swimming underwater",
+        ("shark",),
+    ),
+    (
+        "abeja",
+        "bee flower pollination",
+        ("bee",),
+    ),
+    (
+        "hormiga",
+        "ants insect macro",
+        ("ant", "ants"),
+    ),
+    (
+        "glaciar",
+        "glacier ice",
+        ("glacier",),
+    ),
+    (
+        "robot",
+        "robot industrial arm",
+        ("robot",),
+    ),
+    (
+        "microprocesador",
+        "computer microchip",
+        ("microchip", "chip"),
+    ),
     (
         "inteligencia artificial",
         "computer artificial intelligence",
@@ -91,37 +258,59 @@ CATEGORIAS = (
         "superconductor levitation",
         ("superconduct", "levitation"),
     ),
-    ("magnet", "magnetic levitation", ("magnet",)),
+    (
+        "magnet",
+        "magnetic levitation",
+        ("magnet",),
+    ),
 )
 
 
 # ===============================================================
-# TEXTO Y NORMALIZACIÓN
+# NORMALIZAR TEXTO
 # ===============================================================
 
 def normalizar(texto):
+
     texto = unicodedata.normalize(
         "NFD",
         str(texto).casefold(),
     )
+
     texto = "".join(
-        c for c in texto
+        c
+        for c in texto
         if unicodedata.category(c) != "Mn"
     )
-    return re.sub(r"[^a-z0-9]+", " ", texto).strip()
+
+    return re.sub(
+        r"[^a-z0-9]+",
+        " ",
+        texto,
+    ).strip()
 
 
 def limpiar_html(texto):
+
     return re.sub(
         r"\s+",
         " ",
         html.unescape(
-            re.sub(r"<[^>]*>", " ", texto or "")
+            re.sub(
+                r"<[^>]*>",
+                " ",
+                texto or "",
+            )
         ),
     ).strip()
 
 
+# ===============================================================
+# CONSULTAS HTTP
+# ===============================================================
+
 def consultar_json(url, headers=None):
+
     cab = {
         "User-Agent": AGENTE,
         "Accept": "application/json",
@@ -139,14 +328,23 @@ def consultar_json(url, headers=None):
         solicitud,
         timeout=18,
     ) as respuesta:
+
         return json.loads(
-            respuesta.read(1_800_000).decode("utf-8")
+            respuesta.read(
+                1_800_000
+            ).decode("utf-8")
         )
 
 
+# ===============================================================
+# SEGURIDAD DE URL
+# ===============================================================
+
 def url_segura(url, origen):
+
     try:
         parsed = urllib.parse.urlsplit(url)
+
     except ValueError:
         return False
 
@@ -157,7 +355,9 @@ def url_segura(url, origen):
     ):
         return False
 
-    host = (parsed.hostname or "").lower()
+    host = (
+        parsed.hostname or ""
+    ).lower()
 
     if origen == "commons":
         return host == "upload.wikimedia.org"
@@ -168,8 +368,15 @@ def url_segura(url, origen):
     return False
 
 
+# ===============================================================
+# LICENCIAS
+# ===============================================================
+
 def licencia_comercial(nombre):
-    clave = normalizar(nombre).replace(" ", "")
+
+    clave = normalizar(
+        nombre
+    ).replace(" ", "")
 
     if clave in (
         "cc0",
@@ -182,16 +389,27 @@ def licencia_comercial(nombre):
         return "libre"
 
     if clave.startswith("ccby") and not any(
-        x in clave for x in ("sa", "nd", "nc")
+        x in clave
+        for x in ("sa", "nd", "nc")
     ):
         return "atribucion"
 
     return None
 
 
+# ===============================================================
+# RECONOCIMIENTO DE CONCEPTOS
+# ===============================================================
+
 def contiene_concepto(texto, concepto):
-    palabras = normalizar(texto).split()
-    objetivo = normalizar(concepto).split()
+
+    palabras = normalizar(
+        texto
+    ).split()
+
+    objetivo = normalizar(
+        concepto
+    ).split()
 
     if not objetivo:
         return False
@@ -199,7 +417,10 @@ def contiene_concepto(texto, concepto):
     for i in range(
         len(palabras) - len(objetivo) + 1
     ):
-        tramo = palabras[i:i + len(objetivo)]
+
+        tramo = palabras[
+            i:i + len(objetivo)
+        ]
 
         if all(
             a == b
@@ -208,7 +429,10 @@ def contiene_concepto(texto, concepto):
                 and len(b) >= 5
                 and a[:5] == b[:5]
             )
-            for a, b in zip(tramo, objetivo)
+            for a, b in zip(
+                tramo,
+                objetivo,
+            )
         ):
             return True
 
@@ -216,9 +440,14 @@ def contiene_concepto(texto, concepto):
 
 
 def consulta_especifica(texto):
+
     opciones = [
-        c for c in CATEGORIAS
-        if contiene_concepto(texto, c[0])
+        c
+        for c in CATEGORIAS
+        if contiene_concepto(
+            texto,
+            c[0],
+        )
     ]
 
     if not opciones:
@@ -233,10 +462,11 @@ def consulta_especifica(texto):
 
 
 # ===============================================================
-# BÚSQUEDA EN WIKIMEDIA COMMONS
+# VÍDEOS DE WIKIMEDIA COMMONS
 # ===============================================================
 
 def fuentes_commons(consulta, terminos):
+
     parametros = {
         "action": "query",
         "generator": "search",
@@ -256,16 +486,19 @@ def fuentes_commons(consulta, terminos):
 
     try:
         respuesta = consultar_json(endpoint)
+
     except (
         OSError,
         ValueError,
         TimeoutError,
     ) as error:
+
         print(
             "Wikimedia no responde:",
             error,
             flush=True,
         )
+
         return []
 
     encontrados = []
@@ -273,8 +506,14 @@ def fuentes_commons(consulta, terminos):
     for pagina in respuesta.get(
         "query", {}
     ).get("pages", []):
+
         info = next(
-            iter(pagina.get("imageinfo", [])),
+            iter(
+                pagina.get(
+                    "imageinfo",
+                    [],
+                )
+            ),
             None,
         )
 
@@ -285,7 +524,11 @@ def fuentes_commons(consulta, terminos):
         ):
             continue
 
-        titulo = pagina.get("title", "")
+        titulo = pagina.get(
+            "title",
+            "",
+        )
+
         clave = normalizar(titulo)
 
         if not any(
@@ -307,11 +550,17 @@ def fuentes_commons(consulta, terminos):
             continue
 
         if int(
-            info.get("size", MAX_BYTES + 1)
+            info.get(
+                "size",
+                MAX_BYTES + 1,
+            )
         ) > MAX_BYTES:
             continue
 
-        enlace = info.get("url", "")
+        enlace = info.get(
+            "url",
+            "",
+        )
 
         if not url_segura(
             enlace,
@@ -320,37 +569,47 @@ def fuentes_commons(consulta, terminos):
             continue
 
         meta = info.get(
-            "extmetadata", {}
+            "extmetadata",
+            {},
         )
 
         def campo(nombre):
+
             return limpiar_html(
                 meta.get(
-                    nombre, {}
+                    nombre,
+                    {},
                 ).get("value", "")
             )
 
         licencia = campo(
             "LicenseShortName"
         )
+
         tipo = licencia_comercial(
             licencia
         )
-        autor = campo("Artist")
-        pagina_fuente = info.get(
-            "descriptionurl", ""
+
+        autor = campo(
+            "Artist"
         )
+
+        pagina_fuente = info.get(
+            "descriptionurl",
+            "",
+        )
+
         licencia_url = campo(
             "LicenseUrl"
         )
 
-        if not tipo:
-            continue
-
-        if tipo == "atribucion" and (
-            not autor
-            or not licencia_url
-            or not pagina_fuente
+        if not tipo or (
+            tipo == "atribucion"
+            and (
+                not autor
+                or not licencia_url
+                or not pagina_fuente
+            )
         ):
             continue
 
@@ -362,7 +621,9 @@ def fuentes_commons(consulta, terminos):
             "autor": autor or "Wikimedia Commons",
             "licencia": licencia,
             "licencia_url": licencia_url,
-            "requiere_atribucion": tipo == "atribucion",
+            "requiere_atribucion": (
+                tipo == "atribucion"
+            ),
             "consulta": consulta,
         })
 
@@ -370,12 +631,14 @@ def fuentes_commons(consulta, terminos):
 
 
 # ===============================================================
-# BÚSQUEDA EN PEXELS
+# VÍDEOS DE PEXELS
 # ===============================================================
 
 def fuentes_pexels(consulta):
+
     clave = os.getenv(
-        "PEXELS_API_KEY", ""
+        "PEXELS_API_KEY",
+        "",
     ).strip()
 
     if not clave:
@@ -394,21 +657,28 @@ def fuentes_pexels(consulta):
             url,
             {"Authorization": clave},
         )
+
     except (
         OSError,
         ValueError,
         TimeoutError,
     ) as error:
+
         print(
             "Pexels no responde:",
             error,
             flush=True,
         )
+
         return []
 
     salida = []
 
-    for video in datos.get("videos", []):
+    for video in datos.get(
+        "videos",
+        [],
+    ):
+
         if float(
             video.get("duration") or 0
         ) < 4.2:
@@ -418,7 +688,8 @@ def fuentes_pexels(consulta):
             (
                 v
                 for v in video.get(
-                    "video_files", []
+                    "video_files",
+                    [],
                 )
                 if (
                     v.get("file_type") == "video/mp4"
@@ -432,14 +703,18 @@ def fuentes_pexels(consulta):
                 )
             ),
             key=lambda v: abs(
-                int(v.get("height") or 0) - 720
+                int(
+                    v.get("height") or 0
+                ) - 720
             ),
         )
 
         if not archivos:
             continue
 
-        autor = video.get("user") or {}
+        autor = video.get(
+            "user"
+        ) or {}
 
         salida.append({
             "origen": "pexels",
@@ -451,7 +726,9 @@ def fuentes_pexels(consulta):
                 "Pexels",
             ),
             "licencia": "Pexels License",
-            "licencia_url": "https://www.pexels.com/license/",
+            "licencia_url": (
+                "https://www.pexels.com/license/"
+            ),
             "requiere_atribucion": False,
             "consulta": consulta,
         })
@@ -460,14 +737,23 @@ def fuentes_pexels(consulta):
 
 
 # ===============================================================
-# DESCARGA Y PREPARACIÓN DE CLIPS
+# DESCARGAR VÍDEOS
 # ===============================================================
 
 def descargar_video(asset, destino):
-    url = asset["url_archivo"]
-    origen = asset["origen"]
 
-    if not url_segura(url, origen):
+    url = asset[
+        "url_archivo"
+    ]
+
+    origen = asset[
+        "origen"
+    ]
+
+    if not url_segura(
+        url,
+        origen,
+    ):
         raise ValueError(
             "Origen de descarga no permitido"
         )
@@ -483,6 +769,7 @@ def descargar_video(asset, destino):
         solicitud,
         timeout=25,
     ) as respuesta:
+
         if not url_segura(
             respuesta.geturl(),
             origen,
@@ -505,7 +792,10 @@ def descargar_video(asset, destino):
 
         total = 0
 
-        with destino.open("wb") as salida:
+        with destino.open(
+            "wb"
+        ) as salida:
+
             while True:
                 fragmento = respuesta.read(
                     256 * 1024
@@ -529,7 +819,15 @@ def descargar_video(asset, destino):
         )
 
 
-def ejecutar(comando, max_espera=240):
+# ===============================================================
+# EJECUTAR FFMPEG
+# ===============================================================
+
+def ejecutar(
+    comando,
+    max_espera=240,
+):
+
     resultado = subprocess.run(
         comando,
         text=True,
@@ -546,7 +844,12 @@ def ejecutar(comando, max_espera=240):
     return resultado.stdout
 
 
+# ===============================================================
+# ANALIZAR VÍDEOS
+# ===============================================================
+
 def sondeo(ruta):
+
     return json.loads(
         ejecutar([
             "ffprobe",
@@ -565,22 +868,32 @@ def sondeo(ruta):
 
 
 def duracion_video(datos):
+
     return float(
         datos["format"]["duration"]
     )
 
 
 def tiene_video(datos):
+
     return any(
         p.get("codec_type") == "video"
-        for p in datos.get("streams", [])
+        for p in datos.get(
+            "streams",
+            [],
+        )
     )
 
+
+# ===============================================================
+# OBTENER CLIPS DISPONIBLES
+# ===============================================================
 
 def obtener_candidatos(
     consulta,
     terminos,
 ):
+
     return (
         fuentes_pexels(consulta)
         + fuentes_commons(
@@ -590,6 +903,10 @@ def obtener_candidatos(
     )
 
 
+# ===============================================================
+# PREPARAR CLIP NORMALIZADO
+# ===============================================================
+
 def preparar_clip(
     asset,
     directorio,
@@ -598,6 +915,7 @@ def preparar_clip(
     width,
     height,
 ):
+
     extension = (
         ".mp4"
         if asset["origen"] == "pexels"
@@ -614,20 +932,27 @@ def preparar_clip(
         / f"clip_{indice}.mp4"
     )
 
-    descargar_video(asset, original)
+    descargar_video(
+        asset,
+        original,
+    )
 
-    metadata = sondeo(original)
+    metadata = sondeo(
+        original
+    )
 
-    if not tiene_video(metadata):
+    if not tiene_video(
+        metadata
+    ):
         raise ValueError(
             "El recurso no contiene vídeo"
         )
 
-    if duracion_video(metadata) < (
-        segundos + 0.08
-    ):
+    if duracion_video(
+        metadata
+    ) < segundos + 0.08:
         raise ValueError(
-            "El vídeo es más corto que el fragmento requerido"
+            "El vídeo es demasiado corto"
         )
 
     filtro = (
@@ -678,11 +1003,10 @@ def preparar_clip(
 
 
 # ===============================================================
-# FASE 16: SINCRONIZACIÓN POR FRASES
+# FASE 16: ANÁLISIS DE FRASES
 # ===============================================================
 
 def frases_de_guion(texto):
-    """Separa las frases escritas en el guion."""
 
     texto = re.sub(
         r"\s+",
@@ -703,20 +1027,28 @@ def frases_de_guion(texto):
     ] or [texto]
 
 
-def frases_con_tiempos(texto, inicio, fin):
-    """Estima tiempos según longitud de las frases.
+# ===============================================================
+# ESTIMAR MARCAS DE TIEMPO
+# ===============================================================
 
-    No realiza reconocimiento de voz ni alineación exacta.
-    """
+def frases_con_tiempos(
+    texto,
+    inicio,
+    fin,
+):
 
-    frases = frases_de_guion(texto)
+    frases = frases_de_guion(
+        texto
+    )
 
     if not frases or fin <= inicio:
         return []
 
     pesos = [
-        max(1, len(f.split()))
-        + (
+        max(
+            1,
+            len(f.split()),
+        ) + (
             1.2
             if f[-1:] in ".!?;:"
             else 0
@@ -757,6 +1089,10 @@ def frases_con_tiempos(texto, inicio, fin):
     return salida
 
 
+# ===============================================================
+# CREAR CANDIDATO VISUAL
+# ===============================================================
+
 def crear_candidato(
     frase,
     inicio,
@@ -770,6 +1106,7 @@ def crear_candidato(
     criterio=None,
     esquema=None,
 ):
+
     segundos = min(
         duracion,
         max(
@@ -778,11 +1115,13 @@ def crear_candidato(
         ),
     )
 
-    if segundos < (
+    minimo = (
         2.0
         if clase == "clip"
         else 1.8
-    ):
+    )
+
+    if segundos < minimo:
         return None
 
     comienzo = (
@@ -829,13 +1168,23 @@ def crear_candidato(
             "busqueda": criterio[0],
             "terminos": criterio[1],
         })
+
     else:
         dato["esquema"] = esquema
 
     return dato
 
 
-def sin_cruce(a, b, separacion=0.40):
+# ===============================================================
+# EVITAR SOLAPAMIENTOS
+# ===============================================================
+
+def sin_cruce(
+    a,
+    b,
+    separacion=0.40,
+):
+
     return (
         a["inicio"]
         + a["duracion"]
@@ -849,7 +1198,7 @@ def sin_cruce(a, b, separacion=0.40):
 
 
 # ===============================================================
-# PLANIFICAR RECURSOS PARA SHORTS
+# PLANIFICAR CLIPS PARA SHORTS
 # ===============================================================
 
 def planificar_semantico_short(
@@ -857,6 +1206,7 @@ def planificar_semantico_short(
     guion,
     formato,
 ):
+
     if duracion < 8:
         return [], []
 
@@ -891,6 +1241,7 @@ def planificar_semantico_short(
     posibles_animaciones = []
 
     for item in segmentos:
+
         frase = item["frase"]
 
         inicio = item[
@@ -910,6 +1261,7 @@ def planificar_semantico_short(
         )
 
         if criterio and len(clips) < 2:
+
             candidato = crear_candidato(
                 frase,
                 inicio,
@@ -931,9 +1283,12 @@ def planificar_semantico_short(
                 )
                 for c in clips
             ):
-                clips.append(candidato)
+                clips.append(
+                    candidato
+                )
 
         if esquema:
+
             candidato = crear_candidato(
                 frase,
                 inicio,
@@ -956,7 +1311,11 @@ def planificar_semantico_short(
         a
         for a in posibles_animaciones
         if all(
-            sin_cruce(a, c, 0.6)
+            sin_cruce(
+                a,
+                c,
+                0.6,
+            )
             for c in clips
         )
     ]
@@ -970,10 +1329,11 @@ def planificar_semantico_short(
 
 
 # ===============================================================
-# PLANIFICAR RECURSOS PARA DOCUMENTALES
+# PLANIFICAR CLIPS PARA DOCUMENTALES
 # ===============================================================
 
 def planificar_semantico_largo(timeline):
+
     secciones = timeline.get(
         "secciones",
         [],
@@ -981,13 +1341,14 @@ def planificar_semantico_largo(timeline):
 
     if len(secciones) != 9:
         raise ValueError(
-            "Se esperaban nueve secciones en timeline.json"
+            "El documental debe tener nueve secciones"
         )
 
     clips = []
     animaciones = []
 
     for capitulo in range(1, 8):
+
         seccion = secciones[
             capitulo
         ]
@@ -1027,6 +1388,7 @@ def planificar_semantico_largo(timeline):
         candidatas_animacion = []
 
         for item in fragmentos:
+
             frase = item["frase"]
 
             inicio_f = item[
@@ -1046,6 +1408,7 @@ def planificar_semantico_largo(timeline):
             )
 
             if criterio and clip_elegido is None:
+
                 clip_elegido = crear_candidato(
                     frase,
                     inicio_f,
@@ -1060,6 +1423,7 @@ def planificar_semantico_largo(timeline):
                 )
 
             if esquema:
+
                 candidato = crear_candidato(
                     frase,
                     inicio_f,
@@ -1111,14 +1475,16 @@ def planificar_semantico_largo(timeline):
 
 
 # ===============================================================
-# CRÉDITOS
+# CRÉDITOS DE CLIPS EXTERNOS
 # ===============================================================
 
 def lineas_creditos(items):
+
     resultado = []
     vistos = set()
 
     for clip in items:
+
         if clip["fuente"] in vistos:
             continue
 
@@ -1126,15 +1492,23 @@ def lineas_creditos(items):
             clip["fuente"]
         )
 
-        autor = clip["autor"][:85]
-        nombre = clip["titulo"][:90]
+        autor = clip[
+            "autor"
+        ][:85]
+
+        nombre = clip[
+            "titulo"
+        ][:90]
 
         if clip["origen"] == "pexels":
+
             linea = (
                 f"Pexels — {autor}: "
                 f"{clip['fuente']}"
             )
+
         else:
+
             linea = (
                 f"Wikimedia Commons — {nombre}; "
                 f"{autor}; "
@@ -1151,11 +1525,13 @@ def lineas_creditos(items):
 
 
 # ===============================================================
-# RUTAS DE ARCHIVOS
+# RUTAS SEGÚN EL FORMATO
 # ===============================================================
 
 def salida_videos(tipo):
+
     if tipo == "short":
+
         carpeta = BASE / "videos"
 
         return (
@@ -1166,7 +1542,9 @@ def salida_videos(tipo):
         )
 
     carpeta = (
-        BASE / "videos_largos" / "trabajo"
+        BASE
+        / "videos_largos"
+        / "trabajo"
     )
 
     return (
@@ -1178,7 +1556,7 @@ def salida_videos(tipo):
 
 
 # ===============================================================
-# MONTAJE FINAL CON FFMPEG
+# MEZCLAR RECURSOS CON EL VÍDEO ORIGINAL
 # ===============================================================
 
 def mezclar(
@@ -1188,6 +1566,7 @@ def mezclar(
     width,
     height,
 ):
+
     comando = [
         "ffmpeg",
         "-nostdin",
@@ -1211,6 +1590,7 @@ def mezclar(
         clips,
         start=1,
     ):
+
         inicio = item["inicio"]
 
         fin = round(
@@ -1268,8 +1648,13 @@ def mezclar(
         max_espera=1600,
     )
 
-    viejo = sondeo(original)
-    nuevo = sondeo(destino)
+    viejo = sondeo(
+        original
+    )
+
+    nuevo = sondeo(
+        destino
+    )
 
     if not (
         tiene_video(nuevo)
@@ -1311,7 +1696,7 @@ def mezclar(
 
 
 # ===============================================================
-# FASE 15: ESQUEMAS ANIMADOS
+# FASE 15: DEFINICIONES DE ANIMACIONES CIENTÍFICAS
 # ===============================================================
 
 ESQUEMAS = (
@@ -1415,14 +1800,22 @@ ESQUEMAS = (
 )
 
 
+# ===============================================================
+# IDENTIFICAR ANIMACIÓN
+# ===============================================================
+
 def buscar_esquema(texto):
+
     limpio = (
-        " " + normalizar(texto) + " "
+        " "
+        + normalizar(texto)
+        + " "
     )
 
     opciones = []
 
     for item in ESQUEMAS:
+
         coincidencias = [
             clave
             for clave in item[1]
@@ -1435,7 +1828,12 @@ def buscar_esquema(texto):
 
         if coincidencias:
             opciones.append((
-                max(map(len, coincidencias)),
+                max(
+                    map(
+                        len,
+                        coincidencias,
+                    )
+                ),
                 item,
             ))
 
@@ -1449,11 +1847,17 @@ def buscar_esquema(texto):
     )
 
 
+# ===============================================================
+# TIPOGRAFÍA
+# ===============================================================
+
 def fuente_diagrama(tamano):
+
     for ruta in (
         "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
         "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf",
     ):
+
         if Path(ruta).is_file():
             return ImageFont.truetype(
                 ruta,
@@ -1470,6 +1874,7 @@ def texto_centrado(
     tipografia,
     color,
 ):
+
     d.text(
         xy,
         texto,
@@ -1480,7 +1885,7 @@ def texto_centrado(
 
 
 # ===============================================================
-# GENERADOR DE ANIMACIONES 2D
+# GENERADOR DE DIAGRAMAS
 # ===============================================================
 
 def dibujar_diagrama(
@@ -1489,13 +1894,16 @@ def dibujar_diagrama(
     ancho,
     alto,
 ):
+
     fondo = Image.new(
         "RGB",
         (ancho, alto),
         (7, 20, 35),
     )
 
-    d = ImageDraw.Draw(fondo)
+    d = ImageDraw.Draw(
+        fondo
+    )
 
     k = min(
         ancho / 720,
@@ -1503,22 +1911,50 @@ def dibujar_diagrama(
     )
 
     def escala(n):
-        return max(1, round(n * k))
+        return max(
+            1,
+            round(n * k),
+        )
 
-    color = (99, 222, 244)
-    secundario = (254, 190, 111)
-    blanco = (238, 250, 255)
+    color = (
+        99,
+        222,
+        244,
+    )
+
+    secundario = (
+        254,
+        190,
+        111,
+    )
+
+    blanco = (
+        238,
+        250,
+        255,
+    )
 
     w, h = ancho, alto
-    cx = round(w * 0.5)
-    cy = round(h * 0.53)
+
+    cx = round(
+        w * 0.5
+    )
+
+    cy = round(
+        h * 0.53
+    )
+
     t = progreso * 2 * math.pi
 
     for x in range(
         0,
         w,
-        max(15, round(w / 18)),
+        max(
+            15,
+            round(w / 18),
+        ),
     ):
+
         d.line(
             (x, 0, x, h),
             fill=(14, 33, 49),
@@ -1528,8 +1964,12 @@ def dibujar_diagrama(
     for y in range(
         0,
         h,
-        max(15, round(h / 11)),
+        max(
+            15,
+            round(h / 11),
+        ),
     ):
+
         d.line(
             (0, y, w, y),
             fill=(14, 33, 49),
@@ -1544,10 +1984,12 @@ def dibujar_diagrama(
     # ======================================
 
     if tipo == "adn":
+
         prev1 = None
         prev2 = None
 
         for i in range(54):
+
             y = round(
                 h * 0.29
                 + (h * 0.44) * i / 53
@@ -1566,6 +2008,7 @@ def dibujar_diagrama(
             )
 
             if i % 5 == 0:
+
                 d.line(
                     (x1, y, x2, y),
                     fill=(88, 180, 200),
@@ -1573,14 +2016,21 @@ def dibujar_diagrama(
                 )
 
             if prev1 is not None:
+
                 d.line(
-                    (prev1, (x1, y)),
+                    (
+                        prev1,
+                        (x1, y),
+                    ),
                     fill=color,
                     width=linea,
                 )
 
                 d.line(
-                    (prev2, (x2, y)),
+                    (
+                        prev2,
+                        (x2, y),
+                    ),
                     fill=secundario,
                     width=linea,
                 )
@@ -1593,6 +2043,7 @@ def dibujar_diagrama(
     # ======================================
 
     elif tipo == "neurona":
+
         puntos = [
             (0.19, 0.54),
             (0.38, 0.40),
@@ -1616,10 +2067,16 @@ def dibujar_diagrama(
         )
 
         for x, y in pts:
+
             r = escala(18)
 
             d.ellipse(
-                (x-r, y-r, x+r, y+r),
+                (
+                    x-r,
+                    y-r,
+                    x+r,
+                    y+r,
+                ),
                 fill=(29, 100, 126),
                 outline=blanco,
                 width=linea,
@@ -1627,7 +2084,9 @@ def dibujar_diagrama(
 
         tramo = min(
             2,
-            int(progreso * 3.999),
+            int(
+                progreso * 3.999
+            ),
         )
 
         q = min(
@@ -1648,7 +2107,12 @@ def dibujar_diagrama(
         r = escala(12)
 
         d.ellipse(
-            (x-r, y-r, x+r, y+r),
+            (
+                x-r,
+                y-r,
+                x+r,
+                y+r,
+            ),
             fill=secundario,
         )
 
@@ -1657,9 +2121,11 @@ def dibujar_diagrama(
     # ======================================
 
     elif tipo == "sismica":
+
         fx, fy = cx, cy
 
         for i in range(4):
+
             p = (
                 progreso * 1.5
                 + i / 4
@@ -1668,7 +2134,9 @@ def dibujar_diagrama(
             r = (
                 escala(25)
                 + round(
-                    p * min(w, h) * 0.37
+                    p
+                    * min(w, h)
+                    * 0.37
                 )
             )
 
@@ -1696,13 +2164,14 @@ def dibujar_diagrama(
         )
 
     # ======================================
-    # ÓRBITAS Y ASTRONOMÍA
+    # ÓRBITAS
     # ======================================
 
     elif tipo in (
         "orbita",
         "estrella",
     ):
+
         r0 = escala(26)
 
         d.ellipse(
@@ -1718,8 +2187,14 @@ def dibujar_diagrama(
         for i, radio in enumerate(
             (0.17, 0.30)
         ):
-            rx = round(w * radio)
-            ry = round(h * radio * 0.70)
+
+            rx = round(
+                w * radio
+            )
+
+            ry = round(
+                h * radio * 0.70
+            )
 
             d.ellipse(
                 (
@@ -1745,7 +2220,9 @@ def dibujar_diagrama(
                 ry * math.sin(ang)
             )
 
-            rr = escala(10 + 4*i)
+            rr = escala(
+                10 + 4*i
+            )
 
             d.ellipse(
                 (
@@ -1762,8 +2239,14 @@ def dibujar_diagrama(
     # ======================================
 
     elif tipo == "magnetico":
-        barw = round(w * 0.23)
-        barh = round(h * 0.095)
+
+        barw = round(
+            w * 0.23
+        )
+
+        barh = round(
+            h * 0.095
+        )
 
         d.rounded_rectangle(
             (
@@ -1788,8 +2271,12 @@ def dibujar_diagrama(
         )
 
         for i in range(1, 5):
+
             rr = round(
-                h * (0.12 + i * 0.07)
+                h * (
+                    0.12
+                    + i * 0.07
+                )
             )
 
             d.arc(
@@ -1823,10 +2310,16 @@ def dibujar_diagrama(
     # ======================================
 
     elif tipo == "onda":
-        for desplazamiento in (0, 1):
+
+        for desplazamiento in (
+            0,
+            1,
+        ):
+
             puntos = []
 
             for i in range(130):
+
                 x = round(
                     w * (
                         0.12
@@ -1844,9 +2337,14 @@ def dibujar_diagrama(
                 )
 
                 if desplazamiento:
-                    y += round(h * 0.14)
 
-                puntos.append((x, y))
+                    y += round(
+                        h * 0.14
+                    )
+
+                puntos.append(
+                    (x, y)
+                )
 
             d.line(
                 puntos,
@@ -1864,10 +2362,14 @@ def dibujar_diagrama(
     # ======================================
 
     elif tipo == "microbio":
+
         for i, ox in enumerate(
             (-0.23, 0, 0.23)
         ):
-            x = cx + round(w * ox)
+
+            x = cx + round(
+                w * ox
+            )
 
             y = cy + round(
                 h * 0.025
@@ -1910,7 +2412,7 @@ def dibujar_diagrama(
 
 
 # ===============================================================
-# CREAR ANIMACIÓN MP4
+# CONVERTIR DIAGRAMAS EN VÍDEO
 # ===============================================================
 
 def preparar_animacion(
@@ -1919,6 +2421,7 @@ def preparar_animacion(
     carpeta,
     indice,
 ):
+
     ancho = ventana["width"]
     alto = ventana["height"]
     segundos = ventana["duracion"]
@@ -1989,24 +2492,35 @@ def preparar_animacion(
     )
 
     try:
+
         for n in range(frames):
+
             imagen = dibujar_diagrama(
                 esquema[0],
-                n / max(1, frames-1),
+                n / max(
+                    1,
+                    frames-1,
+                ),
                 ancho_r,
                 alto_r,
             )
 
-            d = ImageDraw.Draw(imagen)
+            d = ImageDraw.Draw(
+                imagen
+            )
 
             maxletra = max(
                 13,
-                round(alto_r * 0.053),
+                round(
+                    alto_r * 0.053
+                ),
             )
 
             pequeno = max(
                 11,
-                round(alto_r * 0.039),
+                round(
+                    alto_r * 0.039
+                ),
             )
 
             texto_centrado(
@@ -2042,13 +2556,16 @@ def preparar_animacion(
             errors="replace",
         )
 
-        if proceso.wait(timeout=75):
+        if proceso.wait(
+            timeout=75
+        ):
             raise RuntimeError(
                 "Animación FFmpeg: "
                 + error[-500:]
             )
 
     except Exception:
+
         if proceso.poll() is None:
             proceso.kill()
 
@@ -2056,6 +2573,7 @@ def preparar_animacion(
         raise
 
     finally:
+
         if (
             proceso.stdin
             and not proceso.stdin.closed
@@ -2077,18 +2595,24 @@ def preparar_animacion(
 
 
 # ===============================================================
-# EVITAR SOLAPAMIENTOS
+# EXCLUIR ANIMACIONES SOLAPADAS
 # ===============================================================
 
 def no_solapados(
     plan_clips,
     plan_anima,
 ):
+
     validos = []
 
     for a in plan_anima:
+
         if all(
-            sin_cruce(a, c, 0.25)
+            sin_cruce(
+                a,
+                c,
+                0.25,
+            )
             for c in plan_clips
         ):
             validos.append(a)
@@ -2097,10 +2621,651 @@ def no_solapados(
 
 
 # ===============================================================
+# FASE 17: CONFIGURACIÓN DE FOTOGRAFÍAS
+# ===============================================================
+
+MAX_FOTOS_SHORT = 2
+MAX_FOTOS_LARGO = 12
+MAX_FOTOS_CAPITULO = 2
+MAX_FOTO_BYTES = 8_000_000
+
+PROHIBIDO_FOTOS = (
+    "logo",
+    "flag",
+    "coat of arms",
+    "poster",
+    "book cover",
+    "football",
+    "soccer",
+    "advert",
+    "comic",
+    "meme",
+    "screenshot",
+    "portrait of",
+    "selfie",
+    "certificate",
+    "diagram of",
+)
+
+
+# ===============================================================
+# PLANIFICAR FOTOGRAFÍAS PARA SHORTS
+# ===============================================================
+
+def planificar_fotos_short(
+    duracion,
+    guion,
+    formato,
+):
+
+    clasico = formato.startswith(
+        "clasico"
+    )
+
+    alto = (
+        240
+        if clasico
+        else 590
+    )
+
+    y = (
+        70
+        if clasico
+        else 120
+    )
+
+    candidatos = []
+
+    segmentos = frases_con_tiempos(
+        guion,
+        0.45,
+        max(
+            0.5,
+            duracion - 0.45,
+        ),
+    )
+
+    for item in segmentos:
+
+        frase = item["frase"]
+
+        criterio = consulta_especifica(
+            frase
+        )
+
+        if not criterio:
+            continue
+
+        candidato = crear_candidato(
+            frase,
+            item["inicio_frase_estimado"],
+            item["fin_frase_estimado"],
+            3.2,
+            540,
+            alto,
+            y,
+            "short",
+            "clip",
+            criterio=criterio,
+        )
+
+        if candidato and all(
+            sin_cruce(
+                candidato,
+                otro,
+                0.45,
+            )
+            for otro in candidatos
+        ):
+            candidatos.append(
+                candidato
+            )
+
+        if len(candidatos) >= 5:
+            break
+
+    return candidatos
+
+
+# ===============================================================
+# PLANIFICAR FOTOGRAFÍAS PARA DOCUMENTALES
+# ===============================================================
+
+def planificar_fotos_largo(timeline):
+
+    secciones = timeline.get(
+        "secciones",
+        [],
+    )
+
+    if len(secciones) != 9:
+        return []
+
+    candidatos = []
+
+    for capitulo in range(1, 8):
+
+        seccion = secciones[
+            capitulo
+        ]
+
+        texto = seccion.get(
+            "texto",
+            "",
+        )
+
+        if (
+            not isinstance(texto, str)
+            or not texto.strip()
+        ):
+            continue
+
+        inicio = float(
+            seccion["inicio_segundos"]
+        )
+
+        fin = float(
+            seccion.get(
+                "fin_voz_segundos",
+                seccion["fin_seccion_segundos"],
+            )
+        )
+
+        seleccionados_capitulo = []
+
+        for item in frases_con_tiempos(
+            texto,
+            inicio,
+            fin,
+        ):
+
+            criterio = consulta_especifica(
+                item["frase"]
+            )
+
+            if not criterio:
+                continue
+
+            candidato = crear_candidato(
+                item["frase"],
+                item["inicio_frase_estimado"],
+                item["fin_frase_estimado"],
+                4.5,
+                1280,
+                720,
+                0,
+                capitulo,
+                "clip",
+                criterio=criterio,
+            )
+
+            if candidato and all(
+                sin_cruce(
+                    candidato,
+                    otro,
+                    5.0,
+                )
+                for otro in seleccionados_capitulo
+            ):
+                seleccionados_capitulo.append(
+                    candidato
+                )
+
+            if len(
+                seleccionados_capitulo
+            ) >= 6:
+                break
+
+        candidatos.extend(
+            seleccionados_capitulo
+        )
+
+    return candidatos
+
+
+# ===============================================================
+# BUSCAR FOTOGRAFÍAS EN WIKIMEDIA
+# ===============================================================
+
+def fotos_commons(
+    consulta,
+    terminos,
+):
+
+    parametros = {
+        "action": "query",
+        "generator": "search",
+        "gsrnamespace": 6,
+        "gsrsearch": (
+            "filetype:bitmap " + consulta
+        ),
+        "gsrlimit": 24,
+        "prop": "imageinfo",
+        "iiprop": "url|size|mime|extmetadata",
+        "iiurlwidth": 1280,
+        "format": "json",
+        "formatversion": 2,
+    }
+
+    enlace = (
+        "https://commons.wikimedia.org/w/api.php?"
+        + urllib.parse.urlencode(
+            parametros
+        )
+    )
+
+    try:
+        datos = consultar_json(
+            enlace
+        )
+
+    except (
+        OSError,
+        ValueError,
+        TimeoutError,
+    ) as error:
+
+        print(
+            "Wikimedia fotos no disponible:",
+            str(error)[:140],
+            flush=True,
+        )
+
+        return []
+
+    candidatos = []
+
+    for pagina in datos.get(
+        "query", {}
+    ).get("pages", []):
+
+        info = next(
+            iter(
+                pagina.get(
+                    "imageinfo",
+                    [],
+                )
+            ),
+            None,
+        )
+
+        if not info or info.get(
+            "mime"
+        ) not in (
+            "image/jpeg",
+            "image/png",
+        ):
+            continue
+
+        nombre = pagina.get(
+            "title",
+            "",
+        )
+
+        titulo_normal = normalizar(
+            nombre
+        )
+
+        if any(
+            p in titulo_normal
+            for p in PROHIBIDO_FOTOS
+        ):
+            continue
+
+        if not any(
+            contiene_concepto(
+                nombre,
+                termino,
+            )
+            for termino in terminos
+        ):
+            continue
+
+        meta = info.get(
+            "extmetadata",
+            {},
+        )
+
+        def campo(campo_nombre):
+
+            return limpiar_html(
+                meta.get(
+                    campo_nombre,
+                    {},
+                ).get(
+                    "value",
+                    "",
+                )
+            )
+
+        licencia = campo(
+            "LicenseShortName"
+        )
+
+        clase_licencia = (
+            licencia_comercial(
+                licencia
+            )
+        )
+
+        autor = campo(
+            "Artist"
+        )
+
+        licencia_url = campo(
+            "LicenseUrl"
+        )
+
+        pagina_fuente = info.get(
+            "descriptionurl",
+            "",
+        )
+
+        if (
+            not clase_licencia
+            or not pagina_fuente.startswith(
+                "https://commons.wikimedia.org/wiki/File:"
+            )
+        ):
+            continue
+
+        if (
+            clase_licencia == "atribucion"
+            and (
+                not autor
+                or not licencia_url
+            )
+        ):
+            continue
+
+        url = (
+            info.get("thumburl")
+            or info.get("url")
+            or ""
+        )
+
+        if not url_segura(
+            url,
+            "commons",
+        ):
+            continue
+
+        candidatos.append({
+            "origen": "commons_foto",
+            "url_archivo": url,
+            "fuente": pagina_fuente,
+            "titulo": nombre,
+            "autor": autor or "Wikimedia Commons",
+            "licencia": licencia,
+            "licencia_url": licencia_url,
+            "requiere_atribucion": (
+                clase_licencia == "atribucion"
+            ),
+            "consulta": consulta,
+        })
+
+    return candidatos[:7]
+
+
+# ===============================================================
+# DESCARGAR Y VALIDAR FOTOGRAFÍAS
+# ===============================================================
+
+def descargar_foto(
+    asset,
+    destino,
+    width,
+    height,
+):
+
+    enlace = asset[
+        "url_archivo"
+    ]
+
+    if not url_segura(
+        enlace,
+        "commons",
+    ):
+        raise ValueError(
+            "URL no permitida para fotografía"
+        )
+
+    peticion = urllib.request.Request(
+        enlace,
+        headers={
+            "User-Agent": AGENTE,
+        },
+    )
+
+    with urllib.request.urlopen(
+        peticion,
+        timeout=22,
+    ) as respuesta:
+
+        if not url_segura(
+            respuesta.geturl(),
+            "commons",
+        ):
+            raise ValueError(
+                "Redirección fotográfica no permitida"
+            )
+
+        contenido = respuesta.read(
+            MAX_FOTO_BYTES + 1
+        )
+
+    if len(contenido) > MAX_FOTO_BYTES:
+        raise ValueError(
+            "Fotografía demasiado grande"
+        )
+
+    import io
+
+    with Image.open(
+        io.BytesIO(contenido)
+    ) as original:
+
+        if original.format not in (
+            "JPEG",
+            "PNG",
+        ):
+            raise ValueError(
+                "Formato de foto no admitido"
+            )
+
+        original = (
+            ImageOps.exif_transpose(
+                original
+            )
+        )
+
+        if (
+            original.width
+            * original.height
+            > 35_000_000
+        ):
+            raise ValueError(
+                "Fotografía con demasiados píxeles"
+            )
+
+        original.load()
+
+        min_ancho = (
+            500
+            if width < 1000
+            else 720
+        )
+
+        min_alto = (
+            250
+            if height < 600
+            else 405
+        )
+
+        if (
+            original.width < min_ancho
+            or original.height < min_alto
+        ):
+            raise ValueError(
+                "Fotografía de resolución insuficiente"
+            )
+
+        foto = ImageOps.fit(
+            original.convert("RGB"),
+            (width, height),
+            method=Image.Resampling.LANCZOS,
+            centering=(0.5, 0.5),
+        )
+
+        foto.save(
+            destino,
+            "JPEG",
+            quality=89,
+            optimize=True,
+        )
+
+    return destino
+
+
+# ===============================================================
+# AÑADIR MOVIMIENTO SUAVE A FOTOGRAFÍAS
+# ===============================================================
+
+def preparar_foto_animada(
+    asset,
+    ventana,
+    carpeta,
+    indice,
+):
+
+    ancho = ventana["width"]
+    alto = ventana["height"]
+
+    segundos = ventana[
+        "duracion"
+    ]
+
+    imagen = (
+        carpeta
+        / f"foto_f17_{indice:03d}.jpg"
+    )
+
+    salida = (
+        carpeta
+        / f"foto_f17_{indice:03d}.mp4"
+    )
+
+    descargar_foto(
+        asset,
+        imagen,
+        ancho,
+        alto,
+    )
+
+    filtro = (
+        f"zoompan=z='min(zoom+0.0008,1.08)':"
+        f"x='iw/2-iw/zoom/2':"
+        f"y='ih/2-ih/zoom/2':"
+        f"d=1:"
+        f"s={ancho}x{alto}:"
+        f"fps=24,"
+        f"format=yuv420p"
+    )
+
+    ejecutar([
+        "ffmpeg",
+        "-nostdin",
+        "-y",
+        "-loglevel",
+        "error",
+        "-loop",
+        "1",
+        "-framerate",
+        "24",
+        "-i",
+        str(imagen),
+        "-t",
+        str(segundos + 0.12),
+        "-vf",
+        filtro,
+        "-an",
+        "-c:v",
+        "libx264",
+        "-preset",
+        "veryfast",
+        "-crf",
+        "25",
+        "-pix_fmt",
+        "yuv420p",
+        "-movflags",
+        "+faststart",
+        str(salida),
+    ], max_espera=160)
+
+    if (
+        not salida.exists()
+        or salida.stat().st_size < 3_000
+    ):
+        raise ValueError(
+            "No se ha creado el clip de fotografía"
+        )
+
+    return salida
+
+
+# ===============================================================
+# CRÉDITOS DE TODOS LOS RECURSOS
+# ===============================================================
+
+def creditos_recursos(reales):
+
+    salida = []
+
+    for recurso in reales:
+
+        entrada = lineas_creditos(
+            [recurso]
+        )
+
+        if entrada:
+
+            linea = entrada[0]
+
+            if recurso.get(
+                "origen"
+            ) == "commons_foto":
+
+                linea += (
+                    " (fotografía recortada y animada)"
+                )
+
+            salida.append(linea)
+
+    return salida
+
+
+# ===============================================================
+# INFORME PÚBLICO DEL RECURSO
+# ===============================================================
+
+def informe_publico_recurso(recurso):
+
+    return {
+        clave: valor
+        for clave, valor in recurso.items()
+        if clave not in (
+            "url_archivo",
+            "archivo_local",
+        )
+    }
+
+
+# ===============================================================
 # PROGRAMA PRINCIPAL
 # ===============================================================
 
 def main():
+
     parser = argparse.ArgumentParser()
 
     parser.add_argument(
@@ -2114,10 +3279,15 @@ def main():
 
     args = parser.parse_args()
 
+    # ======================================
+    # COMPROBAR CANAL
+    # ======================================
+
     if os.getenv(
         "CANAL",
         "dato_nebular",
     ) != "dato_nebular":
+
         raise RuntimeError(
             "Solo Dato Nebular; "
             "Alerta Binaria no se modifica"
@@ -2131,8 +3301,17 @@ def main():
             "Se requieren FFmpeg y FFprobe"
         )
 
-    video, descripcion, creditos, informe = (
-        salida_videos(args.tipo)
+    # ======================================
+    # ARCHIVOS BASE
+    # ======================================
+
+    (
+        video,
+        descripcion,
+        creditos,
+        informe,
+    ) = salida_videos(
+        args.tipo
     )
 
     if (
@@ -2143,7 +3322,9 @@ def main():
             "Faltan el MP4 o su descripción"
         )
 
-    meta_video = sondeo(video)
+    meta_video = sondeo(
+        video
+    )
 
     duracion = duracion_video(
         meta_video
@@ -2154,6 +3335,7 @@ def main():
     # ======================================
 
     if args.tipo == "short":
+
         tema = (
             BASE
             / "guiones/tema_actual.txt"
@@ -2168,17 +3350,15 @@ def main():
             encoding="utf-8"
         ).strip()
 
-        config = json.loads(
-            (
-                BASE
-                / "videos/formato_nebular.json"
-            ).read_text(
-                encoding="utf-8"
-            )
-        )
-
         formato = str(
-            config.get(
+            json.loads(
+                (
+                    BASE
+                    / "videos/formato_nebular.json"
+                ).read_text(
+                    encoding="utf-8"
+                )
+            ).get(
                 "formato",
                 "cientifico",
             )
@@ -2186,6 +3366,14 @@ def main():
 
         plan_clips, plan_animaciones = (
             planificar_semantico_short(
+                duracion,
+                guion,
+                formato,
+            )
+        )
+
+        plan_fotos = (
+            planificar_fotos_short(
                 duracion,
                 guion,
                 formato,
@@ -2200,6 +3388,7 @@ def main():
     # ======================================
 
     else:
+
         trabajo = (
             BASE
             / "videos_largos/trabajo"
@@ -2236,42 +3425,75 @@ def main():
             )
         )
 
+        plan_fotos = (
+            planificar_fotos_largo(
+                timeline
+            )
+        )
+
         ancho = 1280
         alto = 720
 
     # ======================================
-    # INFORME INICIAL
+    # CREAR INFORME
     # ======================================
 
     registro = {
         "canal": "dato_nebular",
+
         "formato": args.tipo,
+
         "tema": tema,
+
         "fecha_utc": datetime.now(
             timezone.utc
         ).isoformat(),
-        "modo": "fase16_semantica_frases_aproximada",
+
+        "modo": (
+            "fase17_fotos_clips_animaciones_por_frase"
+        ),
+
+        "fotos_planificadas": len(
+            plan_fotos
+        ),
+
+        "fotos_incorporadas": 0,
+
+        "fotografias": [],
+
         "precision_sincronizacion": (
             "estimada_por_palabras_no_forzada"
         ),
+
         "fuente_texto": (
             "guion.txt en Shorts, "
             "timeline definitivo en largos"
         ),
+
         "clips_planificados": len(
             plan_clips
         ),
+
         "esquemas_planificados": len(
             plan_animaciones
         ),
+
         "clips_incorporados": 0,
+
         "animaciones_incorporadas": 0,
+
         "clips": [],
+
         "animaciones": [],
+
         "avisos": [],
+
         "narracion_original_conservada": True,
+
         "esquemas_no_son_simulaciones_exactas": True,
+
         "revision_humana_recomendada": True,
+
         "tiempos_audio_precisos": False,
     }
 
@@ -2281,12 +3503,16 @@ def main():
     )
 
     usados = set()
+
     seleccionados = []
     animaciones = []
+    fotografias = []
 
-    texto_original = descripcion.read_text(
-        encoding="utf-8"
-    ).strip()
+    texto_original = (
+        descripcion.read_text(
+            encoding="utf-8"
+        ).strip()
+    )
 
     if not texto_original:
         raise ValueError(
@@ -2294,19 +3520,26 @@ def main():
         )
 
     # ======================================
-    # BUSCAR CLIPS REALES
+    # PREPARAR RECURSOS
     # ======================================
 
     try:
+
         with tempfile.TemporaryDirectory(
             prefix="visuales_nebular_",
             dir=video.parent,
         ) as tmp:
+
             temporal = Path(tmp)
+
+            # ==================================
+            # FASE 14: CLIPS REALES
+            # ==================================
 
             for i, ventana in enumerate(
                 plan_clips
             ):
+
                 opciones = obtener_candidatos(
                     ventana["busqueda"],
                     ventana["terminos"],
@@ -2315,15 +3548,17 @@ def main():
                 elegido = None
 
                 for opcion in opciones:
+
                     if (
                         opcion["fuente"] in usados
-                        or not opcion[
-                            "fuente"
-                        ].startswith("https://")
+                        or not opcion["fuente"].startswith(
+                            "https://"
+                        )
                     ):
                         continue
 
                     try:
+
                         local = preparar_clip(
                             opcion,
                             temporal,
@@ -2378,6 +3613,7 @@ def main():
                         RuntimeError,
                         subprocess.TimeoutExpired,
                     ) as error:
+
                         print(
                             "Clip descartado:",
                             str(error)[:180],
@@ -2385,6 +3621,7 @@ def main():
                         )
 
                 if elegido:
+
                     seleccionados.append(
                         elegido
                     )
@@ -2394,15 +3631,16 @@ def main():
                     )
 
                 else:
+
                     registro["avisos"].append(
                         f"Sin clip seguro para "
                         f"{ventana['seccion']}: "
                         f"{ventana['busqueda']}"
                     )
 
-            # ======================================
-            # PREPARAR ANIMACIONES
-            # ======================================
+            # ==================================
+            # FASE 15: ANIMACIONES
+            # ==================================
 
             plan_animaciones = no_solapados(
                 seleccionados,
@@ -2411,12 +3649,16 @@ def main():
 
             registro[
                 "esquemas_planificados"
-            ] = len(plan_animaciones)
+            ] = len(
+                plan_animaciones
+            )
 
             for i, ventana in enumerate(
                 plan_animaciones
             ):
+
                 try:
+
                     esquema = ventana[
                         "esquema"
                     ]
@@ -2443,21 +3685,193 @@ def main():
                     RuntimeError,
                     subprocess.TimeoutExpired,
                 ) as error:
+
                     registro["avisos"].append(
                         f"Animación {i} omitida: "
                         f"{str(error)[:160]}"
                     )
 
-            # ======================================
-            # COMBINAR LOS RECURSOS
-            # ======================================
+            # ==================================
+            # FASE 17: FOTOGRAFÍAS
+            # ==================================
+
+            ocupados = (
+                seleccionados
+                + animaciones
+            )
+
+            cache_fotos = {}
+            consultas_que_fallaron = set()
+            por_capitulo = {}
+
+            for indice, ventana in enumerate(
+                plan_fotos
+            ):
+
+                limite_total = (
+                    MAX_FOTOS_SHORT
+                    if args.tipo == "short"
+                    else MAX_FOTOS_LARGO
+                )
+
+                if len(fotografias) >= limite_total:
+                    break
+
+                cap = ventana[
+                    "seccion"
+                ]
+
+                limite_capitulo = (
+                    MAX_FOTOS_SHORT
+                    if args.tipo == "short"
+                    else MAX_FOTOS_CAPITULO
+                )
+
+                if por_capitulo.get(
+                    cap,
+                    0,
+                ) >= limite_capitulo:
+                    continue
+
+                if not all(
+                    sin_cruce(
+                        ventana,
+                        otro,
+                        0.65,
+                    )
+                    for otro in ocupados
+                ):
+                    continue
+
+                consulta = ventana[
+                    "busqueda"
+                ]
+
+                if consulta not in cache_fotos:
+
+                    cache_fotos[consulta] = (
+                        fotos_commons(
+                            consulta,
+                            ventana["terminos"],
+                        )
+                    )
+
+                if (
+                    not cache_fotos[consulta]
+                    and consulta not in consultas_que_fallaron
+                ):
+
+                    registro["avisos"].append(
+                        "Sin fotografías seguras: "
+                        + consulta
+                    )
+
+                    consultas_que_fallaron.add(
+                        consulta
+                    )
+
+                for foto in cache_fotos[
+                    consulta
+                ]:
+
+                    if foto["fuente"] in usados:
+                        continue
+
+                    try:
+
+                        futuros = (
+                            seleccionados
+                            + fotografias
+                            + [foto]
+                        )
+
+                        referencias = "\n".join(
+                            creditos_recursos(
+                                futuros
+                            )
+                        )
+
+                        destino_previsto = (
+                            texto_original
+                            + "\n\nRecursos audiovisuales:\n"
+                            + referencias
+                        )
+
+                        if len(
+                            destino_previsto.encode(
+                                "utf-8"
+                            )
+                        ) > MAX_DESC:
+
+                            raise ValueError(
+                                "No caben los créditos "
+                                "en la descripción"
+                            )
+
+                        local = (
+                            preparar_foto_animada(
+                                foto,
+                                ventana,
+                                temporal,
+                                indice,
+                            )
+                        )
+
+                        elegida = {
+                            **ventana,
+                            **foto,
+                            "archivo_local": local,
+                        }
+
+                        fotografias.append(
+                            elegida
+                        )
+
+                        por_capitulo[cap] = (
+                            por_capitulo.get(
+                                cap,
+                                0,
+                            )
+                            + 1
+                        )
+
+                        usados.add(
+                            foto["fuente"]
+                        )
+
+                        ocupados.append(
+                            elegida
+                        )
+
+                        break
+
+                    except (
+                        OSError,
+                        ValueError,
+                        RuntimeError,
+                        UnidentifiedImageError,
+                        subprocess.TimeoutExpired,
+                    ) as error:
+
+                        print(
+                            "Fotografía descartada:",
+                            str(error)[:150],
+                            flush=True,
+                        )
+
+            # ==================================
+            # COMBINAR TODOS LOS RECURSOS
+            # ==================================
 
             composicion = sorted(
-                seleccionados + animaciones,
+                seleccionados
+                + animaciones
+                + fotografias,
                 key=lambda elemento: elemento["inicio"],
             )
 
             if composicion:
+
                 temporal_mp4 = (
                     temporal
                     / "resultado.mp4"
@@ -2471,20 +3885,26 @@ def main():
                     alto,
                 )
 
-                # ======================================
-                # PREPARAR CRÉDITOS
-                # ======================================
+                # ==================================
+                # CRÉDITOS EXTERNOS
+                # ==================================
 
-                if seleccionados:
+                recursos_externos = (
+                    seleccionados
+                    + fotografias
+                )
+
+                if recursos_externos:
+
                     creditos_extra = "\n".join(
-                        lineas_creditos(
-                            seleccionados
+                        creditos_recursos(
+                            recursos_externos
                         )
                     )
 
                     desc_nueva = (
                         texto_original
-                        + "\n\nClips utilizados:\n"
+                        + "\n\nRecursos audiovisuales:\n"
                         + creditos_extra
                         + "\n"
                     )
@@ -2494,6 +3914,7 @@ def main():
                             "utf-8"
                         )
                     ) > MAX_DESC:
+
                         raise ValueError(
                             "La descripción supera "
                             "el límite"
@@ -2509,7 +3930,7 @@ def main():
 
                     cred_nuevos = (
                         creditos_actuales.rstrip()
-                        + "\n\nCLIPS DE VÍDEO\n"
+                        + "\n\nRECURSOS FASE 17\n"
                         + creditos_extra
                         + "\n"
                     )
@@ -2517,14 +3938,14 @@ def main():
                     desc_tmp = (
                         descripcion.with_name(
                             descripcion.name
-                            + ".f15tmp"
+                            + ".f17tmp"
                         )
                     )
 
                     cred_tmp = (
                         creditos.with_name(
                             creditos.name
-                            + ".f15tmp"
+                            + ".f17tmp"
                         )
                     )
 
@@ -2539,12 +3960,13 @@ def main():
                     )
 
                 else:
+
                     desc_tmp = None
                     cred_tmp = None
 
-                # ======================================
-                # GUARDAR VÍDEO RESULTANTE
-                # ======================================
+                # ==================================
+                # SUSTITUIR MP4
+                # ==================================
 
                 os.replace(
                     temporal_mp4,
@@ -2552,6 +3974,7 @@ def main():
                 )
 
                 if desc_tmp is not None:
+
                     os.replace(
                         desc_tmp,
                         descripcion,
@@ -2562,28 +3985,40 @@ def main():
                         creditos,
                     )
 
-                # ======================================
-                # REGISTRAR RESULTADOS
-                # ======================================
+                # ==================================
+                # REGISTRAR CLIPS
+                # ==================================
 
                 registro[
                     "clips_incorporados"
-                ] = len(seleccionados)
+                ] = len(
+                    seleccionados
+                )
 
                 registro[
                     "animaciones_incorporadas"
-                ] = len(animaciones)
+                ] = len(
+                    animaciones
+                )
+
+                registro[
+                    "fotos_incorporadas"
+                ] = len(
+                    fotografias
+                )
 
                 registro["clips"] = [
-                    {
-                        k: v
-                        for k, v in clip.items()
-                        if k not in (
-                            "url_archivo",
-                            "archivo_local",
-                        )
-                    }
-                    for clip in seleccionados
+                    informe_publico_recurso(
+                        c
+                    )
+                    for c in seleccionados
+                ]
+
+                registro["fotografias"] = [
+                    informe_publico_recurso(
+                        f
+                    )
+                    for f in fotografias
                 ]
 
                 registro["animaciones"] = [
@@ -2611,19 +4046,20 @@ def main():
         RuntimeError,
         subprocess.TimeoutExpired,
     ) as error:
+
         registro["avisos"].append(
             "Se mantuvo el montaje base: "
             + str(error)[:350]
         )
 
         print(
-            "Render Fase 16 no aplicado:",
+            "Render Fase 17 no aplicado:",
             error,
             flush=True,
         )
 
     # ======================================
-    # GUARDAR INFORME FINAL
+    # GUARDAR INFORME
     # ======================================
 
     informe.write_text(
@@ -2636,9 +4072,10 @@ def main():
     )
 
     print(
-        f"Fase 16: "
+        f"Fase 17: "
         f"{registro['clips_incorporados']} clips, "
-        f"{registro['animaciones_incorporadas']} animaciones; "
+        f"{registro['animaciones_incorporadas']} animaciones, "
+        f"{registro['fotos_incorporadas']} fotografías; "
         f"{informe}",
         flush=True,
     )

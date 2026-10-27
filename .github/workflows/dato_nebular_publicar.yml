@@ -88,7 +88,10 @@ jobs:
           else
             echo "No hay compilacion guardada. Preparando llama.cpp..."
             rm -rf llama.cpp
-            git clone --depth 1 https://github.com/ggml-org/llama.cpp llama.cpp
+
+            git clone --depth 1 \
+              https://github.com/ggml-org/llama.cpp \
+              llama.cpp
 
             cmake -S llama.cpp -B llama.cpp/build \
               -DCMAKE_BUILD_TYPE=Release \
@@ -113,16 +116,16 @@ jobs:
           key: llama-ubuntu-24-04-cli-v1
 
       # ======================================
-      # 8. RECUPERAR MODELO QWEN3
+      # 8. RECUPERAR QWEN3 4B INSTRUCT
       # ======================================
 
-      - name: Recuperar modelo Qwen3 de cache
+      - name: Recuperar Qwen3 4B Instruct de cache
         id: cache_modelo
         uses: actions/cache/restore@v4
         continue-on-error: true
         with:
           path: modelo.gguf
-          key: qwen3-1-7b-q8-ubuntu-24-04-v1
+          key: qwen3-4b-instruct-2507-q4km-ubuntu-24-04-v1
 
       # ======================================
       # 9. DESCARGAR MODELO SI NO EXISTE
@@ -131,31 +134,32 @@ jobs:
       - name: Descargar modelo si hace falta
         run: |
           if [ ! -s modelo.gguf ]; then
-            echo "Descargando Qwen3 por primera vez..."
+            echo "Descargando Qwen3 4B Instruct 2507..."
 
             curl -fL --retry 3 --retry-delay 3 \
               -o modelo.gguf.tmp \
-              https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q8_0.gguf
+              https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/main/Qwen3-4B-Instruct-2507-Q4_K_M.gguf
 
             mv modelo.gguf.tmp modelo.gguf
           else
-            echo "Modelo Qwen3 recuperado de cache."
+            echo "Modelo Qwen3 4B recuperado de cache."
           fi
 
-          # Verificar integridad del modelo oficial
-          echo "061b54daade076b5d3362dac252678d17da8c68f07560be70818cace6590cb1a  modelo.gguf" | sha256sum -c -
+          # Verificar integridad del modelo
+
+          echo "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597  modelo.gguf" | sha256sum -c -
 
       # ======================================
-      # 10. GUARDAR QWEN3 EN CACHE
+      # 10. GUARDAR MODELO EN CACHE
       # ======================================
 
-      - name: Guardar modelo Qwen3 en cache
+      - name: Guardar Qwen3 4B Instruct en cache
         if: steps.cache_modelo.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         continue-on-error: true
         with:
           path: modelo.gguf
-          key: qwen3-1-7b-q8-ubuntu-24-04-v1
+          key: qwen3-4b-instruct-2507-q4km-ubuntu-24-04-v1
 
       # ======================================
       # 11. GENERAR GUION

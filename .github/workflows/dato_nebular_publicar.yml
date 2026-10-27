@@ -14,11 +14,16 @@ concurrency:
 
 jobs:
   generar-video:
+
     runs-on: ubuntu-24.04
+
     timeout-minutes: 60
 
     env:
       CANAL: dato_nebular
+
+      # Alternar entre formato clasico y cientifico
+      FORMATO_NEBULAR: alterno
 
     steps:
 
@@ -66,7 +71,7 @@ jobs:
             google-auth-httplib2
 
       # ======================================
-      # 5. RECUPERAR LLAMA.CPP DE CACHE
+      # 5. RECUPERAR LLAMA.CPP
       # ======================================
 
       - name: Recuperar llama.cpp de cache
@@ -78,7 +83,7 @@ jobs:
           key: llama-ubuntu-24-04-cli-v1
 
       # ======================================
-      # 6. COMPILAR SOLO SI ES NECESARIO
+      # 6. PREPARAR IA LOCAL
       # ======================================
 
       - name: Preparar IA local
@@ -86,7 +91,8 @@ jobs:
           if [ -x llama.cpp/build/bin/llama-cli ]; then
             echo "llama.cpp recuperado: no se compila de nuevo."
           else
-            echo "No hay compilacion guardada. Preparando llama.cpp..."
+            echo "Preparando llama.cpp..."
+
             rm -rf llama.cpp
 
             git clone --depth 1 \
@@ -104,7 +110,7 @@ jobs:
           test -x llama.cpp/build/bin/llama-cli
 
       # ======================================
-      # 7. GUARDAR LLAMA.CPP EN CACHE
+      # 7. GUARDAR LLAMA.CPP
       # ======================================
 
       - name: Guardar llama.cpp en cache
@@ -116,7 +122,7 @@ jobs:
           key: llama-ubuntu-24-04-cli-v1
 
       # ======================================
-      # 8. RECUPERAR QWEN3 4B INSTRUCT
+      # 8. RECUPERAR QWEN3 4B
       # ======================================
 
       - name: Recuperar Qwen3 4B Instruct de cache
@@ -128,32 +134,34 @@ jobs:
           key: qwen3-4b-instruct-2507-q4km-ubuntu-24-04-v1
 
       # ======================================
-      # 9. DESCARGAR MODELO SI NO EXISTE
+      # 9. DESCARGAR MODELO
       # ======================================
 
-      - name: Descargar modelo si hace falta
+      - name: Descargar modelo si no existe
         run: |
           if [ ! -s modelo.gguf ]; then
-            echo "Descargando Qwen3 4B Instruct 2507..."
+
+            echo "Descargando Qwen3 4B Instruct..."
 
             curl -fL --retry 3 --retry-delay 3 \
               -o modelo.gguf.tmp \
               https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/main/Qwen3-4B-Instruct-2507-Q4_K_M.gguf
 
             mv modelo.gguf.tmp modelo.gguf
-          else
-            echo "Modelo Qwen3 4B recuperado de cache."
-          fi
 
-          # Verificar integridad del modelo
+          else
+
+            echo "Modelo recuperado de cache."
+
+          fi
 
           echo "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597  modelo.gguf" | sha256sum -c -
 
       # ======================================
-      # 10. GUARDAR MODELO EN CACHE
+      # 10. GUARDAR MODELO
       # ======================================
 
-      - name: Guardar Qwen3 4B Instruct en cache
+      - name: Guardar Qwen3 4B en cache
         if: steps.cache_modelo.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         continue-on-error: true
@@ -171,7 +179,7 @@ jobs:
             --canal dato_nebular
 
       # ======================================
-      # 12. GENERAR TITULO Y MINIATURA
+      # 12. GENERAR PRESENTACION
       # ======================================
 
       - name: Generar titulo y miniatura
@@ -189,7 +197,7 @@ jobs:
             --canal dato_nebular
 
       # ======================================
-      # 14. RECUPERAR VOZ PIPER
+      # 14. RECUPERAR VOZ
       # ======================================
 
       - name: Recuperar voz Piper de cache
@@ -201,7 +209,7 @@ jobs:
           key: piper-es-es-sharvard-medium-v1
 
       # ======================================
-      # 15. DESCARGAR VOZ SI ES NECESARIO
+      # 15. DESCARGAR VOZ
       # ======================================
 
       - name: Descargar voz si hace falta
@@ -209,22 +217,26 @@ jobs:
           mkdir -p voz
 
           if [ ! -s voz/es_ES-sharvard-medium.onnx ]; then
+
             curl -fL --retry 3 --retry-delay 3 \
               -o voz/es_ES-sharvard-medium.onnx \
               https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx
+
           fi
 
           if [ ! -s voz/es_ES-sharvard-medium.onnx.json ]; then
+
             curl -fL --retry 3 --retry-delay 3 \
               -o voz/es_ES-sharvard-medium.onnx.json \
               https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx.json
+
           fi
 
           test -s voz/es_ES-sharvard-medium.onnx
           test -s voz/es_ES-sharvard-medium.onnx.json
 
       # ======================================
-      # 16. GUARDAR VOZ PIPER EN CACHE
+      # 16. GUARDAR VOZ
       # ======================================
 
       - name: Guardar voz Piper en cache
@@ -246,8 +258,8 @@ jobs:
       # 18. GENERAR VIDEO
       # ======================================
 
-      - name: Generar Short
-        run: python generar_video.py
+      - name: Generar Short con comparacion visual A/B
+        run: python generar_video_nebular.py
 
       # ======================================
       # 19. CONTROL DE CALIDAD
@@ -290,10 +302,10 @@ jobs:
           retention-days: 7
 
       # ======================================
-      # 22. GUARDAR VIDEO
+      # 22. GUARDAR VIDEO E INFORME
       # ======================================
 
-      - name: Guardar video
+      - name: Guardar video e informe visual
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -302,6 +314,7 @@ jobs:
             videos/short.mp4
             videos/creditos.txt
             videos/miniatura.jpg
+            videos/formato_nebular.json
           if-no-files-found: warn
           retention-days: 7
 
@@ -312,6 +325,7 @@ jobs:
       - name: Publicar en YouTube e Instagram
         id: publicar
         continue-on-error: true
+
         env:
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
           YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
@@ -324,6 +338,7 @@ jobs:
           CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
           CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
           CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
+
         run: |
           python publicar_redes.py \
             --canal dato_nebular
@@ -336,10 +351,14 @@ jobs:
         if: steps.publicar.outcome == 'success' || steps.publicar.outcome == 'failure'
         run: |
           if [ -f guiones/publicacion_realizada.txt ]; then
+
             python registrar_tema.py \
               --canal dato_nebular
+
           else
+
             echo "No hubo publicaciones confirmadas."
+
           fi
 
       # ======================================
@@ -350,6 +369,7 @@ jobs:
         if: always()
         run: |
           git config user.name "github-actions[bot]"
+
           git config user.email \
             "41898282+github-actions[bot]@users.noreply.github.com"
 
@@ -357,10 +377,15 @@ jobs:
             canales/dato_nebular/historial_temas.json
 
           if git diff --cached --quiet; then
+
             echo "No hay cambios en el historial."
+
           else
+
             git commit -m "Actualizar historial Dato Nebular [skip ci]"
+
             git push origin HEAD:${{ github.event.repository.default_branch }}
+
           fi
 
       # ======================================

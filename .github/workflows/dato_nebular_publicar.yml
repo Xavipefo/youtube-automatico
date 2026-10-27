@@ -14,50 +14,30 @@ concurrency:
 
 jobs:
   generar-video:
-
     runs-on: ubuntu-24.04
-
     timeout-minutes: 60
 
     env:
       CANAL: dato_nebular
-
-      # Alternar entre formato clasico y cientifico
       FORMATO_NEBULAR: alterno
 
     steps:
-
-      # ======================================
-      # 1. DESCARGAR REPOSITORIO
-      # ======================================
 
       - name: Descargar repositorio
         uses: actions/checkout@v4
         with:
           persist-credentials: true
 
-      # ======================================
-      # 2. CONFIGURAR PYTHON
-      # ======================================
-
       - name: Configurar Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-
-      # ======================================
-      # 3. INSTALAR HERRAMIENTAS
-      # ======================================
 
       - name: Instalar herramientas
         run: |
           sudo apt-get update
           sudo apt-get install -y \
             cmake g++ git curl ffmpeg fonts-dejavu-core
-
-      # ======================================
-      # 4. INSTALAR LIBRERIAS
-      # ======================================
 
       - name: Instalar librerias
         run: |
@@ -70,10 +50,6 @@ jobs:
             google-auth-oauthlib \
             google-auth-httplib2
 
-      # ======================================
-      # 5. RECUPERAR LLAMA.CPP
-      # ======================================
-
       - name: Recuperar llama.cpp de cache
         id: cache_llama
         uses: actions/cache/restore@v4
@@ -82,17 +58,12 @@ jobs:
           path: llama.cpp
           key: llama-ubuntu-24-04-cli-v1
 
-      # ======================================
-      # 6. PREPARAR IA LOCAL
-      # ======================================
-
       - name: Preparar IA local
         run: |
           if [ -x llama.cpp/build/bin/llama-cli ]; then
             echo "llama.cpp recuperado: no se compila de nuevo."
           else
-            echo "Preparando llama.cpp..."
-
+            echo "No hay compilacion guardada. Preparando llama.cpp..."
             rm -rf llama.cpp
 
             git clone --depth 1 \
@@ -109,10 +80,6 @@ jobs:
 
           test -x llama.cpp/build/bin/llama-cli
 
-      # ======================================
-      # 7. GUARDAR LLAMA.CPP
-      # ======================================
-
       - name: Guardar llama.cpp en cache
         if: steps.cache_llama.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -120,10 +87,6 @@ jobs:
         with:
           path: llama.cpp
           key: llama-ubuntu-24-04-cli-v1
-
-      # ======================================
-      # 8. RECUPERAR QWEN3 4B
-      # ======================================
 
       - name: Recuperar Qwen3 4B Instruct de cache
         id: cache_modelo
@@ -133,35 +96,23 @@ jobs:
           path: modelo.gguf
           key: qwen3-4b-instruct-2507-q4km-ubuntu-24-04-v1
 
-      # ======================================
-      # 9. DESCARGAR MODELO
-      # ======================================
-
-      - name: Descargar modelo si no existe
+      - name: Descargar modelo si hace falta
         run: |
           if [ ! -s modelo.gguf ]; then
-
-            echo "Descargando Qwen3 4B Instruct..."
+            echo "Descargando Qwen3 4B Instruct 2507..."
 
             curl -fL --retry 3 --retry-delay 3 \
               -o modelo.gguf.tmp \
               https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/main/Qwen3-4B-Instruct-2507-Q4_K_M.gguf
 
             mv modelo.gguf.tmp modelo.gguf
-
           else
-
             echo "Modelo recuperado de cache."
-
           fi
 
           echo "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597  modelo.gguf" | sha256sum -c -
 
-      # ======================================
-      # 10. GUARDAR MODELO
-      # ======================================
-
-      - name: Guardar Qwen3 4B en cache
+      - name: Guardar Qwen3 4B Instruct en cache
         if: steps.cache_modelo.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         continue-on-error: true
@@ -169,36 +120,20 @@ jobs:
           path: modelo.gguf
           key: qwen3-4b-instruct-2507-q4km-ubuntu-24-04-v1
 
-      # ======================================
-      # 11. GENERAR GUION
-      # ======================================
-
       - name: Generar guion con IA
         run: |
           python generar_guion_local.py \
             --canal dato_nebular
 
-      # ======================================
-      # 12. GENERAR PRESENTACION
-      # ======================================
-
       - name: Generar titulo y miniatura
         run: |
-          python generar_presentacion.py \
+          python generar_presentacion_nebular.py \
             --canal dato_nebular
-
-      # ======================================
-      # 13. GENERAR DESCRIPCION
-      # ======================================
 
       - name: Generar descripcion y hashtags
         run: |
           python generar_descripcion.py \
             --canal dato_nebular
-
-      # ======================================
-      # 14. RECUPERAR VOZ
-      # ======================================
 
       - name: Recuperar voz Piper de cache
         id: cache_piper
@@ -208,36 +143,24 @@ jobs:
           path: voz
           key: piper-es-es-sharvard-medium-v1
 
-      # ======================================
-      # 15. DESCARGAR VOZ
-      # ======================================
-
       - name: Descargar voz si hace falta
         run: |
           mkdir -p voz
 
           if [ ! -s voz/es_ES-sharvard-medium.onnx ]; then
-
             curl -fL --retry 3 --retry-delay 3 \
               -o voz/es_ES-sharvard-medium.onnx \
               https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx
-
           fi
 
           if [ ! -s voz/es_ES-sharvard-medium.onnx.json ]; then
-
             curl -fL --retry 3 --retry-delay 3 \
               -o voz/es_ES-sharvard-medium.onnx.json \
               https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx.json
-
           fi
 
           test -s voz/es_ES-sharvard-medium.onnx
           test -s voz/es_ES-sharvard-medium.onnx.json
-
-      # ======================================
-      # 16. GUARDAR VOZ
-      # ======================================
 
       - name: Guardar voz Piper en cache
         if: steps.cache_piper.outputs.cache-hit != 'true'
@@ -247,32 +170,16 @@ jobs:
           path: voz
           key: piper-es-es-sharvard-medium-v1
 
-      # ======================================
-      # 17. GENERAR NARRACION
-      # ======================================
-
       - name: Generar voz artificial
         run: python generar_voz.py
 
-      # ======================================
-      # 18. GENERAR VIDEO
-      # ======================================
-
       - name: Generar Short con comparacion visual A/B
         run: python generar_video_nebular.py
-
-      # ======================================
-      # 19. CONTROL DE CALIDAD
-      # ======================================
 
       - name: Verificar calidad tecnica del Short
         run: |
           python comprobar_calidad_short.py \
             --canal dato_nebular
-
-      # ======================================
-      # 20. GUARDAR GUION
-      # ======================================
 
       - name: Guardar guion
         if: always()
@@ -285,12 +192,9 @@ jobs:
             guiones/titulo.txt
             guiones/descripcion.txt
             guiones/control_calidad_short.json
+            guiones/informe_presentacion.json
           if-no-files-found: warn
           retention-days: 7
-
-      # ======================================
-      # 21. GUARDAR NARRACION
-      # ======================================
 
       - name: Guardar narracion
         if: always()
@@ -301,11 +205,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
-      # ======================================
-      # 22. GUARDAR VIDEO E INFORME
-      # ======================================
-
-      - name: Guardar video e informe visual
+      - name: Guardar video
         if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -317,10 +217,6 @@ jobs:
             videos/formato_nebular.json
           if-no-files-found: warn
           retention-days: 7
-
-      # ======================================
-      # 23. PUBLICAR EN REDES
-      # ======================================
 
       - name: Publicar en YouTube e Instagram
         id: publicar
@@ -343,33 +239,20 @@ jobs:
           python publicar_redes.py \
             --canal dato_nebular
 
-      # ======================================
-      # 24. REGISTRAR TEMA
-      # ======================================
-
       - name: Registrar tema utilizado
         if: steps.publicar.outcome == 'success' || steps.publicar.outcome == 'failure'
         run: |
           if [ -f guiones/publicacion_realizada.txt ]; then
-
             python registrar_tema.py \
               --canal dato_nebular
-
           else
-
             echo "No hubo publicaciones confirmadas."
-
           fi
-
-      # ======================================
-      # 25. GUARDAR HISTORIAL
-      # ======================================
 
       - name: Guardar historial de temas
         if: always()
         run: |
           git config user.name "github-actions[bot]"
-
           git config user.email \
             "41898282+github-actions[bot]@users.noreply.github.com"
 
@@ -377,20 +260,11 @@ jobs:
             canales/dato_nebular/historial_temas.json
 
           if git diff --cached --quiet; then
-
             echo "No hay cambios en el historial."
-
           else
-
             git commit -m "Actualizar historial Dato Nebular [skip ci]"
-
             git push origin HEAD:${{ github.event.repository.default_branch }}
-
           fi
-
-      # ======================================
-      # 26. COMPROBAR PUBLICACIONES
-      # ======================================
 
       - name: Comprobar publicaciones
         if: steps.publicar.outcome == 'failure'

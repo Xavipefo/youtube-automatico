@@ -1,0 +1,60 @@
+name: Dato Nebular - Informe de consumo
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: dato-nebular-informe-consumo
+  cancel-in-progress: false
+
+jobs:
+  generar-informe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GITHUB_REPOSITORY: ${{ github.repository }}
+      CUOTA_REFERENCIA_MINUTOS: '2000'
+
+    steps:
+
+      # ======================================
+      # DESCARGAR REPOSITORIO
+      # ======================================
+
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      # ======================================
+      # PREPARAR PYTHON
+      # ======================================
+
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      # ======================================
+      # GENERAR INFORME
+      # ======================================
+
+      - name: Consultar duraciones reales y generar informe
+        run: python informe_consumo_github.py
+
+      # ======================================
+      # GUARDAR INFORMES
+      # ======================================
+
+      - name: Guardar informe para analisis manual
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dato-nebular-informe-consumo
+          path: informes_dato_nebular/
+          if-no-files-found: warn
+          retention-days: 14

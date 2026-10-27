@@ -1,0 +1,15 @@
+{
+  "pesos_categorias": {
+    "espacio_fisica": 35,
+    "naturaleza": 25,
+    "cuerpo": 20,
+    "otros": 20
+  },
+  "probabilidad_exploracion": 0.2,
+  "ventana_reciente": 8,
+  "penalizacion_por_publicacion_reciente": 0.12,
+  "temas_prioritarios": [],
+  "temas_excluidos": [],
+  "palabras_favorecidas": [],
+  "palabras_despriorizadas": []
+}

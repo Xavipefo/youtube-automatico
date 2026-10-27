@@ -22,7 +22,6 @@ jobs:
       FORMATO_NEBULAR: alterno
 
     steps:
-
       - name: Descargar repositorio
         uses: actions/checkout@v4
         with:
@@ -99,7 +98,7 @@ jobs:
       - name: Descargar modelo si hace falta
         run: |
           if [ ! -s modelo.gguf ]; then
-            echo "Descargando Qwen3 4B Instruct 2507..."
+            echo "Descargando Qwen3 4B Instruct 2507 por primera vez..."
 
             curl -fL --retry 3 --retry-delay 3 \
               -o modelo.gguf.tmp \
@@ -107,7 +106,7 @@ jobs:
 
             mv modelo.gguf.tmp modelo.gguf
           else
-            echo "Modelo recuperado de cache."
+            echo "Modelo Qwen3 4B Instruct recuperado de cache."
           fi
 
           echo "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597  modelo.gguf" | sha256sum -c -
@@ -176,6 +175,20 @@ jobs:
       - name: Generar Short con comparacion visual A/B
         run: python generar_video_nebular.py
 
+      # ======================================
+      # FASE 14: CLIPS CIENTIFICOS
+      # ======================================
+
+      - name: Insertar clips cientificos en Short
+        env:
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+        run: |
+          python insertar_clips_nebular.py --tipo short
+
+      # ======================================
+      # CONTROL DE CALIDAD
+      # ======================================
+
       - name: Verificar calidad tecnica del Short
         run: |
           python comprobar_calidad_short.py \
@@ -215,6 +228,7 @@ jobs:
             videos/creditos.txt
             videos/miniatura.jpg
             videos/formato_nebular.json
+            videos/informe_clips_nebular.json
           if-no-files-found: warn
           retention-days: 7
 
@@ -253,6 +267,7 @@ jobs:
         if: always()
         run: |
           git config user.name "github-actions[bot]"
+
           git config user.email \
             "41898282+github-actions[bot]@users.noreply.github.com"
 

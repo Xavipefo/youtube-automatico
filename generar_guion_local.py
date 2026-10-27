@@ -5,6 +5,7 @@ import random
 import re
 import subprocess
 import unicodedata
+
 from pathlib import Path
 
 
@@ -19,8 +20,10 @@ LLAMA = RAIZ / "llama.cpp/build/bin/llama-cli"
 MODELO = RAIZ / "modelo.gguf"
 
 MAX_INTENTOS = 4
+
 MIN_PALABRAS = 55
 MAX_PALABRAS = 500
+
 
 FRASES = {
     "dato_nebular": [
@@ -29,6 +32,7 @@ FRASES = {
         "Sigue a Dato Nebular para no perderte nuevas curiosidades.",
         "¿Te gustan estos datos? Suscríbete para descubrir más.",
     ],
+
     "alerta_binaria": [
         "Suscríbete a Alerta Binaria para aprender más sobre seguridad digital.",
         "Sigue a Alerta Binaria para proteger mejor tu privacidad.",
@@ -69,6 +73,7 @@ PATRONES_PROHIBIDOS = [
     r"exiting\.\.\.",
     r"^\s*(tema|guion|narracion|respuesta)\s*:",
 ]
+
 
 PATRONES_DATOS_NO_VERIFICADOS = [
     r"\b\d+(?:[.,]\d+)?\s*%",
@@ -254,10 +259,20 @@ def configuracion(canal):
 
 
 # ==========================================
-# PREPARAR PROMPT
+# PREPARAR PROMPT PARA CADA MODELO
 # ==========================================
 
 def crear_prompt(tema, ruta_prompt):
+
+    """
+    Prepara las instrucciones para cada canal.
+
+    Dato Nebular:
+    Qwen3-4B-Instruct-2507.
+
+    Alerta Binaria:
+    Conserva el sistema anterior.
+    """
 
     plantilla = ruta_prompt.read_text(
         encoding="utf-8"
@@ -274,19 +289,41 @@ def crear_prompt(tema, ruta_prompt):
         tema
     )
 
+    # ======================================
+    # CONFIGURACION POR CANAL
+    # ======================================
+
+    if ruta_prompt.parent.name == "dato_nebular":
+
+        # Qwen3-4B-Instruct-2507 no necesita
+        # instrucciones de modo thinking.
+
+        prefijo = ""
+
+    else:
+
+        # Mantener compatibilidad con
+        # el modelo anterior de Alerta Binaria.
+
+        prefijo = "/no_think\n"
+
+    # ======================================
+    # PREPARAR INSTRUCCIONES FINALES
+    # ======================================
+
     return (
-        "/no_think\n"
+        prefijo
         + instrucciones
-        + "\n\n"
-        + "IMPORTANTE: Empieza directamente "
+        + "\n\nIMPORTANTE: Empieza directamente "
         + "con la primera frase que escuchará "
-        + "el espectador. No copies ninguna "
-        + "instrucción de este mensaje."
+        + "el espectador. "
+        + "No copies ninguna instrucción "
+        + "de este mensaje."
     )
 
 
 # ==========================================
-# GENERACION CON IA LOCAL QWEN3
+# GENERACION CON IA LOCAL
 # ==========================================
 
 def generar(tema, ruta_prompt, temperatura):
@@ -355,7 +392,9 @@ def validar_guion(guion, tema, canal):
 
     palabras = guion.split()
 
-    # Limites diferentes para cada canal.
+    # ======================================
+    # LIMITES POR CANAL
+    # ======================================
 
     if canal == "dato_nebular":
 
@@ -384,9 +423,13 @@ def validar_guion(guion, tema, canal):
             f"(máximo {maximo})"
         )
 
-    texto = normalizar(guion)
+    texto = normalizar(
+        guion
+    )
 
-    # Detectar instrucciones internas.
+    # ======================================
+    # DETECTAR INSTRUCCIONES INTERNAS
+    # ======================================
 
     for patron in PATRONES_PROHIBIDOS:
 
@@ -401,7 +444,9 @@ def validar_guion(guion, tema, canal):
                 f"internas: {patron}"
             )
 
-    # Detectar marcadores.
+    # ======================================
+    # DETECTAR MARCADORES
+    # ======================================
 
     if "{" in guion or "}" in guion:
 
@@ -415,7 +460,9 @@ def validar_guion(guion, tema, canal):
             "El guion contiene etiquetas internas"
         )
 
-    # Detectar formato Markdown.
+    # ======================================
+    # DETECTAR MARKDOWN
+    # ======================================
 
     if re.search(
         r"(^|\s)[#*]{1,3}\s",
@@ -436,7 +483,9 @@ def validar_guion(guion, tema, canal):
             "El guion contiene instrucciones"
         )
 
-    # Evitar que la IA añada el nombre del canal.
+    # ======================================
+    # EVITAR NOMBRES DE CANALES
+    # ======================================
 
     nombres = [
         "Dato Nebular",
@@ -452,7 +501,9 @@ def validar_guion(guion, tema, canal):
             "La IA ha incluido el nombre del canal"
         )
 
-    # Comprobar estructura narrativa.
+    # ======================================
+    # COMPROBAR ESTRUCTURA NARRATIVA
+    # ======================================
 
     if len(
         re.findall(r"[.!?]", guion)
@@ -462,7 +513,9 @@ def validar_guion(guion, tema, canal):
             "El guion no tiene suficientes frases"
         )
 
-    # Detectar repeticiones.
+    # ======================================
+    # DETECTAR REPETICIONES
+    # ======================================
 
     frases = [
         normalizar(frase.strip())
@@ -479,7 +532,9 @@ def validar_guion(guion, tema, canal):
             "El guion contiene frases repetidas"
         )
 
-    # Comprobar cifras y atribuciones.
+    # ======================================
+    # COMPROBAR CIFRAS Y ATRIBUCIONES
+    # ======================================
 
     for patron in PATRONES_DATOS_NO_VERIFICADOS:
 
@@ -538,7 +593,9 @@ def clasificar_tema_dato_nebular(tema):
 
     texto = normalizar(tema)
 
-    # Espacio y fisica.
+    # ======================================
+    # ESPACIO Y FISICA
+    # ======================================
 
     espacio_fisica = (
         "planeta",
@@ -592,7 +649,9 @@ def clasificar_tema_dato_nebular(tema):
         "disco de acrecion",
     )
 
-    # Naturaleza y fenomenos extremos.
+    # ======================================
+    # NATURALEZA
+    # ======================================
 
     naturaleza = (
         "oceano",
@@ -650,7 +709,9 @@ def clasificar_tema_dato_nebular(tema):
         "fosas marinas",
     )
 
-    # Cuerpo humano.
+    # ======================================
+    # CUERPO HUMANO
+    # ======================================
 
     cuerpo = (
         "cerebro",
@@ -729,10 +790,11 @@ def clasificar_tema_dato_nebular(tema):
 def seleccionar_tema(temas, historial, canal):
 
     """
+    Selector de temas independiente por canal.
+
     Dato Nebular utiliza el selector inteligente.
 
-    Alerta Binaria conserva su funcionamiento
-    de seleccion independiente.
+    Alerta Binaria conserva su funcionamiento.
     """
 
     # ======================================
@@ -978,6 +1040,10 @@ def main():
         ruta_prompt,
         canal
     )
+
+    # ======================================
+    # CIERRE DEL VIDEO
+    # ======================================
 
     # Dato Nebular no incorpora CTA adicional.
     # Alerta Binaria conserva su cierre.

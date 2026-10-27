@@ -23,7 +23,7 @@ jobs:
     steps:
 
       # ======================================
-      # 1. DESCARGAR REPOSITORIO
+      # DESCARGAR REPOSITORIO
       # ======================================
 
       - name: Descargar repositorio
@@ -33,7 +33,7 @@ jobs:
           persist-credentials: true
 
       # ======================================
-      # 2. CONFIGURAR PYTHON
+      # CONFIGURAR PYTHON
       # ======================================
 
       - name: Configurar Python
@@ -42,7 +42,15 @@ jobs:
           python-version: '3.11'
 
       # ======================================
-      # 3. PROTEGER PUBLICACIONES DE SHORTS
+      # FASE 12: COMPROBACIONES INICIALES
+      # ======================================
+
+      - name: Fase 12 - Comprobaciones iniciales sin descargas
+        run: |
+          python control_ejecucion_nebular.py --fase inicio
+
+      # ======================================
+      # PROTEGER PUBLICACIONES DE SHORTS
       # ======================================
 
       - name: Comprobar horario y actividad de Shorts
@@ -172,7 +180,7 @@ jobs:
           PY
 
       # ======================================
-      # 4. INSTALAR DEPENDENCIAS
+      # INSTALAR DEPENDENCIAS
       # ======================================
 
       - name: Instalar dependencias del sistema
@@ -200,7 +208,7 @@ jobs:
             google-auth-httplib2
 
       # ======================================
-      # 5. RECUPERAR LLAMA.CPP
+      # RECUPERAR LLAMA.CPP
       # ======================================
 
       - name: Recuperar llama.cpp
@@ -212,7 +220,7 @@ jobs:
           key: llama-ubuntu-24-04-cli-v1
 
       # ======================================
-      # 6. PREPARAR LLAMA.CPP
+      # PREPARAR LLAMA.CPP
       # ======================================
 
       - name: Preparar llama.cpp
@@ -241,7 +249,7 @@ jobs:
           test -x llama.cpp/build/bin/llama-cli
 
       # ======================================
-      # 7. GUARDAR LLAMA.CPP
+      # GUARDAR LLAMA.CPP
       # ======================================
 
       - name: Guardar llama.cpp en cache
@@ -253,7 +261,7 @@ jobs:
           key: llama-ubuntu-24-04-cli-v1
 
       # ======================================
-      # 8. RECUPERAR QWEN3
+      # RECUPERAR QWEN3
       # ======================================
 
       - name: Recuperar Qwen3
@@ -265,7 +273,7 @@ jobs:
           key: qwen3-1-7b-q8-ubuntu-24-04-v1
 
       # ======================================
-      # 9. PREPARAR QWEN3
+      # PREPARAR MODELO QWEN3
       # ======================================
 
       - name: Preparar Qwen3
@@ -287,7 +295,7 @@ jobs:
           echo '061b54daade076b5d3362dac252678d17da8c68f07560be70818cace6590cb1a  modelo.gguf' | sha256sum -c -
 
       # ======================================
-      # 10. GUARDAR QWEN3
+      # GUARDAR MODELO QWEN3
       # ======================================
 
       - name: Guardar Qwen3 en cache
@@ -299,7 +307,7 @@ jobs:
           key: qwen3-1-7b-q8-ubuntu-24-04-v1
 
       # ======================================
-      # 11. RECUPERAR VOZ ORIGINAL
+      # RECUPERAR VOZ ORIGINAL
       # ======================================
 
       - name: Recuperar Piper
@@ -311,7 +319,7 @@ jobs:
           key: piper-es-es-sharvard-medium-v1
 
       # ======================================
-      # 12. PREPARAR VOZ ORIGINAL
+      # PREPARAR VOZ SHARVARD
       # ======================================
 
       - name: Preparar voz espanola
@@ -338,7 +346,7 @@ jobs:
           test -s voz/es_ES-sharvard-medium.onnx.json
 
       # ======================================
-      # 13. GUARDAR VOZ ORIGINAL
+      # GUARDAR VOZ SHARVARD
       # ======================================
 
       - name: Guardar Piper en cache
@@ -350,7 +358,7 @@ jobs:
           key: piper-es-es-sharvard-medium-v1
 
       # ======================================
-      # 14. RECUPERAR DAVEFX
+      # RECUPERAR VOZ DAVEFX
       # ======================================
 
       - name: Recuperar voz DaveFX de cache
@@ -364,7 +372,7 @@ jobs:
           key: piper-es-es-davefx-medium-v1
 
       # ======================================
-      # 15. DESCARGAR DAVEFX
+      # DESCARGAR VOZ DAVEFX
       # ======================================
 
       - name: Descargar voz DaveFX opcional
@@ -404,7 +412,7 @@ jobs:
           fi
 
       # ======================================
-      # 16. GUARDAR DAVEFX
+      # GUARDAR VOZ DAVEFX
       # ======================================
 
       - name: Guardar voz DaveFX en cache
@@ -418,7 +426,7 @@ jobs:
           key: piper-es-es-davefx-medium-v1
 
       # ======================================
-      # 17. VERIFICAR DOCUMENTAL
+      # VERIFICAR DOCUMENTAL
       # ======================================
 
       - name: Verificar requisitos previos del documental
@@ -426,7 +434,7 @@ jobs:
           python verificar_documental_largo.py
 
       # ======================================
-      # 18. GENERAR GUION
+      # GENERAR GUION
       # ======================================
 
       - name: Generar guion largo
@@ -434,7 +442,15 @@ jobs:
           python generar_guion_largo.py
 
       # ======================================
-      # 19. GENERAR VOZ
+      # FASE 12: VERIFICAR GUION
+      # ======================================
+
+      - name: Fase 12 - Verificar integridad del guion
+        run: |
+          python control_ejecucion_nebular.py --fase guion
+
+      # ======================================
+      # GENERAR NARRACION
       # ======================================
 
       - name: Generar narracion por capitulos
@@ -442,7 +458,7 @@ jobs:
           python generar_voz_larga.py
 
       # ======================================
-      # 20. MEJORAR VOZ
+      # MEJORAR VOZ
       # ======================================
 
       - name: Mejorar voz del documental con respaldo
@@ -450,7 +466,7 @@ jobs:
           python mejorar_voz_larga_nebular.py
 
       # ======================================
-      # 21. AUDITORIA EDITORIAL
+      # AUDITORIA EDITORIAL
       # ======================================
 
       - name: Auditar guion definitivo antes del montaje
@@ -458,7 +474,15 @@ jobs:
           python auditar_guion_largo_nebular.py
 
       # ======================================
-      # 22. PREPARAR IMAGENES
+      # FASE 12: VERIFICAR AUDIO
+      # ======================================
+
+      - name: Fase 12 - Verificar duracion y sincronizacion del audio
+        run: |
+          python control_ejecucion_nebular.py --fase audio
+
+      # ======================================
+      # PREPARAR IMAGENES
       # ======================================
 
       - name: Preparar imagenes y creditos
@@ -466,7 +490,7 @@ jobs:
           python generar_imagenes_largas.py
 
       # ======================================
-      # 23. OPTIMIZACION VISUAL
+      # OPTIMIZACION VISUAL
       # ======================================
 
       - name: Optimizar escenas conceptuales del documental
@@ -474,7 +498,15 @@ jobs:
           python optimizar_visuales_largos_nebular.py
 
       # ======================================
-      # 24. MONTAR DOCUMENTAL
+      # FASE 12: VERIFICAR ESCENAS
+      # ======================================
+
+      - name: Fase 12 - Verificar escenas antes de renderizar
+        run: |
+          python control_ejecucion_nebular.py --fase imagenes
+
+      # ======================================
+      # MONTAR DOCUMENTAL
       # ======================================
 
       - name: Montar documental horizontal
@@ -482,7 +514,15 @@ jobs:
           python generar_video_largo.py
 
       # ======================================
-      # 25. GENERAR PRESENTACION
+      # FASE 12: VERIFICAR MP4
+      # ======================================
+
+      - name: Fase 12 - Comprobar MP4 y audio final
+        run: |
+          python control_ejecucion_nebular.py --fase video
+
+      # ======================================
+      # GENERAR PRESENTACION
       # ======================================
 
       - name: Generar titulos miniaturas y descripcion
@@ -490,7 +530,7 @@ jobs:
           python generar_presentacion_larga.py
 
       # ======================================
-      # 26. FASE 11: REVISAR PRESENTACION
+      # REVISAR MINIATURAS
       # ======================================
 
       - name: Revisar titulos miniaturas y paquete editorial
@@ -498,7 +538,15 @@ jobs:
           python revisar_presentacion_larga_nebular.py
 
       # ======================================
-      # 27. GUARDAR ARCHIVOS DE REVISION
+      # FASE 12: CONTROL PREVIO A SUBIDA
+      # ======================================
+
+      - name: Fase 12 - Ultimo control antes de subir en privado
+        run: |
+          python control_ejecucion_nebular.py --fase presentacion
+
+      # ======================================
+      # GUARDAR ARCHIVOS DE REVISION
       # ======================================
 
       - name: Guardar archivos de revision
@@ -517,7 +565,7 @@ jobs:
           retention-days: 14
 
       # ======================================
-      # 28. SUBIR EXCLUSIVAMENTE EN PRIVADO
+      # SUBIR EXCLUSIVAMENTE EN PRIVADO
       # ======================================
 
       - name: Subir documental en privado
@@ -529,7 +577,7 @@ jobs:
           python subir_youtube_largo.py
 
       # ======================================
-      # 29. GUARDAR COMPROBANTE
+      # GUARDAR COMPROBANTE
       # ======================================
 
       - name: Guardar comprobante de subida
@@ -543,7 +591,7 @@ jobs:
           retention-days: 30
 
       # ======================================
-      # 30. GUARDAR HISTORIAL
+      # HISTORIAL INDEPENDIENTE
       # ======================================
 
       - name: Guardar historial independiente
@@ -579,15 +627,12 @@ jobs:
               )
 
           if historial_ruta.exists():
-
               historial = json.loads(
                   historial_ruta.read_text(
                       encoding="utf-8"
                   )
               )
-
           else:
-
               historial = []
 
           if not isinstance(historial, list):
@@ -656,7 +701,7 @@ jobs:
             HEAD:"${{ github.event.repository.default_branch }}"
 
       # ======================================
-      # 31. MOSTRAR ENLACE DE REVISION
+      # MOSTRAR ENLACE PRIVADO
       # ======================================
 
       - name: Mostrar enlace para revision privada
@@ -701,3 +746,29 @@ jobs:
                   "\n".join(lineas) + "\n"
               )
           PY
+
+      # ======================================
+      # FASE 12: INFORME FINAL
+      # ======================================
+
+      - name: Fase 12 - Resumen de ejecucion
+        if: always()
+        run: |
+          if [ -f videos_largos/trabajo/control_ejecucion_fase12.json ]; then
+            python control_ejecucion_nebular.py --fase resumen
+          else
+            echo "La ejecucion termino antes de crear el control inicial." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # ======================================
+      # FASE 12: GUARDAR DIAGNOSTICO
+      # ======================================
+
+      - name: Fase 12 - Guardar diagnostico
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dato-nebular-control-ejecucion
+          path: videos_largos/trabajo/control_ejecucion_fase12.json
+          if-no-files-found: ignore
+          retention-days: 14

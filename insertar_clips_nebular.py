@@ -1,17 +1,18 @@
 """
-DATO NEBULAR — versión segura para clips y gancho visual.
+DATO NEBULAR — CORRECCIÓN DE COMPATIBILIDAD
 
-OBJETIVO:
-- Evitar que falle GitHub Actions si falta insertar_clips_nebular_base.py
-- Mantener compatibilidad con la Fase 22 / 24
-- Si el archivo base existe, usarlo
-- Si no existe, NO romper la automatización
-- En Shorts, intentar igualmente aplicar el gancho visual de apertura
+Corrige el informe utilizado por la auditoría visual
+de la Fase 18.
 
-NO cambia:
-- privacidad de Shorts
-- privacidad de documentales
-- configuración de Alerta Binaria
+Conserva las extensiones de las Fases 22 y 24.
+
+Si falta insertar_clips_nebular_base.py:
+- Conserva el vídeo original.
+- Registra que no se han insertado recursos adicionales.
+- Intenta aplicar el gancho visual.
+- Genera un informe válido para la auditoría.
+
+No modifica la privacidad ni publica contenido.
 """
 
 import argparse
@@ -20,7 +21,6 @@ import math
 import os
 import re
 import subprocess
-import sys
 import tempfile
 import unicodedata
 
@@ -30,29 +30,231 @@ from PIL import Image, ImageDraw, ImageFont
 
 RAIZ = Path(__file__).resolve().parent
 
-if str(RAIZ) not in sys.path:
-    sys.path.insert(0, str(RAIZ))
-
 
 # =====================================================
-# IMPORTAR BASE (SI EXISTE)
+# IMPORTAR GENERADOR BASE
 # =====================================================
-
-BASE_DISPONIBLE = False
-ERROR_IMPORT_BASE = ""
 
 try:
     import insertar_clips_nebular_base as base
-    BASE_DISPONIBLE = True
 
-except Exception as exc:
+except ModuleNotFoundError as exc:
+
+    if exc.name != "insertar_clips_nebular_base":
+        raise
+
     base = None
-    BASE_DISPONIBLE = False
-    ERROR_IMPORT_BASE = str(exc)
 
 
 # =====================================================
-# UTILIDADES LOCALES
+# FASE 22 — CATEGORÍAS CIENTÍFICAS
+# =====================================================
+
+NUEVAS_CATEGORIAS = (
+
+    (
+        "radiacion de hawking",
+        "black hole physics",
+        ("black hole", "hawking")
+    ),
+
+    (
+        "metodo cientifico",
+        "scientific method laboratory",
+        ("laboratory", "experiment")
+    ),
+
+    (
+        "hipotesis",
+        "science laboratory experiment",
+        ("experiment", "laboratory")
+    ),
+
+    (
+        "experimento",
+        "laboratory science experiment",
+        ("experiment", "laboratory")
+    ),
+
+    (
+        "laboratorio",
+        "scientific laboratory research",
+        ("laboratory", "research")
+    ),
+
+    (
+        "investigacion",
+        "science laboratory research",
+        ("laboratory", "research")
+    ),
+
+    (
+        "observacion",
+        "microscope scientific observation",
+        ("microscope", "observation")
+    ),
+
+    (
+        "microscopio",
+        "scientific microscope laboratory",
+        ("microscope",)
+    ),
+
+    (
+        "variable controlada",
+        "controlled experiment laboratory",
+        ("experiment", "laboratory")
+    ),
+
+    (
+        "medicion",
+        "scientific measurement laboratory",
+        ("measurement", "laboratory")
+    ),
+
+    (
+        "evidencia cientifica",
+        "scientific research laboratory",
+        ("research", "laboratory")
+    ),
+
+    (
+        "reaccion quimica",
+        "chemistry reaction experiment",
+        ("chemical reaction", "chemistry")
+    ),
+
+    (
+        "quimica",
+        "chemistry laboratory",
+        ("chemistry", "laboratory")
+    ),
+
+    (
+        "molecula",
+        "molecular model",
+        ("molecule", "molecular")
+    ),
+
+    (
+        "fisica",
+        "physics laboratory experiment",
+        ("physics", "laboratory")
+    ),
+
+    (
+        "aceleracion",
+        "physics acceleration experiment",
+        ("acceleration", "accelerometer")
+    ),
+
+    (
+        "electricidad",
+        "electrical circuit demonstration",
+        ("electricity", "circuit")
+    ),
+
+    (
+        "circuito",
+        "electronic circuit",
+        ("circuit", "electronics")
+    ),
+
+    (
+        "radiacion",
+        "radiation detector geiger counter",
+        ("radiation", "geiger")
+    ),
+
+    (
+        "fotones",
+        "laser physics experiment",
+        ("laser", "photon")
+    ),
+
+    (
+        "laser",
+        "laser experiment",
+        ("laser",)
+    ),
+
+    (
+        "cuantica",
+        "quantum physics laboratory",
+        ("quantum", "physics")
+    ),
+
+    (
+        "semiconductor",
+        "semiconductor chip",
+        ("semiconductor", "microchip")
+    ),
+
+    (
+        "antibiotico",
+        "petri dish microbiology",
+        ("petri", "microbiology")
+    ),
+
+    (
+        "fosil",
+        "fossil paleontology",
+        ("fossil",)
+    ),
+
+    (
+        "pinguino",
+        "penguin antarctica",
+        ("penguin",)
+    ),
+
+    (
+        "antartida",
+        "antarctic science station",
+        ("antarctic",)
+    ),
+
+    (
+        "matematicas",
+        "mathematics blackboard",
+        ("mathematics", "blackboard")
+    ),
+
+    (
+        "fractales",
+        "mathematical fractal",
+        ("fractal",)
+    ),
+
+    (
+        "algoritmo",
+        "computer programming",
+        ("programming", "computer")
+    ),
+
+)
+
+
+ESQUEMA_METODO = (
+
+    "metodo",
+
+    (
+        "metodo cientifico",
+        "hipotesis",
+        "experimento",
+        "variable controlada"
+    ),
+
+    "MÉTODO CIENTÍFICO",
+
+    "Etapas de un experimento: esquema"
+
+)
+
+
+# =====================================================
+# NORMALIZAR TEXTO
 # =====================================================
 
 def normalizar(texto):
@@ -75,267 +277,368 @@ def normalizar(texto):
     ).strip()
 
 
-def escribir_aviso_informe(mensaje):
-
-    informe = RAIZ / "videos" / "informe_clips_nebular.json"
-
-    datos = {}
-
-    if informe.is_file():
-        try:
-            datos = json.loads(
-                informe.read_text(
-                    encoding="utf-8"
-                )
-            )
-        except Exception:
-            datos = {}
-
-    if not isinstance(datos, dict):
-        datos = {}
-
-    avisos = datos.get("avisos_fase24_segura", [])
-
-    if not isinstance(avisos, list):
-        avisos = []
-
-    avisos.append(mensaje)
-
-    datos["avisos_fase24_segura"] = avisos
-    datos["base_disponible"] = BASE_DISPONIBLE
-
-    informe.write_text(
-        json.dumps(
-            datos,
-            ensure_ascii=False,
-            indent=2
-        ) + "\n",
-        encoding="utf-8"
-    )
-
-
 # =====================================================
-# FASE 22 — NUEVAS CATEGORÍAS
+# RECONOCER CONCEPTOS SIN CONFUSIONES
 # =====================================================
 
-CATEGORIAS_NUEVAS = (
-
-    ("radiacion de hawking", "black hole physics", ("black hole", "hawking")),
-    ("metodo cientifico", "scientific method laboratory", ("laboratory", "experiment")),
-    ("hipotesis", "scientific laboratory experiment", ("experiment", "laboratory")),
-    ("experimento", "science laboratory experiment", ("experiment", "laboratory")),
-    ("laboratorio", "scientific laboratory research", ("laboratory", "research")),
-    ("investigacion", "scientific research laboratory", ("research", "laboratory")),
-    ("observacion", "scientific observation microscope", ("microscope", "laboratory")),
-    ("observaciones", "scientific observation microscope", ("microscope", "laboratory")),
-    ("microscopio", "microscope science laboratory", ("microscope",)),
-    ("variable controlada", "controlled scientific experiment", ("experiment", "laboratory")),
-    ("medicion", "scientific measurement laboratory", ("measurement", "laboratory")),
-    ("evidencia cientifica", "scientific research laboratory", ("research", "laboratory")),
-    ("reaccion quimica", "chemical reaction experiment", ("chemical reaction", "chemistry")),
-    ("quimica", "chemistry laboratory experiment", ("chemistry", "laboratory")),
-    ("molecula", "molecule scientific model", ("molecule", "molecular")),
-    ("aceleracion", "physics acceleration experiment", ("acceleration", "accelerometer")),
-    ("fisica", "physics laboratory experiment", ("physics", "laboratory")),
-    ("electricidad", "electric circuit experiment", ("electric circuit", "electricity")),
-    ("circuito", "electronic circuit board", ("circuit", "electronics")),
-    ("radiacion", "geiger counter radiation detector", ("geiger", "radiation")),
-    ("fotones", "laser physics experiment", ("laser", "photon")),
-    ("laser", "laser laboratory experiment", ("laser",)),
-    ("cuantica", "quantum physics laboratory", ("quantum", "physics")),
-    ("semiconductor", "semiconductor microchip", ("semiconductor", "microchip")),
-    ("antibiotico", "petri dish microbiology", ("petri", "microbiology")),
-    ("fosil", "fossil paleontology", ("fossil",)),
-    ("pinguino", "penguin antarctica", ("penguin",)),
-    ("antartida", "antarctic research station", ("antarctic",)),
-    ("matematicas", "mathematics blackboard", ("mathematics", "blackboard")),
-    ("fractales", "mathematical fractal", ("fractal",)),
-    ("algoritmo", "computer programming code", ("programming", "computer")),
-
-)
-
-
-def palabra_o_plural(a, b):
-
-    if a == b:
-        return True
-
-    if min(len(a), len(b)) < 5:
-        return False
-
-    return (
-        (a.endswith("s") and a[:-1] == b)
-        or (b.endswith("s") and b[:-1] == a)
-        or (a.endswith("es") and a[:-2] == b)
-        or (b.endswith("es") and b[:-2] == a)
-    )
-
-
-def contiene_concepto_seguro(texto, concepto):
+def contiene_concepto(texto, concepto):
 
     palabras = normalizar(texto).split()
+
     objetivo = normalizar(concepto).split()
 
-    if not objetivo:
+    if (
+        not objetivo
+        or len(objetivo) > len(palabras)
+    ):
         return False
 
-    return any(
-        all(
-            palabra_o_plural(a, b)
+    for i in range(
+        len(palabras) - len(objetivo) + 1
+    ):
+
+        trozo = palabras[
+            i:i + len(objetivo)
+        ]
+
+        coincidencias = all(
+
+            a == b
+
+            or (
+                len(a) >= 5
+                and len(b) >= 5
+                and (
+                    a == b + "s"
+                    or b == a + "s"
+                    or a == b + "es"
+                    or b == a + "es"
+                )
+            )
+
             for a, b in zip(
-                palabras[i:i + len(objetivo)],
+                trozo,
                 objetivo
             )
         )
-        for i in range(
-            len(palabras) - len(objetivo) + 1
-        )
-    )
 
+        if coincidencias:
+            return True
 
-ESQUEMA_METODO = (
-    "metodo",
-    (
-        "metodo cientifico",
-        "hipotesis",
-        "experimento",
-        "variable controlada"
-    ),
-    "MÉTODO CIENTÍFICO",
-    "Esquema conceptual, no a escala"
-)
+    return False
 
 
 # =====================================================
-# DIBUJO DEL MÉTODO CIENTÍFICO
+# ACTIVAR EXTENSIÓN VISUAL
 # =====================================================
 
-_dibujar_original = None
+def activar_extension():
 
-def dibujar_diagrama_extendido(
-    tipo,
-    progreso,
-    ancho,
-    alto
-):
-
-    if _dibujar_original is None:
-        raise RuntimeError(
-            "No hay dibujador base disponible"
-        )
-
-    if tipo != "metodo":
-        return _dibujar_original(
-            tipo,
-            progreso,
-            ancho,
-            alto
-        )
-
-    fondo = Image.new(
-        "RGB",
-        (ancho, alto),
-        (7, 20, 35)
-    )
-
-    d = ImageDraw.Draw(fondo)
-
-    pasos = (
-        "OBSERVAR",
-        "HIPÓTESIS",
-        "PROBAR",
-        "REVISAR"
-    )
-
-    activo = min(
-        3,
-        int(
-            max(
-                0,
-                min(0.999, progreso)
-            ) * 4
-        )
-    )
-
-    caja = max(24, int(alto * 0.105))
-    espacio = max(30, int(alto * 0.153))
-    inicio = int(alto * 0.20)
-
-    f = base.fuente_diagrama(
-        max(11, int(caja * 0.38))
-    )
-
-    for i, paso in enumerate(pasos):
-
-        y = inicio + i * espacio
-
-        color = (
-            (254, 190, 111)
-            if i == activo
-            else (99, 222, 244)
-        )
-
-        d.rounded_rectangle(
-            (
-                int(ancho * 0.12),
-                y,
-                int(ancho * 0.88),
-                y + caja
-            ),
-            radius=max(5, caja // 5),
-            fill=(18, 47, 68),
-            outline=color,
-            width=2
-        )
-
-        d.text(
-            (
-                ancho // 2,
-                y + caja // 2
-            ),
-            paso,
-            font=f,
-            fill=(238, 250, 255),
-            anchor="mm"
-        )
-
-        if i < 3:
-            d.line(
-                (
-                    ancho // 2,
-                    y + caja,
-                    ancho // 2,
-                    y + espacio
-                ),
-                fill=color,
-                width=2
-            )
-
-    return fondo
-
-
-def activar_fase22():
-
-    global _dibujar_original
-
-    if not BASE_DISPONIBLE:
+    if base is None:
         return
-
-    _dibujar_original = base.dibujar_diagrama
 
     base.CATEGORIAS = (
         tuple(base.CATEGORIAS)
-        + CATEGORIAS_NUEVAS
+        + NUEVAS_CATEGORIAS
     )
 
-    base.contiene_concepto = contiene_concepto_seguro
+    base.contiene_concepto = (
+        contiene_concepto
+    )
 
     base.ESQUEMAS = (
         (ESQUEMA_METODO,)
         + tuple(base.ESQUEMAS)
     )
 
-    base.dibujar_diagrama = dibujar_diagrama_extendido
+    dibujar_original = (
+        base.dibujar_diagrama
+    )
+
+    def dibujar(
+        tipo,
+        progreso,
+        ancho,
+        alto
+    ):
+
+        if tipo != "metodo":
+
+            return dibujar_original(
+                tipo,
+                progreso,
+                ancho,
+                alto
+            )
+
+        imagen = Image.new(
+            "RGB",
+            (ancho, alto),
+            (7, 20, 35)
+        )
+
+        dibujo = ImageDraw.Draw(
+            imagen
+        )
+
+        letra = base.fuente_diagrama(
+            max(
+                12,
+                round(alto * 0.045)
+            )
+        )
+
+        pasos = (
+            "OBSERVAR",
+            "HIPÓTESIS",
+            "PROBAR",
+            "REVISAR"
+        )
+
+        activo = min(
+            3,
+            int(progreso * 4)
+        )
+
+        for i, etiqueta in enumerate(
+            pasos
+        ):
+
+            y = round(
+                alto * (
+                    0.21 + i * 0.15
+                )
+            )
+
+            caja = max(
+                20,
+                round(alto * 0.115)
+            )
+
+            color = (
+                (254, 190, 111)
+                if i == activo
+                else (99, 222, 244)
+            )
+
+            dibujo.rounded_rectangle(
+                (
+                    round(ancho * 0.13),
+                    y,
+                    round(ancho * 0.87),
+                    y + caja
+                ),
+
+                radius=10,
+
+                fill=(18, 47, 68),
+
+                outline=color,
+
+                width=2
+            )
+
+            dibujo.text(
+                (
+                    ancho // 2,
+                    y + caja // 2
+                ),
+
+                etiqueta,
+
+                font=letra,
+
+                anchor="mm",
+
+                fill=(238, 250, 255)
+            )
+
+        return imagen
+
+    base.dibujar_diagrama = dibujar
+
+
+# =====================================================
+# FASE 18 — INFORME COMPATIBLE
+# =====================================================
+
+def ruta_informe(tipo):
+
+    if tipo == "short":
+
+        carpeta = (
+            RAIZ / "videos"
+        )
+
+    else:
+
+        carpeta = (
+            RAIZ
+            / "videos_largos"
+            / "trabajo"
+        )
+
+    return (
+        carpeta
+        / "informe_clips_nebular.json"
+    )
+
+
+def actualizar_informe(
+    tipo,
+    aviso=None,
+    cambios=None
+):
+
+    ruta = ruta_informe(
+        tipo
+    )
+
+    ruta.parent.mkdir(
+        parents=True,
+        exist_ok=True
+    )
+
+    datos = {}
+
+    if ruta.is_file():
+
+        try:
+
+            datos = json.loads(
+                ruta.read_text(
+                    encoding="utf-8"
+                )
+            )
+
+        except (
+            ValueError,
+            OSError
+        ):
+
+            datos = {}
+
+    if not isinstance(
+        datos,
+        dict
+    ):
+
+        datos = {}
+
+    # ======================================
+    # VERIFICAR CANAL REAL
+    # ======================================
+
+    canal_actual = datos.get(
+        "canal"
+    )
+
+    if canal_actual not in (
+        None,
+        "dato_nebular"
+    ):
+
+        raise RuntimeError(
+            "El informe pertenece realmente "
+            "a otro canal: "
+            + str(canal_actual)
+        )
+
+    # ======================================
+    # VERIFICAR FORMATO
+    # ======================================
+
+    formato_actual = datos.get(
+        "formato"
+    )
+
+    if formato_actual not in (
+        None,
+        tipo
+    ):
+
+        raise RuntimeError(
+            "El informe corresponde "
+            "a otro formato: "
+            + str(formato_actual)
+        )
+
+    # ======================================
+    # CAMPOS OBLIGATORIOS
+    # ======================================
+
+    datos["canal"] = (
+        "dato_nebular"
+    )
+
+    datos["formato"] = tipo
+
+    datos.setdefault(
+        "clips",
+        []
+    )
+
+    datos.setdefault(
+        "fotografias",
+        []
+    )
+
+    datos.setdefault(
+        "animaciones",
+        []
+    )
+
+    datos.setdefault(
+        "clips_incorporados",
+        len(datos["clips"])
+    )
+
+    datos.setdefault(
+        "fotos_incorporadas",
+        len(datos["fotografias"])
+    )
+
+    datos.setdefault(
+        "animaciones_incorporadas",
+        len(datos["animaciones"])
+    )
+
+    datos[
+        "modulo_base_disponible"
+    ] = base is not None
+
+    datos.setdefault(
+        "avisos",
+        []
+    )
+
+    if aviso:
+
+        datos["avisos"].append(
+            aviso
+        )
+
+    if cambios:
+
+        datos.update(
+            cambios
+        )
+
+    # ======================================
+    # GUARDAR INFORME
+    # ======================================
+
+    ruta.write_text(
+        json.dumps(
+            datos,
+            ensure_ascii=False,
+            indent=2
+        ) + "\n",
+
+        encoding="utf-8"
+    )
+
+    return datos
 
 
 # =====================================================
@@ -344,542 +647,571 @@ def activar_fase22():
 
 def fuente(tamano):
 
-    for ruta in (
+    rutas = (
+
         "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+
         "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf",
-        "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
-    ):
+
+    )
+
+    for ruta in rutas:
+
         if Path(ruta).is_file():
-            return ImageFont.truetype(ruta, tamano)
+
+            return ImageFont.truetype(
+                ruta,
+                tamano
+            )
 
     return ImageFont.load_default()
 
 
 # =====================================================
-# GANCHO VISUAL — TEXTO
+# OBTENER PRIMERA FRASE
 # =====================================================
 
-def primera_frase(guion):
+def primera_frase(texto):
 
     texto = re.sub(
         r"\s+",
         " ",
-        guion
+        texto
     ).strip()
 
     frases = re.split(
         r"(?<=[.!?])\s+",
-        texto
+        texto,
+        maxsplit=1
     )
 
-    frase = frases[0].strip() if frases else texto
-    palabras = frase.split()
+    palabras = frases[0].split()[:15]
 
-    if len(palabras) > 15:
-        frase = (
-            " ".join(palabras[:15]).rstrip(".,;:")
-            + "…"
-        )
+    return " ".join(
+        palabras
+    )[:110].strip()
 
-    return frase[:115]
 
+# =====================================================
+# CATEGORÍA VISUAL
+# =====================================================
 
 def categoria_visual(texto):
 
-    t = " " + normalizar(texto) + " "
+    grupos = (
 
-    def tiene(*terminos):
-        return any(
-            " " + normalizar(k) + " " in t
-            for k in terminos
-        )
+        (
+            "metodo",
+            (
+                "hipotesis",
+                "experimento",
+                "metodo cientifico",
+                "laboratorio"
+            )
+        ),
 
-    if tiene(
-        "hipotesis",
-        "experimento",
-        "metodo cientifico",
-        "laboratorio",
-        "investigacion"
-    ):
-        return "metodo"
+        (
+            "espacio",
+            (
+                "agujero negro",
+                "galaxia",
+                "estrella",
+                "planeta",
+                "luna",
+                "marte"
+            )
+        ),
 
-    if tiene(
-        "agujero negro",
-        "galaxia",
-        "estrella",
-        "planeta",
-        "sol",
-        "luna",
-        "marte",
-        "satelite"
-    ):
-        return "espacio"
+        (
+            "biologia",
+            (
+                "adn",
+                "cerebro",
+                "neurona",
+                "celula",
+                "bacteria",
+                "virus"
+            )
+        ),
 
-    if tiene(
-        "adn",
-        "genetica",
-        "neurona",
-        "celula",
-        "cerebro",
-        "bacteria",
-        "virus"
-    ):
-        return "biologia"
+        (
+            "naturaleza",
+            (
+                "volcan",
+                "oceano",
+                "tornado",
+                "terremoto",
+                "glaciar"
+            )
+        ),
 
-    if tiene(
-        "volcan",
-        "oceano",
-        "tornado",
-        "glaciar",
-        "terremoto",
-        "coral"
-    ):
-        return "naturaleza"
+        (
+            "tecnologia",
+            (
+                "robot",
+                "microprocesador",
+                "algoritmo",
+                "inteligencia artificial"
+            )
+        ),
 
-    if tiene(
-        "robot",
-        "microprocesador",
-        "inteligencia artificial",
-        "chip",
-        "algoritmo"
-    ):
-        return "tecnologia"
+    )
 
-    if tiene(
-        "gravedad",
-        "onda",
-        "energia",
-        "luz",
-        "electricidad",
-        "radiacion",
-        "fisica"
-    ):
-        return "fisica"
+    for grupo, palabras in grupos:
 
-    return "investigacion"
+        if any(
+            contiene_concepto(
+                texto,
+                palabra
+            )
+            for palabra in palabras
+        ):
+
+            return grupo
+
+    return "fisica"
 
 
-def partir_lineas(
-    d,
+# =====================================================
+# DIVIDIR TEXTO EN LÍNEAS
+# =====================================================
+
+def lineas_texto(
+    dibujo,
     texto,
-    f,
-    ancho_max,
-    limite=3
+    letra,
+    ancho,
+    max_filas=3
 ):
 
-    resultado = []
+    filas = []
+
     actual = ""
 
     for palabra in texto.split():
 
-        intento = (actual + " " + palabra).strip()
+        intento = (
+            actual + " " + palabra
+        ).strip()
 
         if (
             actual
-            and d.textbbox(
+            and dibujo.textbbox(
                 (0, 0),
                 intento,
-                font=f
-            )[2] > ancho_max
+                font=letra
+            )[2] > ancho
         ):
-            resultado.append(actual)
+
+            filas.append(actual)
             actual = palabra
+
         else:
+
             actual = intento
 
     if actual:
-        resultado.append(actual)
 
-    if len(resultado) > limite:
-        resultado = resultado[:limite]
-        ultima = resultado[-1]
+        filas.append(
+            actual
+        )
+
+    if len(filas) > max_filas:
+
+        filas = filas[:max_filas]
+
+        ultima = filas[-1]
 
         while (
             ultima
-            and d.textbbox(
+            and dibujo.textbbox(
                 (0, 0),
                 ultima + "…",
-                font=f
-            )[2] > ancho_max
+                font=letra
+            )[2] > ancho
         ):
-            ultima = (
-                ultima.rsplit(" ", 1)[0]
-                if " " in ultima
-                else ultima[:-1]
-            )
 
-        resultado[-1] = ultima.rstrip(" ,.") + "…"
+            if " " in ultima:
 
-    return resultado
+                ultima = ultima.rsplit(
+                    " ",
+                    1
+                )[0]
+
+            else:
+
+                ultima = ultima[:-1]
+
+        filas[-1] = (
+            ultima.rstrip()
+            + "…"
+        )
+
+    return filas
 
 
 # =====================================================
-# ICONOS CIENTÍFICOS
-# =====================================================
-
-def icono_cientifico(
-    d,
-    categoria,
-    cx,
-    cy,
-    tamanio,
-    color
-):
-
-    a = int(tamanio)
-    x = int(cx)
-    y = int(cy)
-
-    if categoria in ("metodo", "investigacion"):
-
-        for i in range(3):
-            px = x - a + i * a
-
-            d.rounded_rectangle(
-                (
-                    px - 24,
-                    y - 22,
-                    px + 24,
-                    y + 22
-                ),
-                radius=8,
-                outline=color,
-                width=4
-            )
-
-            if i < 2:
-                d.line(
-                    (
-                        px + 27,
-                        y,
-                        px + a - 28,
-                        y
-                    ),
-                    fill=color,
-                    width=3
-                )
-
-        d.text(
-            (x, y + 44),
-            "OBSERVAR · PROBAR · REVISAR",
-            font=fuente(13),
-            fill=(209, 239, 248, 255),
-            anchor="mm"
-        )
-
-    elif categoria == "espacio":
-
-        d.ellipse(
-            (
-                x - 96,
-                y - 34,
-                x + 96,
-                y + 34
-            ),
-            outline=color,
-            width=3
-        )
-
-        d.ellipse(
-            (
-                x - 22,
-                y - 22,
-                x + 22,
-                y + 22
-            ),
-            fill=(251, 192, 102, 255)
-        )
-
-        d.ellipse(
-            (
-                x + 64,
-                y - 30,
-                x + 86,
-                y - 8
-            ),
-            fill=color
-        )
-
-    elif categoria == "biologia":
-
-        antes1 = None
-        antes2 = None
-
-        for i in range(37):
-
-            yy = y - 65 + i * 4
-            xx = int(43 * math.sin(i * 0.32))
-
-            p1 = (x + xx, yy)
-            p2 = (x - xx, yy)
-
-            if i % 5 == 0:
-                d.line(
-                    (p1, p2),
-                    fill=(250, 189, 112, 255),
-                    width=3
-                )
-
-            if antes1:
-                d.line(
-                    (antes1, p1),
-                    fill=color,
-                    width=3
-                )
-                d.line(
-                    (antes2, p2),
-                    fill=(255, 194, 126, 255),
-                    width=3
-                )
-
-            antes1 = p1
-            antes2 = p2
-
-    elif categoria == "naturaleza":
-
-        d.polygon(
-            (
-                (x - 110, y + 45),
-                (x - 20, y - 65),
-                (x + 40, y + 45)
-            ),
-            outline=color,
-            fill=(18, 62, 76, 255)
-        )
-
-        d.polygon(
-            (
-                (x - 15, y + 45),
-                (x + 60, y - 44),
-                (x + 115, y + 45)
-            ),
-            outline=color,
-            fill=(24, 78, 91, 255)
-        )
-
-        d.line(
-            (
-                x - 115,
-                y + 50,
-                x + 115,
-                y + 50
-            ),
-            fill=color,
-            width=4
-        )
-
-    elif categoria == "tecnologia":
-
-        d.rounded_rectangle(
-            (
-                x - 51,
-                y - 51,
-                x + 51,
-                y + 51
-            ),
-            radius=12,
-            fill=(20, 70, 91, 255),
-            outline=color,
-            width=4
-        )
-
-        for i in (-35, -12, 12, 35):
-            d.line(
-                (
-                    x - 72,
-                    y + i,
-                    x - 51,
-                    y + i
-                ),
-                fill=color,
-                width=3
-            )
-
-            d.line(
-                (
-                    x + 51,
-                    y + i,
-                    x + 72,
-                    y + i
-                ),
-                fill=color,
-                width=3
-            )
-
-    else:
-
-        puntos = []
-
-        for i in range(90):
-            px = x - 114 + i * 2.55
-            py = y + 38 * math.sin(i * 0.17)
-
-            puntos.append(
-                (int(px), int(py))
-            )
-
-        d.line(
-            puntos,
-            fill=color,
-            width=4
-        )
-
-
-# =====================================================
-# CREAR PANEL
+# CREAR PANEL DEL GANCHO
 # =====================================================
 
 def crear_panel(
-    guion,
-    tema,
-    es_clasico,
+    frase,
+    categoria,
+    clasico,
     destino
 ):
 
-    frase = primera_frase(guion)
-    categoria = categoria_visual(frase + " " + tema)
-
     ancho = 480
-    alto = 230 if es_clasico else 375
 
-    panel = Image.new(
+    alto = (
+        230
+        if clasico
+        else 375
+    )
+
+    imagen = Image.new(
         "RGBA",
         (ancho, alto),
         (0, 0, 0, 0)
     )
 
-    d = ImageDraw.Draw(panel)
+    dibujo = ImageDraw.Draw(
+        imagen
+    )
 
-    d.rounded_rectangle(
+    # ======================================
+    # FONDO
+    # ======================================
+
+    dibujo.rounded_rectangle(
         (
             2,
             2,
             ancho - 3,
             alto - 3
         ),
-        radius=24,
+
+        radius=22,
+
         fill=(5, 24, 42, 247),
+
         outline=(97, 223, 244, 255),
+
         width=3
     )
 
-    d.rounded_rectangle(
-        (23, 21, 160, 48),
-        radius=11,
+    dibujo.rounded_rectangle(
+        (20, 15, 163, 42),
+
+        radius=9,
+
         fill=(18, 78, 98, 255)
     )
 
-    d.text(
-        (91, 34),
+    dibujo.text(
+        (92, 28),
+
         "DATO NEBULAR",
-        font=fuente(12),
+
+        font=fuente(13),
+
         anchor="mm",
-        fill=(227, 252, 255, 255)
+
+        fill="white"
     )
 
-    for tam in (30, 28, 26, 24, 22, 20):
-        f = fuente(tam)
-        filas = partir_lineas(
-            d,
-            frase,
-            f,
-            424,
-            limite=3
-        )
+    # ======================================
+    # FRASE PRINCIPAL
+    # ======================================
 
-        if len(filas) <= (2 if es_clasico else 3):
-            break
+    tamano = (
+        25
+        if clasico
+        else 29
+    )
 
-    y_base = 80 if es_clasico else 90
+    letra = fuente(
+        tamano
+    )
 
-    for i, linea in enumerate(filas):
-        d.text(
+    filas = lineas_texto(
+        dibujo,
+        frase,
+        letra,
+        426,
+        2 if clasico else 3
+    )
+
+    for i, fila in enumerate(
+        filas
+    ):
+
+        dibujo.text(
             (
                 ancho // 2,
-                y_base + i * (tam + 9)
+                83 + i * (tamano + 7)
             ),
-            linea,
-            font=f,
-            fill=(246, 254, 255, 255),
-            anchor="mm",
-            stroke_width=1,
-            stroke_fill=(2, 15, 26, 255)
+
+            fila,
+
+            font=letra,
+
+            fill="white",
+
+            anchor="mm"
         )
 
-    icono_y = 190 if es_clasico else 278
-
-    icono_cientifico(
-        d,
-        categoria,
-        ancho // 2,
-        icono_y,
-        95,
-        (97, 223, 244, 255)
+    centro_y = (
+        190
+        if clasico
+        else 270
     )
 
-    panel.save(destino)
+    color = (
+        97,
+        223,
+        244,
+        255
+    )
 
-    return {
-        "texto": frase,
-        "categoria": categoria,
-        "duracion_programada_s": 2.4,
-        "formato": "clasico" if es_clasico else "cientifico"
-    }
+    # ======================================
+    # MÉTODO CIENTÍFICO
+    # ======================================
+
+    if categoria == "metodo":
+
+        pasos = (
+            "OBSERVAR",
+            "PROBAR",
+            "REVISAR"
+        )
+
+        for i, paso in enumerate(
+            pasos
+        ):
+
+            cx = (
+                107 + i * 132
+            )
+
+            dibujo.rounded_rectangle(
+                (
+                    cx - 58,
+                    centro_y - 23,
+                    cx + 58,
+                    centro_y + 23
+                ),
+
+                radius=9,
+
+                outline=color,
+
+                fill=(18, 53, 73, 255),
+
+                width=2
+            )
+
+            dibujo.text(
+                (
+                    cx,
+                    centro_y
+                ),
+
+                paso,
+
+                font=fuente(13),
+
+                anchor="mm",
+
+                fill="white"
+            )
+
+    # ======================================
+    # ESPACIO
+    # ======================================
+
+    elif categoria == "espacio":
+
+        dibujo.ellipse(
+            (
+                155,
+                centro_y - 42,
+                325,
+                centro_y + 42
+            ),
+
+            outline=color,
+
+            width=3
+        )
+
+        dibujo.ellipse(
+            (
+                219,
+                centro_y - 22,
+                261,
+                centro_y + 20
+            ),
+
+            fill=(251, 192, 102, 255)
+        )
+
+    # ======================================
+    # BIOLOGÍA
+    # ======================================
+
+    elif categoria == "biologia":
+
+        puntos = []
+
+        for i in range(42):
+
+            y = (
+                centro_y - 46
+                + i * 2.2
+            )
+
+            x = (
+                240
+                + math.sin(i * 0.37) * 50
+            )
+
+            puntos.append(
+                (
+                    int(x),
+                    int(y)
+                )
+            )
+
+        dibujo.line(
+            puntos,
+
+            fill=color,
+
+            width=4
+        )
+
+    # ======================================
+    # TECNOLOGÍA
+    # ======================================
+
+    elif categoria == "tecnologia":
+
+        dibujo.rounded_rectangle(
+            (
+                192,
+                centro_y - 47,
+                288,
+                centro_y + 47
+            ),
+
+            radius=12,
+
+            outline=color,
+
+            width=4
+        )
+
+    # ======================================
+    # OTRAS CATEGORÍAS
+    # ======================================
+
+    else:
+
+        puntos = []
+
+        for i in range(90):
+
+            x = (
+                126 + i * 2.6
+            )
+
+            y = (
+                centro_y
+                + 25 * math.sin(i * 0.18)
+            )
+
+            puntos.append(
+                (
+                    int(x),
+                    int(y)
+                )
+            )
+
+        dibujo.line(
+            puntos,
+
+            fill=color,
+
+            width=4
+        )
+
+    imagen.save(
+        destino
+    )
 
 
 # =====================================================
 # COMPROBAR MP4
 # =====================================================
 
-def informacion_mp4(ruta):
+def info_mp4(ruta):
 
     respuesta = subprocess.run(
         [
             "ffprobe",
             "-v",
             "error",
+
             "-show_entries",
             "format=duration:stream=codec_type,width,height",
+
             "-of",
             "json",
+
             str(ruta)
         ],
+
         capture_output=True,
+
         text=True,
-        check=True,
-        timeout=35
+
+        timeout=30,
+
+        check=True
     )
 
-    datos = json.loads(respuesta.stdout)
-    pistas = datos.get("streams", [])
-
-    video = next(
-        (
-            p for p in pistas
-            if p.get("codec_type") == "video"
-        ),
-        None
+    datos = json.loads(
+        respuesta.stdout
     )
 
-    audio = next(
-        (
-            p for p in pistas
-            if p.get("codec_type") == "audio"
-        ),
-        None
+    pistas = datos.get(
+        "streams",
+        []
     )
 
-    if not video or not audio:
+    audio = any(
+        p.get("codec_type") == "audio"
+        for p in pistas
+    )
+
+    video = any(
+        p.get("codec_type") == "video"
+        and p.get("width") == 540
+        and p.get("height") == 960
+        for p in pistas
+    )
+
+    if not audio:
+
         raise RuntimeError(
-            "El MP4 debe conservar vídeo y audio."
+            "El Short no contiene audio"
         )
 
-    if (
-        video.get("width"),
-        video.get("height")
-    ) != (540, 960):
+    if not video:
+
         raise RuntimeError(
-            "Resolución del Short inesperada."
+            "El Short no tiene vídeo 540x960"
         )
 
     return float(
@@ -893,190 +1225,252 @@ def informacion_mp4(ruta):
 
 def aplicar_gancho():
 
-    video = RAIZ / "videos" / "short.mp4"
-    guion = RAIZ / "guiones" / "guion.txt"
-    titulo = RAIZ / "guiones" / "tema_actual.txt"
-    formato = RAIZ / "videos" / "formato_nebular.json"
-    informe = RAIZ / "videos" / "informe_clips_nebular.json"
-
-    if not all(
-        r.is_file()
-        for r in (video, guion, titulo, formato)
-    ):
-        raise FileNotFoundError(
-            "Fase segura: faltan Short, guion, tema o formato."
-        )
-
-    duracion_original = informacion_mp4(video)
-
-    datos_formato = json.loads(
-        formato.read_text(
-            encoding="utf-8"
-        )
+    video = (
+        RAIZ
+        / "videos"
+        / "short.mp4"
     )
 
-    es_clasico = str(
-        datos_formato.get(
-            "formato",
-            "cientifico"
-        )
-    ).startswith("clasico")
+    guion = (
+        RAIZ
+        / "guiones"
+        / "guion.txt"
+    )
+
+    tema = (
+        RAIZ
+        / "guiones"
+        / "tema_actual.txt"
+    )
+
+    formato = (
+        RAIZ
+        / "videos"
+        / "formato_nebular.json"
+    )
+
+    for ruta in (
+        video,
+        guion,
+        tema,
+        formato
+    ):
+
+        if not ruta.is_file():
+
+            raise FileNotFoundError(
+                str(ruta)
+            )
+
+    duracion = info_mp4(
+        video
+    )
 
     texto = guion.read_text(
         encoding="utf-8"
     ).strip()
 
-    tema = titulo.read_text(
+    titulo = tema.read_text(
         encoding="utf-8"
     ).strip()
 
-    if not texto:
-        raise ValueError(
-            "La narración escrita está vacía."
+    metadata_formato = json.loads(
+        formato.read_text(
+            encoding="utf-8"
         )
+    )
+
+    clasico = str(
+        metadata_formato.get(
+            "formato",
+            "cientifico"
+        )
+    ).startswith(
+        "clasico"
+    )
+
+    frase = primera_frase(
+        texto
+    )
+
+    categoria = categoria_visual(
+        frase + " " + titulo
+    )
+
+    segundos = min(
+        2.4,
+        max(
+            1.3,
+            duracion * 0.16
+        )
+    )
+
+    # ======================================
+    # ARCHIVOS TEMPORALES
+    # ======================================
 
     with tempfile.TemporaryDirectory(
-        prefix="intro_segura_",
+        prefix="gancho_nebular_",
         dir=video.parent
-    ) as temp:
+    ) as temporal:
 
-        trabajo = Path(temp)
-        png = trabajo / "panel.png"
-        salida = trabajo / "short_editado.mp4"
+        trabajo = Path(
+            temporal
+        )
 
-        meta = crear_panel(
-            texto,
-            tema,
-            es_clasico,
+        png = (
+            trabajo / "panel.png"
+        )
+
+        salida = (
+            trabajo / "short_final.mp4"
+        )
+
+        crear_panel(
+            frase,
+            categoria,
+            clasico,
             png
         )
 
-        y = 73 if es_clasico else 185
-
-        segundos = min(
-            2.4,
-            max(
-                1.3,
-                duracion_original * 0.16
-            )
+        y = (
+            73
+            if clasico
+            else 185
         )
 
         inicio_fundido = max(
-            0.6,
+            0.5,
             segundos - 0.36
         )
 
         filtro = (
             f"[1:v]format=rgba,"
-            f"fade=t=out:st={inicio_fundido:.3f}:d=0.36:alpha=1[panel];"
+            f"fade=t=out:"
+            f"st={inicio_fundido:.3f}:"
+            f"d=0.36:alpha=1[panel];"
+
             f"[0:v][panel]"
             f"overlay=x=30:y={y}:"
             f"enable='between(t,0,{segundos:.3f})':"
             f"eof_action=pass[v]"
         )
 
+        # ======================================
+        # FFMPEG
+        # ======================================
+
         comando = [
+
             "ffmpeg",
             "-nostdin",
             "-y",
+
             "-loglevel",
             "error",
+
             "-i",
             str(video),
+
             "-loop",
             "1",
+
             "-framerate",
             "24",
+
             "-i",
             str(png),
+
             "-filter_complex",
             filtro,
+
             "-map",
             "[v]",
+
             "-map",
             "0:a:0",
+
             "-c:v",
             "libx264",
+
             "-preset",
             "veryfast",
+
             "-crf",
             "23",
+
             "-pix_fmt",
             "yuv420p",
+
             "-c:a",
             "copy",
+
             "-t",
-            f"{duracion_original:.3f}",
+            f"{duracion:.3f}",
+
             "-movflags",
             "+faststart",
+
             str(salida)
+
         ]
 
         resultado = subprocess.run(
             comando,
+
             capture_output=True,
+
             text=True,
+
             timeout=420
         )
 
-        if resultado.returncode != 0:
+        if resultado.returncode:
+
             raise RuntimeError(
-                "FFmpeg no pudo añadir el gancho: "
+                "Fallo al insertar el gancho: "
                 + resultado.stderr[-500:]
             )
 
-        nueva_duracion = informacion_mp4(salida)
+        # ======================================
+        # COMPROBAR RESULTADO
+        # ======================================
 
-        if abs(
-            nueva_duracion - duracion_original
-        ) > 0.3:
-            raise RuntimeError(
-                "La duración cambió al insertar el gancho."
-            )
-
-        if salida.stat().st_size < 25000:
-            raise RuntimeError(
-                "El Short modificado es demasiado pequeño."
-            )
-
-        os.replace(salida, video)
-
-        meta["duracion_real_s"] = round(
-            segundos,
-            3
+        nueva_duracion = info_mp4(
+            salida
         )
 
-    datos = {}
+        if abs(
+            nueva_duracion - duracion
+        ) > 0.3:
 
-    if informe.is_file():
-        try:
-            datos = json.loads(
-                informe.read_text(
-                    encoding="utf-8"
-                )
+            raise RuntimeError(
+                "El gancho ha cambiado la duración"
             )
-        except ValueError:
-            datos = {}
 
-    if not isinstance(datos, dict):
-        datos = {}
+        os.replace(
+            salida,
+            video
+        )
 
-    datos["gancho_fase24"] = meta
-    datos["base_disponible"] = BASE_DISPONIBLE
+    return {
+        "aplicado": True,
 
-    informe.write_text(
-        json.dumps(
-            datos,
-            ensure_ascii=False,
-            indent=2
-        ) + "\n",
-        encoding="utf-8"
-    )
+        "texto": frase,
 
-    print(
-        "Gancho visual aplicado correctamente.",
-        flush=True
-    )
+        "categoria": categoria,
+
+        "duracion_real_s": round(
+            segundos,
+            3
+        ),
+
+        "formato": (
+            "clasico"
+            if clasico
+            else "cientifico"
+        )
+    }
 
 
 # =====================================================
@@ -1089,89 +1483,142 @@ def main():
 
     parser.add_argument(
         "--tipo",
-        choices=("short", "largo"),
-        required=True
+
+        required=True,
+
+        choices=(
+            "short",
+            "largo"
+        )
     )
 
     args = parser.parse_args()
 
-    if os.environ.get(
+    tipo = args.tipo
+
+    # ======================================
+    # PROTEGER EL CANAL
+    # ======================================
+
+    if os.getenv(
         "CANAL",
         "dato_nebular"
     ) != "dato_nebular":
+
         raise RuntimeError(
-            "Solo se puede usar con Dato Nebular."
+            "Este script solo puede utilizarse "
+            "en Dato Nebular"
         )
 
     # ======================================
-    # CASO 1: BASE DISPONIBLE
+    # EJECUTAR GENERADOR BASE
     # ======================================
 
-    if BASE_DISPONIBLE:
+    if base is None:
 
-        activar_fase22()
+        aviso = (
+            "No existe "
+            "insertar_clips_nebular_base.py. "
+            "Clips, fotografías y animaciones "
+            "adicionales OMITIDOS; "
+            "se conserva el vídeo base."
+        )
+
+        actualizar_informe(
+            tipo,
+
+            aviso,
+
+            {
+                "estado_insercion": "sin_base"
+            }
+        )
+
+        print(
+            "AVISO:",
+            aviso,
+            flush=True
+        )
+
+    else:
+
+        activar_extension()
+
+        base.main()
+
+        actualizar_informe(
+            tipo,
+
+            cambios={
+                "estado_insercion": (
+                    "modulo_base_ejecutado"
+                )
+            }
+        )
+
+    # ======================================
+    # GANCHO VISUAL PARA SHORTS
+    # ======================================
+
+    if tipo == "short":
 
         try:
-            base.main()
 
-        except Exception as exc:
-            escribir_aviso_informe(
-                "La base de clips falló: "
-                + str(exc)[:300]
+            metadata = aplicar_gancho()
+
+            actualizar_informe(
+                tipo,
+
+                cambios={
+                    "gancho_fase24": metadata
+                }
             )
+
             print(
-                "Aviso: falló la base de clips, "
-                "se continúa con el vídeo actual.",
-                exc,
+                "Gancho visual aplicado",
+                flush=True
+            )
+
+        except (
+            OSError,
+            ValueError,
+            RuntimeError,
+            subprocess.TimeoutExpired
+        ) as error:
+
+            actualizar_informe(
+                tipo,
+
+                aviso=(
+                    "No se pudo aplicar "
+                    "el gancho: "
+                    + str(error)[:250]
+                ),
+
+                cambios={
+                    "gancho_fase24": {
+                        "aplicado": False,
+
+                        "error": str(error)[:250]
+                    }
+                }
+            )
+
+            print(
+                "AVISO: gancho no aplicado:",
+                error,
                 flush=True
             )
 
     # ======================================
-    # CASO 2: BASE NO DISPONIBLE
+    # CONFIRMAR INFORME
     # ======================================
 
-    else:
-
-        mensaje = (
-            "No existe insertar_clips_nebular_base.py. "
-            "Se omite la inserción de clips para no romper el workflow. "
-            f"Detalle: {ERROR_IMPORT_BASE[:220]}"
-        )
-
-        escribir_aviso_informe(mensaje)
-
-        print(
-            mensaje,
-            flush=True
-        )
-
-    # ======================================
-    # GANCHO VISUAL EN SHORTS
-    # ======================================
-
-    if args.tipo == "short":
-
-        try:
-            aplicar_gancho()
-
-        except Exception as exc:
-
-            escribir_aviso_informe(
-                "No se pudo aplicar el gancho visual: "
-                + str(exc)[:300]
-            )
-
-            print(
-                "Aviso: no se pudo aplicar el gancho visual.",
-                exc,
-                flush=True
-            )
-
-    else:
-        print(
-            "Modo largo completado sin cambios destructivos.",
-            flush=True
-        )
+    print(
+        "Informe de recursos:",
+        ruta_informe(tipo),
+        flush=True
+    )
 
 
 if __name__ == "__main__":

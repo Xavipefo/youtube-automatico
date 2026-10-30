@@ -1,15 +1,8 @@
-"""FASE 20 - Generador visual mejorado de Shorts de Dato Nebular.
+"""Dato Nebular · Fase 21: escenas por fragmentos del guion.
 
-Incluye:
-- Formato clasico y cientifico.
-- Fotografias cientificas de Wikimedia Commons.
-- Nuevas categorias de investigacion y metodo cientifico.
-- Esquemas explicativos cuando no existen fotografias.
-- Correccion del titulo superior.
-- Subtitulos y barra de progreso.
-- Respaldo del generador clasico.
-
-No modifica generar_video.py ni afecta a Alerta Binaria.
+Solo afecta al formato científico de Shorts. Conserva el formato clásico,
+los subtítulos, la narración y el proceso posterior de clips/animaciones.
+No publica vídeos ni modifica Alerta Binaria.
 """
 
 import html
@@ -24,385 +17,625 @@ import unicodedata
 import urllib.parse
 import urllib.request
 import wave
-
 from datetime import datetime, timezone
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 
-# =====================================================
-# CONFIGURACION
-# =====================================================
-
 BASE = Path(__file__).resolve().parent
 
-SALIDA = BASE / "videos" / "short.mp4"
-CREDITOS = BASE / "videos" / "creditos.txt"
-INFORME = BASE / "videos" / "formato_nebular.json"
+VIDEO = BASE / "videos/short.mp4"
+CREDITOS = BASE / "videos/creditos.txt"
+INFORME = BASE / "videos/formato_nebular.json"
+DESCRIPCION = BASE / "guiones/descripcion.txt"
 
-GUION = BASE / "guiones" / "guion.txt"
-TEMA = BASE / "guiones" / "tema_actual.txt"
-AUDIO = BASE / "audio" / "narracion.wav"
+GUION = BASE / "guiones/guion.txt"
+TEMA = BASE / "guiones/tema_actual.txt"
+AUDIO = BASE / "audio/narracion.wav"
 
 HISTORIAL = (
-    BASE / "canales" / "dato_nebular" / "historial_temas.json"
+    BASE / "canales/dato_nebular/historial_temas.json"
 )
 
-ANCHO = 540
-ALTO = 960
+W = 540
+H = 960
 FPS = 24
-CAMBIO = 4.5
 
-USUARIO = (
-    "DatoNebular/5.0 "
-    "(proyecto educativo; consulta Wikimedia Commons)"
+TIEMPO_ESCENA = 4.3
+
+AGENTE = os.environ.get(
+    "COMMONS_USER_AGENT",
+    "DatoNebular/21.0 (divulgacion cientifica; Wikimedia Commons)"
 )
 
 
-# =====================================================
-# CATEGORIAS CIENTIFICAS
-# =====================================================
+# ==========================================================
+# CONCEPTOS CIENTÍFICOS
+# ==========================================================
 
-BUSQUEDAS = [
-    ("agujero negro", "black hole astronomy", "black hole|m87"),
-    ("galaxia", "spiral galaxy astronomy", "galaxy|andromeda"),
-    ("via lactea", "Milky Way galaxy", "milky way"),
-    ("nebulosa", "nebula astronomy", "nebula"),
-    ("exoplaneta", "exoplanet astronomy", "exoplanet"),
-    ("jupiter", "planet Jupiter", "jupiter"),
-    ("saturno", "planet Saturn", "saturn"),
-    ("marte", "planet Mars", "mars planet|planet mars"),
-    ("luna", "lunar surface moon", "moon|lunar"),
-    ("sol", "solar photosphere sun", "sun|solar"),
-    ("estrella", "stars astronomy", "stars|star field"),
-    ("cometa", "comet astronomy", "comet"),
-    ("asteroide", "asteroid astronomy", "asteroid"),
-    ("telescopio", "astronomical telescope", "telescope"),
-    ("gravedad", "gravity physics", "gravity"),
-    ("magnet", "magnetic field lines", "magnetic field|magnet"),
-    ("rayo x", "x-ray radiograph", "x-ray|radiograph"),
-    ("cerebro", "human brain anatomy", "brain"),
-    ("neurona", "neuron microscopy", "neuron"),
-    ("corazon", "human heart anatomy", "heart anatomy|human heart"),
-    ("pulmon", "human lungs anatomy", "lung"),
-    ("ojo", "human eye iris", "eye iris|human eye"),
-    ("adn", "DNA double helix", "dna|double helix"),
-    ("bacteria", "bacteria microscope", "bacteria"),
-    ("virus", "virus electron micrograph", "virus|virion"),
-    ("celula", "animal cell microscopy", "cell microscopy|animal cell"),
-    ("volcan", "volcano eruption", "volcano|volcanic"),
-    ("terremoto", "earthquake fault geology", "earthquake|fault"),
-    ("tornado", "tornado weather", "tornado"),
-    ("huracan", "hurricane satellite view", "hurricane"),
-    ("aurora", "aurora borealis", "aurora|northern lights"),
-    ("oceano", "ocean sea underwater", "ocean|underwater"),
-    ("coral", "coral reef", "coral reef|coral"),
-    ("pulpo", "octopus underwater", "octopus"),
-    ("tiburon", "shark underwater", "shark"),
-    ("medusa", "jellyfish underwater", "jellyfish"),
-    ("hormiga", "ant insect macro", "ant insect|ants"),
-    ("abeja", "bee pollination", "bee|pollination"),
-    ("camaleon", "chameleon reptile", "chameleon"),
-    ("tardigrado", "tardigrade microscope", "tardigrade"),
-    ("glaciar", "glacier ice", "glacier"),
-    ("fosil", "fossil paleontology", "fossil"),
-    ("robot", "industrial robot arm", "robot arm|industrial robot"),
-    ("microprocesador", "microprocessor chip", "microprocessor|computer chip"),
-
-    # NUEVAS CATEGORIAS DE LA FASE 20
+TEMAS_VISUALES = [
 
     (
-        "metodo cientifico",
-        "scientific method laboratory experiment",
-        "laboratory|experiment|scientific method"
+        "agujero_negro",
+        ("agujero negro", "agujeros negros"),
+        "black hole astronomy",
+        ("black hole", "m87")
     ),
+
     (
-        "hipotesis",
-        "laboratory science experiment",
-        "laboratory|experiment|scientist"
+        "galaxia",
+        ("galaxia", "galaxias", "via lactea"),
+        "galaxy astronomy",
+        ("galaxy", "milky way", "andromeda")
     ),
+
     (
-        "experimento",
-        "scientific experiment laboratory",
-        "experiment|laboratory"
+        "nebulosa",
+        ("nebulosa", "nebulosas"),
+        "nebula astronomy",
+        ("nebula",)
     ),
+
+    (
+        "exoplaneta",
+        ("exoplaneta", "exoplanetas"),
+        "exoplanet astronomy",
+        ("exoplanet",)
+    ),
+
+    (
+        "saturno",
+        ("saturno",),
+        "saturn planet nasa",
+        ("saturn",)
+    ),
+
+    (
+        "jupiter",
+        ("jupiter",),
+        "jupiter planet nasa",
+        ("jupiter",)
+    ),
+
+    (
+        "marte",
+        ("marte",),
+        "mars planet nasa",
+        ("mars",)
+    ),
+
+    (
+        "luna",
+        ("luna", "lunar"),
+        "moon lunar surface",
+        ("moon", "lunar")
+    ),
+
+    (
+        "sol",
+        ("sol", "solar"),
+        "sun solar nasa",
+        ("sun", "solar")
+    ),
+
+    (
+        "estrellas",
+        ("estrella", "estrellas"),
+        "stars astronomy",
+        ("stars", "star field")
+    ),
+
+    (
+        "telescopio",
+        ("telescopio", "telescopios"),
+        "astronomical telescope",
+        ("telescope",)
+    ),
+
+    (
+        "gravedad",
+        ("gravedad", "gravitacion"),
+        "gravity physics experiment",
+        ("gravity", "gravitational")
+    ),
+
+    (
+        "magnetismo",
+        ("magnetismo", "iman", "campo magnetico"),
+        "magnetic field experiment",
+        ("magnet", "magnetic")
+    ),
+
+    (
+        "adn",
+        ("adn", "doble helice", "genetica"),
+        "DNA double helix",
+        ("dna", "double helix")
+    ),
+
+    (
+        "cerebro",
+        ("cerebro", "cerebral"),
+        "human brain neuroscience",
+        ("brain",)
+    ),
+
+    (
+        "neuronas",
+        ("neurona", "neuronas", "sinapsis"),
+        "neuron microscopy",
+        ("neuron",)
+    ),
+
+    (
+        "celulas",
+        ("celula", "celulas"),
+        "cells microscopy",
+        ("cell", "cells")
+    ),
+
+    (
+        "bacteria",
+        ("bacteria", "bacterias"),
+        "bacteria microscope",
+        ("bacteria", "bacterium")
+    ),
+
+    (
+        "virus",
+        ("virus", "virion"),
+        "virus micrograph",
+        ("virus", "virion")
+    ),
+
+    (
+        "corazon",
+        ("corazon", "cardiaco"),
+        "human heart anatomy",
+        ("human heart", "heart anatomy")
+    ),
+
+    (
+        "pulmones",
+        ("pulmon", "pulmones"),
+        "human lungs anatomy",
+        ("lung",)
+    ),
+
+    (
+        "volcan",
+        ("volcan", "volcanes", "erupcion"),
+        "volcano eruption",
+        ("volcano", "volcanic")
+    ),
+
+    (
+        "sismos",
+        ("terremoto", "terremotos", "sismo", "seismo"),
+        "earthquake geology",
+        ("earthquake", "seismic")
+    ),
+
+    (
+        "oceano",
+        ("oceano", "mar profundo", "marino"),
+        "underwater ocean",
+        ("ocean", "underwater")
+    ),
+
+    (
+        "corales",
+        ("coral", "corales"),
+        "coral reef",
+        ("coral",)
+    ),
+
+    (
+        "pulpo",
+        ("pulpo", "pulpos"),
+        "octopus underwater",
+        ("octopus",)
+    ),
+
+    (
+        "tiburon",
+        ("tiburon", "tiburones"),
+        "shark underwater",
+        ("shark",)
+    ),
+
+    (
+        "robotica",
+        ("robot", "robots", "robotica"),
+        "industrial robotics",
+        ("robot",)
+    ),
+
+    (
+        "microchips",
+        ("microprocesador", "microchip", "procesador"),
+        "microprocessor computer chip",
+        ("microprocessor", "microchip")
+    ),
+
     (
         "laboratorio",
-        "science laboratory research",
-        "laboratory|research lab"
+        ("laboratorio", "cientificos", "investigadores"),
+        "science laboratory",
+        ("laboratory", "science lab")
     ),
+
     (
-        "investigacion",
-        "scientific research laboratory",
-        "research laboratory|science research"
+        "metodo",
+        (
+            "metodo cientifico",
+            "hipotesis",
+            "hipotesis cientifica",
+            "experimento",
+            "experimentos",
+            "variable controlada",
+            "variables controladas"
+        ),
+        "scientific laboratory experiment",
+        ("laboratory", "experiment")
     ),
-    (
-        "observacion",
-        "scientific observation microscope",
-        "microscope|scientific observation"
-    ),
-    (
-        "microscopio",
-        "optical microscope laboratory",
-        "microscope"
-    ),
-    (
-        "variable",
-        "science experiment laboratory",
-        "experiment|laboratory"
-    ),
+
     (
         "medicion",
+        (
+            "medicion",
+            "medir",
+            "mediciones",
+            "instrumento cientifico"
+        ),
         "laboratory measurement instrument",
-        "measuring instrument|laboratory measurement"
+        ("measurement", "laboratory")
     ),
+
     (
-        "evidencia cientifica",
-        "scientific research laboratory",
-        "research laboratory|science experiment"
+        "microscopio",
+        ("microscopio", "microscopios"),
+        "microscope science",
+        ("microscope",)
     ),
 ]
 
 
-PROHIBIDAS = (
+IGNORAR_ARCHIVOS = (
     "logo",
     "flag",
     "coat of arms",
-    "badge",
     "football",
     "soccer",
-    "book cover",
     "poster",
-    "mascot",
-    "advertisement",
+    "book cover",
+    "advert",
+    "politician",
+    "selfie",
     "album cover",
+    "icon",
+    "mascot",
+    "cartoon",
+    "diagram",
+    "map of",
+    "screenshot"
 )
 
 
-# =====================================================
-# FUNCIONES DE TEXTO
-# =====================================================
+# ==========================================================
+# TEXTO
+# ==========================================================
 
-def normalizar(valor):
-    valor = unicodedata.normalize(
+def normalizar(s):
+
+    s = unicodedata.normalize(
         "NFD",
-        str(valor).casefold()
+        str(s).casefold()
     )
 
-    valor = "".join(
-        c for c in valor
+    s = "".join(
+        c for c in s
         if unicodedata.category(c) != "Mn"
     )
 
     return re.sub(
         r"[^a-z0-9]+",
         " ",
-        valor
+        s
     ).strip()
 
 
-def limpiar_html(valor):
-    return re.sub(
-        r"\s+",
-        " ",
-        html.unescape(
-            re.sub(r"<[^>]*>", " ", valor or "")
-        )
-    ).strip()
+def palabras_contiene(texto, expresion):
 
-
-def fuentes(tamano):
-    rutas = (
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-        "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf",
+    return (
+        f" {normalizar(expresion)} "
+        in f" {normalizar(texto)} "
     )
 
-    for ruta in rutas:
+
+def conceptos(texto):
+
+    encontrados = []
+
+    for clave, sinonimos, consulta, pistas in TEMAS_VISUALES:
+
+        coincidencias = [
+            s for s in sinonimos
+            if palabras_contiene(texto, s)
+        ]
+
+        if coincidencias:
+
+            encontrados.append((
+                max(map(len, coincidencias)),
+                clave,
+                consulta,
+                pistas
+            ))
+
+    return sorted(
+        encontrados,
+        reverse=True
+    )
+
+
+def elegir_concepto(texto):
+
+    lista = conceptos(texto)
+
+    return lista[0] if lista else None
+
+
+# ==========================================================
+# TIPOGRAFÍA
+# ==========================================================
+
+def fuente(tamano):
+
+    for ruta in (
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf"
+    ):
+
         if Path(ruta).is_file():
-            return ImageFont.truetype(ruta, tamano)
+
+            return ImageFont.truetype(
+                ruta,
+                tamano
+            )
 
     return ImageFont.load_default()
 
 
-def lineas(texto, dibujo, font, max_ancho):
-    resultado = []
+def envolver(
+    d,
+    texto,
+    tipo,
+    ancho,
+    max_lineas=None
+):
+
+    filas = []
     actual = ""
 
     for palabra in texto.split():
-        prueba = f"{actual} {palabra}".strip()
+
+        nuevo = f"{actual} {palabra}".strip()
 
         if (
             actual
-            and dibujo.textbbox(
+            and d.textbbox(
                 (0, 0),
-                prueba,
-                font=font
-            )[2] > max_ancho
+                nuevo,
+                font=tipo
+            )[2] > ancho
         ):
-            resultado.append(actual)
+
+            filas.append(actual)
             actual = palabra
+
         else:
-            actual = prueba
+
+            actual = nuevo
 
     if actual:
-        resultado.append(actual)
+        filas.append(actual)
 
-    return resultado
+    if max_lineas and len(filas) > max_lineas:
+
+        filas = filas[:max_lineas]
+
+        ultima = filas[-1]
+
+        while (
+            ultima
+            and d.textbbox(
+                (0, 0),
+                ultima + "…",
+                font=tipo
+            )[2] > ancho
+        ):
+
+            ultima = (
+                ultima.rsplit(" ", 1)[0]
+                if " " in ultima
+                else ultima[:-1]
+            )
+
+        filas[-1] = ultima.rstrip() + "…"
+
+    return filas
 
 
-# =====================================================
-# DESCARGAR IMAGENES
-# =====================================================
+def limpiar_html(texto):
 
-def descargar(url, max_bytes=7_000_000):
-    solicitud = urllib.request.Request(
+    return re.sub(
+        r"\s+",
+        " ",
+        html.unescape(
+            re.sub(
+                r"<[^>]*>",
+                " ",
+                texto or ""
+            )
+        )
+    ).strip()
+
+
+# ==========================================================
+# LICENCIAS
+# ==========================================================
+
+def licencia_tipo(texto):
+
+    k = normalizar(texto).replace(
+        " ",
+        ""
+    )
+
+    if (
+        k.startswith("cc0")
+        or k in (
+            "publicdomain",
+            "pd",
+            "pdold",
+            "pdus"
+        )
+    ):
+        return "libre"
+
+    if (
+        k.startswith("ccby")
+        and not any(
+            x in k
+            for x in ("sa", "nd", "nc")
+        )
+    ):
+        return "atribucion"
+
+    return None
+
+
+# ==========================================================
+# DESCARGAR ARCHIVOS
+# ==========================================================
+
+def descargar(
+    url,
+    limite=7_000_000
+):
+
+    req = urllib.request.Request(
         url,
         headers={
-            "User-Agent": USUARIO,
-            "Accept": "application/json,image/*"
+            "User-Agent": AGENTE
         }
     )
 
     with urllib.request.urlopen(
-        solicitud,
-        timeout=12
-    ) as respuesta:
-        contenido = respuesta.read(max_bytes + 1)
+        req,
+        timeout=14
+    ) as r:
 
-    if len(contenido) > max_bytes:
+        if not r.geturl().startswith(
+            "https://upload.wikimedia.org/"
+        ):
+
+            raise ValueError(
+                "Redirección de archivo no permitida"
+            )
+
+        datos = r.read(
+            limite + 1
+        )
+
+    if len(datos) > limite:
+
         raise ValueError(
-            "Imagen o respuesta demasiado grande"
+            "Archivo demasiado grande"
         )
 
-    return contenido
+    return datos
 
 
-# =====================================================
-# IDENTIFICAR CONCEPTO CIENTIFICO
-# =====================================================
+# ==========================================================
+# BUSCAR FOTOGRAFÍAS
+# ==========================================================
 
-def criterio_imagen(tema):
-    normal = f" {normalizar(tema)} "
+def buscar_foto(
+    consulta,
+    pistas,
+    fuentes_usadas
+):
 
-    opciones = [
-        busqueda
-        for busqueda in BUSQUEDAS
-        if f" {busqueda[0]} " in normal
-    ]
-
-    if not opciones:
-        return None
-
-    return max(
-        opciones,
-        key=lambda x: len(x[0])
-    )
-
-
-# =====================================================
-# LICENCIAS
-# =====================================================
-
-def licencia_permitida(etiqueta):
-    identificador = normalizar(
-        etiqueta
-    ).replace(" ", "")
-
-    permitida = (
-        identificador.startswith("cc0")
-        or identificador.startswith("ccby")
-        or identificador.startswith("publicdomain")
-        or identificador.startswith("pdold")
-        or identificador.startswith("pdus")
-        or identificador == "pd"
-    )
-
-    restringida = any(
-        palabra in identificador
-        for palabra in ("nc", "nd")
-    )
-
-    return permitida and not restringida
-
-
-# =====================================================
-# WIKIMEDIA COMMONS
-# =====================================================
-
-def fotos_wikimedia(tema):
-    seleccion = criterio_imagen(tema)
-
-    if not seleccion:
-        print(
-            "Tema sin imagen identificable; "
-            "se usara tarjeta cientifica.",
-            flush=True
-        )
-        return [], []
-
-    _, consulta, evidencias = seleccion
-
-    parametros = {
+    parametros = urllib.parse.urlencode({
         "action": "query",
         "generator": "search",
-        "gsrsearch": f"filetype:bitmap {consulta}",
         "gsrnamespace": 6,
-        "gsrlimit": 35,
+        "gsrsearch": (
+            "filetype:bitmap " + consulta
+        ),
+        "gsrlimit": 18,
         "prop": "imageinfo",
-        "iiprop": "url|extmetadata|mime",
-        "iiurlwidth": 1000,
+        "iiprop": "url|mime|extmetadata",
+        "iiurlwidth": 900,
         "format": "json",
         "formatversion": 2
-    }
+    })
 
     url = (
         "https://commons.wikimedia.org/w/api.php?"
-        + urllib.parse.urlencode(parametros)
-    )
-
-    print(
-        "Buscando imagenes:",
-        consulta,
-        flush=True
+        + parametros
     )
 
     try:
-        datos = json.loads(
-            descargar(
-                url,
-                2_000_000
-            ).decode("utf-8")
+
+        req = urllib.request.Request(
+            url,
+            headers={
+                "User-Agent": AGENTE
+            }
         )
+
+        with urllib.request.urlopen(
+            req,
+            timeout=12
+        ) as r:
+
+            datos = json.loads(
+                r.read(1_500_000)
+            )
+
     except (
         OSError,
         ValueError,
         TimeoutError
-    ) as error:
+    ) as e:
+
         print(
-            "Wikimedia no disponible:",
-            error,
+            "Commons sin resultados:",
+            str(e)[:100],
             flush=True
         )
-        return [], []
 
-    imagenes = []
-    creditos = []
-
-    pistas = [
-        normalizar(v)
-        for v in evidencias.split("|")
-    ]
+        return None
 
     for pagina in datos.get(
-        "query", {}
-    ).get("pages", []):
-
-        if len(imagenes) >= 5:
-            break
+        "query",
+        {}
+    ).get(
+        "pages",
+        []
+    ):
 
         info = next(
-            iter(pagina.get("imageinfo", [])),
+            iter(
+                pagina.get(
+                    "imageinfo",
+                    []
+                )
+            ),
             None
         )
 
@@ -411,314 +644,514 @@ def fotos_wikimedia(tema):
 
         if info.get("mime") not in (
             "image/jpeg",
-            "image/png",
-            "image/webp"
+            "image/png"
         ):
             continue
 
-        titulo = pagina.get("title", "")
+        titulo = pagina.get(
+            "title",
+            ""
+        )
 
         nombre = normalizar(
-            urllib.parse.unquote(
-                titulo.replace("_", " ")
-            )
+            titulo
         )
-
-        if not any(
-            pista in nombre
-            for pista in pistas
-        ):
-            continue
 
         if any(
-            prohibida in nombre
-            for prohibida in PROHIBIDAS
+            re.search(
+                r"\b"
+                + re.escape(p)
+                + r"\b",
+                nombre
+            )
+            for p in IGNORAR_ARCHIVOS
         ):
             continue
 
-        metadata = info.get(
-            "extmetadata", {}
-        )
-
-        licencia = limpiar_html(
-            metadata.get(
-                "LicenseShortName", {}
-            ).get("value", "")
-        )
-
-        if not licencia_permitida(licencia):
+        if not any(
+            palabras_contiene(nombre, p)
+            for p in pistas
+        ):
             continue
 
-        url_imagen = (
-            info.get("thumburl")
-            or info.get("url")
+        fuente_url = info.get(
+            "descriptionurl",
+            ""
         )
 
-        if not url_imagen:
+        archivo_url = (
+            info.get("thumburl")
+            or info.get("url")
+            or ""
+        )
+
+        if fuente_url in fuentes_usadas:
+            continue
+
+        if not archivo_url.startswith(
+            "https://upload.wikimedia.org/"
+        ):
+            continue
+
+        meta = info.get(
+            "extmetadata",
+            {}
+        )
+
+        def campo(c):
+
+            return limpiar_html(
+                meta.get(
+                    c,
+                    {}
+                ).get(
+                    "value",
+                    ""
+                )
+            )
+
+        lic = campo(
+            "LicenseShortName"
+        )
+
+        tipo_lic = licencia_tipo(
+            lic
+        )
+
+        autor = campo(
+            "Artist"
+        )
+
+        lic_url = campo(
+            "LicenseUrl"
+        )
+
+        if not tipo_lic:
+            continue
+
+        if not fuente_url.startswith(
+            "https://commons.wikimedia.org/"
+        ):
+            continue
+
+        if (
+            tipo_lic == "atribucion"
+            and (
+                not autor
+                or not lic_url
+            )
+        ):
             continue
 
         try:
-            imagen = Image.open(
+
+            with Image.open(
                 io.BytesIO(
-                    descargar(url_imagen)
+                    descargar(archivo_url)
                 )
-            )
+            ) as im:
 
-            imagen = ImageOps.exif_transpose(
-                imagen
-            )
+                im = ImageOps.exif_transpose(
+                    im
+                )
 
-            imagen.load()
+                if min(im.size) < 280:
+                    continue
 
-            if min(imagen.size) < 250:
-                continue
+                if (
+                    im.width * im.height
+                    > 20_000_000
+                ):
+                    continue
 
-            imagenes.append(
-                imagen.convert("RGB")
-            )
+                foto = im.convert(
+                    "RGB"
+                )
 
-            creditos.append({
-                "archivo": titulo,
-                "autor": limpiar_html(
-                    metadata.get(
-                        "Artist", {}
-                    ).get("value", "")
-                ) or "No indicado",
-                "licencia": licencia,
-                "licencia_url": limpiar_html(
-                    metadata.get(
-                        "LicenseUrl", {}
-                    ).get("value", "")
+            return foto, {
+                "titulo": titulo,
+                "autor": (
+                    autor or "Wikimedia Commons"
                 ),
-                "fuente": info.get(
-                    "descriptionurl", ""
-                )
-            })
+                "licencia": lic,
+                "licencia_url": lic_url,
+                "fuente": fuente_url,
+                "consulta": consulta
+            }
 
         except (
             OSError,
             ValueError,
             TimeoutError
-        ) as error:
+        ) as e:
+
             print(
-                "Imagen descartada:",
-                error,
+                "Fotografía descartada:",
+                str(e)[:100],
                 flush=True
             )
 
-    print(
-        "Imagenes relevantes descargadas:",
-        len(imagenes),
-        flush=True
+    return None
+
+
+# ==========================================================
+# FRAGMENTOS DE LA NARRACIÓN
+# ==========================================================
+
+def frases_con_tiempos(
+    texto,
+    duracion
+):
+
+    frases = [
+        f.strip()
+        for f in re.split(
+            r"(?<=[.!?;:])\s+",
+            re.sub(
+                r"\s+",
+                " ",
+                texto
+            )
+        )
+        if f.strip()
+    ]
+
+    if not frases:
+        return []
+
+    pesos = [
+        max(
+            1,
+            len(f.split())
+        )
+        for f in frases
+    ]
+
+    total = sum(
+        pesos
     )
 
-    return imagenes, creditos
+    acumulado = 0
+    salida = []
 
+    for frase, peso in zip(
+        frases,
+        pesos
+    ):
 
-# =====================================================
-# FASE 20: TARJETAS Y ESQUEMAS CIENTIFICOS
-# =====================================================
-
-def tarjeta(tema):
-    tokens = set(
-        normalizar(tema).split()
-    )
-
-    conceptos_metodo = {
-        "hipotesis",
-        "experimento",
-        "experimentos",
-        "cientifico",
-        "cientificas",
-        "investigacion",
-        "laboratorio",
-        "variables",
-        "observacion"
-    }
-
-    if tokens.intersection(conceptos_metodo):
-        imagen = Image.new(
-            "RGB",
-            (ANCHO, 590),
-            "#0B172B"
+        inicio = (
+            duracion
+            * acumulado
+            / total
         )
 
-        d = ImageDraw.Draw(imagen)
+        acumulado += peso
+
+        final = (
+            duracion
+            * acumulado
+            / total
+        )
+
+        salida.append((
+            inicio,
+            final,
+            frase
+        ))
+
+    return salida
+
+
+def frase_en_segundo(
+    frases,
+    t
+):
+
+    for inicio, final, frase in frases:
+
+        if inicio <= t < final:
+            return frase
+
+    return (
+        frases[-1][2]
+        if frases
+        else ""
+    )
+
+
+def resumen_frase(
+    frase,
+    max_palabras=10
+):
+
+    limpia = re.sub(
+        r"\s+",
+        " ",
+        frase
+    ).strip().strip(
+        "¿?¡!"
+    )
+
+    palabras = limpia.split()
+
+    return (
+        " ".join(
+            palabras[:max_palabras]
+        )
+        + (
+            "…"
+            if len(palabras) > max_palabras
+            else ""
+        )
+    )
+
+
+# ==========================================================
+# TARJETAS EXPLICATIVAS
+# ==========================================================
+
+def tarjeta(
+    tema,
+    frase,
+    indice,
+    clave
+):
+
+    im = Image.new(
+        "RGB",
+        (W, 590),
+        "#081b2d"
+    )
+
+    d = ImageDraw.Draw(
+        im
+    )
+
+    d.rounded_rectangle(
+        (25, 24, 515, 564),
+        radius=22,
+        fill="#102b42",
+        outline="#27677f",
+        width=2
+    )
+
+    if (
+        clave == "metodo"
+        or any(
+            palabras_contiene(tema, p)
+            for p in (
+                "hipotesis",
+                "metodo cientifico",
+                "experimento"
+            )
+        )
+    ):
+
+        pasos = (
+            "OBSERVAR",
+            "HIPÓTESIS",
+            "EXPERIMENTO",
+            "RESULTADOS"
+        )
+
+        activo = indice % len(
+            pasos
+        )
 
         d.text(
-            (270, 44),
-            "¿CÓMO SE COMPRUEBA?",
-            font=fuentes(21),
-            fill="#EAFBFF",
+            (270, 67),
+            "COMPROBAR UNA IDEA",
+            font=fuente(22),
+            fill="#e8faff",
             anchor="mm"
         )
 
-        pasos = [
-            ("1", "OBSERVAR", "#2396C5"),
-            ("2", "HIPÓTESIS", "#26B8A7"),
-            ("3", "EXPERIMENTO", "#E1AE4F"),
-            ("4", "RESULTADOS", "#8B85E7")
-        ]
+        for j, etiqueta in enumerate(
+            pasos
+        ):
 
-        for indice, (
-            numero,
-            texto,
-            color
-        ) in enumerate(pasos):
+            arriba = (
+                112 + j * 92
+            )
 
-            y = 92 + indice * 113
+            color = (
+                "#42dbd0"
+                if j == activo
+                else "#2c5367"
+            )
 
             d.rounded_rectangle(
-                (33, y, 508, y + 82),
-                radius=17,
-                fill="#142C42",
+                (
+                    60,
+                    arriba,
+                    480,
+                    arriba + 68
+                ),
+                radius=15,
+                fill="#18384f",
                 outline=color,
                 width=3
             )
 
-            d.ellipse(
-                (52, y + 18, 97, y + 63),
-                fill=color
-            )
-
             d.text(
-                (74, y + 40),
-                numero,
-                font=fuentes(21),
-                fill="#061521",
+                (
+                    96,
+                    arriba + 34
+                ),
+                str(j + 1),
+                font=fuente(23),
+                fill=color,
                 anchor="mm"
             )
 
             d.text(
-                (120, y + 41),
-                texto,
-                font=fuentes(21),
+                (
+                    165,
+                    arriba + 34
+                ),
+                etiqueta,
+                font=fuente(20),
                 fill="white",
                 anchor="lm"
             )
 
-            if indice < len(pasos) - 1:
-                d.line(
-                    (270, y + 83, 270, y + 108),
-                    fill="#81B6CC",
-                    width=4
-                )
-
         d.text(
-            (270, 563),
+            (270, 518),
             "ESQUEMA SIMPLIFICADO",
-            font=fuentes(15),
-            fill="#89DEEF",
+            font=fuente(15),
+            fill="#a6dce7",
             anchor="mm"
         )
 
-        return imagen
+    else:
 
-    # Tarjeta original de respaldo
+        d.text(
+            (270, 74),
+            "DATO NEBULAR",
+            font=fuente(19),
+            fill="#75dff4",
+            anchor="mm"
+        )
 
-    imagen = Image.new(
-        "RGB",
-        (ANCHO, 590),
-        "#0B172B"
-    )
-
-    d = ImageDraw.Draw(imagen)
-
-    for radio in (90, 155, 225, 295):
         d.ellipse(
             (
-                270 - radio,
-                295 - radio,
-                270 + radio,
-                295 + radio
+                200,
+                145,
+                340,
+                285
             ),
-            outline="#193B55",
-            width=2
+            outline="#42c7e5",
+            width=5
         )
 
-    d.ellipse(
-        (230, 255, 310, 335),
-        fill="#1E7596",
-        outline="#8AE8FF",
-        width=3
-    )
+        d.ellipse(
+            (
+                227,
+                172,
+                313,
+                258
+            ),
+            fill="#1b708c",
+            outline="#abeaf4",
+            width=3
+        )
 
-    d.text(
-        (270, 100),
-        "CIENCIA EN 60 SEGUNDOS",
-        font=fuentes(19),
-        fill="#89DEEF",
-        anchor="mm"
-    )
-
-    titulo_font = fuentes(28)
-
-    filas = lineas(
-        tema,
-        d,
-        titulo_font,
-        430
-    )[:5]
-
-    y = 380 - len(filas) * 19
-
-    for fila in filas:
         d.text(
-            (270, y),
-            fila,
-            fill="white",
-            font=titulo_font,
-            anchor="mt"
+            (270, 333),
+            "IDEA CLAVE",
+            font=fuente(19),
+            fill="#7fe1eb",
+            anchor="mm"
         )
-        y += 40
 
-    return imagen
+        resumen = resumen_frase(
+            frase or tema,
+            13
+        )
+
+        for j, linea in enumerate(
+            envolver(
+                d,
+                resumen,
+                fuente(24),
+                420,
+                4
+            )
+        ):
+
+            d.text(
+                (
+                    270,
+                    390 + j * 36
+                ),
+                linea,
+                font=fuente(24),
+                fill="#f6fdff",
+                anchor="mm"
+            )
+
+        d.text(
+            (270, 544),
+            "TEXTO DE LA NARRACIÓN",
+            font=fuente(13),
+            fill="#93c4d8",
+            anchor="mm"
+        )
+
+    return im
 
 
-# =====================================================
-# PREPARAR ESCENAS CON MOVIMIENTO
-# =====================================================
+# ==========================================================
+# PREPARAR ESCENA
+# ==========================================================
 
-def crear_escena(imagen, tema, paso):
+def preparar_escena(
+    imagen,
+    paso
+):
+
     fondo = ImageOps.fit(
         imagen,
-        (ANCHO, 590),
+        (W, 590),
         method=Image.Resampling.BILINEAR
     )
 
-    fondo = fondo.filter(
-        ImageFilter.GaussianBlur(15)
-    )
-
-    sombra = Image.new(
-        "RGB",
-        fondo.size,
-        "#08101E"
-    )
-
     fondo = Image.blend(
-        fondo,
-        sombra,
-        0.38
+        fondo.filter(
+            ImageFilter.GaussianBlur(12)
+        ),
+        Image.new(
+            "RGB",
+            (W, 590),
+            "#0c1524"
+        ),
+        0.32
     )
 
     foto = ImageOps.contain(
         imagen,
-        (ANCHO - 30, 560),
+        (W - 20, 568),
         Image.Resampling.LANCZOS
     )
 
-    x = (ANCHO - foto.width) // 2
-    y = (590 - foto.height) // 2
+    x = (
+        W - foto.width
+    ) // 2
 
-    x += round(
-        (paso - 4)
-        * min(
-            2,
-            max(
-                0,
-                (ANCHO - foto.width) // 10
-            )
+    y = (
+        590 - foto.height
+    ) // 2
+
+    margen = max(
+        0,
+        min(x, 10)
+    )
+
+    x += max(
+        -margen,
+        min(
+            margen,
+            (paso - 4) // 2
         )
     )
 
@@ -727,35 +1160,19 @@ def crear_escena(imagen, tema, paso):
         (x, y)
     )
 
-    d = ImageDraw.Draw(
-        fondo,
-        "RGBA"
-    )
-
-    d.rectangle(
-        (0, 0, ANCHO, 65),
-        fill=(4, 11, 24, 125)
-    )
-
-    d.rectangle(
-        (0, 525, ANCHO, 590),
-        fill=(4, 11, 24, 145)
-    )
-
     return fondo
 
 
-# =====================================================
-# SUBTITULOS
-# =====================================================
+# ==========================================================
+# SUBTÍTULOS
+# ==========================================================
 
-def subtitulos(texto, duracion):
+def grupos_subtitulos(
+    texto,
+    duracion
+):
+
     palabras = texto.split()
-
-    if not palabras:
-        raise ValueError(
-            "El guion esta vacio"
-        )
 
     grupos = [
         " ".join(
@@ -770,347 +1187,669 @@ def subtitulos(texto, duracion):
 
     pesos = [
         sum(
-            1 + min(len(p), 10) * 0.09
-            for p in grupo.split()
+            1 + min(
+                len(p),
+                10
+            ) * 0.09
+            for p in g.split()
         )
-        for grupo in grupos
+        for g in grupos
     ]
 
-    suma = sum(pesos)
-    acumulado = 0.0
+    total = sum(pesos) or 1
+    acumulado = 0
     salida = []
 
-    for frase, peso in zip(
+    for grupo, peso in zip(
         grupos,
         pesos
     ):
-        inicio = (
-            duracion * acumulado / suma
+
+        comienzo = (
+            duracion
+            * acumulado
+            / total
         )
 
         acumulado += peso
 
-        fin = (
-            duracion * acumulado / suma
-        )
-
-        salida.append(
-            (inicio, fin, frase)
-        )
+        salida.append((
+            comienzo,
+            duracion * acumulado / total,
+            grupo
+        ))
 
     return salida
 
 
-# =====================================================
-# GENERAR VIDEO CIENTIFICO
-# =====================================================
+# ==========================================================
+# PLANIFICAR ESCENAS
+# ==========================================================
 
-def crear_video_cientifico(
+def plan_de_escenas(
     tema,
-    texto,
+    guion,
     duracion
 ):
-    imagenes, atribuciones = (
-        fotos_wikimedia(tema)
-    )
 
-    if not imagenes:
-        imagenes = [
-            tarjeta(tema)
-        ]
-
-    # Guardar creditos de las fotografias
-
-    if atribuciones:
-        contenido_creditos = "\n".join(
-            (
-                "Archivo: {archivo}\n"
-                "Autor: {autor}\n"
-                "Licencia: {licencia}\n"
-                "Licencia URL: {licencia_url}\n"
-                "Fuente: {fuente}\n"
-            ).format(**dato)
-            for dato in atribuciones
-        )
-    else:
-        contenido_creditos = (
-            "Sin imágenes externas."
-        )
-
-    CREDITOS.write_text(
-        contenido_creditos,
-        encoding="utf-8"
-    )
-
-    # Preparar 9 posiciones de movimiento
-    # para cada imagen.
-
-    escenas = [
-        [
-            crear_escena(
-                img,
-                tema,
-                paso
-            )
-            for paso in range(9)
-        ]
-        for img in imagenes
-    ]
-
-    bloques = subtitulos(
-        texto,
+    frases = frases_con_tiempos(
+        guion,
         duracion
     )
 
-    # Fondo general
+    total = max(
+        1,
+        math.ceil(
+            duracion / TIEMPO_ESCENA
+        )
+    )
+
+    plan = []
+
+    for i in range(
+        total
+    ):
+
+        inicio = (
+            i * TIEMPO_ESCENA
+        )
+
+        momento = min(
+            duracion - 0.01,
+            inicio + TIEMPO_ESCENA * 0.5
+        )
+
+        frase = frase_en_segundo(
+            frases,
+            momento
+        )
+
+        especifico = elegir_concepto(
+            frase
+        )
+
+        general = elegir_concepto(
+            tema
+        )
+
+        elegido = (
+            especifico
+            or general
+        )
+
+        plan.append({
+            "inicio": round(
+                inicio,
+                2
+            ),
+
+            "frase": frase,
+
+            "clave": (
+                elegido[1]
+                if elegido
+                else "general"
+            ),
+
+            "consulta": (
+                elegido[2]
+                if elegido
+                else ""
+            ),
+
+            "pistas": (
+                elegido[3]
+                if elegido
+                else ()
+            ),
+
+            "origen_criterio": (
+                "frase"
+                if especifico
+                else (
+                    "titulo"
+                    if general
+                    else "sin_concepto"
+                )
+            )
+        })
+
+    return plan
+
+
+# ==========================================================
+# CRÉDITOS
+# ==========================================================
+
+def insertar_creditos(datos):
+
+    if not datos:
+
+        CREDITOS.write_text(
+            "Sin imágenes externas nuevas.\n",
+            encoding="utf-8"
+        )
+
+        return
+
+    lineas = []
+
+    for d in datos:
+
+        lineas.append(
+            f"Wikimedia Commons: "
+            f"{d['titulo']} — "
+            f"{d['autor']} — "
+            f"{d['licencia']} — "
+            f"{d['licencia_url']} — "
+            f"{d['fuente']}"
+        )
+
+    CREDITOS.write_text(
+        "\n".join(lineas) + "\n",
+        encoding="utf-8"
+    )
+
+    if DESCRIPCION.is_file():
+
+        original = DESCRIPCION.read_text(
+            encoding="utf-8"
+        ).rstrip()
+
+        bloque = (
+            "\n\nImágenes utilizadas:\n"
+            + "\n".join(lineas)
+        )
+
+        if len(
+            (original + bloque).encode(
+                "utf-8"
+            )
+        ) <= 4000:
+
+            DESCRIPCION.write_text(
+                original + bloque + "\n",
+                encoding="utf-8"
+            )
+
+        else:
+
+            raise ValueError(
+                "No caben los créditos "
+                "de las fotografías "
+                "en la descripción"
+            )
+
+
+# ==========================================================
+# MONTAJE CIENTÍFICO
+# ==========================================================
+
+def montar_cientifico(
+    tema,
+    guion,
+    duracion
+):
+
+    plan = plan_de_escenas(
+        tema,
+        guion,
+        duracion
+    )
+
+    fotos = {}
+    creditos = []
+    usadas = set()
+
+    consultas = []
+
+    for escena in plan:
+
+        if (
+            escena["consulta"]
+            and escena["clave"] not in consultas
+        ):
+
+            consultas.append(
+                escena["clave"]
+            )
+
+    # Máximo tres búsquedas externas.
+
+    for clave in consultas[:3]:
+
+        escena = next(
+            e for e in plan
+            if e["clave"] == clave
+        )
+
+        hallazgo = buscar_foto(
+            escena["consulta"],
+            escena["pistas"],
+            usadas
+        )
+
+        if not hallazgo:
+            continue
+
+        imagen, atribucion = hallazgo
+
+        candidato = (
+            creditos + [atribucion]
+        )
+
+        descripcion = (
+            DESCRIPCION.read_text(
+                encoding="utf-8"
+            )
+            if DESCRIPCION.is_file()
+            else ""
+        )
+
+        cred = (
+            "\n\nImágenes utilizadas:\n"
+            + "\n".join(
+                f"{d['titulo']} — "
+                f"{d['autor']} — "
+                f"{d['licencia']} — "
+                f"{d['licencia_url']} — "
+                f"{d['fuente']}"
+                for d in candidato
+            )
+        )
+
+        if len(
+            (descripcion + cred).encode(
+                "utf-8"
+            )
+        ) > 4000:
+            continue
+
+        fotos[clave] = imagen
+
+        creditos.append(
+            atribucion
+        )
+
+        usadas.add(
+            atribucion["fuente"]
+        )
+
+    insertar_creditos(
+        creditos
+    )
+
+    # Fotografías y tarjetas alternadas.
+
+    cache = {}
+
+    for i, escena in enumerate(
+        plan
+    ):
+
+        foto = (
+            fotos.get(
+                escena["clave"]
+            )
+            if i % 3 == 2
+            else None
+        )
+
+        key = (
+            escena["clave"]
+            if foto is not None
+            else f"tarjeta_{i}"
+        )
+
+        imagen = (
+            foto
+            if foto is not None
+            else tarjeta(
+                tema,
+                escena["frase"],
+                i,
+                escena["clave"]
+            )
+        )
+
+        cache[key] = [
+            preparar_escena(
+                imagen,
+                p
+            )
+            for p in range(9)
+        ]
+
+        escena["cache"] = key
+
+        escena["tipo"] = (
+            "fotografia"
+            if foto is not None
+            else "tarjeta"
+        )
+
+    # Base del vídeo
 
     base = Image.new(
         "RGB",
-        (ANCHO, ALTO),
+        (W, H),
         "#081222"
     )
 
-    d = ImageDraw.Draw(base)
-
-    # Identidad del canal
-
-    d.rounded_rectangle(
-        (155, 20, 385, 62),
-        radius=17,
-        fill="#12273D"
+    dibujo = ImageDraw.Draw(
+        base
     )
 
-    d.text(
-        (270, 41),
+    dibujo.rounded_rectangle(
+        (155, 12, 385, 48),
+        radius=15,
+        fill="#12273d"
+    )
+
+    dibujo.text(
+        (270, 30),
         "DATO NEBULAR",
-        font=fuentes(19),
-        fill="#89E5FA",
+        font=fuente(18),
+        fill="#8ce9f7",
         anchor="mm"
     )
 
-    # FASE 20
-    # Correccion del titulo superior.
-    # El area de imagen empieza en y=120.
+    # Título superior
 
-    font_tema = fuentes(18)
+    tipo_titulo = fuente(17)
 
-    filas = lineas(
+    titulo_lineas = envolver(
+        dibujo,
         tema.upper(),
-        d,
-        font_tema,
-        490
-    )[:2]
+        tipo_titulo,
+        485,
+        2
+    )
 
-    for i, fila in enumerate(filas):
-        d.text(
-            (270, 70 + 24 * i),
-            fila,
-            font=font_tema,
+    for i, linea in enumerate(
+        titulo_lineas
+    ):
+
+        dibujo.text(
+            (
+                270,
+                65 + 25 * i
+            ),
+            linea,
+            font=tipo_titulo,
             fill="white",
-            anchor="mt"
+            anchor="mm"
         )
 
-    # Separador visual
-
-    d.rectangle(
-        (0, 710, ANCHO, 712),
-        fill="#17445B"
+    dibujo.rectangle(
+        (0, 710, W, 712),
+        fill="#17445b"
     )
 
-    # Panel de subtitulos
-
-    d.rounded_rectangle(
-        (26, 745, 514, 858),
+    dibujo.rounded_rectangle(
+        (26, 746, 514, 862),
         radius=21,
-        fill="#11273F"
+        fill="#11273f"
     )
 
-    d.text(
-        (270, 883),
+    dibujo.text(
+        (270, 894),
         "DESCUBRE LA CIENCIA",
-        font=fuentes(14),
-        fill="#66B8D1",
+        font=fuente(14),
+        fill="#66b8d1",
         anchor="mm"
     )
 
-    fuente_sub = fuentes(26)
+    subt = grupos_subtitulos(
+        guion,
+        duracion
+    )
 
-    # Configurar FFmpeg
+    # FFmpeg
 
-    comando = [
+    cmd = [
         "ffmpeg",
+        "-nostdin",
         "-y",
-        "-loglevel", "error",
+        "-loglevel",
+        "error",
 
-        "-f", "rawvideo",
-        "-pix_fmt", "rgb24",
-        "-s", f"{ANCHO}x{ALTO}",
-        "-r", str(FPS),
-        "-i", "-",
+        "-f",
+        "rawvideo",
 
-        "-i", str(AUDIO),
+        "-pix_fmt",
+        "rgb24",
 
-        "-map", "0:v:0",
-        "-map", "1:a:0",
+        "-s",
+        f"{W}x{H}",
 
-        "-c:v", "libx264",
-        "-preset", "veryfast",
-        "-crf", "22",
-        "-pix_fmt", "yuv420p",
+        "-r",
+        str(FPS),
 
-        "-c:a", "aac",
-        "-b:a", "128k",
+        "-i",
+        "-",
 
-        "-t", f"{duracion:.3f}",
-        "-movflags", "+faststart",
+        "-i",
+        str(AUDIO),
 
-        str(SALIDA)
+        "-map",
+        "0:v:0",
+
+        "-map",
+        "1:a:0",
+
+        "-c:v",
+        "libx264",
+
+        "-preset",
+        "veryfast",
+
+        "-crf",
+        "23",
+
+        "-pix_fmt",
+        "yuv420p",
+
+        "-c:a",
+        "aac",
+
+        "-b:a",
+        "128k",
+
+        "-t",
+        f"{duracion:.3f}",
+
+        "-movflags",
+        "+faststart",
+
+        str(VIDEO)
     ]
 
     proceso = subprocess.Popen(
-        comando,
-        stdin=subprocess.PIPE
+        cmd,
+        stdin=subprocess.PIPE,
+        stderr=subprocess.PIPE
     )
 
     try:
-        indice_sub = 0
 
-        total_frames = math.ceil(
-            duracion * FPS
-        )
+        sub = 0
 
-        for i in range(total_frames):
+        for n in range(
+            math.ceil(duracion * FPS)
+        ):
 
-            tiempo = i / FPS
+            t = n / FPS
 
-            # Seleccionar imagen
+            e = plan[
+                min(
+                    len(plan) - 1,
+                    int(t / TIEMPO_ESCENA)
+                )
+            ]
 
-            indice_foto = (
-                int(tiempo // CAMBIO)
-                % len(escenas)
-            )
+            frames = cache[
+                e["cache"]
+            ]
 
             fase = (
-                (tiempo % CAMBIO)
-                / CAMBIO
+                t - e["inicio"]
+            ) / TIEMPO_ESCENA
+
+            idx = max(
+                0,
+                min(
+                    8,
+                    int(fase * 9)
+                )
             )
 
-            subfoto = min(
-                8,
-                int(fase * 9)
-            )
+            frame = base.copy()
 
-            # Crear fotograma
-
-            fotograma = base.copy()
-
-            fotograma.paste(
-                escenas[indice_foto][subfoto],
+            frame.paste(
+                frames[idx],
                 (0, 120)
             )
 
-            # Seleccionar subtitulo
+            # Subtítulos
 
             while (
-                indice_sub < len(bloques) - 1
-                and tiempo >= bloques[indice_sub][1]
+                sub + 1 < len(subt)
+                and t >= subt[sub][1]
             ):
-                indice_sub += 1
+                sub += 1
 
-            frase = bloques[indice_sub][2]
+            texto_sub = subt[sub][2]
 
-            dib = ImageDraw.Draw(
-                fotograma
+            d = ImageDraw.Draw(
+                frame
             )
 
-            filas_sub = lineas(
-                frase,
-                dib,
-                fuente_sub,
-                435
+            tam = 26
+
+            lineas = envolver(
+                d,
+                texto_sub,
+                fuente(tam),
+                436
             )
 
-            y = (
-                777
-                - (len(filas_sub) - 1) * 15
-            )
+            if len(lineas) > 3:
 
-            # Dibujar subtitulos
+                tam = 21
 
-            for fila in filas_sub:
-                dib.text(
-                    (270, y),
-                    fila,
-                    font=fuente_sub,
-                    fill="#FFFFFF",
-                    anchor="mm",
-                    stroke_width=2,
-                    stroke_fill="#06111F"
+                lineas = envolver(
+                    d,
+                    texto_sub,
+                    fuente(tam),
+                    445,
+                    3
                 )
 
-                y += 34
+            y = (
+                799
+                - (
+                    (len(lineas) - 1)
+                    * 31
+                ) // 2
+            )
+
+            for linea in lineas:
+
+                d.text(
+                    (270, y),
+                    linea,
+                    font=fuente(tam),
+                    fill="white",
+                    anchor="mm",
+                    stroke_width=2,
+                    stroke_fill="#06111f"
+                )
+
+                y += 31
 
             # Barra de progreso
 
-            dib.rounded_rectangle(
-                (38, 925, 502, 931),
+            d.rounded_rectangle(
+                (38, 927, 502, 934),
                 radius=3,
-                fill="#1A374A"
+                fill="#1a374a"
             )
 
-            progreso = max(
+            prog = max(
                 1,
                 round(
-                    464 * tiempo / duracion
+                    464
+                    * t
+                    / max(duracion, 0.1)
                 )
             )
 
-            dib.rounded_rectangle(
+            d.rounded_rectangle(
                 (
                     38,
-                    925,
-                    38 + progreso,
-                    931
+                    927,
+                    min(
+                        502,
+                        38 + prog
+                    ),
+                    934
                 ),
                 radius=3,
-                fill="#65E3FF"
+                fill="#65e3ff"
             )
 
             proceso.stdin.write(
-                fotograma.tobytes()
+                frame.tobytes()
             )
 
         proceso.stdin.close()
 
-        codigo = proceso.wait()
+        err = proceso.stderr.read().decode(
+            "utf-8",
+            "replace"
+        )
+
+        codigo = proceso.wait(
+            timeout=70
+        )
 
         if codigo:
+
             raise RuntimeError(
-                f"ffmpeg fallo: {codigo}"
+                "FFmpeg no pudo montar el Short: "
+                + err[-550:]
             )
 
     except Exception:
+
         if proceso.poll() is None:
             proceso.kill()
 
         proceso.wait()
+
         raise
 
     finally:
+
         if (
             proceso.stdin
             and not proceso.stdin.closed
         ):
             proceso.stdin.close()
 
-    return len(atribuciones)
+        if proceso.stderr:
+            proceso.stderr.close()
+
+    return plan, len(creditos)
 
 
-# =====================================================
-# RESPALDO: FORMATO CLASICO
-# =====================================================
+# ==========================================================
+# FORMATO CLÁSICO
+# ==========================================================
 
-def ejecutar_clasico():
+def montar_clasico():
+
     subprocess.run(
         [
             sys.executable,
@@ -1127,72 +1866,158 @@ def ejecutar_clasico():
     )
 
 
-# =====================================================
-# PROGRAMA PRINCIPAL
-# =====================================================
+# ==========================================================
+# VALIDAR MP4 FINAL
+# ==========================================================
+
+def validar_video_final(
+    duracion
+):
+
+    if (
+        not VIDEO.is_file()
+        or VIDEO.stat().st_size < 20_000
+    ):
+
+        raise RuntimeError(
+            "No se ha generado un MP4 completo"
+        )
+
+    res = subprocess.run(
+        [
+            "ffprobe",
+            "-v",
+            "error",
+
+            "-show_entries",
+            "format=duration:stream=codec_type,width,height",
+
+            "-of",
+            "json",
+
+            str(VIDEO)
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=30
+    )
+
+    datos = json.loads(
+        res.stdout
+    )
+
+    streams = datos.get(
+        "streams",
+        []
+    )
+
+    video = next(
+        (
+            p for p in streams
+            if p.get("codec_type") == "video"
+        ),
+        None
+    )
+
+    audio = next(
+        (
+            p for p in streams
+            if p.get("codec_type") == "audio"
+        ),
+        None
+    )
+
+    if not video or not audio:
+
+        raise RuntimeError(
+            "Falta la pista de vídeo o audio"
+        )
+
+    if (
+        video.get("width"),
+        video.get("height")
+    ) != (W, H):
+
+        raise RuntimeError(
+            "Resolución inesperada del Short"
+        )
+
+    if abs(
+        float(
+            datos["format"]["duration"]
+        ) - duracion
+    ) > 0.5:
+
+        raise RuntimeError(
+            "Duración incorrecta del Short"
+        )
+
+
+# ==========================================================
+# MAIN
+# ==========================================================
 
 def main():
-
-    # Solo Dato Nebular
 
     if os.environ.get(
         "CANAL",
         "dato_nebular"
     ) != "dato_nebular":
-        raise RuntimeError(
-            "Este generador es exclusivo "
-            "de Dato Nebular"
-        )
 
-    # Comprobar archivos necesarios
+        raise RuntimeError(
+            "Este generador es exclusivo de Dato Nebular"
+        )
 
     for ruta in (
         GUION,
         TEMA,
-        AUDIO
+        AUDIO,
+        DESCRIPCION
     ):
+
         if not ruta.is_file():
+
             raise FileNotFoundError(
                 str(ruta)
             )
-
-    texto = GUION.read_text(
-        encoding="utf-8"
-    ).strip()
 
     tema = TEMA.read_text(
         encoding="utf-8"
     ).strip()
 
-    if not texto or not tema:
-        raise RuntimeError(
-            "Faltan tema o guion"
-        )
+    guion = GUION.read_text(
+        encoding="utf-8"
+    ).strip()
 
-    # Duracion del audio
+    if not tema or not guion:
+
+        raise ValueError(
+            "Tema o guion vacío"
+        )
 
     with wave.open(
         str(AUDIO),
         "rb"
     ) as wav:
+
         duracion = (
             wav.getnframes()
             / wav.getframerate()
         )
 
     if not 8 <= duracion <= 180:
-        raise RuntimeError(
-            "Duracion de narracion no admitida"
+
+        raise ValueError(
+            "Duración de audio no admitida"
         )
 
-    SALIDA.parent.mkdir(
+    VIDEO.parent.mkdir(
         parents=True,
         exist_ok=True
     )
 
-    # Elegir formato
-
-    modo = os.environ.get(
+    modo = os.getenv(
         "FORMATO_NEBULAR",
         "alterno"
     ).strip().lower()
@@ -1202,14 +2027,14 @@ def main():
         "clasico",
         "cientifico"
     ):
+
         raise ValueError(
             "FORMATO_NEBULAR debe ser "
             "alterno, clasico o cientifico"
         )
 
-    # Alternancia automatica
-
     if modo == "alterno":
+
         historial = json.loads(
             HISTORIAL.read_text(
                 encoding="utf-8"
@@ -1220,75 +2045,74 @@ def main():
             historial,
             list
         ):
+
             raise ValueError(
-                "Historial de temas no valido"
+                "Historial de temas inválido"
             )
 
-        if len(historial) % 2 == 0:
-            modo = "cientifico"
-        else:
-            modo = "clasico"
+        modo = (
+            "cientifico"
+            if len(historial) % 2 == 0
+            else "clasico"
+        )
 
-    print(
-        "FORMATO VISUAL SELECCIONADO:",
-        modo,
-        flush=True
-    )
-
-    usadas = 0
+    plan = []
+    num_fotos = 0
     real = modo
 
-    # Generar formato cientifico
-
     if modo == "cientifico":
+
         try:
-            usadas = crear_video_cientifico(
+
+            plan, num_fotos = montar_cientifico(
                 tema,
-                texto,
+                guion,
                 duracion
             )
 
         except Exception as error:
+
             print(
-                "Fallo en formato cientifico; "
-                "recuperando formato clasico:",
+                "Aviso: montaje científico falló; "
+                "se usa formato clásico:",
                 error,
                 flush=True
             )
 
-            ejecutar_clasico()
+            montar_clasico()
 
             real = "clasico_respaldo"
 
-    # Generar formato clasico
-
     else:
-        ejecutar_clasico()
 
-    # Verificar que existe el MP4
+        montar_clasico()
 
-    if (
-        not SALIDA.is_file()
-        or SALIDA.stat().st_size < 200_000
-    ):
-        raise RuntimeError(
-            "No se genero correctamente "
-            "videos/short.mp4"
-        )
-
-    # Registrar el formato utilizado
+    validar_video_final(
+        duracion
+    )
 
     INFORME.write_text(
         json.dumps(
             {
                 "canal": "dato_nebular",
-                "tema": tema,
                 "formato": real,
+                "tema": tema,
+
                 "imagenes_externas": (
-                    usadas
+                    num_fotos
                     if real == "cientifico"
                     else None
                 ),
+
+                "escenas": [
+                    {
+                        k: v
+                        for k, v in e.items()
+                        if k != "cache"
+                    }
+                    for e in plan
+                ],
+
                 "fecha_utc": datetime.now(
                     timezone.utc
                 ).isoformat()
@@ -1300,10 +2124,12 @@ def main():
     )
 
     print(
-        "Video listo:",
-        SALIDA,
-        "| formato:",
+        "Short generado:",
+        VIDEO,
+        "| formato",
         real,
+        "| fotos",
+        num_fotos,
         flush=True
     )
 

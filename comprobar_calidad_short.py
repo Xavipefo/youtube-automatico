@@ -1,7 +1,26 @@
-"""Puerta de calidad para Shorts antes de subirlos a YouTube.
+"""
+DATO NEBULAR — CONTROL DE CALIDAD DE SHORTS
 
-Se ejecuta sin conexión a Analytics y no publica ni altera el vídeo.
-Se activa exclusivamente para Dato Nebular.
+Corrección de compatibilidad de créditos.
+
+Compatible con:
+- Créditos estructurados de las primeras fases.
+- Créditos de Wikimedia Commons en una línea.
+- Créditos de clips de Wikimedia.
+- Créditos de Pexels.
+- Fotografías creadas localmente sin licencia externa.
+
+Mantiene:
+- Comprobación de guion.
+- Comprobación de título.
+- Comprobación de descripción.
+- Comprobación de audio.
+- Comprobación del MP4.
+- Comprobación de resolución.
+- Comprobación de sincronización.
+- Bloqueo por licencias incompletas.
+
+No modifica la privacidad ni publica vídeos.
 """
 
 import argparse
@@ -12,22 +31,28 @@ import wave
 
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlsplit
 
 
 BASE = Path(__file__).resolve().parent
+
 DIR = BASE / "guiones"
+
+VIDEOS = BASE / "videos"
+
 RESULTADO = DIR / "control_calidad_short.json"
 
 
-# ==========================================
+# =====================================================
 # LEER ARCHIVOS
-# ==========================================
+# =====================================================
 
 def leer(nombre):
 
     ruta = DIR / nombre
 
     if not ruta.is_file():
+
         raise ValueError(
             f"No se encuentra {ruta.relative_to(BASE)}"
         )
@@ -37,6 +62,7 @@ def leer(nombre):
     ).strip()
 
     if not texto:
+
         raise ValueError(
             f"Archivo vacío: {ruta.relative_to(BASE)}"
         )
@@ -44,9 +70,26 @@ def leer(nombre):
     return texto
 
 
-# ==========================================
-# ANALIZAR CALIDAD DEL VIDEO
-# ==========================================
+# =====================================================
+# LEER JSON OPCIONAL
+# =====================================================
+
+def leer_json_si_existe(ruta):
+
+    if ruta.is_file():
+
+        return json.loads(
+            ruta.read_text(
+                encoding="utf-8"
+            )
+        )
+
+    return None
+
+
+# =====================================================
+# ANALIZAR VÍDEO
+# =====================================================
 
 def analizar_video(ruta):
 
@@ -54,58 +97,66 @@ def analizar_video(ruta):
         not ruta.is_file()
         or ruta.stat().st_size < 200_000
     ):
+
         raise ValueError(
             "El MP4 no existe o parece incompleto"
         )
 
-    comando = [
-        "ffprobe",
-        "-v", "error",
-        "-show_entries",
-        "format=duration:stream=codec_type,codec_name,width,height,r_frame_rate",
-        "-of", "json",
-        str(ruta),
-    ]
-
-    resultado = subprocess.run(
-        comando,
+    proceso = subprocess.run(
+        [
+            "ffprobe",
+            "-v",
+            "error",
+            "-show_entries",
+            (
+                "format=duration:"
+                "stream=codec_type,codec_name,"
+                "width,height,r_frame_rate"
+            ),
+            "-of",
+            "json",
+            str(ruta)
+        ],
         capture_output=True,
         text=True,
         timeout=40,
         check=False
     )
 
-    if resultado.returncode:
+    if proceso.returncode:
+
         raise ValueError(
             "ffprobe no pudo inspeccionar el MP4: "
-            + resultado.stderr[-300:]
+            + proceso.stderr[-300:]
         )
 
     datos = json.loads(
-        resultado.stdout
+        proceso.stdout
     )
 
     pistas = datos.get(
-        "streams", []
+        "streams",
+        []
     )
 
     video = next(
         (
-            x for x in pistas
-            if x.get("codec_type") == "video"
+            p for p in pistas
+            if p.get("codec_type") == "video"
         ),
         None
     )
 
     audio = next(
         (
-            x for x in pistas
-            if x.get("codec_type") == "audio"
+            p for p in pistas
+            if p.get("codec_type") == "audio"
         ),
         None
     )
 
     if not video or not audio:
+
         raise ValueError(
             "El MP4 debe contener vídeo y audio"
         )
@@ -114,24 +165,525 @@ def analizar_video(ruta):
         "duracion": float(
             datos["format"]["duration"]
         ),
+
         "ancho": int(
             video.get("width", 0)
         ),
+
         "alto": int(
             video.get("height", 0)
         ),
+
         "codec_video": video.get(
             "codec_name"
         ),
+
         "codec_audio": audio.get(
             "codec_name"
         )
     }
 
 
-# ==========================================
-# AÑADIR CREDITOS DE IMAGENES
-# ==========================================
+# =====================================================
+# VALIDAR LICENCIA
+# =====================================================
+
+def licencia_permitida(texto):
+
+    limpia = re.sub(
+        r"[^a-z0-9]",
+        "",
+        texto.casefold()
+    )
+
+    if (
+        limpia.startswith("cc0")
+        or limpia in (
+            "publicdomain",
+            "pd",
+            "pdold",
+            "pdus",
+            "pdukgov"
+        )
+    ):
+
+        return True
+
+    if limpia == "pexelslicense":
+
+        return True
+
+    if limpia.startswith("ccby"):
+
+        return not any(
+            s in limpia
+            for s in (
+                "nc",
+                "nd",
+                "sa"
+            )
+        )
+
+    return False
+
+
+# =====================================================
+# INTERPRETAR CRÉDITOS
+# =====================================================
+
+def interpretar_creditos(texto, errores):
+
+    entradas = []
+
+    anterior = {}
+
+    def guardar_anterior():
+
+        nonlocal anterior
+
+        if anterior:
+
+            entradas.append({
+                "proveedor": "commons",
+
+                "titulo": anterior.get(
+                    "archivo",
+                    ""
+                ),
+
+                "autor": anterior.get(
+                    "autor",
+                    ""
+                ),
+
+                "licencia": anterior.get(
+                    "licencia",
+                    ""
+                ),
+
+                "licencia_url": anterior.get(
+                    "licencia url",
+                    ""
+                ),
+
+                "fuente": anterior.get(
+                    "fuente",
+                    ""
+                )
+            })
+
+            anterior = {}
+
+    for original in texto.splitlines():
+
+        linea = original.strip()
+
+        if not linea:
+
+            guardar_anterior()
+
+            continue
+
+        # ==================================
+        # SIN IMÁGENES EXTERNAS
+        # ==================================
+
+        if (
+            linea.casefold().startswith(
+                (
+                    "sin imágenes externas",
+                    "sin imagenes externas",
+                    "sin recursos externos"
+                )
+            )
+            or linea.casefold() in (
+                "recursos fase 17",
+                "clips de vídeo",
+                "clips de video",
+                "recursos audiovisuales",
+                "imágenes utilizadas:",
+                "imagenes utilizadas:"
+            )
+        ):
+
+            guardar_anterior()
+
+            continue
+
+        # ==================================
+        # FORMATO ANTIGUO
+        # ==================================
+
+        clave, separador, valor = (
+            linea.partition(": ")
+        )
+
+        if (
+            separador
+            and clave.casefold() in (
+                "archivo",
+                "autor",
+                "licencia",
+                "licencia url",
+                "fuente"
+            )
+        ):
+
+            if (
+                clave.casefold() == "archivo"
+                and anterior.get("archivo")
+            ):
+
+                guardar_anterior()
+
+            anterior[
+                clave.casefold()
+            ] = valor.strip()
+
+            continue
+
+        # ==================================
+        # FORMATO WIKIMEDIA NUEVO
+        # ==================================
+
+        if linea.startswith(
+            "Wikimedia Commons: "
+        ):
+
+            guardar_anterior()
+
+            campos = linea[
+                len("Wikimedia Commons: "):
+            ].rsplit(
+                " — ",
+                4
+            )
+
+            if len(campos) != 5:
+
+                errores.append(
+                    "Crédito Wikimedia incompleto: "
+                    + linea[:140]
+                )
+
+                continue
+
+            (
+                nombre,
+                autor,
+                licencia,
+                licencia_url,
+                fuente
+            ) = campos
+
+            entradas.append({
+                "proveedor": "commons",
+
+                "titulo": nombre,
+
+                "autor": autor,
+
+                "licencia": licencia,
+
+                "licencia_url": licencia_url,
+
+                "fuente": fuente
+            })
+
+            continue
+
+        # ==================================
+        # FORMATO DE CLIPS WIKIMEDIA
+        # ==================================
+
+        if linea.startswith(
+            "Wikimedia Commons — "
+        ):
+
+            guardar_anterior()
+
+            resto = linea[
+                len("Wikimedia Commons — "):
+            ]
+
+            match = re.search(
+                r":\s*(https://commons\.wikimedia\.org/\S+)",
+                resto
+            )
+
+            if not match:
+
+                errores.append(
+                    "Crédito Wikimedia sin enlace "
+                    "de fuente: "
+                    + linea[:140]
+                )
+
+                continue
+
+            partes = [
+                p.strip()
+                for p in resto[
+                    :match.start()
+                ].rsplit(
+                    ";",
+                    2
+                )
+            ]
+
+            if len(partes) != 3:
+
+                errores.append(
+                    "Crédito Wikimedia sin autor "
+                    "o licencia: "
+                    + linea[:140]
+                )
+
+                continue
+
+            (
+                nombre,
+                autor,
+                licencia
+            ) = partes
+
+            lic_match = re.fullmatch(
+                r"(.*?)\s*\((https?://[^)]+)\)",
+                licencia
+            )
+
+            if lic_match:
+
+                licencia = (
+                    lic_match.group(1)
+                )
+
+                licencia_url = (
+                    lic_match.group(2)
+                )
+
+            else:
+
+                licencia = licencia.replace(
+                    "()",
+                    ""
+                ).strip()
+
+                licencia_url = ""
+
+            entradas.append({
+                "proveedor": "commons",
+
+                "titulo": nombre,
+
+                "autor": autor,
+
+                "licencia": licencia,
+
+                "licencia_url": licencia_url,
+
+                "fuente": match.group(1)
+            })
+
+            continue
+
+        # ==================================
+        # CRÉDITOS PEXELS
+        # ==================================
+
+        if linea.startswith(
+            "Pexels — "
+        ):
+
+            guardar_anterior()
+
+            match = re.fullmatch(
+                r"Pexels — (.+?):\s*(https://\S+)",
+                linea
+            )
+
+            if not match:
+
+                errores.append(
+                    "Crédito Pexels incompleto: "
+                    + linea[:140]
+                )
+
+                continue
+
+            entradas.append({
+                "proveedor": "pexels",
+
+                "titulo": "Clip de Pexels",
+
+                "autor": match.group(1),
+
+                "licencia": "Pexels License",
+
+                "licencia_url": (
+                    "https://www.pexels.com/license/"
+                ),
+
+                "fuente": match.group(2)
+            })
+
+            continue
+
+        # ==================================
+        # FORMATO NO RECONOCIDO
+        # ==================================
+
+        guardar_anterior()
+
+        errores.append(
+            "Formato de créditos desconocido: "
+            + linea[:140]
+        )
+
+    guardar_anterior()
+
+    return entradas
+
+
+# =====================================================
+# VERIFICAR CRÉDITOS
+# =====================================================
+
+def verificar_entrada(
+    entrada,
+    errores
+):
+
+    titulo = (
+        entrada.get("titulo")
+        or "recurso sin nombre"
+    )
+
+    licencia = entrada.get(
+        "licencia",
+        ""
+    ).strip()
+
+    fuente = entrada.get(
+        "fuente",
+        ""
+    ).strip()
+
+    autor = entrada.get(
+        "autor",
+        ""
+    ).strip()
+
+    url_licencia = entrada.get(
+        "licencia_url",
+        ""
+    ).strip()
+
+    proveedor = entrada.get(
+        "proveedor",
+        "commons"
+    )
+
+    # ==================================
+    # FUENTE Y LICENCIA OBLIGATORIAS
+    # ==================================
+
+    if not fuente or not licencia:
+
+        errores.append(
+            "Atribución incompleta: "
+            "falta fuente o licencia "
+            "de una imagen: "
+            + titulo[:80]
+        )
+
+        return False
+
+    # ==================================
+    # COMPROBAR DOMINIO DE ORIGEN
+    # ==================================
+
+    uri = urlsplit(
+        fuente
+    )
+
+    host = (
+        uri.hostname or ""
+    ).lower()
+
+    if (
+        uri.scheme != "https"
+        or (
+            proveedor == "commons"
+            and host != "commons.wikimedia.org"
+        )
+        or (
+            proveedor == "pexels"
+            and host not in (
+                "www.pexels.com",
+                "pexels.com"
+            )
+        )
+    ):
+
+        errores.append(
+            "Fuente de imagen no verificable: "
+            + fuente[:120]
+        )
+
+        return False
+
+    # ==================================
+    # LICENCIA ADMITIDA
+    # ==================================
+
+    if not licencia_permitida(
+        licencia
+    ):
+
+        errores.append(
+            "Licencia no admitida "
+            "o no identificada: "
+            + licencia[:80]
+        )
+
+        return False
+
+    # ==================================
+    # ATRIBUCIÓN CC BY
+    # ==================================
+
+    id_licencia = re.sub(
+        r"[^a-z0-9]",
+        "",
+        licencia.casefold()
+    )
+
+    if (
+        id_licencia.startswith("ccby")
+        and (
+            not autor
+            or not url_licencia.startswith(
+                "https://"
+            )
+        )
+    ):
+
+        errores.append(
+            "Crédito CC BY incompleto: "
+            "falta autor o enlace "
+            "a la licencia: "
+            + titulo[:80]
+        )
+
+        return False
+
+    return True
+
+
+# =====================================================
+# INCORPORAR ATRIBUCIONES
+# =====================================================
 
 def agregar_atribuciones(
     descripcion,
@@ -140,140 +692,224 @@ def agregar_atribuciones(
 ):
 
     archivo = (
-        BASE / "videos" / "creditos.txt"
+        VIDEOS / "creditos.txt"
     )
 
-    if not archivo.is_file():
+    formato = (
+        VIDEOS / "formato_nebular.json"
+    )
+
+    informe = (
+        VIDEOS / "informe_clips_nebular.json"
+    )
+
+    # ==================================
+    # LEER CRÉDITOS
+    # ==================================
+
+    if archivo.is_file():
+
+        bruto = archivo.read_text(
+            encoding="utf-8"
+        ).strip()
+
+        entradas = (
+            interpretar_creditos(
+                bruto,
+                errores
+            )
+            if bruto
+            else []
+        )
+
+    else:
+
+        entradas = []
+
         avisos.append(
-            "No hay archivo de créditos visuales"
+            "No existe videos/creditos.txt"
         )
-        return descripcion
 
-    bruto = archivo.read_text(
-        encoding="utf-8"
-    ).strip()
+    # ==================================
+    # CONTRASTAR NÚMERO DE IMÁGENES
+    # ==================================
 
-    if (
-        not bruto
-        or "Sin imágenes externas" in bruto
-    ):
-        return descripcion
-
-    MARCADOR = (
-        "Créditos de imágenes "
-        "(Wikimedia Commons):"
+    datos_formato = leer_json_si_existe(
+        formato
     )
 
-    if MARCADOR in descripcion:
-        return descripcion
-
-    entradas = []
-
-    for grupo in re.split(
-        r"\n\s*\n",
-        bruto
+    if isinstance(
+        datos_formato,
+        dict
     ):
 
-        claves = {}
-
-        for linea in grupo.splitlines():
-
-            clave, separador, valor = (
-                linea.partition(": ")
-            )
-
-            if separador:
-
-                claves[clave.strip()] = (
-                    re.sub(
-                        r"\s+",
-                        " ",
-                        valor
-                    ).strip()
-                )
-
-        if not claves:
-            continue
-
-        licencia = claves.get(
-            "Licencia", ""
+        esperadas = datos_formato.get(
+            "imagenes_externas"
         )
-
-        autor = claves.get(
-            "Autor", ""
-        )
-
-        origen = claves.get(
-            "Fuente", ""
-        )
-
-        nombre = claves.get(
-            "Archivo", ""
-        )
-
-        url_licencia = claves.get(
-            "Licencia URL", ""
-        )
-
-        if not origen or not licencia:
-
-            errores.append(
-                "Atribución incompleta: "
-                "falta fuente o licencia "
-                "de una imagen"
-            )
-
-            continue
 
         if (
-            "cc by" in licencia.lower()
-            and not autor
+            esperadas is not None
+            and int(esperadas) > 0
+            and len(entradas) < int(esperadas)
         ):
 
+            errores.append(
+                "Hay fotografías externas "
+                "sin créditos suficientes."
+            )
+
+    # ==================================
+    # VERIFICAR Y EVITAR DUPLICADOS
+    # ==================================
+
+    sin_repetir = []
+
+    fuentes = set()
+
+    for entrada in entradas:
+
+        if verificar_entrada(
+            entrada,
+            errores
+        ):
+
+            if entrada["fuente"] not in fuentes:
+
+                sin_repetir.append(
+                    entrada
+                )
+
+                fuentes.add(
+                    entrada["fuente"]
+                )
+
+    # ==================================
+    # CONTRASTAR CON INFORME DE CLIPS
+    # ==================================
+
+    datos_clips = leer_json_si_existe(
+        informe
+    )
+
+    if isinstance(
+        datos_clips,
+        dict
+    ):
+
+        for clase in (
+            "clips",
+            "fotografias"
+        ):
+
+            for recurso in datos_clips.get(
+                clase,
+                []
+            ):
+
+                if not isinstance(
+                    recurso,
+                    dict
+                ):
+                    continue
+
+                origen = recurso.get(
+                    "fuente",
+                    ""
+                )
+
+                if (
+                    recurso.get(
+                        "requiere_atribucion"
+                    )
+                    and origen not in fuentes
+                ):
+
+                    errores.append(
+                        "Falta crédito obligatorio de "
+                        + clase
+                        + ": "
+                        + origen[:110]
+                    )
+
+    # ==================================
+    # NO OCULTAR ERRORES DE LICENCIAS
+    # ==================================
+
+    if errores:
+
+        return descripcion
+
+    # ==================================
+    # ENCONTRAR CRÉDITOS PENDIENTES
+    # ==================================
+
+    pendientes = [
+        e
+        for e in sin_repetir
+        if e["fuente"] not in descripcion
+    ]
+
+    if not pendientes:
+
+        if not sin_repetir:
+
             avisos.append(
-                "Imagen Creative Commons "
-                "sin autor declarado; "
-                "revisar la fuente"
+                "Sin imágenes externas "
+                "con créditos pendientes."
             )
 
-        partes = [
-            nombre,
-            "Autor: " + (
-                autor or "no indicado"
-            ),
-            "Licencia: " + licencia,
-            origen
-        ]
+        return descripcion
 
-        if url_licencia:
-            partes.append(
-                url_licencia
-            )
+    # ==================================
+    # PREPARAR BLOQUE DE CRÉDITOS
+    # ==================================
 
-        entradas.append(
-            " | ".join(partes)
+    lineas = []
+
+    for e in pendientes:
+
+        texto = (
+            f"{e['titulo']} "
+            f"| Autor: "
+            f"{e['autor'] or 'no indicado'} "
+            f"| Licencia: {e['licencia']}"
         )
 
-    if not entradas:
-        return descripcion
+        if e["licencia_url"]:
+
+            texto += (
+                " | " + e["licencia_url"]
+            )
+
+        lineas.append(
+            texto
+            + " | Fuente: "
+            + e["fuente"]
+        )
 
     nuevo = (
         descripcion.rstrip()
-        + "\n\n"
-        + MARCADOR
-        + "\n"
-        + "\n".join(entradas)
+        + "\n\nCréditos de imágenes y clips:\n"
+        + "\n".join(lineas)
     )
+
+    # ==================================
+    # LÍMITE DE DESCRIPCIÓN
+    # ==================================
 
     if len(nuevo) > 5000:
 
         errores.append(
-            "Los créditos superan "
-            "los 5000 caracteres: "
-            "requiere revisión manual"
+            "Los créditos exceden "
+            "5000 caracteres. "
+            "Requiere revisión manual."
         )
 
         return descripcion
+
+    # ==================================
+    # GUARDAR DESCRIPCIÓN CORREGIDA
+    # ==================================
 
     (
         DIR / "descripcion.txt"
@@ -283,17 +919,16 @@ def agregar_atribuciones(
     )
 
     avisos.append(
-        f"Se añadieron créditos y "
-        f"licencias de {len(entradas)} "
-        f"imágenes"
+        f"Añadidos los créditos "
+        f"de {len(pendientes)} recursos."
     )
 
     return nuevo
 
 
-# ==========================================
-# CONTROL PRINCIPAL DE CALIDAD
-# ==========================================
+# =====================================================
+# CONTROL PRINCIPAL
+# =====================================================
 
 def principal():
 
@@ -308,22 +943,27 @@ def principal():
     args = parser.parse_args()
 
     errores = []
+
     avisos = []
 
     datos = {
         "canal": args.canal,
+
         "fecha_utc": datetime.now(
             timezone.utc
         ).isoformat(),
+
         "estado": "pendiente",
+
         "errores": errores,
+
         "avisos": avisos
     }
 
     try:
 
         # ==================================
-        # COMPROBAR GUION Y METADATOS
+        # GUION
         # ==================================
 
         guion = leer(
@@ -342,27 +982,33 @@ def principal():
             "descripcion.txt"
         )
 
+        # ==================================
+        # COMPROBAR ATRIBUCIONES
+        # ==================================
+
         descripcion = agregar_atribuciones(
             descripcion,
             avisos,
             errores
         )
 
-        palabras = len(
+        # ==================================
+        # CONTAR PALABRAS
+        # ==================================
+
+        n_palabras = len(
             guion.split()
         )
 
         datos.update({
             "tema": tema,
+
             "titulo": titulo,
-            "palabras_guion": palabras
+
+            "palabras_guion": n_palabras
         })
 
-        # ==================================
-        # VALIDAR EXTENSION DEL GUION
-        # ==================================
-
-        if not 55 <= palabras <= 110:
+        if not 55 <= n_palabras <= 110:
 
             errores.append(
                 "El guion debe contener "
@@ -370,13 +1016,10 @@ def principal():
             )
 
         # ==================================
-        # VALIDAR TITULO
+        # VALIDAR TÍTULO
         # ==================================
 
-        if (
-            len(titulo) > 100
-            or len(titulo) < 12
-        ):
+        if not 12 <= len(titulo) <= 100:
 
             errores.append(
                 "El título debe contener "
@@ -384,13 +1027,10 @@ def principal():
             )
 
         # ==================================
-        # VALIDAR DESCRIPCION
+        # VALIDAR DESCRIPCIÓN
         # ==================================
 
-        if (
-            len(descripcion) > 5000
-            or len(descripcion) < 30
-        ):
+        if not 30 <= len(descripcion) <= 5000:
 
             errores.append(
                 "Descripción demasiado "
@@ -398,25 +1038,35 @@ def principal():
             )
 
         # ==================================
-        # DETECTAR INICIOS GENERICOS
+        # DETECTAR INICIOS GENÉRICOS
         # ==================================
 
         if re.search(
-            r"(?i)\b(sab[ií]as que|hoy vamos a|en este v[ií]deo)\b",
+            (
+                r"(?i)\b"
+                r"(sab[ií]as que|"
+                r"hoy vamos a|"
+                r"en este v[ií]deo)\b"
+            ),
             guion[:140]
         ):
 
             avisos.append(
-                "El inicio utiliza una "
-                "fórmula genérica: revisarlo"
+                "El inicio utiliza "
+                "una fórmula genérica: revisarlo"
             )
 
         # ==================================
-        # DETECTAR ERRORES DE GENERACION IA
+        # DETECTAR RESTOS DE IA
         # ==================================
 
         if re.search(
-            r"(?i)<think>|<\|im_start\|>|loading model|truncated",
+            (
+                r"(?i)<think>|"
+                r"<\|im_start\|>|"
+                r"loading model|"
+                r"truncated"
+            ),
             guion
         ):
 
@@ -430,8 +1080,8 @@ def principal():
         # ==================================
 
         if any(
-            expresion in titulo.lower()
-            for expresion in (
+            p in titulo.lower()
+            for p in (
                 "100%",
                 "garantizado",
                 "infalible"
@@ -444,7 +1094,7 @@ def principal():
             )
 
         # ==================================
-        # COMPROBAR HASHTAGS
+        # HASHTAGS
         # ==================================
 
         if "#shorts" not in descripcion.lower():
@@ -455,11 +1105,11 @@ def principal():
             )
 
         # ==================================
-        # COMPROBAR IMAGENES
+        # FOTOGRAFÍAS DE RESPALDO
         # ==================================
 
         creditos = (
-            BASE / "videos" / "creditos.txt"
+            VIDEOS / "creditos.txt"
         )
 
         if (
@@ -471,13 +1121,13 @@ def principal():
         ):
 
             avisos.append(
-                "Se usaron únicamente "
-                "imágenes de respaldo; "
-                "revisar relevancia visual"
+                "Revisar relevancia visual: "
+                "puede haber solo imágenes "
+                "de respaldo"
             )
 
         # ==================================
-        # COMPROBAR AUDIO
+        # AUDIO
         # ==================================
 
         audio = (
@@ -493,12 +1143,13 @@ def principal():
         else:
 
             with wave.open(
-                str(audio), "rb"
-            ) as archivo:
+                str(audio),
+                "rb"
+            ) as wav:
 
                 duracion_audio = (
-                    archivo.getnframes()
-                    / archivo.getframerate()
+                    wav.getnframes()
+                    / wav.getframerate()
                 )
 
             datos["duracion_audio"] = round(
@@ -514,22 +1165,20 @@ def principal():
                 )
 
         # ==================================
-        # COMPROBAR VIDEO FINAL
+        # VÍDEO FINAL
         # ==================================
-
-        mp4 = (
-            BASE / "videos" / "short.mp4"
-        )
 
         try:
 
             video = analizar_video(
-                mp4
+                VIDEOS / "short.mp4"
             )
 
             datos["video"] = video
 
-            # COMPROBAR FORMATO VERTICAL
+            # ==================================
+            # FORMATO VERTICAL
+            # ==================================
 
             if video["ancho"] >= video["alto"]:
 
@@ -537,7 +1186,9 @@ def principal():
                     "El Short debe ser vertical"
                 )
 
-            # COMPROBAR RESOLUCION
+            # ==================================
+            # RESOLUCIÓN
+            # ==================================
 
             if (
                 video["ancho"] < 540
@@ -545,11 +1196,13 @@ def principal():
             ):
 
                 errores.append(
-                    "La resolución del Short "
-                    "es inferior a 540x960"
+                    "La resolución es inferior "
+                    "a 540x960"
                 )
 
-            # COMPROBAR DURACION
+            # ==================================
+            # DURACIÓN
+            # ==================================
 
             if not 8 <= video["duracion"] <= 180:
 
@@ -558,7 +1211,9 @@ def principal():
                     "rango admitido (8-180 s)"
                 )
 
-            # COMPROBAR CODECS
+            # ==================================
+            # CÓDECS
+            # ==================================
 
             if (
                 video["codec_video"] != "h264"
@@ -567,11 +1222,13 @@ def principal():
 
                 avisos.append(
                     "Códecs distintos de "
-                    "H.264/AAC; comprobar "
+                    "H.264/AAC: comprobar "
                     "compatibilidad"
                 )
 
-            # COMPROBAR SINCRONIZACION
+            # ==================================
+            # SINCRONIZACIÓN AUDIO/VÍDEO
+            # ==================================
 
             if "duracion_audio" in datos:
 
@@ -587,7 +1244,9 @@ def principal():
                         "duraciones coherentes"
                     )
 
-            # COMPROBAR CALIDAD VISUAL
+            # ==================================
+            # RESOLUCIÓN RECOMENDADA
+            # ==================================
 
             if video["ancho"] < 720:
 
@@ -607,23 +1266,25 @@ def principal():
         ) as error:
 
             errores.append(
-                f"Inspección del MP4: {error}"
+                "Inspección del MP4: "
+                + str(error)
             )
 
     except (
         OSError,
         ValueError,
         wave.Error,
-        ZeroDivisionError
+        ZeroDivisionError,
+        json.JSONDecodeError
     ) as error:
 
         errores.append(
             str(error)
         )
 
-    # ======================================
-    # GUARDAR RESULTADO
-    # ======================================
+    # ==================================
+    # RESULTADO FINAL
+    # ==================================
 
     datos["estado"] = (
         "bloqueado"
@@ -653,9 +1314,9 @@ def principal():
         )
     )
 
-    # ======================================
-    # BLOQUEAR PUBLICACION SI HAY ERRORES
-    # ======================================
+    # ==================================
+    # BLOQUEAR SI HAY ERRORES
+    # ==================================
 
     if errores:
 

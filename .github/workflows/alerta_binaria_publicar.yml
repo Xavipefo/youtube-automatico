@@ -20,15 +20,27 @@ jobs:
 
     steps:
 
+      # ======================================
+      # DESCARGAR REPOSITORIO
+      # ======================================
+
       - name: Descargar repositorio
         uses: actions/checkout@v4
         with:
           persist-credentials: true
 
+      # ======================================
+      # CONFIGURAR PYTHON
+      # ======================================
+
       - name: Configurar Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+
+      # ======================================
+      # VERIFICAR CONFIGURACION
+      # ======================================
 
       - name: Verificar configuracion del canal
         run: |
@@ -65,6 +77,7 @@ jobs:
           for nuevo in [
               "insertar_visuales_alerta.py",
               "mejorar_short_alerta.py",
+              "comprobar_calidad_alerta.py",
           ]:
               if not Path(nuevo).is_file():
                   raise RuntimeError(
@@ -76,7 +89,12 @@ jobs:
 
           python -m py_compile \
             insertar_visuales_alerta.py \
-            mejorar_short_alerta.py
+            mejorar_short_alerta.py \
+            comprobar_calidad_alerta.py
+
+      # ======================================
+      # INSTALAR HERRAMIENTAS
+      # ======================================
 
       - name: Instalar herramientas
         run: |
@@ -90,6 +108,10 @@ jobs:
             ffmpeg \
             fonts-dejavu-core
 
+      # ======================================
+      # INSTALAR LIBRERIAS PYTHON
+      # ======================================
+
       - name: Instalar librerias Python
         run: |
           python -m pip install \
@@ -101,6 +123,10 @@ jobs:
             google-auth-oauthlib \
             google-auth-httplib2
 
+      # ======================================
+      # RECUPERAR LLAMA.CPP
+      # ======================================
+
       - name: Recuperar llama.cpp de cache
         id: cache_llama
         uses: actions/cache/restore@v4
@@ -108,6 +134,10 @@ jobs:
         with:
           path: llama.cpp
           key: llama-ubuntu-24-04-cli-v1
+
+      # ======================================
+      # PREPARAR IA LOCAL
+      # ======================================
 
       - name: Preparar IA local si hace falta
         run: |
@@ -138,6 +168,10 @@ jobs:
 
           test -x llama.cpp/build/bin/llama-cli
 
+      # ======================================
+      # GUARDAR LLAMA.CPP EN CACHE
+      # ======================================
+
       - name: Guardar llama.cpp en cache
         if: steps.cache_llama.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -146,6 +180,10 @@ jobs:
           path: llama.cpp
           key: llama-ubuntu-24-04-cli-v1
 
+      # ======================================
+      # RECUPERAR QWEN3
+      # ======================================
+
       - name: Recuperar modelo Qwen3 de cache
         id: cache_modelo
         uses: actions/cache/restore@v4
@@ -153,6 +191,10 @@ jobs:
         with:
           path: modelo.gguf
           key: qwen3-1-7b-q8-ubuntu-24-04-v1
+
+      # ======================================
+      # DESCARGAR QWEN3
+      # ======================================
 
       - name: Descargar modelo Qwen3 solo si hace falta
         run: |
@@ -176,6 +218,10 @@ jobs:
 
           echo "061b54daade076b5d3362dac252678d17da8c68f07560be70818cace6590cb1a  modelo.gguf" | sha256sum -c -
 
+      # ======================================
+      # GUARDAR QWEN3 EN CACHE
+      # ======================================
+
       - name: Guardar modelo Qwen3 en cache
         if: steps.cache_modelo.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -184,20 +230,36 @@ jobs:
           path: modelo.gguf
           key: qwen3-1-7b-q8-ubuntu-24-04-v1
 
+      # ======================================
+      # GENERAR GUION
+      # ======================================
+
       - name: Generar guion
         run: |
           python generar_guion_local.py \
             --canal alerta_binaria
+
+      # ======================================
+      # GENERAR TITULO Y MINIATURA
+      # ======================================
 
       - name: Generar titulo y miniatura
         run: |
           python generar_presentacion.py \
             --canal alerta_binaria
 
+      # ======================================
+      # GENERAR DESCRIPCION
+      # ======================================
+
       - name: Generar descripcion
         run: |
           python generar_descripcion.py \
             --canal alerta_binaria
+
+      # ======================================
+      # RECUPERAR VOZ PIPER
+      # ======================================
 
       - name: Recuperar voz Piper de cache
         id: cache_piper
@@ -206,6 +268,10 @@ jobs:
         with:
           path: voz
           key: piper-es-es-sharvard-medium-v1
+
+      # ======================================
+      # DESCARGAR VOZ PIPER
+      # ======================================
 
       - name: Descargar voz si hace falta
         run: |
@@ -234,6 +300,10 @@ jobs:
           test -s voz/es_ES-sharvard-medium.onnx
           test -s voz/es_ES-sharvard-medium.onnx.json
 
+      # ======================================
+      # GUARDAR VOZ EN CACHE
+      # ======================================
+
       - name: Guardar voz Piper en cache
         if: steps.cache_piper.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
@@ -242,40 +312,57 @@ jobs:
           path: voz
           key: piper-es-es-sharvard-medium-v1
 
+      # ======================================
+      # GENERAR NARRACION
+      # ======================================
+
       - name: Generar narracion
         run: |
           python generar_voz.py
+
+      # ======================================
+      # GENERAR SHORT ORIGINAL
+      # ======================================
 
       - name: Generar video
         run: |
           python generar_video.py
 
-      # ==========================================
+      # ======================================
       # FASE AB-2
-      # FOTOGRAFIAS, CLIPS Y ANIMACIONES
-      # ==========================================
+      # IMAGENES, CLIPS Y ANIMACIONES
+      # ======================================
 
-      - name: AB-2 - Incorporar recursos visuales de ciberseguridad
+      - name: AB-2 - Clips fotografias y animaciones de Alerta Binaria
         env:
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
-
         run: |
           python insertar_visuales_alerta.py \
             --canal alerta_binaria
 
-      # ==========================================
+      # ======================================
       # FASE AB-4
-      # GANCHO VISUAL Y SUBTITULOS MEJORADOS
-      # ==========================================
+      # GANCHO VISUAL Y SUBTITULOS
+      # ======================================
 
-      - name: AB-4 - Mejorar gancho y subtitulos de Alerta Binaria
+      - name: AB-4 - Mejorar gancho y subtitulos
         run: |
           python mejorar_short_alerta.py \
             --canal alerta_binaria
 
-      # ==========================================
-      # VERIFICAR RESULTADOS
-      # ==========================================
+      # ======================================
+      # FASE AB-6
+      # NUEVO CONTROL DE CALIDAD
+      # ======================================
+
+      - name: AB-6 - Auditar calidad antes de publicar
+        run: |
+          python comprobar_calidad_alerta.py \
+            --canal alerta_binaria
+
+      # ======================================
+      # VERIFICAR ARCHIVOS
+      # ======================================
 
       - name: Verificar archivos generados
         run: |
@@ -291,14 +378,18 @@ jobs:
 
           test -s videos/informe_presentacion_alerta.json
 
-      # ==========================================
+          test -s videos/control_calidad_alerta.json
+
+          test -s videos/contacto_calidad_alerta.jpg
+
+      # ======================================
       # GUARDAR VIDEO E INFORMES
-      # ==========================================
+      # SE EJECUTA TAMBIEN SI FALLA
+      # ======================================
 
       - name: Guardar archivos generados
         if: always()
         uses: actions/upload-artifact@v4
-
         with:
           name: alerta-binaria-video
 
@@ -308,6 +399,8 @@ jobs:
             videos/creditos.txt
             videos/informe_visuales_alerta.json
             videos/informe_presentacion_alerta.json
+            videos/control_calidad_alerta.json
+            videos/contacto_calidad_alerta.jpg
             audio/narracion.wav
             guiones/guion.txt
             guiones/tema_actual.txt
@@ -317,12 +410,15 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
-      # ==========================================
-      # PUBLICACION EXISTENTE
-      # ==========================================
+      # ======================================
+      # PUBLICAR SOLO SI TODO ES CORRECTO
+      # ======================================
 
       - name: Publicar en YouTube e Instagram
         id: publicar
+
+        if: success()
+
         continue-on-error: true
 
         env:
@@ -345,17 +441,54 @@ jobs:
           CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
 
         run: |
+          # Segunda comprobacion de seguridad.
+          # No publicar si AB-6 no ha aprobado.
+
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          ruta = Path(
+              "videos/control_calidad_alerta.json"
+          )
+
+          if not ruta.is_file():
+              raise SystemExit(
+                  "Falta el informe de auditoria AB-6"
+              )
+
+          informe = json.loads(
+              ruta.read_text(
+                  encoding="utf-8"
+              )
+          )
+
+          if (
+              informe.get("canal") != "alerta_binaria"
+              or informe.get("estado") != "apto_tecnicamente"
+              or informe.get("errores")
+          ):
+              raise SystemExit(
+                  "Auditoria AB-6 no aprobada: "
+                  "se bloquea la subida"
+              )
+
+          print(
+              "Auditoria AB-6 aprobada. "
+              "Puede continuar el publicador."
+          )
+          PY
+
           python publicar_redes.py \
             --canal alerta_binaria
 
-      # ==========================================
+      # ======================================
       # GUARDAR RESULTADOS DE PUBLICACION
-      # ==========================================
+      # ======================================
 
       - name: Guardar resultados de publicacion
         if: always()
         uses: actions/upload-artifact@v4
-
         with:
           name: alerta-binaria-resultados
 
@@ -369,9 +502,9 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-      # ==========================================
-      # REGISTRAR TEMA
-      # ==========================================
+      # ======================================
+      # REGISTRAR TEMA UTILIZADO
+      # ======================================
 
       - name: Registrar tema utilizado
         if: steps.publicar.outcome == 'success' || steps.publicar.outcome == 'failure'
@@ -388,9 +521,9 @@ jobs:
 
           fi
 
-      # ==========================================
+      # ======================================
       # GUARDAR HISTORIAL
-      # ==========================================
+      # ======================================
 
       - name: Guardar historial del canal
         if: always()
@@ -416,23 +549,23 @@ jobs:
 
           fi
 
-      # ==========================================
-      # COMPROBAR RESULTADO FINAL
-      # ==========================================
+      # ======================================
+      # COMPROBAR PUBLICACION
+      # ======================================
 
       - name: Comprobar resultado final
         if: steps.publicar.outcome == 'failure'
 
         run: |
-          echo "ERROR: una o ambas plataformas han fallado."
+          echo "ERROR: el proceso de publicacion ha fallado."
 
           echo "Comprueba los resultados antes de reintentar."
 
           exit 1
 
-      # ==========================================
+      # ======================================
       # CONFIRMACION
-      # ==========================================
+      # ======================================
 
       - name: Confirmacion
         if: steps.publicar.outcome == 'success'
@@ -442,6 +575,4 @@ jobs:
 
           echo "Canal: Alerta Binaria"
 
-          echo "YouTube: subida publica solicitada."
-
-          echo "Instagram: consultar resultados; integracion actualmente pausada."
+          echo "Consultar los resultados de YouTube e Instagram."

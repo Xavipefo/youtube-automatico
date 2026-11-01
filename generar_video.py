@@ -1,4 +1,3 @@
-
 import io
 import json
 import math
@@ -23,7 +22,7 @@ from minijuego import Minijuego
 
 
 # ==========================================
-# CONFIGURACION GENERAL
+# CONFIGURACION
 # ==========================================
 
 ANCHO = 540
@@ -54,7 +53,7 @@ TRANSICION_IMAGEN = 0.25
 
 NOMBRE_CANAL = {
     "dato_nebular": "DATO NEBULAR",
-    "alerta_binaria": "ALERTA BINARIA",
+    "alerta_binaria": "ALERTA BINARIA"
 }[CANAL]
 
 GUION = Path("guiones/guion.txt")
@@ -101,7 +100,7 @@ if duracion <= 0:
 
 
 # ==========================================
-# FUNCIONES DE TEXTO
+# UTILIDADES
 # ==========================================
 
 def normalizar(valor):
@@ -116,7 +115,7 @@ def normalizar(valor):
     )
 
     return re.sub(
-        r"[^a-z0-9]+",
+        "[^a-z0-9]+",
         " ",
         valor
     ).strip()
@@ -132,7 +131,7 @@ def contiene_frase(texto, frase):
 def limpiar_html(valor):
     return html.unescape(
         re.sub(
-            r"<[^>]+>",
+            "<[^>]+>",
             " ",
             valor or ""
         )
@@ -143,205 +142,166 @@ def categoria(claves, busquedas, evidencias):
     return {
         "claves": claves.split("|"),
         "busquedas": busquedas.split("|"),
-        "evidencias": evidencias.split("|"),
+        "evidencias": evidencias.split("|")
     }
 
 
 # ==========================================
-# CATEGORIAS VISUALES
+# CATEGORIAS
 # ==========================================
 
 CATEGORIAS = [
-
-    # ALERTA BINARIA
-
     categoria(
         "reunion virtual|reuniones virtuales|videollamada|videoconferencia|video llamada|video conferencia|zoom meeting|microsoft teams|google meet",
         "video conference webcam|video conferencing|video call computer",
         "video conference|videoconference|video conferencing|video call|videocall|videollamada|webcam meeting"
     ),
-
     categoria(
         "phishing|correo falso|correo fraudulento|correo sospechoso",
         "phishing email|phishing attack",
         "phishing|fraudulent email"
     ),
-
     categoria(
         "smishing|sms falso|sms fraudulento",
         "smishing|sms phishing",
         "smishing|sms phishing"
     ),
-
     categoria(
         "codigo qr|quishing|qr fraudulento",
         "QR code|QR code scanning",
         "qr code|qr-code|qrcode"
     ),
-
     categoria(
         "contrasena|contrasenas|password|gestor de claves",
         "password manager|password login",
         "password manager|password login|password authentication"
     ),
-
     categoria(
         "doble factor|dos factores|autenticacion|verificacion en dos pasos|2fa|mfa",
         "two factor authentication|authenticator app",
         "two factor authentication|two-factor authentication|authenticator app|multi-factor authentication"
     ),
-
     categoria(
         "wifi|wi fi|router|red inalambrica",
         "wifi router|wireless router",
         "wifi router|wireless router|wireless access point"
     ),
-
     categoria(
         "ransomware",
         "ransomware",
         "ransomware"
     ),
-
     categoria(
         "malware|virus informatico|software malicioso",
         "computer malware|malware",
         "malware|computer virus"
     ),
-
     categoria(
         "vpn|red privada virtual",
         "virtual private network",
         "virtual private network|vpn"
     ),
-
     categoria(
         "robo de identidad|suplantacion de identidad",
         "identity theft",
         "identity theft"
     ),
-
     categoria(
         "copia de seguridad|backup",
         "data backup|backup hard drive",
         "data backup|backup drive|backup storage"
     ),
-
     categoria(
         "telefono movil|smartphone|aplicacion movil",
         "smartphone mobile phone",
         "smartphone|mobile phone|cell phone"
     ),
-
-    # DATO NEBULAR
-
     categoria(
         "agujero negro|agujeros negros",
         "black hole astronomy|black hole M87",
         "black hole|m87"
     ),
-
     categoria(
         "galaxia|galaxias|via lactea|andromeda",
         "spiral galaxy|Milky Way galaxy",
         "galaxy|milky way|andromeda"
     ),
-
     categoria(
         "luna|lunar",
         "moon lunar surface",
         "moon|lunar surface"
     ),
-
     categoria(
         "sol|superficie solar",
         "sun solar surface",
         "sun|solar surface|solar photosphere"
     ),
-
     categoria(
         "cerebro",
         "human brain anatomy",
         "human brain|brain anatomy"
     ),
-
     categoria(
         "corazon",
         "human heart anatomy",
         "human heart|heart anatomy"
     ),
-
     categoria(
         "pupila|iris|ojo humano",
         "human eye iris",
         "human eye|eye iris|eye pupil"
     ),
-
     categoria(
         "adn|dna",
         "DNA double helix",
         "dna|double helix"
     ),
-
     categoria(
         "pulpo|pulpos",
         "octopus underwater",
         "octopus"
     ),
-
     categoria(
         "escorpion|escorpiones|alacran",
         "scorpion arachnid",
         "scorpion"
     ),
-
     categoria(
         "volcan|volcanes|lava",
         "volcano lava",
         "volcano|volcanic lava"
     ),
-
     categoria(
         "terremoto|terremotos",
         "earthquake damage",
         "earthquake"
     ),
-
     categoria(
         "tornado|tornados",
         "tornado weather",
         "tornado"
     ),
-
     categoria(
         "aurora boreal|auroras polares",
         "aurora borealis",
         "aurora borealis|northern lights"
     ),
-
     categoria(
         "telescopio|telescopios",
         "astronomical telescope",
         "astronomical telescope|space telescope|telescope observatory"
     ),
-
     categoria(
         "robot industrial|robots industriales",
         "industrial robot arm",
         "industrial robot|robot arm"
     ),
-
     categoria(
         "microprocesador|microprocesadores",
         "microprocessor chip",
         "microprocessor|computer chip"
-    ),
+    )
 ]
-
-
-# ==========================================
-# ELEMENTOS PROHIBIDOS
-# ==========================================
 
 BLOQUEOS = [
     "logo",
@@ -362,7 +322,7 @@ BLOQUEOS = [
     "book cover",
     "album cover",
     "meme",
-    "cartoon",
+    "cartoon"
 ]
 
 
@@ -392,8 +352,7 @@ def detectar_categoria(asunto):
 
     if not coincidencias:
         print(
-            "AVISO: Tema sin categoría "
-            "visual reconocida.",
+            "AVISO: Tema sin categoría visual reconocida.",
             flush=True
         )
         return None
@@ -415,14 +374,14 @@ def detectar_categoria(asunto):
 
 
 # ==========================================
-# DESCARGAR ARCHIVOS
+# DESCARGAR RECURSOS
 # ==========================================
 
 def descargar_url(
     url,
     headers,
     timeout=25,
-    max_bytes=8_000_000
+    max_bytes=8000000
 ):
     ultimo_error = None
 
@@ -478,10 +437,22 @@ def descargar_url(
 
 
 # ==========================================
-# VALIDAR LICENCIA
+# AB-12: VALIDAR LICENCIA
 # ==========================================
 
 def licencia_valida(metadata):
+    """
+    Dato Nebular conserva su comportamiento.
+
+    Alerta Binaria acepta únicamente:
+    - Dominio público reconocido.
+    - CC0.
+    - CC BY con autor y URL válidos.
+
+    Las licencias SA, NC y ND se excluyen
+    preventivamente en Alerta Binaria.
+    """
+
     licencia = limpiar_html(
         metadata.get(
             "LicenseShortName", {}
@@ -490,22 +461,91 @@ def licencia_valida(metadata):
 
     clave = normalizar(
         licencia
-    ).replace(
-        " ", ""
-    ).replace(
-        "-", ""
-    )
+    ).replace(" ", "")
 
-    permitida = (
+    # Dato Nebular: comportamiento original.
+
+    if CANAL != "alerta_binaria":
+        permitida = (
+            clave.startswith("cc0")
+            or clave.startswith("ccby")
+            or clave.startswith("publicdomain")
+            or clave.startswith("pdold")
+            or clave.startswith("pdus")
+            or clave == "pd"
+        )
+
+        return licencia if permitida else None
+
+    # Alerta Binaria: dominio público y CC0.
+
+    dominios_publicos = {
+        "publicdomain",
+        "pd",
+        "pdold",
+        "pdus",
+        "pdusgov",
+        "pdusgovnasa",
+        "pdnasa",
+        "pdself",
+        "pdart",
+        "pdukgov"
+    }
+
+    if (
         clave.startswith("cc0")
-        or clave.startswith("ccby")
-        or clave.startswith("publicdomain")
-        or clave.startswith("pdold")
-        or clave.startswith("pdus")
-        or clave == "pd"
+        or clave in dominios_publicos
+    ):
+        return licencia
+
+    # Solo licencias Creative Commons BY.
+
+    versiones_by = {
+        "ccby10": "1.0",
+        "ccby20": "2.0",
+        "ccby25": "2.5",
+        "ccby30": "3.0",
+        "ccby40": "4.0"
+    }
+
+    version = versiones_by.get(clave)
+
+    if not version:
+        return None
+
+    autor = limpiar_html(
+        metadata.get(
+            "Artist", {}
+        ).get("value", "")
     )
 
-    return licencia if permitida else None
+    licencia_url = limpiar_html(
+        metadata.get(
+            "LicenseUrl", {}
+        ).get("value", "")
+    )
+
+    if not autor or not licencia_url:
+        return None
+
+    parsed = urllib.parse.urlsplit(
+        licencia_url
+    )
+
+    if (
+        parsed.scheme != "https"
+        or parsed.hostname not in {
+            "creativecommons.org",
+            "www.creativecommons.org"
+        }
+        or parsed.path.rstrip("/")
+        != f"/licenses/by/{version}"
+        or parsed.username
+        or parsed.password
+    ):
+        return None
+
+    return licencia
 
 
 # ==========================================
@@ -575,10 +615,11 @@ def buscar_imagenes(cat):
     )
 
     headers = {
-        "User-Agent":
+        "User-Agent": (
             "DatoNebularAlertaBinaria/3.0 "
-            "(educational video project)",
-        "Accept": "application/json,image/*",
+            "(educational video project)"
+        ),
+        "Accept": "application/json,image/*"
     }
 
     candidatas = []
@@ -594,30 +635,27 @@ def buscar_imagenes(cat):
         parametros = {
             "action": "query",
             "generator": "search",
-            "gsrsearch":
-                f"filetype:bitmap {busqueda}",
+            "gsrsearch": f"filetype:bitmap {busqueda}",
             "gsrnamespace": 6,
             "gsrlimit": MAX_RESULTADOS,
             "prop": "imageinfo",
             "iiprop": "url|extmetadata|mime",
             "iiurlwidth": 900,
             "format": "json",
-            "formatversion": 2,
+            "formatversion": 2
         }
 
         url = (
             api
             + "?"
-            + urllib.parse.urlencode(
-                parametros
-            )
+            + urllib.parse.urlencode(parametros)
         )
 
         try:
             respuesta = descargar_url(
                 url,
                 headers,
-                max_bytes=5_000_000
+                max_bytes=5000000
             )
 
             datos = json.loads(
@@ -680,6 +718,23 @@ def buscar_imagenes(cat):
                 if not url_imagen:
                     continue
 
+                # AB-12: comprobar fuente original.
+
+                if CANAL == "alerta_binaria":
+                    pagina_fuente = info.get(
+                        "descriptionurl", ""
+                    )
+
+                    if (
+                        not isinstance(
+                            pagina_fuente, str
+                        )
+                        or not pagina_fuente.startswith(
+                            "https://commons.wikimedia.org/wiki/File:"
+                        )
+                    ):
+                        continue
+
                 vistos.add(titulo)
 
                 candidatas.append({
@@ -698,7 +753,7 @@ def buscar_imagenes(cat):
                     ),
                     "fuente": info.get(
                         "descriptionurl", ""
-                    ),
+                    )
                 })
 
                 aceptadas += 1
@@ -717,9 +772,7 @@ def buscar_imagenes(cat):
                 flush=True
             )
 
-        if len(candidatas) >= (
-            MAX_IMAGENES * 3
-        ):
+        if len(candidatas) >= MAX_IMAGENES * 3:
             break
 
         time.sleep(0.5)
@@ -767,8 +820,7 @@ def buscar_imagenes(cat):
             )
 
             print(
-                f"Imagen {len(imagenes)} "
-                f"descargada: "
+                f"Imagen {len(imagenes)} descargada: "
                 f"{candidata['titulo']}",
                 flush=True
             )
@@ -799,22 +851,19 @@ def buscar_imagenes(cat):
 
 
 # ==========================================
-# FUENTES Y TEXTO
+# TIPOGRAFIAS
 # ==========================================
 
 def fuente(tamano):
     rutas = [
-        "/usr/share/fonts/truetype/"
-        "dejavu/DejaVuSans-Bold.ttf",
-        "/usr/share/fonts/truetype/"
-        "liberation2/LiberationSans-Bold.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf"
     ]
 
     for ruta in rutas:
         if Path(ruta).is_file():
             return ImageFont.truetype(
-                ruta,
-                tamano
+                ruta, tamano
             )
 
     return ImageFont.load_default()
@@ -853,14 +902,10 @@ def dividir_lineas(
 
 
 # ==========================================
-# RECORTAR IMAGEN
+# AJUSTAR IMAGENES
 # ==========================================
 
-def recortar(
-    imagen,
-    ancho,
-    alto
-):
+def recortar(imagen, ancho, alto):
     iw, ih = imagen.size
 
     escala = max(
@@ -868,26 +913,16 @@ def recortar(
         alto / ih
     )
 
-    nw = math.ceil(
-        iw * escala
-    )
-
-    nh = math.ceil(
-        ih * escala
-    )
+    nw = math.ceil(iw * escala)
+    nh = math.ceil(ih * escala)
 
     imagen = imagen.resize(
         (nw, nh),
         Image.Resampling.LANCZOS
     )
 
-    izquierda = (
-        nw - ancho
-    ) // 2
-
-    arriba = (
-        nh - alto
-    ) // 2
+    izquierda = (nw - ancho) // 2
+    arriba = (nh - alto) // 2
 
     return imagen.crop((
         izquierda,
@@ -898,7 +933,7 @@ def recortar(
 
 
 # ==========================================
-# FONDO ORIGINAL - ALERTA BINARIA
+# FONDO ALTERNATIVO
 # ==========================================
 
 def crear_fondo_alternativo(asunto):
@@ -952,7 +987,6 @@ def crear_fondo_alternativo(asunto):
         )
 
     paso = 35
-
     inicio_y = (
         235 - len(lineas) * paso // 2
     )
@@ -973,7 +1007,7 @@ def crear_fondo_alternativo(asunto):
 
 
 # ==========================================
-# FONDOS CIENTIFICOS - DATO NEBULAR
+# FONDO DATO NEBULAR
 # ==========================================
 
 def crear_fondo_nebular(asunto, variante=0):
@@ -1029,24 +1063,19 @@ def crear_fondo_nebular(asunto, variante=0):
             "FISICA",
             (
                 "energia", "magnet", "foton",
-                "electric", "fisica",
-                "aceleracion", "cuantic",
-                "radiacion", "gravedad",
-                "presion", "ondas",
-                "temperatura", "molecul",
-                "atomo"
+                "electric", "fisica", "aceleracion",
+                "cuantic", "radiacion", "gravedad",
+                "presion", "ondas", "temperatura",
+                "molecul", "atomo"
             )
-        ),
+        )
     ]
 
     tipo = next(
         (
             nombre
             for nombre, claves in grupos
-            if any(
-                clave in t
-                for clave in claves
-            )
+            if any(clave in t for clave in claves)
         ),
         "CIENCIA"
     )
@@ -1075,7 +1104,7 @@ def crear_fondo_nebular(asunto, variante=0):
         "CIENCIA": (
             (18, 23, 49),
             (152, 157, 244)
-        ),
+        )
     }
 
     oscuro, acento = colores[tipo]
@@ -1097,16 +1126,12 @@ def crear_fondo_nebular(asunto, variante=0):
         for v in oscuro
     )
 
-    # DEGRADADO
-
     for y in range(ALTO_IMAGEN):
         p = y / ALTO_IMAGEN
 
         color = tuple(
             int(
-                oscuro[c] * (
-                    1 - p * 0.38
-                )
+                oscuro[c] * (1 - p * 0.38)
                 + acento[c] * p * 0.38
             )
             for c in range(3)
@@ -1116,8 +1141,6 @@ def crear_fondo_nebular(asunto, variante=0):
             (0, y, ANCHO, y),
             fill=color
         )
-
-    # CUADRICULA
 
     for x in range(0, ANCHO, 54):
         d.line(
@@ -1133,25 +1156,14 @@ def crear_fondo_nebular(asunto, variante=0):
             width=1
         )
 
-    cx = (
-        300 + azar.randint(-55, 55)
-    )
-
-    cy = (
-        340 + azar.randint(-25, 25)
-    )
-
-    # GRAFICOS SEGUN CATEGORIA
+    cx = 300 + azar.randint(-55, 55)
+    cy = 340 + azar.randint(-25, 25)
 
     if tipo == "ESPACIO":
-
         for _ in range(55):
             x = azar.randrange(ANCHO)
             y = azar.randrange(ALTO_IMAGEN)
-
-            r = azar.choice(
-                (1, 1, 2)
-            )
+            r = azar.choice((1, 1, 2))
 
             d.ellipse(
                 (x-r, y-r, x+r, y+r),
@@ -1172,10 +1184,8 @@ def crear_fondo_nebular(asunto, variante=0):
 
         d.ellipse(
             (
-                cx-33,
-                cy-33,
-                cx+33,
-                cy+33
+                cx-33, cy-33,
+                cx+33, cy+33
             ),
             fill=acento
         )
@@ -1184,7 +1194,6 @@ def crear_fondo_nebular(asunto, variante=0):
         "CUERPO HUMANO",
         "NATURALEZA"
     ):
-
         puntos = [
             (
                 azar.randrange(45, 495),
@@ -1194,7 +1203,6 @@ def crear_fondo_nebular(asunto, variante=0):
         ]
 
         for i, (x, y) in enumerate(puntos):
-
             for a, b in puntos[i+1:]:
                 if (
                     (a-x)**2 + (b-y)**2
@@ -1206,9 +1214,7 @@ def crear_fondo_nebular(asunto, variante=0):
                         width=2
                     )
 
-            r = azar.randint(
-                5, 12
-            )
+            r = azar.randint(5, 12)
 
             d.ellipse(
                 (x-r, y-r, x+r, y+r),
@@ -1216,15 +1222,9 @@ def crear_fondo_nebular(asunto, variante=0):
             )
 
     elif tipo == "TECNOLOGIA":
-
         for _ in range(13):
-            x = azar.randrange(
-                25, 500
-            )
-
-            y = azar.randrange(
-                260, 460
-            )
+            x = azar.randrange(25, 500)
+            y = azar.randrange(260, 460)
 
             d.line(
                 (
@@ -1242,13 +1242,10 @@ def crear_fondo_nebular(asunto, variante=0):
             )
 
     else:
-
         for fase in range(3):
             puntos = []
 
-            for x in range(
-                20, ANCHO, 5
-            ):
+            for x in range(20, ANCHO, 5):
                 y = int(
                     345 + 35 * math.sin(
                         x / 37
@@ -1267,21 +1264,15 @@ def crear_fondo_nebular(asunto, variante=0):
                 width=3
             )
 
-        for radio in (
-            38, 75, 112
-        ):
+        for radio in (38, 75, 112):
             d.ellipse(
                 (
-                    cx-radio,
-                    cy-radio,
-                    cx+radio,
-                    cy+radio
+                    cx-radio, cy-radio,
+                    cx+radio, cy+radio
                 ),
                 outline=acento,
                 width=2
             )
-
-    # TARJETA DEL TEMA
 
     d.rounded_rectangle(
         (22, 75, ANCHO-22, 255),
@@ -1302,9 +1293,7 @@ def crear_fondo_nebular(asunto, variante=0):
         "¿?¡! "
     ).upper()
 
-    for tamano in range(
-        27, 16, -1
-    ):
+    for tamano in range(27, 16, -1):
         tipografia = fuente(tamano)
 
         lineas = dividir_lineas(
@@ -1335,7 +1324,6 @@ def crear_fondo_nebular(asunto, variante=0):
             stroke_width=1,
             stroke_fill=(8, 17, 34)
         )
-
         y += paso
 
     return imagen
@@ -1366,7 +1354,6 @@ imagenes = buscar_imagenes(
 )
 
 if not imagenes:
-
     print(
         "AVISO: No hay fotografías "
         "suficientemente fiables.",
@@ -1374,7 +1361,6 @@ if not imagenes:
     )
 
     if CANAL == "dato_nebular":
-
         imagenes = [
             crear_fondo_nebular(
                 tema,
@@ -1387,9 +1373,7 @@ if not imagenes:
             "Usando seis fondos científicos.",
             flush=True
         )
-
     else:
-
         imagenes = [
             crear_fondo_alternativo(tema)
         ]
@@ -1422,7 +1406,6 @@ def detectar_pausas_audio(
         with wave.open(
             str(ruta_audio), "rb"
         ) as archivo:
-
             if (
                 archivo.getsampwidth() != 2
                 or archivo.getcomptype() != "NONE"
@@ -1431,7 +1414,6 @@ def detectar_pausas_audio(
                 return []
 
             frecuencia = archivo.getframerate()
-
             ventana = max(
                 1,
                 round(frecuencia * 0.02)
@@ -1454,20 +1436,15 @@ def detectar_pausas_audio(
                     muestras.byteswap()
 
                 energias.append(
-                    sum(
-                        abs(m)
-                        for m in muestras
-                    ) / max(1, len(muestras))
+                    sum(abs(m) for m in muestras)
+                    / max(1, len(muestras))
                 )
 
         if not energias:
             return []
 
         referencia = sorted(energias)[
-            int(
-                (len(energias) - 1)
-                * 0.90
-            )
+            int((len(energias) - 1) * 0.90)
         ]
 
         umbral = max(
@@ -1481,16 +1458,12 @@ def detectar_pausas_audio(
         for i, energia in enumerate(
             energias + [float("inf")]
         ):
-
             if energia < umbral:
-
                 if inicio is None:
                     inicio = i
 
             elif inicio is not None:
-
                 if i - inicio >= 6:
-
                     instante = (
                         inicio + i
                     ) * 0.01
@@ -1588,46 +1561,35 @@ def construir_subtitulos(
     limites = [0.0]
     acumulado = 0.0
 
-    # LIMITES ENTRE FRASES
-
     for indice, peso in enumerate(
         pesos_oracion[:-1]
     ):
-
         acumulado += peso
 
         esperado = (
-            segundos
-            * acumulado
+            segundos * acumulado
             / total_peso
         )
 
         min_final = (
             segundos
             - 0.1 * (
-                len(oraciones)
-                - indice
-                - 1
+                len(oraciones) - indice - 1
             )
         )
 
         candidatas = [
             p for p in pausas
             if (
-                limites[-1] + 0.12
-                < p < min_final
-                and abs(
-                    p - esperado
-                ) <= 0.9
+                limites[-1] + 0.12 < p < min_final
+                and abs(p - esperado) <= 0.9
             )
         ]
 
         if candidatas:
             frontera = min(
                 candidatas,
-                key=lambda p: abs(
-                    p - esperado
-                )
+                key=lambda p: abs(p - esperado)
             )
         else:
             frontera = esperado
@@ -1640,52 +1602,32 @@ def construir_subtitulos(
             )
         )
 
-        limites.append(
-            frontera
-        )
+        limites.append(frontera)
 
-    limites.append(
-        segundos
-    )
-
-    # BLOQUES DE HASTA CUATRO PALABRAS
+    limites.append(segundos)
 
     bloques_finales = []
 
     for indice, palabras_frase in enumerate(
         oraciones
     ):
-
         grupos = []
         grupo = []
 
         for palabra in palabras_frase:
-            propuesta = grupo + [
-                palabra
-            ]
+            propuesta = grupo + [palabra]
 
             if grupo and (
                 len(propuesta) > 4
-                or len(
-                    " ".join(propuesta)
-                ) > 32
+                or len(" ".join(propuesta)) > 32
             ):
-
-                grupos.append(
-                    grupo
-                )
-
-                grupo = [
-                    palabra
-                ]
-
+                grupos.append(grupo)
+                grupo = [palabra]
             else:
                 grupo = propuesta
 
         if grupo:
-            grupos.append(
-                grupo
-            )
+            grupos.append(grupo)
 
         pesos = [
             sum(
@@ -1703,10 +1645,8 @@ def construir_subtitulos(
         ]
 
         for grupo, peso in zip(
-            grupos,
-            pesos
+            grupos, pesos
         ):
-
             inicio = (
                 inicio_frase
                 + (fin_frase - inicio_frase)
@@ -1740,10 +1680,8 @@ segmentos_subtitulos = []
 inicios_subtitulos = []
 
 if CANAL == "dato_nebular":
-
     pausas = detectar_pausas_audio(
-        AUDIO,
-        duracion
+        AUDIO, duracion
     )
 
     segmentos_subtitulos = construir_subtitulos(
@@ -1769,16 +1707,14 @@ if CANAL == "dato_nebular":
 # ELEMENTOS DEL VIDEO
 # ==========================================
 
-juego = Minijuego(
-    duracion
-)
+juego = Minijuego(duracion)
 
 font_sub = fuente(27)
 font_marca = fuente(17)
 
 
 # ==========================================
-# PREPARAR ESCENA CON ZOOM
+# ESCENA CON ZOOM
 # ==========================================
 
 def preparar_escena(fondo, progreso):
@@ -1791,26 +1727,16 @@ def preparar_escena(fondo, progreso):
         1.0 + 0.07 * progreso
     )
 
-    w = int(
-        fondo.width * zoom
-    )
-
-    h = int(
-        fondo.height * zoom
-    )
+    w = int(fondo.width * zoom)
+    h = int(fondo.height * zoom)
 
     imagen_zoom = fondo.resize(
         (w, h),
         Image.Resampling.BILINEAR
     )
 
-    izquierda = (
-        w - ANCHO
-    ) // 2
-
-    arriba = (
-        h - ALTO_IMAGEN
-    ) // 2
+    izquierda = (w - ANCHO) // 2
+    arriba = (h - ALTO_IMAGEN) // 2
 
     escena = imagen_zoom.crop((
         izquierda,
@@ -1847,40 +1773,26 @@ def fotograma(tiempo):
         tiempo // CAMBIO_IMAGEN
     )
 
-    indice = (
-        numero_cambio
-        % len(fondos)
-    )
-
-    dentro = (
-        tiempo % CAMBIO_IMAGEN
-    )
-
-    progreso = (
-        dentro / CAMBIO_IMAGEN
-    )
+    indice = numero_cambio % len(fondos)
+    dentro = tiempo % CAMBIO_IMAGEN
+    progreso = dentro / CAMBIO_IMAGEN
 
     superior = preparar_escena(
         fondos[indice],
         progreso
     )
 
-    # ======================================
-    # TRANSICIONES SUAVES - DATO NEBULAR
-    # ======================================
+    # Transiciones exclusivas de Nebular.
 
     if (
         CANAL == "dato_nebular"
         and len(fondos) > 1
     ):
-
         comienzo_fundido = (
-            CAMBIO_IMAGEN
-            - TRANSICION_IMAGEN
+            CAMBIO_IMAGEN - TRANSICION_IMAGEN
         )
 
         if dentro >= comienzo_fundido:
-
             alpha = min(
                 1.0,
                 (
@@ -1908,13 +1820,9 @@ def fotograma(tiempo):
         (0, 0)
     )
 
-    d = ImageDraw.Draw(
-        pantalla
-    )
+    d = ImageDraw.Draw(pantalla)
 
-    # ======================================
-    # NOMBRE DEL CANAL
-    # ======================================
+    # Nombre del canal.
 
     d.rounded_rectangle(
         (140, 15, 400, 53),
@@ -1930,15 +1838,12 @@ def fotograma(tiempo):
         fill="#67E8F9"
     )
 
-    # ======================================
-    # SUBTITULOS ANIMADOS - DATO NEBULAR
-    # ======================================
+    # Subtítulos de Dato Nebular.
 
     if (
         CANAL == "dato_nebular"
         and segmentos_subtitulos
     ):
-
         indice_subtitulo = max(
             0,
             bisect_right(
@@ -1971,10 +1876,7 @@ def fotograma(tiempo):
         )
 
         alto_linea = 39
-
-        altura_texto = (
-            alto_linea * len(lineas)
-        )
+        altura_texto = alto_linea * len(lineas)
 
         desplazamiento = round(
             (1.0 - entrada) * 10
@@ -1985,8 +1887,6 @@ def fotograma(tiempo):
             - altura_texto // 2
             + desplazamiento
         )
-
-        # FONDO SEMITRANSPARENTE
 
         ancho_maximo = max(
             (
@@ -2021,10 +1921,9 @@ def fotograma(tiempo):
             fill=(3, 13, 34, 185)
         )
 
-        # TEXTO CON BREVE RESALTADO
-
-        for numero, linea in enumerate(lineas):
-
+        for numero, linea in enumerate(
+            lineas
+        ):
             color = (
                 "#81E6FF"
                 if edad < 0.18
@@ -2045,10 +1944,7 @@ def fotograma(tiempo):
             )
 
     else:
-
-        # ==================================
-        # SUBTITULOS ORIGINALES ALERTA BINARIA
-        # ==================================
+        # Subtítulos originales de Alerta Binaria.
 
         indice_palabra = min(
             len(palabras) - 1,
@@ -2083,7 +1979,6 @@ def fotograma(tiempo):
         )
 
         for linea in lineas:
-
             d.text(
                 (ANCHO // 2, y),
                 linea,
@@ -2096,9 +1991,7 @@ def fotograma(tiempo):
 
             y += alto_linea
 
-    # ======================================
-    # MINIJUEGO
-    # ======================================
+    # Minijuego original.
 
     juego_img = juego.dibujar(
         tiempo
@@ -2109,13 +2002,9 @@ def fotograma(tiempo):
         (0, ALTO_IMAGEN)
     )
 
-    # ======================================
-    # SEPARADOR
-    # ======================================
+    # Separador.
 
-    d = ImageDraw.Draw(
-        pantalla
-    )
+    d = ImageDraw.Draw(pantalla)
 
     d.rectangle(
         (
@@ -2154,7 +2043,7 @@ comando = [
     "-b:a", "128k",
     "-t", str(duracion),
     "-movflags", "+faststart",
-    str(SALIDA),
+    str(SALIDA)
 ]
 
 print(

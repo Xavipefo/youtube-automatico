@@ -20,27 +20,15 @@ jobs:
 
     steps:
 
-      # ======================================
-      # 1. DESCARGAR REPOSITORIO
-      # ======================================
-
       - name: Descargar repositorio
         uses: actions/checkout@v4
         with:
           persist-credentials: true
 
-      # ======================================
-      # 2. CONFIGURAR PYTHON
-      # ======================================
-
       - name: Configurar Python
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-
-      # ======================================
-      # 3. VERIFICAR CANAL
-      # ======================================
 
       - name: Verificar configuracion del canal
         run: |
@@ -57,6 +45,7 @@ jobs:
               "prompt.txt",
           ]:
               ruta = carpeta / nombre
+
               if not ruta.is_file():
                   raise RuntimeError(
                       f"Falta el archivo: {ruta}"
@@ -73,22 +62,33 @@ jobs:
                   "Configuracion incorrecta del canal"
               )
 
+          for nuevo in [
+              "insertar_visuales_alerta.py",
+              "mejorar_short_alerta.py",
+          ]:
+              if not Path(nuevo).is_file():
+                  raise RuntimeError(
+                      f"Falta el archivo: {nuevo}"
+                  )
+
           print("Canal verificado: Alerta Binaria")
           PY
 
-      # ======================================
-      # 4. INSTALAR HERRAMIENTAS
-      # ======================================
+          python -m py_compile \
+            insertar_visuales_alerta.py \
+            mejorar_short_alerta.py
 
       - name: Instalar herramientas
         run: |
           sudo apt-get update
-          sudo apt-get install -y \
-            cmake g++ git curl ffmpeg fonts-dejavu-core
 
-      # ======================================
-      # 5. INSTALAR LIBRERIAS PYTHON
-      # ======================================
+          sudo apt-get install -y \
+            cmake \
+            g++ \
+            git \
+            curl \
+            ffmpeg \
+            fonts-dejavu-core
 
       - name: Instalar librerias Python
         run: |
@@ -101,10 +101,6 @@ jobs:
             google-auth-oauthlib \
             google-auth-httplib2
 
-      # ======================================
-      # 6. RECUPERAR LLAMA.CPP
-      # ======================================
-
       - name: Recuperar llama.cpp de cache
         id: cache_llama
         uses: actions/cache/restore@v4
@@ -113,35 +109,34 @@ jobs:
           path: llama.cpp
           key: llama-ubuntu-24-04-cli-v1
 
-      # ======================================
-      # 7. COMPILAR SOLO SI HACE FALTA
-      # ======================================
-
       - name: Preparar IA local si hace falta
         run: |
           if [ -x llama.cpp/build/bin/llama-cli ]; then
-            echo "llama.cpp recuperado de cache. No hay que compilar."
+
+            echo "llama.cpp recuperado de cache."
+
           else
-            echo "Compilando llama.cpp por primera vez..."
+
+            echo "Compilando llama.cpp..."
 
             rm -rf llama.cpp
 
             git clone --depth 1 \
-              https://github.com/ggml-org/llama.cpp llama.cpp
+              https://github.com/ggml-org/llama.cpp \
+              llama.cpp
 
-            cmake -S llama.cpp -B llama.cpp/build \
+            cmake -S llama.cpp \
+              -B llama.cpp/build \
               -DCMAKE_BUILD_TYPE=Release \
               -DGGML_NATIVE=OFF
 
             cmake --build llama.cpp/build \
-              --target llama-cli -j 2
+              --target llama-cli \
+              -j 2
+
           fi
 
           test -x llama.cpp/build/bin/llama-cli
-
-      # ======================================
-      # 8. GUARDAR LLAMA.CPP
-      # ======================================
 
       - name: Guardar llama.cpp en cache
         if: steps.cache_llama.outputs.cache-hit != 'true'
@@ -151,10 +146,6 @@ jobs:
           path: llama.cpp
           key: llama-ubuntu-24-04-cli-v1
 
-      # ======================================
-      # 9. RECUPERAR QWEN3
-      # ======================================
-
       - name: Recuperar modelo Qwen3 de cache
         id: cache_modelo
         uses: actions/cache/restore@v4
@@ -163,29 +154,27 @@ jobs:
           path: modelo.gguf
           key: qwen3-1-7b-q8-ubuntu-24-04-v1
 
-      # ======================================
-      # 10. DESCARGAR QWEN3 SI HACE FALTA
-      # ======================================
-
       - name: Descargar modelo Qwen3 solo si hace falta
         run: |
           if [ ! -s modelo.gguf ]; then
-            echo "Descargando Qwen3 desde Hugging Face..."
 
-            curl -fL --retry 3 --retry-delay 3 \
+            echo "Descargando modelo Qwen3..."
+
+            curl -fL \
+              --retry 3 \
+              --retry-delay 3 \
               -o modelo.gguf.tmp \
               https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q8_0.gguf
 
             mv modelo.gguf.tmp modelo.gguf
+
           else
-            echo "Qwen3 recuperado de cache."
+
+            echo "Modelo Qwen3 recuperado de cache."
+
           fi
 
           echo "061b54daade076b5d3362dac252678d17da8c68f07560be70818cace6590cb1a  modelo.gguf" | sha256sum -c -
-
-      # ======================================
-      # 11. GUARDAR QWEN3
-      # ======================================
 
       - name: Guardar modelo Qwen3 en cache
         if: steps.cache_modelo.outputs.cache-hit != 'true'
@@ -195,36 +184,20 @@ jobs:
           path: modelo.gguf
           key: qwen3-1-7b-q8-ubuntu-24-04-v1
 
-      # ======================================
-      # 12. GENERAR GUION
-      # ======================================
-
       - name: Generar guion
         run: |
           python generar_guion_local.py \
             --canal alerta_binaria
-
-      # ======================================
-      # 13. GENERAR TITULO Y MINIATURA
-      # ======================================
 
       - name: Generar titulo y miniatura
         run: |
           python generar_presentacion.py \
             --canal alerta_binaria
 
-      # ======================================
-      # 14. GENERAR DESCRIPCION
-      # ======================================
-
       - name: Generar descripcion
         run: |
           python generar_descripcion.py \
             --canal alerta_binaria
-
-      # ======================================
-      # 15. RECUPERAR VOZ PIPER
-      # ======================================
 
       - name: Recuperar voz Piper de cache
         id: cache_piper
@@ -234,32 +207,32 @@ jobs:
           path: voz
           key: piper-es-es-sharvard-medium-v1
 
-      # ======================================
-      # 16. DESCARGAR VOZ SI HACE FALTA
-      # ======================================
-
       - name: Descargar voz si hace falta
         run: |
           mkdir -p voz
 
           if [ ! -s voz/es_ES-sharvard-medium.onnx ]; then
-            curl -fL --retry 3 --retry-delay 3 \
+
+            curl -fL \
+              --retry 3 \
+              --retry-delay 3 \
               -o voz/es_ES-sharvard-medium.onnx \
               https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx
+
           fi
 
           if [ ! -s voz/es_ES-sharvard-medium.onnx.json ]; then
-            curl -fL --retry 3 --retry-delay 3 \
+
+            curl -fL \
+              --retry 3 \
+              --retry-delay 3 \
               -o voz/es_ES-sharvard-medium.onnx.json \
               https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx.json
+
           fi
 
           test -s voz/es_ES-sharvard-medium.onnx
           test -s voz/es_ES-sharvard-medium.onnx.json
-
-      # ======================================
-      # 17. GUARDAR VOZ PIPER
-      # ======================================
 
       - name: Guardar voz Piper en cache
         if: steps.cache_piper.outputs.cache-hit != 'true'
@@ -269,126 +242,162 @@ jobs:
           path: voz
           key: piper-es-es-sharvard-medium-v1
 
-      # ======================================
-      # 18. GENERAR NARRACION
-      # ======================================
-
       - name: Generar narracion
-        run: python generar_voz.py
-
-      # ======================================
-      # 19. GENERAR VIDEO
-      # ======================================
+        run: |
+          python generar_voz.py
 
       - name: Generar video
-        run: python generar_video.py
+        run: |
+          python generar_video.py
 
-      # ======================================
-      # AB-2. IMAGENES, CLIPS Y ANIMACIONES
-      # ======================================
+      # ==========================================
+      # FASE AB-2
+      # FOTOGRAFIAS, CLIPS Y ANIMACIONES
+      # ==========================================
 
       - name: AB-2 - Incorporar recursos visuales de ciberseguridad
         env:
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
-        run: |
-          python insertar_visuales_alerta.py --canal alerta_binaria
 
-      # ======================================
-      # 20. VERIFICAR ARCHIVOS
-      # ======================================
+        run: |
+          python insertar_visuales_alerta.py \
+            --canal alerta_binaria
+
+      # ==========================================
+      # FASE AB-4
+      # GANCHO VISUAL Y SUBTITULOS MEJORADOS
+      # ==========================================
+
+      - name: AB-4 - Mejorar gancho y subtitulos de Alerta Binaria
+        run: |
+          python mejorar_short_alerta.py \
+            --canal alerta_binaria
+
+      # ==========================================
+      # VERIFICAR RESULTADOS
+      # ==========================================
 
       - name: Verificar archivos generados
         run: |
           test -s videos/short.mp4
+
           test -s guiones/guion.txt
+
           test -s guiones/titulo.txt
+
           test -s guiones/descripcion.txt
 
-      # ======================================
-      # 21. GUARDAR ARCHIVOS GENERADOS
-      # ======================================
+          test -s videos/informe_visuales_alerta.json
+
+          test -s videos/informe_presentacion_alerta.json
+
+      # ==========================================
+      # GUARDAR VIDEO E INFORMES
+      # ==========================================
 
       - name: Guardar archivos generados
         if: always()
         uses: actions/upload-artifact@v4
+
         with:
           name: alerta-binaria-video
+
           path: |
             videos/short.mp4
             videos/miniatura.jpg
             videos/creditos.txt
             videos/informe_visuales_alerta.json
+            videos/informe_presentacion_alerta.json
             audio/narracion.wav
             guiones/guion.txt
             guiones/tema_actual.txt
             guiones/titulo.txt
             guiones/descripcion.txt
+
           if-no-files-found: warn
           retention-days: 7
 
-      # ======================================
-      # 22. PUBLICAR EN REDES
-      # ======================================
+      # ==========================================
+      # PUBLICACION EXISTENTE
+      # ==========================================
 
       - name: Publicar en YouTube e Instagram
         id: publicar
         continue-on-error: true
+
         env:
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+
           YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN_ALERTA_BINARIA }}
+
           YOUTUBE_CHANNEL_ID: ${{ secrets.YOUTUBE_CHANNEL_ID_ALERTA_BINARIA }}
 
           INSTAGRAM_ACCESS_TOKEN: ${{ secrets.INSTAGRAM_TOKEN_ALERTA_BINARIA }}
+
           INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_ID_ALERTA_BINARIA }}
+
           INSTAGRAM_USERNAME_ALERTA_BINARIA: ${{ secrets.INSTAGRAM_USERNAME_ALERTA_BINARIA }}
 
           CLOUDINARY_CLOUD_NAME: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+
           CLOUDINARY_API_KEY: ${{ secrets.CLOUDINARY_API_KEY }}
+
           CLOUDINARY_API_SECRET: ${{ secrets.CLOUDINARY_API_SECRET }}
+
         run: |
           python publicar_redes.py \
             --canal alerta_binaria
 
-      # ======================================
-      # 23. GUARDAR RESULTADOS
-      # ======================================
+      # ==========================================
+      # GUARDAR RESULTADOS DE PUBLICACION
+      # ==========================================
 
       - name: Guardar resultados de publicacion
         if: always()
         uses: actions/upload-artifact@v4
+
         with:
           name: alerta-binaria-resultados
+
           path: |
             guiones/resultado_publicacion.json
             guiones/youtube_resultado.json
             guiones/instagram_resultado.json
             guiones/instagram_estado.json
             guiones/publicacion_realizada.txt
+
           if-no-files-found: ignore
           retention-days: 7
 
-      # ======================================
-      # 24. REGISTRAR TEMA UTILIZADO
-      # ======================================
+      # ==========================================
+      # REGISTRAR TEMA
+      # ==========================================
 
       - name: Registrar tema utilizado
         if: steps.publicar.outcome == 'success' || steps.publicar.outcome == 'failure'
+
         run: |
           if [ -f guiones/publicacion_realizada.txt ]; then
+
             python registrar_tema.py \
               --canal alerta_binaria
+
           else
+
             echo "No hay publicaciones confirmadas."
+
           fi
 
-      # ======================================
-      # 25. GUARDAR HISTORIAL
-      # ======================================
+      # ==========================================
+      # GUARDAR HISTORIAL
+      # ==========================================
 
       - name: Guardar historial del canal
         if: always()
+
         run: |
           git config user.name "github-actions[bot]"
+
           git config user.email \
             "41898282+github-actions[bot]@users.noreply.github.com"
 
@@ -396,31 +405,43 @@ jobs:
             canales/alerta_binaria/historial_temas.json
 
           if git diff --cached --quiet; then
+
             echo "No hay cambios en el historial."
+
           else
+
             git commit -m "Actualizar historial Alerta Binaria [skip ci]"
+
             git push origin HEAD:${{ github.event.repository.default_branch }}
+
           fi
 
-      # ======================================
-      # 26. COMPROBAR RESULTADO FINAL
-      # ======================================
+      # ==========================================
+      # COMPROBAR RESULTADO FINAL
+      # ==========================================
 
       - name: Comprobar resultado final
         if: steps.publicar.outcome == 'failure'
+
         run: |
           echo "ERROR: una o ambas plataformas han fallado."
+
           echo "Comprueba los resultados antes de reintentar."
+
           exit 1
 
-      # ======================================
-      # 27. CONFIRMACION
-      # ======================================
+      # ==========================================
+      # CONFIRMACION
+      # ==========================================
 
       - name: Confirmacion
         if: steps.publicar.outcome == 'success'
+
         run: |
-          echo "Publicacion completada."
+          echo "Proceso de publicacion completado."
+
           echo "Canal: Alerta Binaria"
-          echo "YouTube: subida publica solicitada"
-          echo "Instagram: Reel publicado"
+
+          echo "YouTube: subida publica solicitada."
+
+          echo "Instagram: consultar resultados; integracion actualmente pausada."

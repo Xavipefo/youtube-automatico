@@ -1,4 +1,3 @@
-
 name: Alerta Binaria - Publicar
 
 on:
@@ -285,6 +284,16 @@ jobs:
         run: python generar_video.py
 
       # ======================================
+      # AB-2. IMAGENES, CLIPS Y ANIMACIONES
+      # ======================================
+
+      - name: AB-2 - Incorporar recursos visuales de ciberseguridad
+        env:
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+        run: |
+          python insertar_visuales_alerta.py --canal alerta_binaria
+
+      # ======================================
       # 20. VERIFICAR ARCHIVOS
       # ======================================
 
@@ -308,6 +317,7 @@ jobs:
             videos/short.mp4
             videos/miniatura.jpg
             videos/creditos.txt
+            videos/informe_visuales_alerta.json
             audio/narracion.wav
             guiones/guion.txt
             guiones/tema_actual.txt

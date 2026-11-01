@@ -1,26 +1,18 @@
 """
-ALERTA BINARIA — FASE AB-6
+ALERTA BINARIA - FASE AB-8
 
-Auditoría técnica de Shorts antes de su publicación.
+Control de calidad mejorado.
 
-Comprueba:
-- Identidad del canal.
-- Guion, título y descripción.
-- Vídeo, audio y sincronización.
-- Informes de imágenes, clips y subtítulos.
-- Licencias y atribuciones de recursos externos.
-- Presencia de gancho visual.
+Correcciones:
+- Permite creditos vacios cuando todos los recursos son locales.
+- Comprueba las licencias de imagenes externas.
+- Comprueba que los informes visuales esten completos.
+- Mantiene los controles de audio, video y sincronizacion.
+- Genera una hoja de fotogramas para revision humana.
 
-Genera:
-- videos/control_calidad_alerta.json
-- videos/contacto_calidad_alerta.jpg
-
-No publica vídeos.
+No publica videos.
 No modifica la privacidad.
 No afecta a Dato Nebular.
-
-Uso:
-python comprobar_calidad_alerta.py --canal alerta_binaria
 """
 
 import argparse
@@ -39,19 +31,19 @@ from PIL import Image, ImageDraw, ImageStat
 
 
 # =====================================================
-# RUTAS
+# CONFIGURACION
 # =====================================================
 
 ROOT = Path(__file__).resolve().parent
 
-G = ROOT / "guiones"
-V = ROOT / "videos"
+GUIONES = ROOT / "guiones"
+VIDEOS = ROOT / "videos"
 
-AUDIO = ROOT / "audio" / "narracion.wav"
+AUDIO = ROOT / "audio/narracion.wav"
 
-INFORME = V / "control_calidad_alerta.json"
+INFORME = VIDEOS / "control_calidad_alerta.json"
 
-CONTACTO = V / "contacto_calidad_alerta.jpg"
+CONTACTO = VIDEOS / "contacto_calidad_alerta.jpg"
 
 
 # =====================================================
@@ -78,10 +70,10 @@ def leer(ruta, errores):
             encoding="utf-8"
         ).strip()
 
-    except (UnicodeError, OSError) as exc:
+    except (UnicodeError, OSError) as error:
 
         errores.append(
-            f"No se puede leer {ruta.name}: {exc}"
+            f"No se puede leer {ruta.name}: {error}"
         )
 
         return ""
@@ -110,15 +102,15 @@ def leer_json(ruta, errores):
         if not isinstance(datos, dict):
 
             raise ValueError(
-                "El JSON no es un objeto"
+                "El JSON no contiene un objeto válido"
             )
 
         return datos
 
-    except (ValueError, TypeError) as exc:
+    except (ValueError, TypeError) as error:
 
         errores.append(
-            f"JSON inválido en {ruta.name}: {exc}"
+            f"JSON inválido en {ruta.name}: {error}"
         )
 
         return {}
@@ -136,7 +128,7 @@ def licencia_tipo(nombre):
         str(nombre).casefold()
     )
 
-    # Dominio público y CC0.
+    # Dominio publico
 
     if (
         clave.startswith("cc0")
@@ -156,21 +148,19 @@ def licencia_tipo(nombre):
 
         return "dominio_publico"
 
-    # CC BY sin restricciones adicionales.
+    # Creative Commons BY
 
     if (
         clave.startswith("ccby")
         and not any(
             x in clave
-            for x in (
-                "nc",
-                "nd",
-                "sa"
-            )
+            for x in ("nc", "nd", "sa")
         )
     ):
 
         return "atribucion"
+
+    # Pexels
 
     if clave == "pexelslicense":
 
@@ -217,12 +207,13 @@ def url_origen_correcta(url, proveedor):
 
 
 # =====================================================
-# LEER FORMATOS DE CRÉDITOS
+# INTERPRETAR CREDITOS
 # =====================================================
 
 def parsear_creditos(texto, errores):
 
     registros = []
+
     actual = {}
 
     def cerrar():
@@ -254,6 +245,10 @@ def parsear_creditos(texto, errores):
 
         linea = bruto.strip()
 
+        # ==================================
+        # LINEAS SIN ATRIBUCION EXTERNA
+        # ==================================
+
         if (
             not linea
             or linea.casefold() in ignorar
@@ -270,22 +265,24 @@ def parsear_creditos(texto, errores):
             continue
 
         # ==================================
-        # FORMATO CLÁSICO DE WIKIMEDIA
+        # FORMATO CLASICO
         # ==================================
 
-        match = re.fullmatch(
+        coincidencia = re.fullmatch(
             (
                 r"(Archivo|File|Autor|"
                 r"Licencia URL|Licencia|Fuente)"
                 r"\s*:\s*(.*)"
             ),
+
             linea,
+
             re.I
         )
 
-        if match:
+        if coincidencia:
 
-            campo = match.group(
+            campo = coincidencia.group(
                 1
             ).casefold()
 
@@ -307,14 +304,16 @@ def parsear_creditos(texto, errores):
 
             actual[
                 equivalencias[campo]
-            ] = match.group(2).strip()
+            ] = coincidencia.group(
+                2
+            ).strip()
 
             continue
 
         cerrar()
 
         # ==================================
-        # NUEVO FORMATO DE WIKIMEDIA
+        # WIKIMEDIA EN UNA SOLA LINEA
         # ==================================
 
         if linea.startswith(
@@ -343,7 +342,10 @@ def parsear_creditos(texto, errores):
                 licencia,
                 licencia_url,
                 fuente
-            ) = map(str.strip, partes)
+            ) = map(
+                str.strip,
+                partes
+            )
 
             registros.append({
                 "proveedor": "commons",
@@ -355,14 +357,14 @@ def parsear_creditos(texto, errores):
             })
 
         # ==================================
-        # CRÉDITOS DE PEXELS
+        # PEXELS
         # ==================================
 
         elif linea.startswith(
             "Pexels — "
         ):
 
-            match = re.fullmatch(
+            coincidencia = re.fullmatch(
                 (
                     r"Pexels — (.+?):\s*"
                     r"(https://\S+)"
@@ -370,7 +372,7 @@ def parsear_creditos(texto, errores):
                 linea
             )
 
-            if not match:
+            if not coincidencia:
 
                 errores.append(
                     "Crédito Pexels incompleto "
@@ -382,12 +384,20 @@ def parsear_creditos(texto, errores):
             registros.append({
                 "proveedor": "pexels",
                 "titulo": "Clip Pexels",
-                "autor": match.group(1).strip(),
+
+                "autor": coincidencia.group(
+                    1
+                ).strip(),
+
                 "licencia": "Pexels License",
+
                 "licencia_url": (
                     "https://www.pexels.com/license/"
                 ),
-                "fuente": match.group(2).strip()
+
+                "fuente": coincidencia.group(
+                    2
+                ).strip()
             })
 
         else:
@@ -404,7 +414,7 @@ def parsear_creditos(texto, errores):
 
 
 # =====================================================
-# COMPROBAR CRÉDITOS Y RECURSOS
+# COMPROBAR CREDITOS Y RECURSOS
 # =====================================================
 
 def revisar_creditos(
@@ -421,6 +431,10 @@ def revisar_creditos(
     )
 
     fuentes = {}
+
+    # ======================================
+    # VALIDAR REGISTROS EXTERNOS
+    # ======================================
 
     for item in registros:
 
@@ -455,7 +469,7 @@ def revisar_creditos(
         ).strip()
 
         # ==================================
-        # PROCEDENCIA Y LICENCIA
+        # FUENTE Y LICENCIA
         # ==================================
 
         if (
@@ -474,11 +488,11 @@ def revisar_creditos(
 
             continue
 
-        clase = licencia_tipo(
+        tipo_licencia = licencia_tipo(
             licencia
         )
 
-        if clase is None:
+        if tipo_licencia is None:
 
             errores.append(
                 "Licencia no autorizada "
@@ -497,11 +511,11 @@ def revisar_creditos(
 
         if (
             proveedor == "pexels"
-            and clase != "pexels"
+            and tipo_licencia != "pexels"
         ):
 
             errores.append(
-                "Licencia de Pexels inconsistente: "
+                "Licencia Pexels inconsistente: "
                 + nombre
             )
 
@@ -509,22 +523,22 @@ def revisar_creditos(
 
         if (
             proveedor == "commons"
-            and clase == "pexels"
+            and tipo_licencia == "pexels"
         ):
 
             errores.append(
-                "Licencia de Commons inconsistente: "
+                "Licencia Wikimedia inconsistente: "
                 + nombre
             )
 
             continue
 
         # ==================================
-        # ATRIBUCIÓN OBLIGATORIA
+        # ATRIBUCION OBLIGATORIA
         # ==================================
 
         if (
-            clase == "atribucion"
+            tipo_licencia == "atribucion"
             and (
                 not autor
                 or not licencia_url.startswith(
@@ -542,7 +556,7 @@ def revisar_creditos(
             continue
 
         # ==================================
-        # GUARDAR FUENTE VERIFICADA
+        # REGISTRAR FUENTE
         # ==================================
 
         if fuente in fuentes:
@@ -555,19 +569,18 @@ def revisar_creditos(
         fuentes[fuente] = item
 
         # ==================================
-        # VERIFICAR DESCRIPCIÓN
+        # COMPROBAR DESCRIPCION
         # ==================================
 
         if fuente not in descripcion:
 
             errores.append(
-                "Falta la fuente en la "
-                "descripción de YouTube: "
+                "Falta la fuente en descripción: "
                 + nombre
             )
 
     # ======================================
-    # COMPROBAR INFORME VISUAL
+    # VERIFICAR ESCENAS
     # ======================================
 
     escenas = visuales.get(
@@ -585,7 +598,9 @@ def revisar_creditos(
             "una lista válida de escenas"
         )
 
-        return len(fuentes)
+        return len(
+            fuentes
+        )
 
     for indice, escena in enumerate(
         escenas,
@@ -625,7 +640,7 @@ def revisar_creditos(
             )
 
         # ==================================
-        # RECURSOS EXTERNOS
+        # COMPROBAR RECURSOS EXTERNOS
         # ==================================
 
         if (
@@ -640,7 +655,7 @@ def revisar_creditos(
             )
 
         # ==================================
-        # TIEMPOS
+        # COMPROBAR TIEMPOS
         # ==================================
 
         try:
@@ -706,22 +721,25 @@ def revisar_creditos(
     if not escenas:
 
         avisos.append(
-            "El montaje no informa "
-            "de escenas visuales adicionales"
+            "El montaje no informa de "
+            "escenas adicionales"
         )
 
     if len(fuentes) == 0:
 
         avisos.append(
-            "Sin créditos externos: revisar "
-            "que solo se usaran recursos locales"
+            "Sin recursos externos: "
+            "revisar que las escenas "
+            "se generaron localmente"
         )
 
-    return len(fuentes)
+    return len(
+        fuentes
+    )
 
 
 # =====================================================
-# COMPROBAR VÍDEO CON FFPROBE
+# COMPROBAR VIDEO
 # =====================================================
 
 def info_mp4(ruta):
@@ -798,7 +816,7 @@ def info_mp4(ruta):
     if not video or not audio:
 
         raise ValueError(
-            "El MP4 final debe contener "
+            "El MP4 debe contener "
             "vídeo y audio"
         )
 
@@ -810,9 +828,13 @@ def info_mp4(ruta):
             3
         ),
 
-        "ancho": video.get("width"),
+        "ancho": video.get(
+            "width"
+        ),
 
-        "alto": video.get("height"),
+        "alto": video.get(
+            "height"
+        ),
 
         "codec_video": video.get(
             "codec_name"
@@ -861,9 +883,7 @@ def generar_contacto(
             resultado = subprocess.run(
                 [
                     "ffmpeg",
-
                     "-nostdin",
-
                     "-v",
                     "error",
 
@@ -911,10 +931,6 @@ def generar_contacto(
                     "RGB"
                 )
 
-            # ==================================
-            # DETECTAR FOTOGRAMAS NEGROS
-            # ==================================
-
             luminosidad = ImageStat.Stat(
                 cuadro.convert("L")
             ).mean[0]
@@ -937,12 +953,12 @@ def generar_contacto(
             OSError,
             RuntimeError,
             subprocess.TimeoutExpired
-        ) as exc:
+        ) as error:
 
             avisos.append(
-                "No se pudo extraer un "
-                "fotograma en "
-                f"{instante:.1f}s: {exc}"
+                "No se pudo extraer "
+                "un fotograma en "
+                f"{instante:.1f}s: {error}"
             )
 
     if not cuadros:
@@ -955,7 +971,7 @@ def generar_contacto(
         return 0
 
     # ======================================
-    # CREAR COMPOSICIÓN
+    # CREAR COMPOSICION
     # ======================================
 
     mini_ancho = 180
@@ -988,7 +1004,9 @@ def generar_contacto(
     for i, (
         instante,
         cuadro
-    ) in enumerate(cuadros):
+    ) in enumerate(
+        cuadros
+    ):
 
         miniatura = cuadro.resize(
             (
@@ -1000,7 +1018,9 @@ def generar_contacto(
 
         x = (
             margen
-            + i * (mini_ancho + margen)
+            + i * (
+                mini_ancho + margen
+            )
         )
 
         hoja.paste(
@@ -1010,7 +1030,9 @@ def generar_contacto(
 
         dibujo.text(
             (x + 2, 8),
+
             f"{instante:.1f} s",
+
             fill="white"
         )
 
@@ -1019,11 +1041,13 @@ def generar_contacto(
         quality=88
     )
 
-    return len(cuadros)
+    return len(
+        cuadros
+    )
 
 
 # =====================================================
-# AUDITORÍA PRINCIPAL
+# PROGRAMA PRINCIPAL
 # =====================================================
 
 def main():
@@ -1043,22 +1067,20 @@ def main():
     args = parser.parse_args()
 
     # ======================================
-    # VERIFICAR IDENTIDAD
+    # PROTEGER OTROS CANALES
     # ======================================
 
-    canal_entorno = os.environ.get(
+    if os.environ.get(
         "CANAL",
         "alerta_binaria"
-    )
-
-    if canal_entorno != args.canal:
+    ) != args.canal:
 
         raise RuntimeError(
-            "SEGURIDAD: el canal "
-            "de entorno no coincide"
+            "El canal del entorno "
+            "no coincide"
         )
 
-    V.mkdir(
+    VIDEOS.mkdir(
         parents=True,
         exist_ok=True
     )
@@ -1085,50 +1107,84 @@ def main():
     try:
 
         # ==================================
-        # ARCHIVOS GENERADOS
+        # ARCHIVOS OBLIGATORIOS
         # ==================================
 
         guion = leer(
-            G / "guion.txt",
+            GUIONES / "guion.txt",
             errores
         )
 
         titulo = leer(
-            G / "titulo.txt",
+            GUIONES / "titulo.txt",
             errores
         )
 
         tema = leer(
-            G / "tema_actual.txt",
+            GUIONES / "tema_actual.txt",
             errores
         )
 
         descripcion = leer(
-            G / "descripcion.txt",
-            errores
-        )
-
-        creditos = leer(
-            V / "creditos.txt",
+            GUIONES / "descripcion.txt",
             errores
         )
 
         # ==================================
-        # INFORMES DE LAS FASES ANTERIORES
+        # CREDITOS: NUEVA CORRECCION
+        # ==================================
+
+        ruta_creditos = (
+            VIDEOS / "creditos.txt"
+        )
+
+        if not ruta_creditos.is_file():
+
+            errores.append(
+                "Falta videos/creditos.txt"
+            )
+
+            creditos = ""
+
+        else:
+
+            try:
+
+                creditos = ruta_creditos.read_text(
+                    encoding="utf-8"
+                ).strip()
+
+                # Puede estar vacio si solo
+                # hay recursos locales.
+
+            except (
+                UnicodeError,
+                OSError
+            ) as error:
+
+                errores.append(
+                    "No se pueden leer "
+                    "los créditos: "
+                    + str(error)
+                )
+
+                creditos = ""
+
+        # ==================================
+        # INFORMES VISUALES
         # ==================================
 
         visuales = leer_json(
-            V / "informe_visuales_alerta.json",
+            VIDEOS / "informe_visuales_alerta.json",
             errores
         )
 
         presentacion = leer_json(
-            V / "informe_presentacion_alerta.json",
+            VIDEOS / "informe_presentacion_alerta.json",
             errores
         )
 
         informe["tema"] = tema
-
         informe["titulo"] = titulo
 
         informe["palabras_guion"] = len(
@@ -1136,7 +1192,7 @@ def main():
         )
 
         # ==================================
-        # DETECTAR RESTOS DE IA
+        # RESTOS DE IA
         # ==================================
 
         for nombre, texto in (
@@ -1186,7 +1242,7 @@ def main():
                 )
 
         # ==================================
-        # VALIDACIÓN DEL TÍTULO
+        # TITULO
         # ==================================
 
         if (
@@ -1200,7 +1256,7 @@ def main():
             )
 
         # ==================================
-        # VALIDACIÓN DE DESCRIPCIÓN
+        # DESCRIPCION
         # ==================================
 
         if (
@@ -1214,10 +1270,17 @@ def main():
             )
 
         # ==================================
-        # VERIFICAR RECURSOS VISUALES
+        # INFORME DE RECURSOS
         # ==================================
 
-        if visuales:
+        if not visuales:
+
+            errores.append(
+                "El informe visual está "
+                "vacío o incompleto"
+            )
+
+        else:
 
             if visuales.get(
                 "canal"
@@ -1237,10 +1300,17 @@ def main():
             )
 
         # ==================================
-        # VERIFICAR PRESENTACIÓN
+        # INFORME DE PRESENTACION
         # ==================================
 
-        if presentacion:
+        if not presentacion:
+
+            errores.append(
+                "El informe de presentación "
+                "está vacío o incompleto"
+            )
+
+        else:
 
             if presentacion.get(
                 "canal"
@@ -1285,10 +1355,14 @@ def main():
                     dict
                 )
                 or not isinstance(
-                    subtitulos.get("bloques"),
+                    subtitulos.get(
+                        "bloques"
+                    ),
                     int
                 )
-                or subtitulos["bloques"] < 1
+                or subtitulos[
+                    "bloques"
+                ] < 1
             ):
 
                 errores.append(
@@ -1307,7 +1381,7 @@ def main():
                 )
 
         # ==================================
-        # COMPROBAR NARRACIÓN
+        # NARRACION
         # ==================================
 
         if not AUDIO.is_file():
@@ -1343,17 +1417,17 @@ def main():
                 )
 
         # ==================================
-        # COMPROBAR MP4 FINAL
+        # VIDEO FINAL
         # ==================================
 
         video = info_mp4(
-            V / "short.mp4"
+            VIDEOS / "short.mp4"
         )
 
         informe["video"] = video
 
         # ==================================
-        # RESOLUCIÓN
+        # RESOLUCION
         # ==================================
 
         if (
@@ -1366,12 +1440,11 @@ def main():
 
             errores.append(
                 "Resolución inesperada "
-                "del Short: "
-                "se espera 540x960"
+                "del Short: 540x960"
             )
 
         # ==================================
-        # CÓDECS
+        # CODECS
         # ==================================
 
         if (
@@ -1385,7 +1458,7 @@ def main():
             )
 
         # ==================================
-        # DURACIÓN
+        # DURACION
         # ==================================
 
         if not 8 <= video["duracion"] <= 180:
@@ -1396,7 +1469,7 @@ def main():
             )
 
         # ==================================
-        # SINCRONIZACIÓN GENERAL
+        # SINCRONIZACION
         # ==================================
 
         if (
@@ -1414,7 +1487,7 @@ def main():
             )
 
         # ==================================
-        # RECOMENDACIÓN DE RESOLUCIÓN
+        # AVISO DE RESOLUCION
         # ==================================
 
         if video["ancho"] < 720:
@@ -1426,13 +1499,13 @@ def main():
             )
 
         # ==================================
-        # CREAR FOTOGRAMAS DE REVISIÓN
+        # CREAR FOTOGRAMAS
         # ==================================
 
         informe[
             "fotogramas_extraidos"
         ] = generar_contacto(
-            V / "short.mp4",
+            VIDEOS / "short.mp4",
             video["duracion"],
             avisos
         )
@@ -1451,11 +1524,11 @@ def main():
         wave.Error,
         json.JSONDecodeError,
         subprocess.TimeoutExpired
-    ) as exc:
+    ) as error:
 
         errores.append(
             "Fallo de auditoría técnica: "
-            + str(exc)
+            + str(error)
         )
 
     # ======================================

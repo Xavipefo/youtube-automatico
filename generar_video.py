@@ -1,3 +1,8 @@
+# generar_video.py — FASE AB-15
+# Dato Nebular: conserva su montaje original.
+# Alerta Binaria: fondos visuales sin títulos superpuestos.
+# Uso: CANAL=alerta_binaria python generar_video.py
+
 import io
 import json
 import math
@@ -21,9 +26,9 @@ from PIL import Image, ImageDraw, ImageFont
 from minijuego import Minijuego
 
 
-# ==========================================
-# CONFIGURACION
-# ==========================================
+# =====================================================
+# CONFIGURACIÓN
+# =====================================================
 
 ANCHO = 540
 ALTO = 960
@@ -37,18 +42,10 @@ CANAL = os.environ.get(
     "CANAL", "dato_nebular"
 ).strip()
 
-if CANAL not in (
-    "dato_nebular",
-    "alerta_binaria"
-):
-    raise ValueError(
-        f"Canal no válido: {CANAL}"
-    )
+if CANAL not in ("dato_nebular", "alerta_binaria"):
+    raise ValueError(f"Canal no válido: {CANAL}")
 
-CAMBIO_IMAGEN = (
-    3 if CANAL == "dato_nebular" else 4
-)
-
+CAMBIO_IMAGEN = 3 if CANAL == "dato_nebular" else 4
 TRANSICION_IMAGEN = 0.25
 
 NOMBRE_CANAL = {
@@ -63,62 +60,36 @@ AUDIO = Path("audio/narracion.wav")
 SALIDA = Path("videos/short.mp4")
 CREDITOS = Path("videos/creditos.txt")
 
-SALIDA.parent.mkdir(
-    parents=True,
-    exist_ok=True
-)
+SALIDA.parent.mkdir(parents=True, exist_ok=True)
 
 for archivo in (GUION, TEMA, AUDIO):
     if not archivo.is_file():
-        raise FileNotFoundError(
-            f"Falta el archivo: {archivo}"
-        )
+        raise FileNotFoundError(f"Falta el archivo: {archivo}")
 
-texto = GUION.read_text(
-    encoding="utf-8"
-).strip()
-
-tema = TEMA.read_text(
-    encoding="utf-8"
-).strip()
+texto = GUION.read_text(encoding="utf-8").strip()
+tema = TEMA.read_text(encoding="utf-8").strip()
 
 if not texto or not tema:
-    raise ValueError(
-        "El guion o el tema están vacíos"
-    )
+    raise ValueError("El guion o el tema están vacíos")
 
 with wave.open(str(AUDIO), "rb") as wav:
-    duracion = (
-        wav.getnframes()
-        / wav.getframerate()
-    )
+    duracion = wav.getnframes() / wav.getframerate()
 
 if duracion <= 0:
-    raise ValueError(
-        "La narración está vacía"
-    )
+    raise ValueError("La narración está vacía")
 
 
-# ==========================================
+# =====================================================
 # UTILIDADES
-# ==========================================
+# =====================================================
 
 def normalizar(valor):
-    valor = unicodedata.normalize(
-        "NFD",
-        str(valor).lower()
-    )
-
+    valor = unicodedata.normalize("NFD", str(valor).lower())
     valor = "".join(
         c for c in valor
         if unicodedata.category(c) != "Mn"
     )
-
-    return re.sub(
-        "[^a-z0-9]+",
-        " ",
-        valor
-    ).strip()
+    return re.sub("[^a-z0-9]+", " ", valor).strip()
 
 
 def contiene_frase(texto, frase):
@@ -130,11 +101,7 @@ def contiene_frase(texto, frase):
 
 def limpiar_html(valor):
     return html.unescape(
-        re.sub(
-            "<[^>]+>",
-            " ",
-            valor or ""
-        )
+        re.sub("<[^>]+>", " ", valor or "")
     ).strip()
 
 
@@ -146,9 +113,9 @@ def categoria(claves, busquedas, evidencias):
     }
 
 
-# ==========================================
-# CATEGORIAS
-# ==========================================
+# =====================================================
+# CATEGORÍAS DE IMÁGENES
+# =====================================================
 
 CATEGORIAS = [
     categoria(
@@ -156,146 +123,175 @@ CATEGORIAS = [
         "video conference webcam|video conferencing|video call computer",
         "video conference|videoconference|video conferencing|video call|videocall|videollamada|webcam meeting"
     ),
+
     categoria(
         "phishing|correo falso|correo fraudulento|correo sospechoso",
         "phishing email|phishing attack",
         "phishing|fraudulent email"
     ),
+
     categoria(
         "smishing|sms falso|sms fraudulento",
         "smishing|sms phishing",
         "smishing|sms phishing"
     ),
+
     categoria(
         "codigo qr|quishing|qr fraudulento",
         "QR code|QR code scanning",
         "qr code|qr-code|qrcode"
     ),
+
     categoria(
         "contrasena|contrasenas|password|gestor de claves",
         "password manager|password login",
         "password manager|password login|password authentication"
     ),
+
     categoria(
         "doble factor|dos factores|autenticacion|verificacion en dos pasos|2fa|mfa",
         "two factor authentication|authenticator app",
         "two factor authentication|two-factor authentication|authenticator app|multi-factor authentication"
     ),
+
     categoria(
         "wifi|wi fi|router|red inalambrica",
         "wifi router|wireless router",
         "wifi router|wireless router|wireless access point"
     ),
+
     categoria(
         "ransomware",
         "ransomware",
         "ransomware"
     ),
+
     categoria(
         "malware|virus informatico|software malicioso",
         "computer malware|malware",
         "malware|computer virus"
     ),
+
     categoria(
         "vpn|red privada virtual",
         "virtual private network",
         "virtual private network|vpn"
     ),
+
     categoria(
         "robo de identidad|suplantacion de identidad",
         "identity theft",
         "identity theft"
     ),
+
     categoria(
         "copia de seguridad|backup",
         "data backup|backup hard drive",
         "data backup|backup drive|backup storage"
     ),
+
     categoria(
         "telefono movil|smartphone|aplicacion movil",
         "smartphone mobile phone",
         "smartphone|mobile phone|cell phone"
     ),
+
     categoria(
         "agujero negro|agujeros negros",
         "black hole astronomy|black hole M87",
         "black hole|m87"
     ),
+
     categoria(
         "galaxia|galaxias|via lactea|andromeda",
         "spiral galaxy|Milky Way galaxy",
         "galaxy|milky way|andromeda"
     ),
+
     categoria(
         "luna|lunar",
         "moon lunar surface",
         "moon|lunar surface"
     ),
+
     categoria(
         "sol|superficie solar",
         "sun solar surface",
         "sun|solar surface|solar photosphere"
     ),
+
     categoria(
         "cerebro",
         "human brain anatomy",
         "human brain|brain anatomy"
     ),
+
     categoria(
         "corazon",
         "human heart anatomy",
         "human heart|heart anatomy"
     ),
+
     categoria(
         "pupila|iris|ojo humano",
         "human eye iris",
         "human eye|eye iris|eye pupil"
     ),
+
     categoria(
         "adn|dna",
         "DNA double helix",
         "dna|double helix"
     ),
+
     categoria(
         "pulpo|pulpos",
         "octopus underwater",
         "octopus"
     ),
+
     categoria(
         "escorpion|escorpiones|alacran",
         "scorpion arachnid",
         "scorpion"
     ),
+
     categoria(
         "volcan|volcanes|lava",
         "volcano lava",
         "volcano|volcanic lava"
     ),
+
     categoria(
         "terremoto|terremotos",
         "earthquake damage",
         "earthquake"
     ),
+
     categoria(
         "tornado|tornados",
         "tornado weather",
         "tornado"
     ),
+
     categoria(
         "aurora boreal|auroras polares",
         "aurora borealis",
         "aurora borealis|northern lights"
     ),
+
     categoria(
         "telescopio|telescopios",
         "astronomical telescope",
         "astronomical telescope|space telescope|telescope observatory"
     ),
+
     categoria(
         "robot industrial|robots industriales",
         "industrial robot arm",
         "industrial robot|robot arm"
     ),
+
     categoria(
         "microprocesador|microprocesadores",
         "microprocessor chip",
@@ -304,31 +300,17 @@ CATEGORIAS = [
 ]
 
 BLOQUEOS = [
-    "logo",
-    "logotipo",
-    "icon",
-    "coat of arms",
-    "heraldry",
-    "football",
-    "soccer",
-    "flag",
-    "bandera",
-    "mascot",
-    "escudo",
-    "badge",
-    "emblem",
-    "advertisement",
-    "poster",
-    "book cover",
-    "album cover",
-    "meme",
-    "cartoon"
+    "logo", "logotipo", "icon", "coat of arms",
+    "heraldry", "football", "soccer", "flag",
+    "bandera", "mascot", "escudo", "badge",
+    "emblem", "advertisement", "poster",
+    "book cover", "album cover", "meme", "cartoon"
 ]
 
 
-# ==========================================
-# DETECTAR CATEGORIA
-# ==========================================
+# =====================================================
+# DETECTAR CATEGORÍA
+# =====================================================
 
 def detectar_categoria(asunto):
     coincidencias = []
@@ -345,10 +327,7 @@ def detectar_categoria(asunto):
                 len(normalizar(clave))
                 for clave in claves
             )
-
-            coincidencias.append(
-                (puntuacion, cat)
-            )
+            coincidencias.append((puntuacion, cat))
 
     if not coincidencias:
         print(
@@ -373,9 +352,9 @@ def detectar_categoria(asunto):
     return cat
 
 
-# ==========================================
-# DESCARGAR RECURSOS
-# ==========================================
+# =====================================================
+# DESCARGAR URL
+# =====================================================
 
 def descargar_url(
     url,
@@ -396,14 +375,10 @@ def descargar_url(
                 req,
                 timeout=timeout
             ) as respuesta:
-                contenido = respuesta.read(
-                    max_bytes + 1
-                )
+                contenido = respuesta.read(max_bytes + 1)
 
             if len(contenido) > max_bytes:
-                raise ValueError(
-                    "Archivo demasiado grande"
-                )
+                raise ValueError("Archivo demasiado grande")
 
             return contenido
 
@@ -412,58 +387,36 @@ def descargar_url(
             urllib.error.URLError,
             TimeoutError
         ) as error:
-
             ultimo_error = error
 
             if (
-                isinstance(
-                    error,
-                    urllib.error.HTTPError
-                )
-                and error.code not in (
-                    429, 500, 502, 503, 504
-                )
+                isinstance(error, urllib.error.HTTPError)
+                and error.code not in (429, 500, 502, 503, 504)
             ):
                 raise
 
             if intento < 2:
-                time.sleep(
-                    2 * (intento + 1)
-                )
+                time.sleep(2 * (intento + 1))
 
     raise RuntimeError(
         f"Error de descarga: {ultimo_error}"
     )
 
 
-# ==========================================
-# AB-12: VALIDAR LICENCIA
-# ==========================================
+# =====================================================
+# VALIDAR LICENCIAS — AB-12
+# =====================================================
 
 def licencia_valida(metadata):
-    """
-    Dato Nebular conserva su comportamiento.
-
-    Alerta Binaria acepta únicamente:
-    - Dominio público reconocido.
-    - CC0.
-    - CC BY con autor y URL válidos.
-
-    Las licencias SA, NC y ND se excluyen
-    preventivamente en Alerta Binaria.
-    """
-
     licencia = limpiar_html(
         metadata.get(
             "LicenseShortName", {}
         ).get("value", "")
     )
 
-    clave = normalizar(
-        licencia
-    ).replace(" ", "")
+    clave = normalizar(licencia).replace(" ", "")
 
-    # Dato Nebular: comportamiento original.
+    # Mantener comportamiento original de Dato Nebular.
 
     if CANAL != "alerta_binaria":
         permitida = (
@@ -474,10 +427,9 @@ def licencia_valida(metadata):
             or clave.startswith("pdus")
             or clave == "pd"
         )
-
         return licencia if permitida else None
 
-    # Alerta Binaria: dominio público y CC0.
+    # Restricciones de Alerta Binaria.
 
     dominios_publicos = {
         "publicdomain",
@@ -492,13 +444,8 @@ def licencia_valida(metadata):
         "pdukgov"
     }
 
-    if (
-        clave.startswith("cc0")
-        or clave in dominios_publicos
-    ):
+    if clave.startswith("cc0") or clave in dominios_publicos:
         return licencia
-
-    # Solo licencias Creative Commons BY.
 
     versiones_by = {
         "ccby10": "1.0",
@@ -514,23 +461,17 @@ def licencia_valida(metadata):
         return None
 
     autor = limpiar_html(
-        metadata.get(
-            "Artist", {}
-        ).get("value", "")
+        metadata.get("Artist", {}).get("value", "")
     )
 
     licencia_url = limpiar_html(
-        metadata.get(
-            "LicenseUrl", {}
-        ).get("value", "")
+        metadata.get("LicenseUrl", {}).get("value", "")
     )
 
     if not autor or not licencia_url:
         return None
 
-    parsed = urllib.parse.urlsplit(
-        licencia_url
-    )
+    parsed = urllib.parse.urlsplit(licencia_url)
 
     if (
         parsed.scheme != "https"
@@ -538,8 +479,7 @@ def licencia_valida(metadata):
             "creativecommons.org",
             "www.creativecommons.org"
         }
-        or parsed.path.rstrip("/")
-        != f"/licenses/by/{version}"
+        or parsed.path.rstrip("/") != f"/licenses/by/{version}"
         or parsed.username
         or parsed.password
     ):
@@ -548,21 +488,13 @@ def licencia_valida(metadata):
     return licencia
 
 
-# ==========================================
-# VALIDAR RELEVANCIA
-# ==========================================
+# =====================================================
+# VALIDAR RELEVANCIA DE IMÁGENES
+# =====================================================
 
-def imagen_relevante(
-    titulo,
-    metadata,
-    cat
-):
+def imagen_relevante(titulo, metadata, cat):
     nombre = urllib.parse.unquote(
-        titulo.replace(
-            "File:", ""
-        ).replace(
-            "Archivo:", ""
-        )
+        titulo.replace("File:", "").replace("Archivo:", "")
     ).replace("_", " ")
 
     descripcion = limpiar_html(
@@ -597,9 +529,9 @@ def imagen_relevante(
     return True
 
 
-# ==========================================
-# BUSCAR IMAGENES EN WIKIMEDIA
-# ==========================================
+# =====================================================
+# BUSCAR IMÁGENES EN WIKIMEDIA
+# =====================================================
 
 def buscar_imagenes(cat):
     if cat is None:
@@ -609,10 +541,7 @@ def buscar_imagenes(cat):
         )
         return []
 
-    api = (
-        "https://commons.wikimedia.org/"
-        "w/api.php"
-    )
+    api = "https://commons.wikimedia.org/w/api.php"
 
     headers = {
         "User-Agent": (
@@ -645,11 +574,7 @@ def buscar_imagenes(cat):
             "formatversion": 2
         }
 
-        url = (
-            api
-            + "?"
-            + urllib.parse.urlencode(parametros)
-        )
+        url = api + "?" + urllib.parse.urlencode(parametros)
 
         try:
             respuesta = descargar_url(
@@ -669,9 +594,7 @@ def buscar_imagenes(cat):
             aceptadas = 0
 
             for pagina in paginas:
-                infos = pagina.get(
-                    "imageinfo", []
-                )
+                infos = pagina.get("imageinfo", [])
 
                 if not infos:
                     continue
@@ -685,20 +608,13 @@ def buscar_imagenes(cat):
                 ):
                     continue
 
-                titulo = pagina.get(
-                    "title", ""
-                )
+                titulo = pagina.get("title", "")
 
                 if not titulo or titulo in vistos:
                     continue
 
-                metadata = info.get(
-                    "extmetadata", {}
-                )
-
-                licencia = licencia_valida(
-                    metadata
-                )
+                metadata = info.get("extmetadata", {})
+                licencia = licencia_valida(metadata)
 
                 if not licencia:
                     continue
@@ -718,17 +634,11 @@ def buscar_imagenes(cat):
                 if not url_imagen:
                     continue
 
-                # AB-12: comprobar fuente original.
-
                 if CANAL == "alerta_binaria":
-                    pagina_fuente = info.get(
-                        "descriptionurl", ""
-                    )
+                    pagina_fuente = info.get("descriptionurl", "")
 
                     if (
-                        not isinstance(
-                            pagina_fuente, str
-                        )
+                        not isinstance(pagina_fuente, str)
                         or not pagina_fuente.startswith(
                             "https://commons.wikimedia.org/wiki/File:"
                         )
@@ -751,9 +661,7 @@ def buscar_imagenes(cat):
                             "LicenseUrl", {}
                         ).get("value", "")
                     ),
-                    "fuente": info.get(
-                        "descriptionurl", ""
-                    )
+                    "fuente": info.get("descriptionurl", "")
                 })
 
                 aceptadas += 1
@@ -767,8 +675,7 @@ def buscar_imagenes(cat):
 
         except Exception as error:
             print(
-                f"Error buscando '{busqueda}': "
-                f"{error}",
+                f"Error buscando '{busqueda}': {error}",
                 flush=True
             )
 
@@ -798,18 +705,13 @@ def buscar_imagenes(cat):
                 headers
             )
 
-            imagen = Image.open(
-                io.BytesIO(contenido)
-            )
-
+            imagen = Image.open(io.BytesIO(contenido))
             imagen.load()
 
             if min(imagen.size) < 250:
                 continue
 
-            imagenes.append(
-                imagen.convert("RGB")
-            )
+            imagenes.append(imagen.convert("RGB"))
 
             creditos.append(
                 f"Archivo: {candidata['titulo']}\n"
@@ -850,9 +752,9 @@ def buscar_imagenes(cat):
     return imagenes
 
 
-# ==========================================
-# TIPOGRAFIAS
-# ==========================================
+# =====================================================
+# FUENTES Y TEXTO
+# =====================================================
 
 def fuente(tamano):
     rutas = [
@@ -862,26 +764,17 @@ def fuente(tamano):
 
     for ruta in rutas:
         if Path(ruta).is_file():
-            return ImageFont.truetype(
-                ruta, tamano
-            )
+            return ImageFont.truetype(ruta, tamano)
 
     return ImageFont.load_default()
 
 
-def dividir_lineas(
-    texto,
-    dibujo,
-    font,
-    ancho
-):
+def dividir_lineas(texto, dibujo, font, ancho):
     lineas = []
     actual = ""
 
     for palabra in texto.split():
-        prueba = (
-            actual + " " + palabra
-        ).strip()
+        prueba = (actual + " " + palabra).strip()
 
         medida = dibujo.textbbox(
             (0, 0),
@@ -901,9 +794,9 @@ def dividir_lineas(
     return lineas
 
 
-# ==========================================
-# AJUSTAR IMAGENES
-# ==========================================
+# =====================================================
+# RECORTAR IMAGEN
+# =====================================================
 
 def recortar(imagen, ancho, alto):
     iw, ih = imagen.size
@@ -932,83 +825,592 @@ def recortar(imagen, ancho, alto):
     ))
 
 
-# ==========================================
-# FONDO ALTERNATIVO
-# ==========================================
+# =====================================================
+# AB-15 — FONDOS NUEVOS DE ALERTA BINARIA
+# =====================================================
 
-def crear_fondo_alternativo(asunto):
+def crear_fondo_alternativo(asunto, variante=0):
+    """
+    Fondos de ciberseguridad sin títulos fijos.
+
+    La tarjeta AB-14 y el gancho AB-4 se superponen
+    a esta zona.
+
+    No dibujamos el tema como texto para evitar
+    solapamientos y frases cortadas.
+
+    No se modifica el minijuego.
+    """
+
+    texto = normalizar(asunto)
+
+    grupos = [
+        (
+            "qr",
+            ("codigo qr", "quishing", "qr fraudulento")
+        ),
+        (
+            "mensaje",
+            ("sms", "smishing", "mensaje", "whatsapp", "paqueteria")
+        ),
+        (
+            "correo",
+            ("phishing", "correo", "email", "remitente")
+        ),
+        (
+            "clave",
+            ("contrasena", "password", "clave", "credenciales", "2fa")
+        ),
+        (
+            "red",
+            ("wifi", "router", "vpn", "red publica", "conexion")
+        ),
+        (
+            "alerta",
+            (
+                "proveedor falso",
+                "proveedores falsos",
+                "fraude",
+                "estafa",
+                "suplantacion",
+                "falso",
+                "engano"
+            )
+        ),
+        (
+            "proteccion",
+            (
+                "privacidad",
+                "datos personales",
+                "permisos",
+                "ciberseguridad",
+                "seguridad"
+            )
+        )
+    ]
+
+    tipo = next(
+        (
+            clave
+            for clave, palabras in grupos
+            if any(
+                contiene_frase(texto, p)
+                for p in palabras
+            )
+        ),
+        "proteccion"
+    )
+
+    rotaciones = {
+        "qr": (
+            "qr", "alerta", "proteccion",
+            "clave", "qr", "proteccion"
+        ),
+        "mensaje": (
+            "mensaje", "alerta", "proteccion",
+            "mensaje", "clave", "proteccion"
+        ),
+        "correo": (
+            "correo", "alerta", "proteccion",
+            "correo", "clave", "proteccion"
+        ),
+        "clave": (
+            "clave", "proteccion", "alerta",
+            "clave", "red", "proteccion"
+        ),
+        "red": (
+            "red", "alerta", "proteccion",
+            "red", "clave", "proteccion"
+        ),
+        "alerta": (
+            "alerta", "mensaje", "proteccion",
+            "alerta", "clave", "proteccion"
+        ),
+        "proteccion": (
+            "proteccion", "alerta", "clave",
+            "red", "mensaje", "proteccion"
+        )
+    }
+
+    motivo = rotaciones[tipo][variante % 6]
+
+    paletas = (
+        ((7, 22, 40), (35, 215, 231)),
+        ((9, 27, 43), (104, 237, 190)),
+        ((10, 20, 45), (147, 181, 245)),
+        ((7, 29, 41), (70, 207, 242)),
+        ((16, 24, 42), (239, 186, 112)),
+        ((7, 25, 40), (95, 225, 198))
+    )
+
+    oscuro, acento = paletas[
+        variante % len(paletas)
+    ]
+
+    azar = random.Random(
+        f"alerta15-{texto}-{variante}"
+    )
+
     fondo = Image.new(
         "RGB",
         (ANCHO, ALTO_IMAGEN),
-        "#142B45"
+        oscuro
     )
 
     d = ImageDraw.Draw(fondo)
 
-    for x in range(0, ANCHO, 45):
-        d.line(
-            (x, 0, x, ALTO_IMAGEN),
-            fill="#1E3A5F",
-            width=1
+    # ======================================
+    # DEGRADADO
+    # ======================================
+
+    for y in range(ALTO_IMAGEN):
+        p = y / max(1, ALTO_IMAGEN - 1)
+
+        color = tuple(
+            int(
+                oscuro[c] * (1 - 0.14 * p)
+                + acento[c] * 0.14 * p
+            )
+            for c in range(3)
         )
 
-    for y in range(0, ALTO_IMAGEN, 45):
         d.line(
             (0, y, ANCHO, y),
-            fill="#1E3A5F",
+            fill=color
+        )
+
+    # ======================================
+    # REJILLA DIGITAL
+    # ======================================
+
+    for x in range(20, ANCHO, 44):
+        d.line(
+            (x, 60, x, ALTO_IMAGEN - 8),
+            fill=(21, 55, 74),
             width=1
         )
 
+    for y in range(65, ALTO_IMAGEN, 44):
+        d.line(
+            (15, y, ANCHO - 15, y),
+            fill=(21, 55, 74),
+            width=1
+        )
+
+    # ======================================
+    # PUNTOS DECORATIVOS
+    # ======================================
+
+    for _ in range(26):
+        x = azar.randint(25, ANCHO - 25)
+        y = azar.randint(65, ALTO_IMAGEN - 30)
+        r = azar.choice((1, 2))
+
+        d.ellipse(
+            (x-r, y-r, x+r, y+r),
+            fill=(60, 111, 133)
+        )
+
+    cx = (
+        ANCHO // 2
+        + (-12, 14, 0, -8, 10, 0)[variante % 6]
+    )
+
+    cy = 187
+
+    # ======================================
+    # MARCO CENTRAL
+    # ======================================
+
     d.rounded_rectangle(
-        (35, 105, ANCHO - 35, 365),
-        radius=25,
-        fill="#10243D",
-        outline="#22D3EE",
+        (
+            cx - 130,
+            cy - 110,
+            cx + 130,
+            cy + 110
+        ),
+        radius=28,
+        fill=(11, 35, 53),
+        outline=acento,
         width=3
     )
 
-    font_tema = fuente(25)
-
-    lineas = dividir_lineas(
-        asunto.upper(),
-        d,
-        font_tema,
-        ANCHO - 110
+    d.rounded_rectangle(
+        (
+            cx - 110,
+            cy - 90,
+            cx + 110,
+            cy + 90
+        ),
+        radius=22,
+        outline=(38, 88, 110),
+        width=2
     )
 
-    if len(lineas) > 5:
-        font_tema = fuente(20)
+    # ======================================
+    # ICONO DE MENSAJE
+    # ======================================
 
-        lineas = dividir_lineas(
-            asunto.upper(),
-            d,
-            font_tema,
-            ANCHO - 110
-        )
-
-    paso = 35
-    inicio_y = (
-        235 - len(lineas) * paso // 2
-    )
-
-    for i, linea in enumerate(lineas):
-        d.text(
+    if motivo == "mensaje":
+        d.rounded_rectangle(
             (
-                ANCHO // 2,
-                inicio_y + i * paso
+                cx - 59, cy - 80,
+                cx + 59, cy + 80
             ),
-            linea,
-            font=font_tema,
-            anchor="mt",
-            fill="#67E8F9"
+            radius=16,
+            fill=(20, 58, 77),
+            outline=(165, 220, 230),
+            width=3
         )
+
+        d.rounded_rectangle(
+            (
+                cx - 42, cy - 36,
+                cx + 43, cy + 19
+            ),
+            radius=10,
+            fill=(33, 91, 108),
+            outline=acento,
+            width=2
+        )
+
+        for k in range(3):
+            d.line(
+                (
+                    cx - 27,
+                    cy - 22 + k * 12,
+                    cx + 19 - (k % 2) * 9,
+                    cy - 22 + k * 12
+                ),
+                fill=(201, 243, 247),
+                width=3
+            )
+
+        d.ellipse(
+            (
+                cx + 31, cy - 70,
+                cx + 63, cy - 38
+            ),
+            fill=(241, 178, 103)
+        )
+
+        d.text(
+            (cx + 47, cy - 54),
+            "!",
+            font=fuente(22),
+            fill=(7, 27, 38),
+            anchor="mm"
+        )
+
+        d.ellipse(
+            (
+                cx - 5, cy + 61,
+                cx + 5, cy + 71
+            ),
+            fill=acento
+        )
+
+    # ======================================
+    # ICONO DE CORREO
+    # ======================================
+
+    elif motivo == "correo":
+        d.rounded_rectangle(
+            (
+                cx - 90, cy - 48,
+                cx + 90, cy + 52
+            ),
+            radius=13,
+            fill=(23, 65, 88),
+            outline=acento,
+            width=4
+        )
+
+        d.line(
+            (
+                cx - 84, cy - 41,
+                cx, cy + 12,
+                cx + 84, cy - 41
+            ),
+            fill=(204, 245, 246),
+            width=5,
+            joint="curve"
+        )
+
+        d.ellipse(
+            (
+                cx + 56, cy - 72,
+                cx + 99, cy - 29
+            ),
+            fill=(242, 183, 112)
+        )
+
+        d.text(
+            (cx + 77, cy - 50),
+            "!",
+            font=fuente(26),
+            fill=(12, 34, 46),
+            anchor="mm"
+        )
+
+    # ======================================
+    # ICONO DE CONTRASEÑA
+    # ======================================
+
+    elif motivo == "clave":
+        d.arc(
+            (
+                cx - 49, cy - 75,
+                cx + 49, cy + 29
+            ),
+            180,
+            360,
+            fill=acento,
+            width=10
+        )
+
+        d.rounded_rectangle(
+            (
+                cx - 70, cy - 4,
+                cx + 70, cy + 80
+            ),
+            radius=17,
+            fill=(34, 82, 103),
+            outline=(197, 244, 246),
+            width=3
+        )
+
+        d.ellipse(
+            (
+                cx - 12, cy + 19,
+                cx + 12, cy + 43
+            ),
+            fill=(213, 247, 247)
+        )
+
+        d.rectangle(
+            (
+                cx - 5, cy + 35,
+                cx + 5, cy + 61
+            ),
+            fill=(213, 247, 247)
+        )
+
+    # ======================================
+    # ICONO QR
+    # ======================================
+
+    elif motivo == "qr":
+        d.rounded_rectangle(
+            (
+                cx - 74, cy - 75,
+                cx + 74, cy + 75
+            ),
+            radius=10,
+            fill=(211, 243, 241),
+            outline=acento,
+            width=4
+        )
+
+        for sx, sy in (
+            (-55, -55),
+            (30, -55),
+            (-55, 30)
+        ):
+            d.rectangle(
+                (
+                    cx + sx,
+                    cy + sy,
+                    cx + sx + 32,
+                    cy + sy + 32
+                ),
+                outline=(12, 56, 69),
+                width=5
+            )
+
+            d.rectangle(
+                (
+                    cx + sx + 10,
+                    cy + sy + 10,
+                    cx + sx + 22,
+                    cy + sy + 22
+                ),
+                fill=(12, 56, 69)
+            )
+
+        for xx, yy in (
+            (5, 5),
+            (28, 5),
+            (5, 28),
+            (28, 28),
+            (-7, 40),
+            (42, 28)
+        ):
+            d.rectangle(
+                (
+                    cx + xx,
+                    cy + yy,
+                    cx + xx + 9,
+                    cy + yy + 9
+                ),
+                fill=(12, 56, 69)
+            )
+
+    # ======================================
+    # ICONO DE WIFI
+    # ======================================
+
+    elif motivo == "red":
+        for radio in (48, 77, 105):
+            d.arc(
+                (
+                    cx - radio,
+                    cy - radio,
+                    cx + radio,
+                    cy + radio
+                ),
+                208,
+                332,
+                fill=acento,
+                width=6
+            )
+
+        d.ellipse(
+            (
+                cx - 10, cy + 43,
+                cx + 10, cy + 63
+            ),
+            fill=acento
+        )
+
+        d.line(
+            (
+                cx - 75, cy + 75,
+                cx + 75, cy + 75
+            ),
+            fill=(63, 131, 148),
+            width=2
+        )
+
+    # ======================================
+    # ICONO DE ALERTA
+    # ======================================
+
+    elif motivo == "alerta":
+        d.polygon(
+            (
+                (cx, cy - 87),
+                (cx + 91, cy + 76),
+                (cx - 91, cy + 76)
+            ),
+            fill=(68, 69, 66)
+        )
+
+        d.line(
+            (
+                cx, cy - 77,
+                cx + 82, cy + 68,
+                cx - 82, cy + 68,
+                cx, cy - 77
+            ),
+            fill=acento,
+            width=7,
+            joint="curve"
+        )
+
+        d.rounded_rectangle(
+            (
+                cx - 7, cy - 33,
+                cx + 7, cy + 24
+            ),
+            radius=5,
+            fill=(239, 203, 120)
+        )
+
+        d.ellipse(
+            (
+                cx - 8, cy + 42,
+                cx + 8, cy + 58
+            ),
+            fill=(239, 203, 120)
+        )
+
+    # ======================================
+    # ICONO DE ESCUDO
+    # ======================================
+
+    else:
+        d.polygon(
+            (
+                (cx, cy - 91),
+                (cx + 83, cy - 61),
+                (cx + 67, cy + 41),
+                (cx, cy + 87),
+                (cx - 67, cy + 41),
+                (cx - 83, cy - 61)
+            ),
+            fill=(29, 82, 90)
+        )
+
+        d.line(
+            (
+                (cx, cy - 80),
+                (cx + 68, cy - 55),
+                (cx + 55, cy + 34),
+                (cx, cy + 72),
+                (cx - 55, cy + 34),
+                (cx - 68, cy - 55),
+                (cx, cy - 80)
+            ),
+            fill=acento,
+            width=5,
+            joint="curve"
+        )
+
+        d.line(
+            (
+                cx - 32, cy - 1,
+                cx - 7, cy + 25,
+                cx + 41, cy - 26
+            ),
+            fill=(224, 248, 240),
+            width=11,
+            joint="curve"
+        )
+
+    # ======================================
+    # CIRCUITOS LATERALES
+    # ======================================
+
+    for lado in (-1, 1):
+        x = cx + lado * 171
+
+        d.line(
+            (
+                x, cy - 39,
+                x, cy + 36
+            ),
+            fill=(42, 112, 125),
+            width=2
+        )
+
+        for dy in (-26, 0, 26):
+            d.ellipse(
+                (
+                    x - 4,
+                    cy + dy - 4,
+                    x + 4,
+                    cy + dy + 4
+                ),
+                fill=acento
+            )
 
     return fondo
 
 
-# ==========================================
-# FONDO DATO NEBULAR
-# ==========================================
+# =====================================================
+# FONDOS DE DATO NEBULAR
+# =====================================================
 
 def crear_fondo_nebular(asunto, variante=0):
     t = normalizar(asunto)
@@ -1017,56 +1419,49 @@ def crear_fondo_nebular(asunto, variante=0):
         (
             "ESPACIO",
             (
-                "galax", "estrell", "planet",
-                "nebul", "univers", "luna",
-                "solar", "telescop", "orbita",
-                "saturn", "jupiter", "neptuno",
-                "urano", "pluton", "venus",
-                "exoplan", "astro", "meteor",
-                "comet", "agujero negro"
+                "galax", "estrell", "planet", "nebul",
+                "univers", "luna", "solar", "telescop",
+                "orbita", "saturn", "jupiter", "neptuno",
+                "urano", "pluton", "venus", "exoplan",
+                "astro", "meteor", "comet", "agujero negro"
             )
         ),
         (
             "CUERPO HUMANO",
             (
-                "cerebro", "corazon", "pulmon",
-                "hues", "muscul", "neurona",
-                "sangre", "piel", "diente",
-                "oido", "memoria", "sueno",
+                "cerebro", "corazon", "pulmon", "hues",
+                "muscul", "neurona", "sangre", "piel",
+                "diente", "oido", "memoria", "sueno",
                 "hormon", "rinon", "higado"
             )
         ),
         (
             "NATURALEZA",
             (
-                "oceano", "animal", "bosqu",
-                "plant", "volcan", "tornad",
-                "huracan", "arrecife", "marino",
-                "tiburon", "pulpo", "hormiga",
-                "serpient", "desiert", "rios",
-                "agua", "flora", "fauna",
-                "terremot", "cueva"
+                "oceano", "animal", "bosqu", "plant",
+                "volcan", "tornad", "huracan", "arrecife",
+                "marino", "tiburon", "pulpo", "hormiga",
+                "serpient", "desiert", "rios", "agua",
+                "flora", "fauna", "terremot", "cueva"
             )
         ),
         (
             "TECNOLOGIA",
             (
-                "robot", "digital", "datos",
-                "codigo", "ordenador", "circuit",
-                "internet", "microproces",
-                "inteligencia artificial",
-                "bateria", "dron", "redes",
-                "comput", "laser"
+                "robot", "digital", "datos", "codigo",
+                "ordenador", "circuit", "internet",
+                "microproces", "inteligencia artificial",
+                "bateria", "dron", "redes", "comput",
+                "laser"
             )
         ),
         (
             "FISICA",
             (
-                "energia", "magnet", "foton",
-                "electric", "fisica", "aceleracion",
-                "cuantic", "radiacion", "gravedad",
-                "presion", "ondas", "temperatura",
-                "molecul", "atomo"
+                "energia", "magnet", "foton", "electric",
+                "fisica", "aceleracion", "cuantic",
+                "radiacion", "gravedad", "presion",
+                "ondas", "temperatura", "molecul", "atomo"
             )
         )
     ]
@@ -1081,30 +1476,12 @@ def crear_fondo_nebular(asunto, variante=0):
     )
 
     colores = {
-        "ESPACIO": (
-            (7, 15, 43),
-            (91, 147, 245)
-        ),
-        "CUERPO HUMANO": (
-            (30, 14, 49),
-            (235, 111, 165)
-        ),
-        "NATURALEZA": (
-            (8, 39, 39),
-            (88, 223, 176)
-        ),
-        "TECNOLOGIA": (
-            (8, 24, 40),
-            (89, 216, 235)
-        ),
-        "FISICA": (
-            (28, 19, 43),
-            (244, 188, 104)
-        ),
-        "CIENCIA": (
-            (18, 23, 49),
-            (152, 157, 244)
-        )
+        "ESPACIO": ((7, 15, 43), (91, 147, 245)),
+        "CUERPO HUMANO": ((30, 14, 49), (235, 111, 165)),
+        "NATURALEZA": ((8, 39, 39), (88, 223, 176)),
+        "TECNOLOGIA": ((8, 24, 40), (89, 216, 235)),
+        "FISICA": ((28, 19, 43), (244, 188, 104)),
+        "CIENCIA": ((18, 23, 49), (152, 157, 244))
     }
 
     oscuro, acento = colores[tipo]
@@ -1190,10 +1567,7 @@ def crear_fondo_nebular(asunto, variante=0):
             fill=acento
         )
 
-    elif tipo in (
-        "CUERPO HUMANO",
-        "NATURALEZA"
-    ):
+    elif tipo in ("CUERPO HUMANO", "NATURALEZA"):
         puntos = [
             (
                 azar.randrange(45, 495),
@@ -1204,10 +1578,7 @@ def crear_fondo_nebular(asunto, variante=0):
 
         for i, (x, y) in enumerate(puntos):
             for a, b in puntos[i+1:]:
-                if (
-                    (a-x)**2 + (b-y)**2
-                    < 105**2
-                ):
+                if (a-x)**2 + (b-y)**2 < 105**2:
                     d.line(
                         (x, y, a, b),
                         fill=acento,
@@ -1248,9 +1619,7 @@ def crear_fondo_nebular(asunto, variante=0):
             for x in range(20, ANCHO, 5):
                 y = int(
                     345 + 35 * math.sin(
-                        x / 37
-                        + fase
-                        + variante
+                        x / 37 + fase + variante
                     )
                 )
 
@@ -1289,9 +1658,7 @@ def crear_fondo_nebular(asunto, variante=0):
         fill=acento
     )
 
-    titulo = asunto.strip(
-        "¿?¡! "
-    ).upper()
+    titulo = asunto.strip("¿?¡! ").upper()
 
     for tamano in range(27, 16, -1):
         tipografia = fuente(tamano)
@@ -1307,16 +1674,11 @@ def crear_fondo_nebular(asunto, variante=0):
             break
 
     paso = tamano + 6
-
-    y = (
-        148
-        - (len(lineas) - 1)
-        * paso // 2
-    )
+    y = 148 - (len(lineas) - 1) * paso // 2
 
     for linea in lineas:
         d.text(
-            (ANCHO//2, y),
+            (ANCHO // 2, y),
             linea,
             font=tipografia,
             anchor="mm",
@@ -1329,43 +1691,26 @@ def crear_fondo_nebular(asunto, variante=0):
     return imagen
 
 
-# ==========================================
-# PREPARAR IMAGENES
-# ==========================================
+# =====================================================
+# PREPARAR IMÁGENES DEL VÍDEO
+# =====================================================
 
-print(
-    "Canal:",
-    CANAL,
-    flush=True
-)
+print("Canal:", CANAL, flush=True)
+print("Tema seleccionado:", tema, flush=True)
 
-print(
-    "Tema seleccionado:",
-    tema,
-    flush=True
-)
+categoria_encontrada = detectar_categoria(tema)
 
-categoria_encontrada = detectar_categoria(
-    tema
-)
-
-imagenes = buscar_imagenes(
-    categoria_encontrada
-)
+imagenes = buscar_imagenes(categoria_encontrada)
 
 if not imagenes:
     print(
-        "AVISO: No hay fotografías "
-        "suficientemente fiables.",
+        "AVISO: No hay fotografías suficientemente fiables.",
         flush=True
     )
 
     if CANAL == "dato_nebular":
         imagenes = [
-            crear_fondo_nebular(
-                tema,
-                variante=i
-            )
+            crear_fondo_nebular(tema, variante=i)
             for i in range(6)
         ]
 
@@ -1373,9 +1718,11 @@ if not imagenes:
             "Usando seis fondos científicos.",
             flush=True
         )
+
     else:
         imagenes = [
-            crear_fondo_alternativo(tema)
+            crear_fondo_alternativo(tema, variante=i)
+            for i in range(6)
         ]
 
 fondos = [
@@ -1394,18 +1741,13 @@ print(
 )
 
 
-# ==========================================
+# =====================================================
 # DETECTAR PAUSAS DEL AUDIO
-# ==========================================
+# =====================================================
 
-def detectar_pausas_audio(
-    ruta_audio,
-    duracion_total
-):
+def detectar_pausas_audio(ruta_audio, duracion_total):
     try:
-        with wave.open(
-            str(ruta_audio), "rb"
-        ) as archivo:
+        with wave.open(str(ruta_audio), "rb") as archivo:
             if (
                 archivo.getsampwidth() != 2
                 or archivo.getcomptype() != "NONE"
@@ -1414,17 +1756,11 @@ def detectar_pausas_audio(
                 return []
 
             frecuencia = archivo.getframerate()
-            ventana = max(
-                1,
-                round(frecuencia * 0.02)
-            )
-
+            ventana = max(1, round(frecuencia * 0.02))
             energias = []
 
             while True:
-                datos = archivo.readframes(
-                    ventana
-                )
+                datos = archivo.readframes(ventana)
 
                 if not datos:
                     break
@@ -1447,10 +1783,7 @@ def detectar_pausas_audio(
             int((len(energias) - 1) * 0.90)
         ]
 
-        umbral = max(
-            70,
-            referencia * 0.07
-        )
+        umbral = max(70, referencia * 0.07)
 
         silencios = []
         inicio = None
@@ -1464,17 +1797,10 @@ def detectar_pausas_audio(
 
             elif inicio is not None:
                 if i - inicio >= 6:
-                    instante = (
-                        inicio + i
-                    ) * 0.01
+                    instante = (inicio + i) * 0.01
 
-                    if (
-                        0.2 < instante
-                        < duracion_total - 0.2
-                    ):
-                        silencios.append(
-                            instante
-                        )
+                    if 0.2 < instante < duracion_total - 0.2:
+                        silencios.append(instante)
 
                 inicio = None
 
@@ -1489,44 +1815,33 @@ def detectar_pausas_audio(
         return []
 
 
-# ==========================================
-# DURACION RELATIVA DE PALABRAS
-# ==========================================
+# =====================================================
+# PESO DE LAS PALABRAS
+# =====================================================
 
 def peso_palabra(palabra):
     letras = re.sub(
-        r"[^a-záéíóúüñ0-9]",
+        "[^a-záéíóúüñ0-9]",
         "",
         palabra.lower()
     )
 
-    peso = max(
-        2.0,
-        len(letras) ** 0.75
-    )
+    peso = max(2.0, len(letras) ** 0.75)
 
-    if palabra.endswith(
-        (".", "?", "!")
-    ):
+    if palabra.endswith((".", "?", "!")):
         peso += 1.5
 
-    elif palabra.endswith(
-        (",", ";", ":")
-    ):
+    elif palabra.endswith((",", ";", ":")):
         peso += 0.6
 
     return peso
 
 
-# ==========================================
-# CREAR SUBTITULOS
-# ==========================================
+# =====================================================
+# CONSTRUIR SUBTÍTULOS
+# =====================================================
 
-def construir_subtitulos(
-    guion,
-    segundos,
-    pausas
-):
+def construir_subtitulos(guion, segundos, pausas):
     oraciones = [
         frag.split()
         for frag in re.split(
@@ -1537,26 +1852,17 @@ def construir_subtitulos(
     ]
 
     if not oraciones:
-        return [
-            (0.0, segundos, guion.strip())
-        ]
+        return [(0.0, segundos, guion.strip())]
 
     pesos_oracion = [
-        sum(
-            peso_palabra(p)
-            for p in frase
-        )
+        sum(peso_palabra(p) for p in frase)
         for frase in oraciones
     ]
 
-    total_peso = sum(
-        pesos_oracion
-    )
+    total_peso = sum(pesos_oracion)
 
     if total_peso <= 0:
-        return [
-            (0.0, segundos, guion.strip())
-        ]
+        return [(0.0, segundos, guion.strip())]
 
     limites = [0.0]
     acumulado = 0.0
@@ -1567,8 +1873,7 @@ def construir_subtitulos(
         acumulado += peso
 
         esperado = (
-            segundos * acumulado
-            / total_peso
+            segundos * acumulado / total_peso
         )
 
         min_final = (
@@ -1596,10 +1901,7 @@ def construir_subtitulos(
 
         frontera = min(
             min_final,
-            max(
-                limites[-1] + 0.1,
-                frontera
-            )
+            max(limites[-1] + 0.1, frontera)
         )
 
         limites.append(frontera)
@@ -1608,9 +1910,7 @@ def construir_subtitulos(
 
     bloques_finales = []
 
-    for indice, palabras_frase in enumerate(
-        oraciones
-    ):
+    for indice, palabras_frase in enumerate(oraciones):
         grupos = []
         grupo = []
 
@@ -1630,10 +1930,7 @@ def construir_subtitulos(
             grupos.append(grupo)
 
         pesos = [
-            sum(
-                peso_palabra(p)
-                for p in g
-            )
+            sum(peso_palabra(p) for p in g)
             for g in grupos
         ]
 
@@ -1644,9 +1941,7 @@ def construir_subtitulos(
             indice:indice + 2
         ]
 
-        for grupo, peso in zip(
-            grupos, pesos
-        ):
+        for grupo, peso in zip(grupos, pesos):
             inicio = (
                 inicio_frase
                 + (fin_frase - inicio_frase)
@@ -1670,9 +1965,9 @@ def construir_subtitulos(
     return bloques_finales
 
 
-# ==========================================
-# PREPARAR SUBTITULOS
-# ==========================================
+# =====================================================
+# PREPARAR SUBTÍTULOS
+# =====================================================
 
 palabras = texto.split()
 
@@ -1681,7 +1976,8 @@ inicios_subtitulos = []
 
 if CANAL == "dato_nebular":
     pausas = detectar_pausas_audio(
-        AUDIO, duracion
+        AUDIO,
+        duracion
     )
 
     segmentos_subtitulos = construir_subtitulos(
@@ -1703,9 +1999,9 @@ if CANAL == "dato_nebular":
     )
 
 
-# ==========================================
-# ELEMENTOS DEL VIDEO
-# ==========================================
+# =====================================================
+# ELEMENTOS DEL VÍDEO
+# =====================================================
 
 juego = Minijuego(duracion)
 
@@ -1713,19 +2009,14 @@ font_sub = fuente(27)
 font_marca = fuente(17)
 
 
-# ==========================================
-# ESCENA CON ZOOM
-# ==========================================
+# =====================================================
+# PREPARAR ESCENA CON ZOOM
+# =====================================================
 
 def preparar_escena(fondo, progreso):
-    progreso = max(
-        0.0,
-        min(1.0, progreso)
-    )
+    progreso = max(0.0, min(1.0, progreso))
 
-    zoom = (
-        1.0 + 0.07 * progreso
-    )
+    zoom = 1.0 + 0.07 * progreso
 
     w = int(fondo.width * zoom)
     h = int(fondo.height * zoom)
@@ -1758,9 +2049,9 @@ def preparar_escena(fondo, progreso):
     )
 
 
-# ==========================================
-# GENERAR FOTOGRAMAS
-# ==========================================
+# =====================================================
+# GENERAR FOTOGRAMA
+# =====================================================
 
 def fotograma(tiempo):
     pantalla = Image.new(
@@ -1782,12 +2073,9 @@ def fotograma(tiempo):
         progreso
     )
 
-    # Transiciones exclusivas de Nebular.
+    # Transiciones entre fondos.
 
-    if (
-        CANAL == "dato_nebular"
-        and len(fondos) > 1
-    ):
+    if len(fondos) > 1:
         comienzo_fundido = (
             CAMBIO_IMAGEN - TRANSICION_IMAGEN
         )
@@ -1822,7 +2110,9 @@ def fotograma(tiempo):
 
     d = ImageDraw.Draw(pantalla)
 
-    # Nombre del canal.
+    # ======================================
+    # NOMBRE DEL CANAL
+    # ======================================
 
     d.rounded_rectangle(
         (140, 15, 400, 53),
@@ -1838,7 +2128,9 @@ def fotograma(tiempo):
         fill="#67E8F9"
     )
 
-    # Subtítulos de Dato Nebular.
+    # ======================================
+    # SUBTÍTULOS DATO NEBULAR
+    # ======================================
 
     if (
         CANAL == "dato_nebular"
@@ -1853,9 +2145,7 @@ def fotograma(tiempo):
         )
 
         inicio_subtitulo, _, frase = (
-            segmentos_subtitulos[
-                indice_subtitulo
-            ]
+            segmentos_subtitulos[indice_subtitulo]
         )
 
         edad = max(
@@ -1921,9 +2211,7 @@ def fotograma(tiempo):
             fill=(3, 13, 34, 185)
         )
 
-        for numero, linea in enumerate(
-            lineas
-        ):
+        for numero, linea in enumerate(lineas):
             color = (
                 "#81E6FF"
                 if edad < 0.18
@@ -1943,14 +2231,15 @@ def fotograma(tiempo):
                 stroke_fill="#000000"
             )
 
-    else:
-        # Subtítulos originales de Alerta Binaria.
+    # ======================================
+    # SUBTÍTULOS BASE ALERTA BINARIA
+    # ======================================
 
+    else:
         indice_palabra = min(
             len(palabras) - 1,
             int(
-                tiempo / duracion
-                * len(palabras)
+                tiempo / duracion * len(palabras)
             )
         )
 
@@ -1959,9 +2248,7 @@ def fotograma(tiempo):
         ) * 5
 
         frase = " ".join(
-            palabras[
-                inicio:inicio + 5
-            ]
+            palabras[inicio:inicio + 5]
         )
 
         lineas = dividir_lineas(
@@ -1972,11 +2259,7 @@ def fotograma(tiempo):
         )
 
         alto_linea = 39
-
-        y = (
-            390
-            - len(lineas) * alto_linea
-        )
+        y = 390 - len(lineas) * alto_linea
 
         for linea in lineas:
             d.text(
@@ -1991,18 +2274,20 @@ def fotograma(tiempo):
 
             y += alto_linea
 
-    # Minijuego original.
+    # ======================================
+    # MINIJUEGO ORIGINAL
+    # ======================================
 
-    juego_img = juego.dibujar(
-        tiempo
-    )
+    juego_img = juego.dibujar(tiempo)
 
     pantalla.paste(
         juego_img,
         (0, ALTO_IMAGEN)
     )
 
-    # Separador.
+    # ======================================
+    # SEPARADOR
+    # ======================================
 
     d = ImageDraw.Draw(pantalla)
 
@@ -2019,9 +2304,9 @@ def fotograma(tiempo):
     return pantalla
 
 
-# ==========================================
-# GENERACION DE VIDEO CON FFMPEG
-# ==========================================
+# =====================================================
+# GENERAR VÍDEO CON FFMPEG
+# =====================================================
 
 comando = [
     "ffmpeg",
@@ -2057,16 +2342,12 @@ proceso = subprocess.Popen(
 )
 
 try:
-    total = math.ceil(
-        duracion * FPS
-    )
+    total = math.ceil(duracion * FPS)
 
     for i in range(total):
         tiempo = i / FPS
 
-        imagen_frame = fotograma(
-            tiempo
-        )
+        imagen_frame = fotograma(tiempo)
 
         proceso.stdin.write(
             imagen_frame.tobytes()

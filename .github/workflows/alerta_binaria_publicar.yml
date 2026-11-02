@@ -70,6 +70,7 @@ jobs:
               "mejorar_short_alerta.py",
               "comprobar_calidad_alerta.py",
               "revisar_guion_alerta.py",
+              "generar_presentacion.py",
           ]:
               if not Path(nuevo).is_file():
                   raise RuntimeError(
@@ -80,6 +81,7 @@ jobs:
           PY
 
           python -m py_compile \
+            generar_presentacion.py \
             insertar_visuales_alerta.py \
             mejorar_short_alerta.py \
             comprobar_calidad_alerta.py \
@@ -194,22 +196,136 @@ jobs:
             --canal alerta_binaria
 
       # ======================================
-      # AB-10: AUDITORIA EDITORIAL
+      # AUDITORIA EDITORIAL
       # ======================================
 
-      - name: AB-10 - Revisar guion
+      - name: AB-34.1 - Revisar guion
         run: |
           python revisar_guion_alerta.py \
             --canal alerta_binaria
 
       # ======================================
-      # TITULO, MINIATURA Y DESCRIPCION
+      # TITULO Y MINIATURA
       # ======================================
 
-      - name: Generar titulo y miniatura
+      - name: AB-34.3 - Generar titulo y miniatura
         run: |
           python generar_presentacion.py \
             --canal alerta_binaria
+
+      # ======================================
+      # AB-34.4: VALIDAR PRESENTACION
+      # ======================================
+
+      - name: AB-34.4 - Verificar titulo y miniatura
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from PIL import Image
+
+          ruta_tema = Path("guiones/tema_actual.txt")
+          ruta_titulo = Path("guiones/titulo.txt")
+          ruta_miniatura = Path("videos/miniatura.jpg")
+          ruta_informe = Path(
+              "videos/informe_miniatura_alerta.json"
+          )
+
+          for ruta in (
+              ruta_tema,
+              ruta_titulo,
+              ruta_miniatura,
+              ruta_informe,
+          ):
+              if not ruta.is_file():
+                  raise SystemExit(
+                      f"AB-34.4: falta {ruta}"
+                  )
+
+              if ruta.stat().st_size == 0:
+                  raise SystemExit(
+                      f"AB-34.4: archivo vacio: {ruta}"
+                  )
+
+          tema = ruta_tema.read_text(
+              encoding="utf-8"
+          ).strip()
+
+          titulo = ruta_titulo.read_text(
+              encoding="utf-8"
+          ).strip()
+
+          informe = json.loads(
+              ruta_informe.read_text(
+                  encoding="utf-8"
+              )
+          )
+
+          if not tema:
+              raise SystemExit(
+                  "AB-34.4: tema vacio"
+              )
+
+          if not 15 <= len(titulo) <= 100:
+              raise SystemExit(
+                  "AB-34.4: longitud del titulo invalida"
+              )
+
+          if "\n" in titulo:
+              raise SystemExit(
+                  "AB-34.4: titulo con saltos de linea"
+              )
+
+          if informe.get("canal") != "alerta_binaria":
+              raise SystemExit(
+                  "AB-34.4: informe de otro canal"
+              )
+
+          if informe.get("tema") != tema:
+              raise SystemExit(
+                  "AB-34.4: el informe no coincide "
+                  "con el tema seleccionado"
+              )
+
+          if informe.get("titulo") != titulo:
+              raise SystemExit(
+                  "AB-34.4: el titulo no coincide "
+                  "con el informe generado"
+              )
+
+          if not informe.get(
+              "miniatura_principal", ""
+          ).strip():
+              raise SystemExit(
+                  "AB-34.4: falta el texto "
+                  "principal de la miniatura"
+              )
+
+          with Image.open(ruta_miniatura) as imagen:
+              if imagen.format != "JPEG":
+                  raise SystemExit(
+                      "AB-34.4: formato de miniatura incorrecto"
+                  )
+
+              if imagen.size != (1080, 1920):
+                  raise SystemExit(
+                      "AB-34.4: resolucion incorrecta"
+                  )
+
+              imagen.verify()
+
+          print("AB-34.4: comprobaciones superadas.")
+          print("Tema:", tema)
+          print("Titulo:", titulo)
+          print(
+              "Categoria:",
+              informe.get("categoria")
+          )
+          PY
+
+      # ======================================
+      # GENERAR DESCRIPCION
+      # ======================================
 
       - name: Generar descripcion
         run: |
@@ -270,10 +386,10 @@ jobs:
         run: python generar_video.py
 
       # ======================================
-      # AB-9: RECURSOS VISUALES
+      # AB-34.2: RECURSOS VISUALES
       # ======================================
 
-      - name: AB-9 - Clips fotografias y animaciones
+      - name: AB-34.2 - Clips fotografias y animaciones
         env:
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
         run: |
@@ -281,19 +397,19 @@ jobs:
             --canal alerta_binaria
 
       # ======================================
-      # AB-4: GANCHO Y SUBTITULOS
+      # GANCHO Y SUBTITULOS
       # ======================================
 
-      - name: AB-4 - Mejorar gancho y subtitulos
+      - name: Mejorar gancho y subtitulos
         run: |
           python mejorar_short_alerta.py \
             --canal alerta_binaria
 
       # ======================================
-      # AB-8: AUDITORIA TECNICA
+      # AUDITORIA TECNICA
       # ======================================
 
-      - name: AB-8 - Auditar calidad del Short
+      - name: Auditar calidad del Short
         run: |
           python comprobar_calidad_alerta.py \
             --canal alerta_binaria
@@ -308,6 +424,8 @@ jobs:
           test -s guiones/guion.txt
           test -s guiones/titulo.txt
           test -s guiones/descripcion.txt
+          test -s videos/miniatura.jpg
+          test -s videos/informe_miniatura_alerta.json
           test -s guiones/informe_editorial_alerta.json
           test -s videos/informe_visuales_alerta.json
           test -s videos/informe_presentacion_alerta.json
@@ -326,6 +444,7 @@ jobs:
           path: |
             videos/short.mp4
             videos/miniatura.jpg
+            videos/informe_miniatura_alerta.json
             videos/creditos.txt
             videos/informe_visuales_alerta.json
             videos/informe_presentacion_alerta.json
@@ -342,7 +461,6 @@ jobs:
 
       # ======================================
       # SUBIR EN PRIVADO A YOUTUBE
-      # SOLO DESPUES DE AMBAS AUDITORIAS
       # ======================================
 
       - name: Subir Short PRIVADO a YouTube
@@ -368,15 +486,13 @@ jobs:
           import json
           from pathlib import Path
 
-          # Verificar auditoria editorial.
-
           ruta_editorial = Path(
               "guiones/informe_editorial_alerta.json"
           )
 
           if not ruta_editorial.is_file():
               raise SystemExit(
-                  "Falta el informe editorial AB-10"
+                  "Falta el informe editorial"
               )
 
           editorial = json.loads(
@@ -394,15 +510,13 @@ jobs:
                   "Auditoria editorial no aprobada."
               )
 
-          # Verificar auditoria tecnica.
-
           ruta_tecnica = Path(
               "videos/control_calidad_alerta.json"
           )
 
           if not ruta_tecnica.is_file():
               raise SystemExit(
-                  "Falta el informe tecnico AB-8"
+                  "Falta el informe tecnico"
               )
 
           tecnico = json.loads(
@@ -420,14 +534,8 @@ jobs:
                   "Auditoria tecnica no aprobada."
               )
 
-          print(
-              "Ambas auditorias aprobadas."
-          )
+          print("Auditorias aprobadas.")
           PY
-
-          # subir_youtube.py solicita PRIVADO
-          # y verifica la privacidad real.
-          # Instagram permanece desactivado.
 
           python publicar_redes.py \
             --canal alerta_binaria

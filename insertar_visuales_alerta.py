@@ -1,10 +1,14 @@
 """
-AB-21 — Motor visual inteligente de Alerta Binaria.
+AB-26 — Motor visual inteligente de Alerta Binaria.
 
-Selecciona escenas relacionadas con el tema principal.
-Evita escenas con confianza temática insuficiente.
-Reduce repeticiones y utiliza consejos diferentes.
-Conserva narración, subtítulos, minijuego y privacidad.
+Mejoras:
+- Excluye la despedida promocional del análisis.
+- Reconoce chats y mensajes de desconocidos.
+- Prioriza el tema principal del vídeo.
+- Evita escenas genéricas sin evidencia.
+- Utiliza consejos diferentes en escenas repetidas.
+- Conserva el audio y el minijuego.
+- Mantiene el informe compatible con AB-8.
 
 Uso:
 python insertar_visuales_alerta.py --canal alerta_binaria
@@ -25,6 +29,7 @@ import urllib.request
 
 from datetime import datetime, timezone
 from pathlib import Path
+
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 
@@ -49,7 +54,7 @@ Y = 70
 
 UA = os.environ.get(
     "COMMONS_USER_AGENT",
-    "AlertaBinaria/21.0 (educacion digital)"
+    "AlertaBinaria/26.0 (educacion digital)"
 )
 
 
@@ -57,69 +62,96 @@ UA = os.environ.get(
 # CATEGORÍAS VISUALES
 # =====================================================
 
-# Cada categoría contiene:
-#
-# 0. Identificador
-# 1. Título visible
-# 2. Conceptos principales
-# 3. Conceptos secundarios
-# 4. Consejos para las tarjetas
-# 5. Búsquedas de recursos externos
+# Formato:
+# ID, título, términos principales,
+# términos secundarios, consejos y búsquedas.
 
 CATEGORIAS = [
 
     (
-        "suplantacion",
-        "POSIBLE SUPLANTACIÓN",
+        "chats_desconocidos",
+        "CHAT CON DESCONOCIDOS",
 
-        "suplantacion|proveedores falsos|"
-        "proveedor falso|identidad falsa|"
-        "falso banco|se hacen pasar|"
-        "imita|imitan|estafa|fraude|fraudulento",
+        "chat con desconocidos|"
+        "chats con desconocidos|"
+        "chats de desconocidos|"
+        "chat de desconocidos|"
+        "conversaciones con desconocidos|"
+        "mensaje de desconocido|"
+        "mensajes de desconocidos|"
+        "te escribe un desconocido|"
+        "hablar con desconocidos|"
+        "personas que no conoces|"
+        "perfiles desconocidos",
 
-        "urgente|comunicacion|comunicación|"
-        "verifica la identidad|cuenta en riesgo|"
-        "presion|presión|aplicacion oficial|"
-        "aplicación oficial",
+        "chat|chats|conversacion|conversaciones|"
+        "desconocido|desconocidos|desconocida|"
+        "desconocidas|no conoces|"
+        "perfil desconocido|quien te escribe",
 
         (
-            "DETECTA LA PRESIÓN",
-            "VERIFICA LA FUENTE",
-            "USA EL CANAL OFICIAL"
+            "REVISA QUIÉN TE ESCRIBE",
+            "NO COMPARTAS DATOS",
+            "BLOQUEA SI INSISTE"
         ),
 
-        "smartphone|mobile phone|phone"
+        ""
     ),
 
     (
-        "mensajes",
-        "MENSAJE SOSPECHOSO",
+        "verificacion",
+        "CÓDIGO DE VERIFICACIÓN",
 
-        "smishing|sms|mensaje falso|"
-        "mensaje urgente|mensaje fraudulento|"
-        "mensaje de texto",
+        "codigo de verificacion|"
+        "codigos de verificacion|"
+        "codigo de confirmacion|"
+        "codigos de confirmacion|"
+        "codigo temporal|codigos temporales|"
+        "codigo de acceso|doble factor|"
+        "dos factores|2fa|mfa|"
+        "app autenticadora|autenticacion|otp",
 
-        "mensaje|notificacion|notificación|"
-        "telefono|teléfono|cuenta en riesgo|enlace",
+        "codigo|codigos|verificacion|"
+        "confirmacion|inicio de sesion",
 
         (
-            "LEE SIN PRISAS",
-            "NO SIGAS EL ENLACE",
-            "VERIFICA EN LA APP"
+            "NO COMPARTAS CÓDIGOS",
+            "REVISA QUIÉN LO PIDE",
+            "ENTRA POR TU CUENTA"
         ),
 
-        "smartphone|mobile phone|message"
+        "smartphone|mobile phone"
+    ),
+
+    (
+        "qr",
+        "CÓDIGO QR",
+
+        "codigo qr|codigos qr|"
+        "quishing|qr fraudulento",
+
+        "qr|escanear|escaneo",
+
+        (
+            "REVISA EL CÓDIGO",
+            "MIRA LA URL",
+            "NO FACILITES DATOS"
+        ),
+
+        "qr code|qrcode"
     ),
 
     (
         "phishing",
         "CORREO SOSPECHOSO",
 
-        "phishing|correo falso|correo fraudulento|"
-        "correo sospechoso|email falso",
+        "phishing|correo falso|"
+        "correo fraudulento|"
+        "correo sospechoso|"
+        "email falso|email fraudulento",
 
         "correo|email|remitente|"
-        "bandeja de entrada|enlace sospechoso",
+        "bandeja de entrada",
 
         (
             "REVISA EL REMITENTE",
@@ -127,110 +159,108 @@ CATEGORIAS = [
             "ABRE LA WEB OFICIAL"
         ),
 
-        "computer|laptop|email"
+        "laptop|computer"
     ),
 
     (
-        "verificacion",
-        "CÓDIGO DE VERIFICACIÓN",
+        "sms",
+        "MENSAJE SOSPECHOSO",
 
-        "doble factor|dos factores|"
-        "autenticacion|autenticación|"
-        "2fa|mfa|app autenticadora|"
-        "codigo de verificacion|"
-        "codigos de verificacion|"
-        "codigo de confirmacion|"
-        "codigos de confirmacion|"
-        "codigo temporal|codigos temporales|"
-        "codigo de acceso|otp",
+        "smishing|sms falso|"
+        "sms fraudulento|"
+        "mensaje de texto fraudulento|"
+        "mensaje falso|mensaje fraudulento",
 
-        "codigo|código|confirmacion|"
-        "confirmación|verificacion|verificación",
+        "sms|mensaje de texto|"
+        "notificacion de sms",
 
         (
-            "NO COMPARTAS CÓDIGOS",
-            "COMPRUEBA QUIÉN LO PIDE",
-            "ENTRA POR TU CUENTA"
+            "REVISA EL MENSAJE",
+            "NO SIGAS EL ENLACE",
+            "VERIFICA POR TU CUENTA"
         ),
 
-        "smartphone|mobile phone|phone"
+        "smartphone|mobile phone"
+    ),
+
+    (
+        "suplantacion",
+        "POSIBLE SUPLANTACIÓN",
+
+        "suplantacion|proveedor falso|"
+        "proveedores falsos|identidad falsa|"
+        "se hacen pasar|haciendose pasar|"
+        "robo de identidad|falso banco|"
+        "vishing|estafa|fraude",
+
+        "presion|urgente|suplantar|"
+        "verifica la identidad",
+
+        (
+            "DESCONFÍA DE LAS PRISAS",
+            "VERIFICA LA FUENTE",
+            "USA EL CANAL OFICIAL"
+        ),
+
+        "smartphone|mobile phone"
     ),
 
     (
         "password",
         "CLAVES SEGURAS",
 
-        "contrasena|contraseña|contrasenas|"
-        "contraseñas|password|gestor de claves|"
-        "clave de acceso",
+        "contrasena|contrasenas|"
+        "password|passwords|"
+        "gestor de claves|clave de acceso|"
+        "passkey|credenciales",
 
-        "clave|credenciales|inicio de sesion|"
-        "inicio de sesión|login",
+        "clave|claves|inicio de sesion",
 
         (
-            "CLAVE ÚNICA",
-            "USA UN GESTOR",
+            "USA UNA CLAVE ÚNICA",
+            "ELIGE UN GESTOR",
             "ACTIVA DOBLE FACTOR"
         ),
 
-        "keyboard|laptop|computer"
-    ),
-
-    (
-        "qr",
-        "CÓDIGO QR",
-
-        "codigo qr|código qr|quishing|"
-        "qr fraudulento",
-
-        "escanear|escaneo|escáner|qr",
-
-        (
-            "REVISA EL CÓDIGO",
-            "MIRA LA URL",
-            "PROTEGE TUS DATOS"
-        ),
-
-        "qr code|qrcode"
+        "keyboard|laptop"
     ),
 
     (
         "wifi",
         "WIFI SEGURA",
 
-        "wifi|wi fi|router|red inalambrica|"
-        "red inalámbrica",
+        "wifi|wi fi|router|"
+        "red inalambrica|red publica",
 
-        "red publica|red pública|red abierta|"
-        "conexion|conexión",
+        "conexion inalambrica|"
+        "punto de acceso",
 
         (
             "COMPRUEBA LA RED",
             "REVISA EL ROUTER",
-            "CUIDA LA CONEXIÓN"
+            "PROTEGE TUS DATOS"
         ),
 
-        "router|wifi|wireless"
+        "router|wireless"
     ),
 
     (
         "malware",
-        "ARCHIVO PELIGROSO",
+        "ARCHIVO SOSPECHOSO",
 
         "malware|ransomware|troyano|"
-        "virus informatico|virus informático|"
-        "software malicioso",
+        "virus informatico|software malicioso",
 
-        "descarga|archivo sospechoso|"
-        "adjunto|programa",
+        "descarga sospechosa|"
+        "archivo adjunto|software desconocido",
 
         (
             "REVISA EL ARCHIVO",
             "NO LO EJECUTES",
-            "ACTUALIZA EL SISTEMA"
+            "ACTUALIZA EL EQUIPO"
         ),
 
-        "computer|laptop|keyboard"
+        "computer|laptop"
     ),
 
     (
@@ -240,16 +270,16 @@ CATEGORIAS = [
         "backup|copia de seguridad|"
         "copias de seguridad|respaldo de datos",
 
-        "respaldo|recuperar archivos|"
-        "restaurar archivos",
+        "restaurar datos|respaldo|"
+        "recuperar archivos",
 
         (
             "GUARDA UNA COPIA",
-            "PROTEGE LA COPIA",
+            "PROTEGE EL RESPALDO",
             "PRUEBA RESTAURARLA"
         ),
 
-        "hard drive|storage|disk"
+        "hard drive|storage"
     ),
 
     (
@@ -257,11 +287,10 @@ CATEGORIAS = [
         "PROTEGE TUS DATOS",
 
         "privacidad|datos personales|"
-        "datos privados|rastreadores|"
-        "permisos de apps",
+        "permisos de apps|datos privados|"
+        "informacion personal|rastreadores",
 
-        "datos|permisos|ubicacion|ubicación|"
-        "informacion personal|información personal",
+        "permisos|datos|ubicacion",
 
         (
             "REVISA PERMISOS",
@@ -269,26 +298,25 @@ CATEGORIAS = [
             "PROTEGE TUS DATOS"
         ),
 
-        "smartphone|laptop|computer"
+        ""
     ),
 
     (
         "actualizaciones",
         "MANTENTE ACTUALIZADO",
 
-        "actualizacion|actualización|"
-        "actualizaciones|parche de seguridad|"
-        "vulnerabilidad",
+        "actualizacion|actualizaciones|"
+        "parche de seguridad|vulnerabilidad",
 
-        "actualiza|actualizado|version|versión",
+        "actualiza|instala parches|version",
 
         (
             "REVISA VERSIONES",
             "INSTALA PARCHES",
-            "REINICIA SI HACE FALTA"
+            "ACTUALIZA EL EQUIPO"
         ),
 
-        "laptop|computer|software"
+        "laptop|computer"
     ),
 
     (
@@ -296,11 +324,10 @@ CATEGORIAS = [
         "VIDEOLLAMADAS",
 
         "videollamada|videoconferencia|"
-        "reunion virtual|reunión virtual|"
+        "reunion virtual|reuniones virtuales|"
         "zoom|teams",
 
-        "microfono|micrófono|camara|cámara|"
-        "sala virtual",
+        "webcam|microfono|camara",
 
         (
             "REVISA EL ENLACE",
@@ -308,7 +335,7 @@ CATEGORIAS = [
             "VERIFICA PERMISOS"
         ),
 
-        "laptop|webcam|video conference"
+        "laptop|webcam"
     ),
 
     (
@@ -316,11 +343,9 @@ CATEGORIAS = [
         "SEGURIDAD MÓVIL",
 
         "smartphone|telefono movil|"
-        "teléfono móvil|aplicacion movil|"
-        "aplicación móvil",
+        "aplicacion movil|seguridad del movil",
 
-        "movil|móvil|telefono|teléfono|"
-        "aplicacion|aplicación|app",
+        "movil|telefono|aplicacion|app",
 
         (
             "REVISA LA APP",
@@ -328,7 +353,7 @@ CATEGORIAS = [
             "CUIDA TUS DATOS"
         ),
 
-        "smartphone|mobile phone|phone"
+        "smartphone|mobile phone"
     )
 ]
 
@@ -345,6 +370,44 @@ GENERAL = (
     ),
     ""
 )
+
+
+# =====================================================
+# AB-26 — DESPEDIDAS AUTOMÁTICAS
+# =====================================================
+
+CIERRES_CANAL = (
+
+    "Suscríbete a Alerta Binaria para aprender más sobre seguridad digital.",
+
+    "Sigue a Alerta Binaria para proteger mejor tu privacidad.",
+
+    "Descubre más consejos de ciberseguridad en Alerta Binaria.",
+)
+
+
+# =====================================================
+# ELIMINAR CIERRE PROMOCIONAL DEL ANÁLISIS
+# =====================================================
+
+def quitar_cierre(guion):
+
+    texto = guion.strip()
+
+    for cierre in CIERRES_CANAL:
+
+        if texto.casefold().endswith(
+            cierre.casefold()
+        ):
+
+            cuerpo = texto[
+                :-len(cierre)
+            ].strip()
+
+            if cuerpo:
+                return cuerpo, cierre
+
+    return texto, ""
 
 
 # =====================================================
@@ -370,6 +433,10 @@ def normalizar(texto):
     ).strip()
 
 
+# =====================================================
+# OBTENER PALABRAS CLAVE
+# =====================================================
+
 def palabras_clave(cadena):
 
     return list(
@@ -381,6 +448,10 @@ def palabras_clave(cadena):
     )
 
 
+# =====================================================
+# COMPROBAR COINCIDENCIA
+# =====================================================
+
 def coincide(texto, clave):
 
     return (
@@ -391,44 +462,33 @@ def coincide(texto, clave):
 
 
 # =====================================================
-# AB-21 — PUNTUACIÓN TEMÁTICA
+# AB-26 — PUNTUACIÓN TEMÁTICA
 # =====================================================
 
 def puntuar(texto):
 
-    """
-    Valora coincidencias completas.
+    limpio = normalizar(texto)
 
-    No permite que palabras genéricas,
-    como app o móvil, dominen el tema.
-    """
-
-    t = normalizar(texto)
-
-    puntuaciones = []
+    resultados = []
 
     for cat in CATEGORIAS:
 
-        fuertes = palabras_clave(
-            cat[2]
-        )
+        fuertes = [
+            k
+            for k in palabras_clave(cat[2])
+            if coincide(limpio, k)
+        ]
 
         debiles = [
-            k for k in palabras_clave(cat[3])
-            if k not in fuertes
+            k
+            for k in palabras_clave(cat[3])
+            if coincide(limpio, k)
         ]
 
-        encontrados = [
-            k for k in fuertes
-            if coincide(t, k)
-        ]
+        # Las palabras genéricas por sí solas
+        # no permiten seleccionar una escena.
 
-        secundarios = [
-            k for k in debiles
-            if coincide(t, k)
-        ]
-
-        if not encontrados and not secundarios:
+        if not fuertes:
             continue
 
         puntos = sum(
@@ -436,53 +496,32 @@ def puntuar(texto):
                 4,
                 len(k.split())
             )
-            for k in encontrados
+            for k in fuertes
         )
 
         puntos += sum(
-            0.9 + 0.6 * min(
-                3,
-                len(k.split())
-            )
-            for k in secundarios
+            0.8 + 0.25 * len(k.split())
+            for k in debiles
         )
 
-        if (
-            cat[0] == "movil"
-            and not encontrados
-        ):
-            puntos *= 0.25
-
-        if (
-            cat[0] == "verificacion"
-            and not encontrados
-        ):
-            puntos *= 0.50
-
-        if puntos > 0:
-            puntuaciones.append(
-                (round(puntos, 2), cat)
+        resultados.append(
+            (
+                round(puntos, 2),
+                cat
             )
+        )
 
     return sorted(
-        puntuaciones,
-        key=lambda par: -par[0]
+        resultados,
+        key=lambda e: -e[0]
     )
 
 
 # =====================================================
-# CRONOMETRAR FRASES
+# ESTIMAR TIEMPOS DE LAS FRASES
 # =====================================================
 
 def frases_cronometradas(texto, duracion):
-
-    """
-    Estima los momentos del guion
-    mediante su longitud.
-
-    No realiza alineación exacta
-    palabra a palabra.
-    """
 
     frases = [
         s.strip()
@@ -495,28 +534,26 @@ def frases_cronometradas(texto, duracion):
         if s.strip()
     ]
 
+    if not frases:
+        raise ValueError(
+            "La narración está vacía"
+        )
+
     pesos = [
         max(
             1,
             sum(
-                max(2, len(palabra))
-                for palabra in s.split()
+                max(2, len(p))
+                for p in s.split()
             )
         )
-
         for s in frases
     ]
 
-    if not pesos:
-        raise ValueError(
-            "El guion está vacío"
-        )
-
-    total = sum(pesos)
-
-    inicio = 0.0
+    suma = sum(pesos)
 
     resultado = []
+    inicio = 0.0
 
     for frase, peso in zip(
         frases,
@@ -525,11 +562,15 @@ def frases_cronometradas(texto, duracion):
 
         fin = (
             inicio
-            + duracion * peso / total
+            + duracion * peso / suma
         )
 
         resultado.append(
-            (inicio, fin, frase)
+            (
+                inicio,
+                fin,
+                frase
+            )
         )
 
         inicio = fin
@@ -538,115 +579,162 @@ def frases_cronometradas(texto, duracion):
 
 
 # =====================================================
-# AB-21 — PLANIFICACIÓN INTELIGENTE
+# AB-26 — PLANIFICAR ESCENAS
 # =====================================================
 
 def planificar(guion, tema, duracion):
 
-    """
-    Selecciona escenas relacionadas
-    con el tema principal.
+    # ======================================
+    # QUITAR DESPEDIDA PROMOCIONAL
+    # ======================================
 
-    No utiliza escenas con confianza
-    temática cero.
-
-    Si solo existe una categoría principal,
-    utiliza menos tarjetas y muestra
-    consejos diferentes.
-    """
-
-    frases = frases_cronometradas(
-        guion,
-        duracion
+    cuerpo, cierre = quitar_cierre(
+        guion
     )
 
-    prioridades_tema = [
-        (p, c)
-        for p, c in puntuar(tema)
-        if p >= 8
+    if not cuerpo:
+        return []
+
+    # El cierre sigue ocupando tiempo en el audio,
+    # pero ya no influye en la elección de escenas.
+
+    peso_cuerpo = sum(
+        max(2, len(p))
+        for p in cuerpo.split()
+    )
+
+    peso_total = sum(
+        max(2, len(p))
+        for p in guion.split()
+    )
+
+    duracion_cuerpo = (
+        duracion
+        * peso_cuerpo
+        / max(1, peso_total)
+    )
+
+    duracion_cuerpo = min(
+        duracion,
+        max(
+            2.0,
+            duracion_cuerpo
+        )
+    )
+
+    frases = frases_cronometradas(
+        cuerpo,
+        duracion_cuerpo
+    )
+
+    # ======================================
+    # CATEGORÍAS DEL TEMA
+    # ======================================
+
+    tema_cats = [
+        (p, cat)
+        for p, cat in puntuar(tema)
+        if p >= 10
     ]
 
-    prioridades_guion = [
-        (p, c)
-        for p, c in puntuar(guion)
-        if p >= 8
+    # ======================================
+    # CATEGORÍAS DEL CUERPO
+    # ======================================
+
+    cuerpo_cats = [
+        (p, cat)
+        for p, cat in puntuar(cuerpo)
+        if p >= 10
     ]
 
-    if prioridades_tema:
-        principal = prioridades_tema[0]
+    # ======================================
+    # PRIORIZAR TEMA
+    # ======================================
 
-    elif prioridades_guion:
-        principal = prioridades_guion[0]
+    if tema_cats:
+
+        principal = tema_cats[0]
+        origen_principal = "tema"
+
+    elif cuerpo_cats:
+
+        principal = cuerpo_cats[0]
+        origen_principal = "narracion"
 
     else:
-        # Mejor no insertar una animación
-        # que no tenga relación comprobable.
+
+        # No inventar una categoría genérica
+        # cuando no hay coincidencias fiables.
 
         return []
 
-    categorias_tema = {
-        cat[0]
-        for _, cat in prioridades_tema
-    }
+    # ======================================
+    # DETERMINAR NÚMERO DE ESCENAS
+    # ======================================
 
     monotema = (
-        len(categorias_tema) <= 1
+        len(tema_cats) <= 1
     )
 
-    # ======================================
-    # DETERMINAR MOMENTOS
-    # ======================================
+    if duracion_cuerpo < 12:
 
-    if duracion < 13:
-        tiempos = [0.50]
-
-    elif duracion < 20:
-        tiempos = [0.32, 0.72]
+        proporciones = [0.43]
 
     elif monotema:
-        tiempos = [0.32, 0.71]
 
-    elif duracion < 29:
-        tiempos = [0.25, 0.53, 0.80]
+        proporciones = [
+            0.32,
+            0.70
+        ]
+
+    elif duracion_cuerpo < 29:
+
+        proporciones = [
+            0.25,
+            0.53,
+            0.78
+        ]
 
     else:
-        tiempos = [
+
+        proporciones = [
             0.20,
-            0.43,
-            0.66,
-            0.85
+            0.42,
+            0.65,
+            0.83
         ]
 
     usados = {}
-
-    mensajes_usados = set()
+    consejos_usados = set()
 
     escenas = []
 
     # ======================================
-    # SELECCIONAR ESCENAS
+    # ANALIZAR CADA MOMENTO
     # ======================================
 
-    for indice, fraccion in enumerate(tiempos):
+    for indice, fraccion in enumerate(
+        proporciones
+    ):
 
-        instante = max(
+        inicio = max(
             2.85,
-            round(
-                duracion * fraccion,
-                3
-            )
+            duracion_cuerpo * fraccion
         )
 
-        if instante >= duracion - 1.3:
+        if inicio >= duracion_cuerpo - 1.7:
             continue
+
+        def centro(f):
+            return (
+                f[0] + f[1]
+            ) / 2
 
         j = min(
             range(len(frases)),
             key=lambda k: abs(
-                (
-                    frases[k][0]
-                    + frases[k][1]
-                ) / 2 - instante
+                centro(frases[k])
+                - inicio
             )
         )
 
@@ -655,194 +743,149 @@ def planificar(guion, tema, duracion):
         contexto = " ".join(
             f[2]
             for f in frases[
-                max(0, j-1):
-                min(len(frases), j+2)
+                max(0, j - 1):
+                min(len(frases), j + 2)
             ]
-        )
-
-        locales = puntuar(
-            frase
-        )
-
-        ampliadas = puntuar(
-            contexto
         )
 
         cat = principal[1]
 
-        valor_principal = principal[0]
+        confianza = principal[0]
 
-        origen = (
-            "tema"
-            if prioridades_tema
-            else "guion"
-        )
-
-        confianza = round(
-            valor_principal * 0.70,
-            2
-        )
+        origen = origen_principal
 
         # ==================================
-        # BUSCAR ALTERNATIVAS RELEVANTES
+        # CATEGORÍAS ALTERNATIVAS
         # ==================================
 
-        alternativas = []
+        # Solo se permite cambiar de categoría
+        # si también está presente en el tema.
 
-        for p, c in locales:
+        if len(tema_cats) > 1:
 
-            if p >= 10:
-                alternativas.append(
-                    (p, c, "frase")
-                )
+            candidatos = []
 
-        for p, c in ampliadas:
-
-            existentes = {
-                a[1][0]
-                for a in alternativas
-            }
-
-            if (
-                p >= 14
-                and c[0] not in existentes
+            for puntos_locales, candidata in puntuar(
+                contexto
             ):
-                alternativas.append(
-                    (p, c, "contexto")
+
+                puntos_tema = next(
+                    (
+                        p
+                        for p, c in tema_cats
+                        if c[0] == candidata[0]
+                    ),
+                    0
                 )
-
-        # ==================================
-        # PRIORIZAR TEMA PRINCIPAL
-        # ==================================
-
-        if alternativas:
-
-            alternativas.sort(
-                key=lambda x: -x[0]
-            )
-
-            opciones_con_peso = []
-
-            for puntos, candidata, fuente in alternativas:
 
                 if (
-                    candidata[0]
-                    == principal[1][0]
+                    puntos_tema
+                    and puntos_locales >= 10
                 ):
-                    bono = (
-                        valor_principal * 0.45
+
+                    penalizacion = (
+                        5
+                        * usados.get(
+                            candidata[0],
+                            0
+                        )
                     )
 
-                else:
-                    bono = 0.0
+                    candidatos.append(
+                        (
+                            puntos_tema * 0.6
+                            + puntos_locales
+                            - penalizacion,
 
-                penalizacion = (
-                    usados.get(
-                        candidata[0],
-                        0
-                    ) * 5.0
-                )
+                            puntos_tema,
 
-                opciones_con_peso.append(
-                    (
-                        puntos
-                        + bono
-                        - penalizacion,
-
-                        puntos,
-                        candidata,
-                        fuente
+                            candidata
+                        )
                     )
+
+            if candidatos:
+
+                _, confianza, cat = max(
+                    candidatos,
+                    key=lambda e: e[0]
                 )
 
-            opciones_con_peso.sort(
-                key=lambda x: -x[0]
-            )
-
-            ganador = opciones_con_peso[0]
-
-            if (
-                ganador[2][0]
-                == principal[1][0]
-
-                or ganador[1] >= 15
-            ):
-
-                cat = ganador[2]
-
-                confianza = round(
-                    ganador[1],
-                    2
-                )
-
-                origen = ganador[3]
+                origen = "tema_y_contexto"
 
         # ==================================
-        # RECHAZAR ESCENAS POCO FIABLES
+        # RECHAZAR ESCENAS DÉBILES
         # ==================================
 
         if (
-            cat == GENERAL
-            or confianza < 5
+            confianza < 8
+            or usados.get(
+                cat[0],
+                0
+            ) >= 2
         ):
             continue
 
         # ==================================
-        # EVITAR REPETICIONES
+        # EVITAR CONSEJOS REPETIDOS
         # ==================================
 
-        apariciones = usados.get(
-            cat[0],
-            0
-        )
-
-        if apariciones >= 2:
-            continue
-
-        pasos = cat[4]
-
-        alternativas_mensaje = [
-            mensaje
-            for mensaje in pasos
-
+        opciones = [
+            x
+            for x in cat[4]
             if (
                 cat[0],
-                mensaje
-            ) not in mensajes_usados
+                x
+            ) not in consejos_usados
         ]
 
-        if not alternativas_mensaje:
+        if not opciones:
             continue
 
-        mensaje = alternativas_mensaje[0]
-
         # ==================================
-        # DURACIÓN DE LA ESCENA
+        # DURACIÓN DE CADA ESCENA
         # ==================================
 
-        if indice + 1 < len(tiempos):
+        if indice + 1 < len(proporciones):
 
             siguiente = (
-                duracion
-                * tiempos[indice + 1]
+                duracion_cuerpo
+                * proporciones[indice + 1]
             )
 
         else:
+
             siguiente = (
-                duracion - 0.25
+                duracion_cuerpo - 0.25
             )
 
         longitud = min(
             3.6,
-            siguiente - instante - 0.3,
-            duracion - instante - 0.25
+            siguiente - inicio - 0.3,
+            duracion_cuerpo - inicio - 0.25
         )
 
         if longitud < 1.5:
             continue
 
+        mensaje = opciones[0]
+
         # ==================================
-        # ELEGIR TIPO DE RECURSO
+        # REGISTRAR USOS
+        # ==================================
+
+        usados[cat[0]] = (
+            usados.get(cat[0], 0) + 1
+        )
+
+        consejos_usados.add(
+            (
+                cat[0],
+                mensaje
+            )
+        )
+
+        # ==================================
+        # ELEGIR RECURSO VISUAL
         # ==================================
 
         fotografiables = {
@@ -850,41 +893,24 @@ def planificar(guion, tema, duracion):
             "wifi",
             "backup",
             "videollamadas",
-            "password",
-            "malware"
+            "malware",
+            "password"
         }
-
-        preferencia = "animacion"
 
         if (
             cat[0] in fotografiables
-
             and confianza >= 12
-
             and len(escenas) % 2 == 1
         ):
-
             preferencia = "foto"
 
-        # ==================================
-        # REGISTRAR USO
-        # ==================================
-
-        usados[cat[0]] = (
-            apariciones + 1
-        )
-
-        mensajes_usados.add(
-            (
-                cat[0],
-                mensaje
-            )
-        )
+        else:
+            preferencia = "animacion"
 
         escenas.append(
             {
                 "inicio": round(
-                    instante,
+                    inicio,
                     3
                 ),
 
@@ -901,7 +927,10 @@ def planificar(guion, tema, duracion):
 
                 "contexto": contexto[:450],
 
-                "confianza": confianza,
+                "confianza": round(
+                    confianza,
+                    2
+                ),
 
                 "coincidencia": origen,
 
@@ -978,7 +1007,6 @@ def duracion_video(ruta):
             p.get("width"),
             p.get("height")
         ) == (540, 960)
-
         for p in pistas
     )
 
@@ -988,9 +1016,10 @@ def duracion_video(ruta):
     )
 
     if not tiene_video or not tiene_audio:
+
         raise ValueError(
-            "El Short debe contener "
-            "vídeo 540x960 y audio"
+            "El Short necesita vídeo "
+            "540x960 y audio"
         )
 
     return float(
@@ -999,7 +1028,7 @@ def duracion_video(ruta):
 
 
 # =====================================================
-# FUENTES
+# FUENTES DE TEXTO
 # =====================================================
 
 def fuente(tamano):
@@ -1059,6 +1088,7 @@ def lineas_dibujo(
             actual = palabra
 
         else:
+
             actual = nuevo
 
     if actual:
@@ -1068,19 +1098,14 @@ def lineas_dibujo(
 
 
 # =====================================================
-# AB-21 — DIBUJAR TARJETA
+# DIBUJAR TARJETA VISUAL
 # =====================================================
 
 def dibujar_escena(escena, progreso):
 
-    """
-    Tarjetas legibles y diferentes
-    para cada consejo.
-    """
-
     cat = escena["categoria"]
 
-    i = escena["indice"]
+    indice = escena["indice"]
 
     paletas = [
         ("#081A2F", "#32D9E8"),
@@ -1090,7 +1115,7 @@ def dibujar_escena(escena, progreso):
     ]
 
     paleta = paletas[
-        i % len(paletas)
+        indice % len(paletas)
     ]
 
     img = Image.new(
@@ -1103,14 +1128,10 @@ def dibujar_escena(escena, progreso):
         img
     )
 
-    # ======================================
-    # FONDO
-    # ======================================
-
     d.rounded_rectangle(
         (
             3, 3,
-            W-4, H-4
+            W - 4, H - 4
         ),
         radius=16,
         outline=paleta[1],
@@ -1119,19 +1140,19 @@ def dibujar_escena(escena, progreso):
     )
 
     # ======================================
-    # TÍTULO DE CATEGORÍA
+    # TÍTULO
     # ======================================
 
     titulo = cat[1]
 
-    f_titulo = fuente(17)
+    f_titulo = fuente(18)
 
     while (
         d.textbbox(
             (0, 0),
             titulo,
             font=f_titulo
-        )[2] > W-44
+        )[2] > W - 44
 
         and f_titulo.size > 12
     ):
@@ -1141,7 +1162,7 @@ def dibujar_escena(escena, progreso):
         )
 
     d.text(
-        (W//2, 23),
+        (W // 2, 22),
         titulo,
         anchor="mm",
         font=f_titulo,
@@ -1149,7 +1170,7 @@ def dibujar_escena(escena, progreso):
     )
 
     d.line(
-        (30, 42, W-30, 42),
+        (28, 41, W - 28, 41),
         fill=paleta[1],
         width=2
     )
@@ -1158,37 +1179,31 @@ def dibujar_escena(escena, progreso):
     # CONSEJO PRINCIPAL
     # ======================================
 
-    texto = escena["mensaje"]
+    mensaje = escena["mensaje"]
 
-    tipografia = fuente(24)
-
-    filas = []
-
-    for tamano in range(
+    for tam in range(
         24,
-        14,
+        13,
         -1
     ):
 
-        tipografia = fuente(
-            tamano
-        )
+        f = fuente(tam)
 
         filas = lineas_dibujo(
             d,
-            texto,
-            tipografia,
-            W-94
+            mensaje,
+            f,
+            W - 90
         )
 
         cabe = all(
             d.textbbox(
                 (0, 0),
-                fila,
-                font=tipografia
-            )[2] <= W-94
+                s,
+                font=f
+            )[2] <= W - 90
 
-            for fila in filas
+            for s in filas
         )
 
         if (
@@ -1197,58 +1212,57 @@ def dibujar_escena(escena, progreso):
         ):
             break
 
-    paso = (
-        tipografia.size + 8
-    )
+    paso = tam + 8
 
-    primer_y = (
-        82
-        - (len(filas)-1) * paso / 2
-    )
+    centro = 83
 
     for n, fila in enumerate(filas):
 
         d.text(
             (
-                W//2,
+                W // 2,
                 round(
-                    primer_y + n*paso
+                    centro
+                    + (
+                        n - (len(filas) - 1) / 2
+                    ) * paso
                 )
             ),
             fila,
             anchor="mm",
-            font=tipografia,
+            font=f,
             fill="#FFFFFF"
         )
 
     # ======================================
-    # BARRA DE PROGRESO
+    # BARRA ANIMADA
     # ======================================
 
     d.rounded_rectangle(
-        (35, 132, W-35, 140),
+        (
+            35, 131,
+            W - 35, 139
+        ),
         radius=4,
-        fill="#213B50"
+        fill="#243A51"
     )
 
-    avance = max(
-        0.0,
-        min(1.0, progreso)
-    )
-
-    ancho_barra = max(
+    avance = min(
         1,
-        int(
-            (W-70) * avance
-        )
+        max(0, progreso)
     )
 
     d.rounded_rectangle(
         (
             35,
-            132,
-            35 + ancho_barra,
-            140
+            131,
+            35 + max(
+                1,
+                int(
+                    (W - 70) * avance
+                )
+            ),
+            139
         ),
         radius=4,
         fill=paleta[1]
@@ -1258,7 +1272,7 @@ def dibujar_escena(escena, progreso):
 
 
 # =====================================================
-# CREAR ANIMACIÓN
+# GENERAR ANIMACIÓN LOCAL
 # =====================================================
 
 def crear_animacion(escena, salida):
@@ -1318,17 +1332,17 @@ def crear_animacion(escena, salida):
 
         for frame in range(total):
 
-            imagen = dibujar_escena(
+            img = dibujar_escena(
                 escena,
 
                 frame / max(
                     1,
-                    total-1
+                    total - 1
                 )
             )
 
             proceso.stdin.write(
-                imagen.tobytes()
+                img.tobytes()
             )
 
         proceso.stdin.close()
@@ -1360,7 +1374,7 @@ def crear_animacion(escena, salida):
 
 
 # =====================================================
-# CONSULTAS WEB
+# PETICIONES WEB
 # =====================================================
 
 def web_json(url, headers=None):
@@ -1379,12 +1393,14 @@ def web_json(url, headers=None):
     ) as respuesta:
 
         return json.loads(
-            respuesta.read(1_500_000)
+            respuesta.read(
+                1_500_000
+            )
         )
 
 
 # =====================================================
-# VALIDACIÓN DE LICENCIAS
+# COMPROBAR LICENCIAS
 # =====================================================
 
 def licencia(tipo):
@@ -1395,7 +1411,7 @@ def licencia(tipo):
         tipo.casefold()
     )
 
-    dominio = (
+    dominios = (
         "publicdomain",
         "pd",
         "pdold",
@@ -1410,7 +1426,7 @@ def licencia(tipo):
 
     if (
         t.startswith("cc0")
-        or t in dominio
+        or t in dominios
     ):
         return "dominio"
 
@@ -1429,6 +1445,10 @@ def licencia(tipo):
 
     return None
 
+
+# =====================================================
+# LIMPIAR METADATOS HTML
+# =====================================================
 
 def texto_html(valor):
 
@@ -1451,23 +1471,34 @@ def buscar_commons(cat, usadas):
 
     parametros = {
         "action": "query",
+
         "generator": "search",
+
         "gsrsearch": (
             "filetype:bitmap "
             + query
         ),
+
         "gsrnamespace": 6,
+
         "gsrlimit": 20,
+
         "prop": "imageinfo",
+
         "iiprop": "url|mime|extmetadata",
+
         "iiurlwidth": 800,
+
         "format": "json",
+
         "formatversion": 2
     }
 
     url = (
         "https://commons.wikimedia.org/w/api.php?"
-        + urllib.parse.urlencode(parametros)
+        + urllib.parse.urlencode(
+            parametros
+        )
     )
 
     paginas = web_json(
@@ -1565,10 +1596,8 @@ def buscar_commons(cat, usadas):
             tipo
         )
 
-        origen = (
-            info.get(
-                "descriptionurl"
-            )
+        fuente_origen = (
+            info.get("descriptionurl")
             or ""
         )
 
@@ -1580,13 +1609,10 @@ def buscar_commons(cat, usadas):
 
         if (
             not clase
-
-            or origen in usadas
-
-            or not origen.startswith(
+            or fuente_origen in usadas
+            or not fuente_origen.startswith(
                 "https://commons.wikimedia.org/"
             )
-
             or not enlace.startswith(
                 "https://upload.wikimedia.org/"
             )
@@ -1595,7 +1621,6 @@ def buscar_commons(cat, usadas):
 
         if (
             clase == "atribucion"
-
             and (
                 not autor
                 or not url_lic.startswith(
@@ -1622,7 +1647,7 @@ def buscar_commons(cat, usadas):
 
             "licencia_url": url_lic,
 
-            "fuente": origen,
+            "fuente": fuente_origen,
 
             "url": enlace,
 
@@ -1685,22 +1710,21 @@ def buscar_pexels(cat, usadas):
 
         archivos = [
             v
-
             for v in video.get(
                 "video_files",
                 []
             )
 
             if (
-                v.get("file_type")
-                == "video/mp4"
-
+                v.get("file_type") == "video/mp4"
                 and str(
-                    v.get("link", "")
+                    v.get(
+                        "link",
+                        ""
+                    )
                 ).startswith(
                     "https://videos.pexels.com/"
                 )
-
                 and 360 <= int(
                     v.get("height")
                     or 0
@@ -1713,7 +1737,6 @@ def buscar_pexels(cat, usadas):
 
         seleccionado = min(
             archivos,
-
             key=lambda f: abs(
                 int(f["height"]) - 720
             )
@@ -1766,7 +1789,6 @@ def descargar(
 
     if (
         host.scheme != "https"
-
         or host.hostname != asset["host"]
     ):
         raise ValueError(
@@ -1791,7 +1813,6 @@ def descargar(
 
         if (
             final.scheme != "https"
-
             or final.hostname != asset["host"]
         ):
             raise ValueError(
@@ -1800,7 +1821,9 @@ def descargar(
 
         total = 0
 
-        with ruta.open("wb") as fichero:
+        with ruta.open(
+            "wb"
+        ) as fichero:
 
             while True:
 
@@ -1818,7 +1841,9 @@ def descargar(
                         "Archivo externo demasiado grande"
                     )
 
-                fichero.write(bloque)
+                fichero.write(
+                    bloque
+                )
 
     if total < 2000:
         raise ValueError(
@@ -1862,10 +1887,8 @@ def preparar_foto(
                 "JPEG",
                 "PNG"
             )
-
             or min(imagen.size) < 260
         ):
-
             raise ValueError(
                 "Foto no válida"
             )
@@ -2018,14 +2041,13 @@ def preparar_clip(
     )
 
     if duracion_real < duracion - 0.35:
-
         raise ValueError(
             "Clip descargado demasiado corto"
         )
 
 
 # =====================================================
-# CRÉDITOS
+# CRÉDITOS DE RECURSOS
 # =====================================================
 
 def linea_credito(asset):
@@ -2088,9 +2110,7 @@ def actualizar_creditos(
 
     if (
         previos
-
         and not fuentes_previas
-
         and not previos.startswith(
             (
                 "Pexels — ",
@@ -2098,16 +2118,13 @@ def actualizar_creditos(
             )
         )
     ):
-
         raise ValueError(
             "Créditos previos con formato desconocido"
         )
 
     nuevos = [
         linea_credito(recurso)
-
         for recurso in recursos
-
         if recurso
     ]
 
@@ -2116,7 +2133,8 @@ def actualizar_creditos(
     )
 
     conjunto = "\n".join(
-        x for x in (
+        x
+        for x in (
             previos,
             *nuevos
         )
@@ -2124,6 +2142,10 @@ def actualizar_creditos(
     ).strip()
 
     pendientes = []
+
+    # ======================================
+    # RESPETAR CRÉDITOS ANTERIORES
+    # ======================================
 
     for bloque in re.split(
         r"(?m)(?=^Archivo:\s*)",
@@ -2149,14 +2171,14 @@ def actualizar_creditos(
                     clave.strip().casefold()
                 ] = valor.strip()
 
-        origen = datos.get(
+        fuente_origen = datos.get(
             "fuente",
             ""
         )
 
         if (
-            origen
-            and origen not in descripcion
+            fuente_origen
+            and fuente_origen not in descripcion
         ):
 
             pendientes.append(
@@ -2164,8 +2186,12 @@ def actualizar_creditos(
                 f"Autor: {datos.get('autor') or 'Wikimedia Commons'} | "
                 f"Licencia: {datos.get('licencia', '')} | "
                 f"Licencia URL: {datos.get('licencia url', '')} | "
-                f"Fuente: {origen}"
+                f"Fuente: {fuente_origen}"
             )
+
+    # ======================================
+    # AÑADIR RECURSOS NUEVOS
+    # ======================================
 
     for recurso in recursos:
 
@@ -2199,7 +2225,6 @@ def actualizar_creditos(
 
     return (
         nueva_desc + "\n",
-
         (
             conjunto
             or "Sin imágenes externas."
@@ -2237,7 +2262,6 @@ def montar(
         ]
 
     filtros = []
-
     previo = "[0:v]"
 
     for n, escena in enumerate(
@@ -2245,34 +2269,34 @@ def montar(
         1
     ):
 
-        ini = escena["inicio"]
+        inicio = escena["inicio"]
 
         fin = (
             escena["inicio"]
             + escena["duracion"]
         )
 
-        # Ocultar la imagen anterior
-        # únicamente detrás de la tarjeta.
+        # Oculta únicamente el fondo
+        # situado detrás de la tarjeta.
 
         filtros.append(
             f"{previo}"
             f"drawbox=x=0:y=55:w=540:h=260:"
             f"color=0x081726@1.0:t=fill:"
-            f"enable='between(t,{ini:.3f},{fin:.3f})'"
+            f"enable='between(t,{inicio:.3f},{fin:.3f})'"
             f"[b{n}]"
         )
 
         filtros.append(
             f"[{n}:v]"
-            f"setpts=PTS-STARTPTS+{ini:.3f}/TB"
+            f"setpts=PTS-STARTPTS+{inicio:.3f}/TB"
             f"[r{n}]"
         )
 
         filtros.append(
             f"[b{n}][r{n}]"
             f"overlay=x={X}:y={Y}:"
-            f"enable='between(t,{ini:.3f},{fin:.3f})':"
+            f"enable='between(t,{inicio:.3f},{fin:.3f})':"
             f"eof_action=pass:"
             f"repeatlast=0"
             f"[v{n}]"
@@ -2317,12 +2341,9 @@ def montar(
         420
     )
 
-    nueva_duracion = duracion_video(
-        resultado
-    )
-
     if abs(
-        nueva_duracion - duracion
+        duracion_video(resultado)
+        - duracion
     ) > 0.5:
 
         raise RuntimeError(
@@ -2341,15 +2362,13 @@ def main():
     parser.add_argument(
         "--canal",
         required=True,
-        choices=[
-            "alerta_binaria"
-        ]
+        choices=["alerta_binaria"]
     )
 
     args = parser.parse_args()
 
     # ======================================
-    # PROTEGER LOS DEMÁS CANALES
+    # PROTEGER OTROS CANALES
     # ======================================
 
     if os.getenv(
@@ -2358,12 +2377,12 @@ def main():
     ) != args.canal:
 
         raise RuntimeError(
-            "El motor visual solo funciona "
+            "Este motor visual solo funciona "
             "con Alerta Binaria"
         )
 
     # ======================================
-    # COMPROBAR ARCHIVOS
+    # ARCHIVOS OBLIGATORIOS
     # ======================================
 
     for fichero in (
@@ -2417,7 +2436,7 @@ def main():
         )
 
     # ======================================
-    # DURACIÓN ORIGINAL
+    # COMPROBAR DURACIÓN
     # ======================================
 
     duracion = duracion_video(
@@ -2431,8 +2450,12 @@ def main():
         )
 
     # ======================================
-    # AB-21 — PLANIFICAR ESCENAS
+    # AB-26: EXCLUIR DESPEDIDA
     # ======================================
+
+    cuerpo, cierre = quitar_cierre(
+        texto
+    )
 
     plan = planificar(
         texto,
@@ -2441,13 +2464,13 @@ def main():
     )
 
     # ======================================
-    # PREPARAR INFORME
+    # CREAR INFORME
     # ======================================
 
     informe = {
         "canal": "alerta_binaria",
 
-        "fase": "AB-21",
+        "fase": "AB-26",
 
         "duracion": round(
             duracion,
@@ -2468,22 +2491,40 @@ def main():
 
         "avisos": [],
 
-        "subtitulos_y_minijuego": "conservados",
+        "subtitulos_y_minijuego": (
+            "conservados"
+        ),
 
-        "sincronizacion": "estimada_por_guion",
+        "sincronizacion": (
+            "estimada_por_guion"
+        ),
 
-        "zona_recursos": "x30..510,y70..224"
+        "zona_recursos": (
+            "x30..510,y70..224"
+        ),
+
+        "cierre_promocional_excluido": (
+            bool(cierre)
+        ),
+
+        "palabras_narracion": len(
+            cuerpo.split()
+        ),
+
+        "palabras_cierre": len(
+            cierre.split()
+        )
     }
 
     if not plan:
 
         informe["avisos"].append(
-            "Sin coincidencias suficientes: "
-            "no se insertan tarjetas genéricas"
+            "Sin evidencias temáticas suficientes: "
+            "no se insertaron tarjetas."
         )
 
     # ======================================
-    # RECURSOS YA UTILIZADOS
+    # IDENTIFICAR RECURSOS USADOS
     # ======================================
 
     usadas = set(
@@ -2495,11 +2536,11 @@ def main():
     )
 
     # ======================================
-    # GENERAR ESCENAS
+    # CREAR ESCENAS
     # ======================================
 
     with tempfile.TemporaryDirectory(
-        prefix="ab21_",
+        prefix="ab26_",
         dir=VIDEO.parent
     ) as temporal:
 
@@ -2508,10 +2549,11 @@ def main():
         )
 
         escenas = []
-
         recursos = []
 
-        for n, escena in enumerate(plan):
+        for n, escena in enumerate(
+            plan
+        ):
 
             archivo = (
                 carpeta / f"escena_{n}.mp4"
@@ -2524,7 +2566,7 @@ def main():
             recurso = None
 
             # ==================================
-            # RECURSOS EXTERNOS
+            # RECURSOS EXTERNOS OPCIONALES
             # ==================================
 
             if (
@@ -2532,8 +2574,6 @@ def main():
                     "foto",
                     "clip"
                 )
-
-                and escena["categoria"] != GENERAL
 
                 and os.getenv(
                     "AB_SIN_EXTERNOS"
@@ -2588,9 +2628,11 @@ def main():
             # ==================================
 
             if recurso:
+
                 tipo = preferencia
 
             else:
+
                 tipo = "animacion"
 
                 crear_animacion(
@@ -2598,15 +2640,15 @@ def main():
                     archivo
                 )
 
-            # ==================================
-            # REGISTRAR RECURSO
-            # ==================================
-
             if recurso:
 
                 usadas.add(
                     recurso["fuente"]
                 )
+
+            # ==================================
+            # ACTUALIZAR CONTADORES
+            # ==================================
 
             contador = {
                 "clip": "clips",
@@ -2641,19 +2683,21 @@ def main():
 
                     "tipo": tipo,
 
-                    "concepto": escena[
-                        "categoria"
-                    ][0],
+                    "concepto": (
+                        escena["categoria"][0]
+                    ),
 
                     "frase": escena["frase"],
 
-                    "coincidencia": escena[
-                        "coincidencia"
-                    ],
+                    "coincidencia": (
+                        escena["coincidencia"]
+                    ),
 
                     "mensaje": escena["mensaje"],
 
-                    "confianza": escena["confianza"],
+                    "confianza": (
+                        escena["confianza"]
+                    ),
 
                     "fuente": (
                         recurso["fuente"]
@@ -2669,13 +2713,12 @@ def main():
         # ACTUALIZAR CRÉDITOS
         # ======================================
 
-        (
-            nueva_desc,
-            nuevos_creditos
-        ) = actualizar_creditos(
-            descripcion,
-            previos,
-            recursos
+        nueva_desc, nuevos_creditos = (
+            actualizar_creditos(
+                descripcion,
+                previos,
+                recursos
+            )
         )
 
         # ======================================
@@ -2715,7 +2758,7 @@ def main():
         )
 
     # ======================================
-    # GUARDAR INFORME
+    # GUARDAR INFORME VISUAL
     # ======================================
 
     INFORME.write_text(
@@ -2727,10 +2770,16 @@ def main():
         encoding="utf-8"
     )
 
+    # ======================================
+    # MOSTRAR RESULTADO
+    # ======================================
+
     print(
-        f"AB-21: {informe['clips']} clips, "
+        f"AB-26: "
+        f"{informe['clips']} clips, "
         f"{informe['fotos']} fotos, "
         f"{informe['animaciones']} animaciones. "
+        f"Cierre promocional excluido: {bool(cierre)}. "
         "Audio y minijuego conservados.",
         flush=True
     )

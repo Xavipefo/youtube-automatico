@@ -1,7 +1,8 @@
-"""Alerta Binaria - AB-4: gancho visual y subtitulos mas naturales.
+"""ALERTA BINARIA — AB-17: subtítulos legibles y gancho mejorado.
 
-Se ejecuta DESPUES de insertar_visuales_alerta.py y ANTES de publicar.
-No toca Dato Nebular, la narracion, el minijuego ni la privacidad.
+Ejecutar DESPUÉS de insertar_visuales_alerta.py.
+Compatible con comprobar_calidad_alerta.py (AB-8).
+No modifica audio, minijuego ni privacidad de YouTube.
 """
 
 import argparse
@@ -22,6 +23,10 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 
+# =====================================================
+# CONFIGURACIÓN
+# =====================================================
+
 RAIZ = Path(__file__).resolve().parent
 
 VIDEO = RAIZ / "videos/short.mp4"
@@ -29,141 +34,49 @@ GUION = RAIZ / "guiones/guion.txt"
 TEMA = RAIZ / "guiones/tema_actual.txt"
 AUDIO = RAIZ / "audio/narracion.wav"
 
-INFORME = RAIZ / "videos/informe_presentacion_alerta.json"
+INFORME = (
+    RAIZ / "videos/informe_presentacion_alerta.json"
+)
 
 ANCHO = 540
 ALTO = 960
 
+ZONA_MINIJUEGO = 480
 
-PALABRAS_ENLACE = {
-    "el", "la", "los", "las",
-    "un", "una", "unos", "unas",
-    "de", "del", "al", "a",
-    "por", "para", "con", "sin",
-    "en", "que", "se", "su",
-    "sus", "y", "o", "como",
-    "cuando", "entre", "sobre"
+
+# =====================================================
+# PALABRAS DE ENLACE
+# =====================================================
+
+ENLACES = {
+    "de", "del", "a", "al",
+    "la", "el", "las", "los",
+    "y", "o", "en", "con",
+    "sin", "un", "una", "unos",
+    "unas", "por", "para",
+    "que", "su", "sus",
+    "tu", "tus"
 }
 
 
 # =====================================================
-# EJECUTAR COMANDOS
+# PALABRAS QUE SE RESALTARÁN
 # =====================================================
 
-def ejecutar(comando, cwd=None, timeout=180):
-
-    resultado = subprocess.run(
-        comando,
-        cwd=cwd,
-        capture_output=True,
-        text=True,
-        timeout=timeout,
-        check=False
-    )
-
-    if resultado.returncode:
-
-        raise RuntimeError(
-            resultado.stderr[-900:]
-            or str(comando)
-        )
-
-    return resultado.stdout
-
-
-# =====================================================
-# VERIFICAR VIDEO
-# =====================================================
-
-def inspeccionar_video(ruta):
-
-    datos = json.loads(
-        ejecutar(
-            [
-                "ffprobe",
-                "-v",
-                "error",
-
-                "-show_entries",
-                "format=duration:stream=codec_type,codec_name,width,height",
-
-                "-of",
-                "json",
-
-                str(ruta)
-            ],
-            timeout=30
-        )
-    )
-
-    pistas = datos.get(
-        "streams",
-        []
-    )
-
-    video = next(
-        (
-            p for p in pistas
-            if p.get("codec_type") == "video"
-        ),
-        None
-    )
-
-    audio = next(
-        (
-            p for p in pistas
-            if p.get("codec_type") == "audio"
-        ),
-        None
-    )
-
-    if not video or not audio:
-
-        raise RuntimeError(
-            "El MP4 carece de vídeo o audio"
-        )
-
-    if (
-        video.get("width"),
-        video.get("height")
-    ) != (ANCHO, ALTO):
-
-        raise RuntimeError(
-            "Resolución incorrecta: se esperan 540 x 960"
-        )
-
-    duracion = float(
-        datos["format"]["duration"]
-    )
-
-    if not 8 <= duracion <= 180:
-
-        raise RuntimeError(
-            "Duración fuera del margen de Shorts"
-        )
-
-    return duracion
-
-
-# =====================================================
-# TIPOGRAFIA
-# =====================================================
-
-def fuente(tamano):
-
-    for ruta in (
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-        "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf"
-    ):
-
-        if Path(ruta).is_file():
-
-            return ImageFont.truetype(
-                ruta,
-                tamano
-            )
-
-    return ImageFont.load_default()
+ALERTAS = {
+    "falso",
+    "falsa",
+    "falsos",
+    "fraude",
+    "estafa",
+    "phishing",
+    "smishing",
+    "riesgo",
+    "nunca",
+    "evita",
+    "sospechoso",
+    "sospechosa"
+}
 
 
 # =====================================================
@@ -190,330 +103,165 @@ def normalizar(texto):
 
 
 # =====================================================
-# IDENTIFICAR CATEGORIA
+# FUENTES
 # =====================================================
 
-def categoria(texto):
+def fuente(tamano):
 
-    t = " " + normalizar(texto) + " "
-
-    opciones = (
-
-        (
-            "MENSAJES FRAUDULENTOS",
-            (
-                "sms",
-                "smishing",
-                "mensaje falso",
-                "paqueteria"
-            )
-        ),
-
-        (
-            "CORREO SOSPECHOSO",
-            (
-                "phishing",
-                "correo",
-                "email",
-                "remitente"
-            )
-        ),
-
-        (
-            "PROTEGE TU ACCESO",
-            (
-                "contrasena",
-                "codigo",
-                "2fa",
-                "autenticacion"
-            )
-        ),
-
-        (
-            "VERIFICA LA IDENTIDAD",
-            (
-                "estafa",
-                "banco",
-                "vishing",
-                "suplantacion"
-            )
-        ),
-
-        (
-            "REDES Y PRIVACIDAD",
-            (
-                "wifi",
-                "router",
-                "vpn",
-                "privacidad"
-            )
-        ),
-
-        (
-            "AMENAZAS DIGITALES",
-            (
-                "malware",
-                "ransomware",
-                "virus",
-                "troyano"
-            )
-        ),
-
-        (
-            "CUIDA TUS DATOS",
-            (
-                "copia de seguridad",
-                "backup",
-                "permisos"
-            )
-        )
-
+    rutas = (
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf",
     )
 
-    for etiqueta, terminos in opciones:
+    for ruta in rutas:
 
-        if any(
-            " " + termino + " " in t
-            for termino in terminos
-        ):
+        if Path(ruta).is_file():
 
-            return etiqueta
+            return ImageFont.truetype(
+                ruta,
+                tamano
+            )
 
-    return "SEGURIDAD DIGITAL"
-
-
-# =====================================================
-# EXTRAER PRIMERA FRASE
-# =====================================================
-
-def primera_frase(texto):
-
-    frase = re.split(
-        r"(?<=[.!?])\s+",
-        texto.strip(),
-        maxsplit=1
-    )[0]
-
-    palabras = frase.split()
-
-    if len(palabras) > 13:
-
-        frase = (
-            " ".join(palabras[:13])
-            .rstrip(".,;:")
-            + "…"
-        )
-
-    return frase
+    return ImageFont.load_default()
 
 
 # =====================================================
-# AJUSTAR TEXTO AL ESPACIO
+# EJECUTAR COMANDOS
 # =====================================================
 
-def envolver(
-    dibujo,
-    texto,
-    letra,
-    max_ancho,
-    max_lineas=3
+def ejecutar(
+    comando,
+    *,
+    cwd=None,
+    timeout=240
 ):
 
-    lineas = []
-    actual = ""
-
-    for palabra in texto.split():
-
-        nuevo = (
-            actual + " " + palabra
-        ).strip()
-
-        if (
-            actual
-            and dibujo.textbbox(
-                (0, 0),
-                nuevo,
-                font=letra
-            )[2] > max_ancho
-        ):
-
-            lineas.append(actual)
-            actual = palabra
-
-        else:
-
-            actual = nuevo
-
-    if actual:
-        lineas.append(actual)
-
-    if len(lineas) > max_lineas:
-
-        lineas = lineas[:max_lineas]
-
-        ultima = lineas[-1]
-
-        while (
-            ultima
-            and dibujo.textbbox(
-                (0, 0),
-                ultima + "…",
-                font=letra
-            )[2] > max_ancho
-        ):
-
-            ultima = (
-                ultima.rsplit(" ", 1)[0]
-                if " " in ultima
-                else ultima[:-1]
-            )
-
-        lineas[-1] = (
-            ultima.rstrip() + "…"
-        )
-
-    return lineas
-
-
-# =====================================================
-# CREAR GANCHO VISUAL
-# =====================================================
-
-def crear_gancho(guion, tema, destino):
-
-    frase = primera_frase(
-        guion
+    proceso = subprocess.run(
+        comando,
+        cwd=cwd,
+        capture_output=True,
+        text=True,
+        timeout=timeout,
+        check=False
     )
 
-    etiqueta = categoria(
-        frase + " " + tema
-    )
+    if proceso.returncode:
 
-    imagen = Image.new(
-        "RGBA",
-        (480, 154),
-        (0, 0, 0, 0)
-    )
-
-    d = ImageDraw.Draw(
-        imagen
-    )
-
-    # Fondo del panel
-
-    d.rounded_rectangle(
-        (2, 2, 477, 151),
-
-        radius=21,
-
-        fill=(5, 23, 41, 250),
-
-        outline=(86, 227, 237, 255),
-
-        width=3
-    )
-
-    # Etiqueta de ciberseguridad
-
-    d.rounded_rectangle(
-        (14, 12, 466, 39),
-
-        radius=9,
-
-        fill=(21, 79, 94, 255)
-    )
-
-    d.text(
-        (240, 25),
-
-        etiqueta,
-
-        font=fuente(14),
-
-        anchor="mm",
-
-        fill=(237, 255, 255, 255)
-    )
-
-    # Frase inicial
-
-    for tamano in (
-        22,
-        20,
-        18,
-        16
-    ):
-
-        letra = fuente(
-            tamano
-        )
-
-        lineas = envolver(
-            d,
-            frase,
-            letra,
-            440,
-            3
-        )
-
-        if len(lineas) <= 3:
-            break
-
-    alto_linea = tamano + 7
-
-    y_inicio = (
-        91
-        - (len(lineas) - 1)
-        * alto_linea / 2
-    )
-
-    for i, linea in enumerate(
-        lineas
-    ):
-
-        d.text(
+        raise RuntimeError(
             (
-                240,
-                int(
-                    y_inicio
-                    + i * alto_linea
-                )
-            ),
-
-            linea,
-
-            font=letra,
-
-            anchor="mm",
-
-            fill=(255, 255, 255, 255)
+                proceso.stderr
+                or "Error en FFmpeg"
+            )[-1200:]
         )
 
-    # Separador decorativo
-
-    d.rounded_rectangle(
-        (32, 139, 448, 143),
-
-        radius=2,
-
-        fill=(62, 130, 144, 255)
-    )
-
-    imagen.save(
-        destino
-    )
-
-    return {
-        "texto": frase,
-        "categoria": etiqueta
-    }
+    return proceso.stdout
 
 
 # =====================================================
-# DETECTAR PAUSAS EN LA NARRACION
+# COMPROBAR VÍDEO
+# =====================================================
+
+def inspeccionar_video(ruta):
+
+    datos = json.loads(
+        ejecutar(
+            [
+                "ffprobe",
+                "-v",
+                "error",
+
+                "-show_entries",
+                (
+                    "format=duration:"
+                    "stream=codec_type,codec_name,width,height"
+                ),
+
+                "-of",
+                "json",
+
+                str(ruta)
+            ],
+
+            timeout=30
+        )
+    )
+
+    pistas = datos.get(
+        "streams",
+        []
+    )
+
+    video = next(
+        (
+            p for p in pistas
+            if p.get("codec_type") == "video"
+        ),
+        None
+    )
+
+    audio = next(
+        (
+            p for p in pistas
+            if p.get("codec_type") == "audio"
+        ),
+        None
+    )
+
+    if (
+        not video
+        or not audio
+        or (
+            video.get("width"),
+            video.get("height")
+        ) != (ANCHO, ALTO)
+    ):
+
+        raise RuntimeError(
+            "Se necesita un MP4 de "
+            "540x960 con audio"
+        )
+
+    duracion = float(
+        datos["format"]["duration"]
+    )
+
+    if not 8 <= duracion <= 180:
+
+        raise RuntimeError(
+            "Duración fuera del margen admitido"
+        )
+
+    return duracion
+
+
+# =====================================================
+# DURACIÓN DE AUDIO
+# =====================================================
+
+def duracion_audio(ruta):
+
+    with wave.open(
+        str(ruta),
+        "rb"
+    ) as wav:
+
+        return (
+            wav.getnframes()
+            / wav.getframerate()
+        )
+
+
+# =====================================================
+# DETECTAR PAUSAS
 # =====================================================
 
 def detectar_pausas(ruta):
+
+    """
+    Detecta silencios de al menos 140 ms.
+
+    No realiza alineación fonética exacta.
+    """
 
     try:
 
@@ -525,58 +273,56 @@ def detectar_pausas(ruta):
             if (
                 wav.getsampwidth() != 2
                 or wav.getcomptype() != "NONE"
+                or wav.getnchannels() not in (1, 2)
             ):
 
                 return []
 
             hz = wav.getframerate()
-            canales = wav.getnchannels()
 
             ventana = max(
                 1,
                 round(hz * 0.02)
             )
 
-            niveles = []
+            energias = []
 
             while True:
 
-                bloque = wav.readframes(
+                bruto = wav.readframes(
                     ventana
                 )
 
-                if not bloque:
+                if not bruto:
                     break
 
-                muestras = array("h")
+                valores = array("h")
 
-                muestras.frombytes(
-                    bloque
+                valores.frombytes(
+                    bruto
                 )
 
                 if sys.byteorder != "little":
-                    muestras.byteswap()
+                    valores.byteswap()
 
-                niveles.append(
+                energias.append(
                     sum(
                         abs(v)
-                        for v in muestras
+                        for v in valores
+                    ) / max(
+                        1,
+                        len(valores)
                     )
-                    / max(1, len(muestras))
                 )
 
-        if (
-            not niveles
-            or canales not in (1, 2)
-        ):
-
+        if not energias:
             return []
 
         referencia = sorted(
-            niveles
+            energias
         )[
             int(
-                (len(niveles) - 1)
+                (len(energias) - 1)
                 * 0.85
             )
         ]
@@ -586,33 +332,41 @@ def detectar_pausas(ruta):
             referencia * 0.065
         )
 
-        pausas = []
         inicio = None
+        pausas = []
 
-        for i, energia in enumerate(
-            niveles + [float("inf")]
+        for i, nivel in enumerate(
+            energias + [float("inf")]
         ):
 
-            if energia < umbral:
+            if (
+                nivel < umbral
+                and inicio is None
+            ):
 
-                if inicio is None:
-                    inicio = i
+                inicio = i
 
-            elif inicio is not None:
+            elif (
+                nivel >= umbral
+                and inicio is not None
+            ):
 
                 if i - inicio >= 7:
 
-                    centro = (
+                    instante = (
                         i + inicio
                     ) * 0.01
 
                     if (
-                        0.2 < centro
-                        < len(niveles) * 0.02 - 0.2
+                        0.25 < instante
+                        < len(energias) * 0.02 - 0.25
                     ):
 
                         pausas.append(
-                            round(centro, 3)
+                            round(
+                                instante,
+                                3
+                            )
                         )
 
                 inicio = None
@@ -622,34 +376,134 @@ def detectar_pausas(ruta):
     except (
         OSError,
         ValueError,
-        wave.Error,
-        EOFError
+        EOFError,
+        wave.Error
     ):
 
         return []
 
 
 # =====================================================
-# CALCULAR DURACION DE PALABRAS
+# DIVIDIR ORACIONES
 # =====================================================
 
-def peso(palabras):
+def separar_oraciones(texto):
 
-    total = 0.0
+    limpio = " ".join(
+        texto.split()
+    )
 
-    for palabra in palabras:
+    return [
+        s.strip().split()
 
-        letras = re.sub(
-            r"[^a-záéíóúüñ0-9]",
-            "",
-            palabra.lower()
+        for s in re.split(
+            r"(?<=[.!?;:])\s+",
+            limpio
         )
 
-        total += (
-            1.0
-            + min(12, len(letras))
-            * 0.1
+        if s.strip()
+    ]
+
+
+# =====================================================
+# AGRUPAR PALABRAS
+# =====================================================
+
+def agrupar_palabras(frase):
+
+    grupos = []
+    actual = []
+
+    for palabra in frase:
+
+        propuesta = (
+            actual + [palabra]
         )
+
+        if actual and (
+            len(propuesta) > 5
+            or len(
+                " ".join(propuesta)
+            ) > 34
+        ):
+
+            grupos.append(
+                actual
+            )
+
+            actual = [
+                palabra
+            ]
+
+        else:
+
+            actual = propuesta
+
+    if actual:
+        grupos.append(actual)
+
+    # Evitar palabras solas al final.
+
+    if (
+        len(grupos) > 1
+        and len(grupos[-1]) == 1
+    ):
+
+        if len(
+            " ".join(
+                grupos[-2] + grupos[-1]
+            )
+        ) <= 42:
+
+            grupos[-2].extend(
+                grupos.pop()
+            )
+
+    # Evitar cortes tras artículos
+    # y conectores cuando sea posible.
+
+    for i in range(
+        len(grupos) - 1
+    ):
+
+        if (
+            len(grupos[i]) > 1
+            and normalizar(
+                grupos[i][-1]
+            ) in ENLACES
+        ):
+
+            if len(
+                grupos[i + 1]
+            ) < 5:
+
+                grupos[i + 1].insert(
+                    0,
+                    grupos[i].pop()
+                )
+
+    return [
+        g for g in grupos
+        if g
+    ]
+
+
+# =====================================================
+# DURACIÓN RELATIVA DE CADA GRUPO
+# =====================================================
+
+def peso_grupo(palabras):
+
+    total = sum(
+        1.0 + 0.10 * min(
+            12,
+            len(
+                normalizar(p)
+            )
+        )
+
+        for p in palabras
+    )
 
     if (
         palabras
@@ -660,139 +514,51 @@ def peso(palabras):
 
         total += 0.65
 
-    return total
-
-
-# =====================================================
-# AGRUPAR PALABRAS NATURALMENTE
-# =====================================================
-
-def agrupar(oracion):
-
-    n = len(oracion)
-
-    coste = [
-        float("inf")
-    ] * (n + 1)
-
-    cortes = [
-        []
-        for _ in range(n + 1)
-    ]
-
-    coste[n] = 0
-
-    for i in range(
-        n - 1,
-        -1,
-        -1
-    ):
-
-        for j in range(
-            i + 1,
-            min(n, i + 5) + 1
-        ):
-
-            palabras = oracion[i:j]
-
-            longitud = len(
-                " ".join(palabras)
-            )
-
-            if (
-                longitud > 38
-                and j > i + 1
-            ):
-                continue
-
-            penalizacion = (
-                len(palabras) - 3.5
-            ) ** 2
-
-            if (
-                len(palabras) == 1
-                and n > 1
-            ):
-
-                penalizacion += 9
-
-            if j < n:
-
-                ultima = normalizar(
-                    palabras[-1]
-                )
-
-                if ultima in PALABRAS_ENLACE:
-                    penalizacion += 9
-
-            if longitud > 38:
-                penalizacion += 12
-
-            nuevo_coste = (
-                penalizacion
-                + coste[j]
-            )
-
-            if nuevo_coste < coste[i]:
-
-                coste[i] = nuevo_coste
-
-                cortes[i] = (
-                    [palabras]
-                    + cortes[j]
-                )
-
-    return (
-        cortes[0]
-        or [oracion]
+    return max(
+        0.4,
+        total
     )
 
 
 # =====================================================
-# GENERAR SUBTITULOS
+# CONSTRUIR SUBTÍTULOS
 # =====================================================
 
-def subtitulos(
+def construir_subtitulos(
     guion,
     duracion,
     pausas
 ):
 
-    frases = [
-        f.split()
-
-        for f in re.split(
-            r"(?<=[.!?;:])\s+",
-            guion.strip()
-        )
-
-        if f.strip()
-    ]
-
-    if not frases:
-
-        raise RuntimeError(
-            "Guion vacío"
-        )
-
     grupos = []
 
-    for frase in frases:
+    for frase in separar_oraciones(
+        guion
+    ):
 
         grupos.extend(
-            agrupar(frase)
+            agrupar_palabras(frase)
+        )
+
+    if not grupos:
+
+        raise ValueError(
+            "No hay palabras para los subtítulos"
         )
 
     pesos = [
-        peso(grupo)
-        for grupo in grupos
+        peso_grupo(g)
+        for g in grupos
     ]
 
     total = sum(
         pesos
     )
 
-    tiempos = [0.0]
+    tiempos = [
+        0.0
+    ]
+
     acumulado = 0.0
 
     for i, p in enumerate(
@@ -807,61 +573,66 @@ def subtitulos(
             / total
         )
 
-        final_frase = grupos[i][-1].endswith(
+        ultimo = grupos[i][-1]
+
+        if ultimo.endswith(
             (".", "?", "!", ";", ":")
-        )
+        ):
 
-        si_coma = grupos[i][-1].endswith(
+            margen = 0.65
+
+        elif ultimo.endswith(
             ","
-        )
+        ):
 
-        margen = (
-            0.65
-            if final_frase
-            else (
-                0.28
-                if si_coma
-                else 0
-            )
-        )
+            margen = 0.3
+
+        else:
+
+            margen = 0.0
 
         if margen:
 
-            posibles = [
-                x
-                for x in pausas
+            candidatos = [
+                s for s in pausas
 
                 if (
-                    abs(x - estimado) <= margen
-                    and x > tiempos[-1] + 0.14
+                    abs(
+                        s - estimado
+                    ) <= margen
+
+                    and s > tiempos[-1] + 0.12
                 )
             ]
 
-            if posibles:
+            if candidatos:
 
                 estimado = min(
-                    posibles,
-                    key=lambda x: abs(
-                        x - estimado
+                    candidatos,
+                    key=lambda s: abs(
+                        s - estimado
                     )
                 )
 
         minimo = (
             tiempos[-1]
-            + 0.12
+            + 0.11
         )
 
         maximo = (
             duracion
-            - (len(grupos) - i - 1)
-            * 0.12
+            - (
+                len(grupos)
+                - i
+                - 1
+            ) * 0.11
         )
 
-        if minimo > maximo:
+        if minimo >= maximo:
 
             raise RuntimeError(
-                "Audio demasiado corto "
-                "para los subtítulos"
+                "Narración demasiado corta "
+                "para los bloques de subtítulos"
             )
 
         tiempos.append(
@@ -895,11 +666,15 @@ def subtitulos(
 # FORMATO DE TIEMPO ASS
 # =====================================================
 
-def marca_ass(t):
+def marca_ass(segundos):
 
     centesimas = max(
         0,
-        int(round(t * 100))
+        int(
+            round(
+                segundos * 100
+            )
+        )
     )
 
     horas, resto = divmod(
@@ -912,7 +687,7 @@ def marca_ass(t):
         6000
     )
 
-    segundos, cc = divmod(
+    seg, cent = divmod(
         resto,
         100
     )
@@ -920,50 +695,74 @@ def marca_ass(t):
     return (
         f"{horas}:"
         f"{minutos:02d}:"
-        f"{segundos:02d}."
-        f"{cc:02d}"
+        f"{seg:02d}."
+        f"{cent:02d}"
     )
 
 
 # =====================================================
-# PROTEGER TEXTO PARA SUBTITULOS
+# PREPARAR TEXTO ASS
 # =====================================================
 
 def texto_ass(texto):
 
-    limpio = (
+    texto = (
         texto
         .replace("\\", "\\\\")
         .replace("{", "(")
         .replace("}", ")")
     )
 
-    palabras = limpio.split()
+    palabras = texto.split()
 
-    if (
-        len(limpio) > 26
-        and len(palabras) >= 4
-    ):
+    if len(palabras) < 4:
+        return texto
 
-        mitad = (
-            len(palabras) // 2
+    opciones = [
+        (
+            abs(
+                len(
+                    " ".join(
+                        palabras[:i]
+                    )
+                )
+                -
+                len(
+                    " ".join(
+                        palabras[i:]
+                    )
+                )
+            ),
+            i
         )
 
-        limpio = (
+        for i in range(
+            1,
+            len(palabras)
+        )
+    ]
+
+    _, corte = min(
+        opciones
+    )
+
+    if len(texto) > 24:
+
+        return (
             " ".join(
-                palabras[:mitad]
+                palabras[:corte]
             )
             + r"\N"
             + " ".join(
-                palabras[mitad:]
+                palabras[corte:]
             )
         )
 
-    return limpio
+    return texto
 
 
 # =====================================================
-# CREAR ARCHIVO DE SUBTITULOS
+# GENERAR ARCHIVO ASS
 # =====================================================
 
 def escribir_ass(
@@ -972,7 +771,7 @@ def escribir_ass(
 ):
 
     cabecera = """[Script Info]
-Title: Alerta Binaria - AB4
+Title: Alerta Binaria AB-17
 ScriptType: v4.00+
 PlayResX: 540
 PlayResY: 960
@@ -981,28 +780,43 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Principal,DejaVu Sans,27,&H00FFFFFF,&H0000FFFF,&H000A0A1A,&H00000000,-1,0,0,0,100,100,0,0,1,2,0,5,25,25,0,1
+Style: Normal,DejaVu Sans,27,&H00FFFFFF,&H00FFFFFF,&H00081621,&H85081826,-1,0,0,0,100,100,0,0,3,6,0,5,30,30,0,1
+Style: Alerta,DejaVu Sans,27,&H00B8DBFF,&H00FFFFFF,&H00081621,&H85081826,-1,0,0,0,100,100,0,0,3,6,0,5,30,30,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
 
-    lineas = [
+    partes = [
         cabecera
     ]
 
-    for inicio, fin, texto in bloques:
+    for ini, fin, texto in bloques:
 
-        if fin <= inicio:
+        if fin <= ini:
             continue
 
-        lineas.append(
-            f"Dialogue: 0,"
-            f"{marca_ass(inicio)},"
-            f"{marca_ass(fin)},"
-            f"Principal,,0,0,0,,"
+        palabras = set(
+            normalizar(texto).split()
+        )
 
-            + r"{\an5\pos(270,370)\fad(75,75)}"
+        if ALERTAS.intersection(
+            palabras
+        ):
+
+            estilo = "Alerta"
+
+        else:
+
+            estilo = "Normal"
+
+        partes.append(
+            f"Dialogue: 0,"
+            f"{marca_ass(ini)},"
+            f"{marca_ass(fin)},"
+            f"{estilo},,0,0,0,,"
+
+            + r"{\an5\pos(270,363)\fad(45,45)}"
 
             + texto_ass(texto)
 
@@ -1010,9 +824,312 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         )
 
     ruta.write_text(
-        "".join(lineas),
+        "".join(partes),
         encoding="utf-8-sig"
     )
+
+
+# =====================================================
+# IDENTIFICAR CATEGORÍA DEL GANCHO
+# =====================================================
+
+def categoria(texto):
+
+    t = normalizar(
+        texto
+    )
+
+    if any(
+        x in t
+        for x in (
+            "proveedor falso",
+            "proveedores falsos",
+            "suplantacion",
+            "estafa",
+            "fraude"
+        )
+    ):
+
+        return "POSIBLE SUPLANTACIÓN"
+
+    if any(
+        x in t
+        for x in (
+            "sms",
+            "smishing",
+            "mensaje urgente",
+            "mensaje falso"
+        )
+    ):
+
+        return "MENSAJE SOSPECHOSO"
+
+    if any(
+        x in t
+        for x in (
+            "phishing",
+            "correo falso",
+            "email"
+        )
+    ):
+
+        return "CORREO SOSPECHOSO"
+
+    if any(
+        x in t
+        for x in (
+            "codigo de verificacion",
+            "doble factor",
+            "2fa",
+            "contrasena"
+        )
+    ):
+
+        return "PROTEGE TUS ACCESOS"
+
+    if any(
+        x in t
+        for x in (
+            "wifi",
+            "router",
+            "vpn"
+        )
+    ):
+
+        return "REDES Y PRIVACIDAD"
+
+    if any(
+        x in t
+        for x in (
+            "malware",
+            "virus",
+            "ransomware"
+        )
+    ):
+
+        return "AMENAZAS DIGITALES"
+
+    return "SEGURIDAD DIGITAL"
+
+
+# =====================================================
+# PRIMERA FRASE
+# =====================================================
+
+def primera_frase(guion):
+
+    frase = re.split(
+        r"(?<=[.!?])\s+",
+        " ".join(
+            guion.split()
+        ),
+        maxsplit=1
+    )[0]
+
+    if len(
+        frase.split()
+    ) > 15:
+
+        frase = (
+            " ".join(
+                frase.split()[:15]
+            )
+            .rstrip(".,;:")
+            + "…"
+        )
+
+    return frase
+
+
+# =====================================================
+# AJUSTAR TEXTO EN EL GANCHO
+# =====================================================
+
+def envolver(
+    draw,
+    texto,
+    f,
+    ancho,
+    maximo=3
+):
+
+    lineas = []
+    actual = ""
+
+    for palabra in texto.split():
+
+        nuevo = (
+            actual
+            + " "
+            + palabra
+        ).strip()
+
+        if (
+            actual
+            and draw.textbbox(
+                (0, 0),
+                nuevo,
+                font=f
+            )[2] > ancho
+        ):
+
+            lineas.append(
+                actual
+            )
+
+            actual = palabra
+
+        else:
+
+            actual = nuevo
+
+    if actual:
+
+        lineas.append(
+            actual
+        )
+
+    if len(
+        lineas
+    ) > maximo:
+
+        lineas = lineas[:maximo]
+
+        while (
+            lineas[-1]
+            and draw.textbbox(
+                (0, 0),
+                lineas[-1] + "…",
+                font=f
+            )[2] > ancho
+        ):
+
+            lineas[-1] = (
+                lineas[-1][:-1]
+            )
+
+        lineas[-1] = (
+            lineas[-1]
+            .rstrip(" .,;")
+            + "…"
+        )
+
+    return lineas
+
+
+# =====================================================
+# CREAR GANCHO VISUAL
+# =====================================================
+
+def crear_gancho(
+    guion,
+    tema,
+    destino
+):
+
+    texto = primera_frase(
+        guion
+    )
+
+    etiqueta = categoria(
+        tema
+        + " "
+        + guion[:100]
+    )
+
+    imagen = Image.new(
+        "RGBA",
+        (480, 154),
+        (0, 0, 0, 0)
+    )
+
+    d = ImageDraw.Draw(
+        imagen
+    )
+
+    d.rounded_rectangle(
+        (3, 3, 476, 150),
+        radius=19,
+        fill=(6, 25, 43, 249),
+        outline=(73, 233, 224, 255),
+        width=3
+    )
+
+    d.rounded_rectangle(
+        (17, 12, 462, 39),
+        radius=8,
+        fill=(21, 71, 87, 255)
+    )
+
+    d.text(
+        (240, 25),
+        etiqueta,
+        font=fuente(14),
+        fill="white",
+        anchor="mm"
+    )
+
+    for tam in (
+        21,
+        20,
+        19,
+        18,
+        17,
+        16
+    ):
+
+        lineas = envolver(
+            d,
+            texto,
+            fuente(tam),
+            422,
+            3
+        )
+
+        if len(lineas) <= 3:
+            break
+
+    salto = tam + 7
+
+    comienzo = (
+        92
+        - (
+            len(lineas) - 1
+        ) * salto / 2
+    )
+
+    for i, linea in enumerate(
+        lineas
+    ):
+
+        d.text(
+            (
+                240,
+                round(
+                    comienzo
+                    + i * salto
+                )
+            ),
+            linea,
+            font=fuente(tam),
+            anchor="mm",
+            fill="white"
+        )
+
+    d.rounded_rectangle(
+        (34, 136, 446, 141),
+        radius=2,
+        fill=(76, 182, 188, 255)
+    )
+
+    imagen.save(
+        destino
+    )
+
+    return {
+        "texto": texto,
+        "categoria": etiqueta
+    }
 
 
 # =====================================================
@@ -1031,19 +1148,23 @@ def main():
 
     args = parser.parse_args()
 
-    # Proteger otros canales
+    # ======================================
+    # PROTEGER DATO NEBULAR
+    # ======================================
 
-    if os.environ.get(
+    if os.getenv(
         "CANAL",
         "alerta_binaria"
     ) != args.canal:
 
         raise RuntimeError(
-            "Protección: canal distinto "
-            "de Alerta Binaria"
+            "Este archivo solo se ejecuta "
+            "para Alerta Binaria"
         )
 
-    # Comprobar archivos
+    # ======================================
+    # ARCHIVOS OBLIGATORIOS
+    # ======================================
 
     for ruta in (
         VIDEO,
@@ -1055,8 +1176,13 @@ def main():
         if not ruta.is_file():
 
             raise FileNotFoundError(
-                f"Falta {ruta.relative_to(RAIZ)}"
+                "Falta el archivo "
+                f"{ruta.relative_to(RAIZ)}"
             )
+
+    # ======================================
+    # LEER CONTENIDO
+    # ======================================
 
     guion = GUION.read_text(
         encoding="utf-8"
@@ -1072,27 +1198,40 @@ def main():
             "Guion o tema vacío"
         )
 
-    # Comprobar el MP4
+    # ======================================
+    # VERIFICAR DURACIONES
+    # ======================================
 
     duracion = inspeccionar_video(
         VIDEO
     )
 
-    # Detectar pausas
+    duracion_wav = duracion_audio(
+        AUDIO
+    )
+
+    if abs(
+        duracion - duracion_wav
+    ) > 0.7:
+
+        raise RuntimeError(
+            "La duración del vídeo "
+            "no coincide con la narración"
+        )
+
+    # ======================================
+    # CONSTRUIR SUBTÍTULOS
+    # ======================================
 
     pausas = detectar_pausas(
         AUDIO
     )
 
-    # Generar bloques
-
-    bloques = subtitulos(
+    bloques = construir_subtitulos(
         guion,
         duracion,
         pausas
     )
-
-    # Calcular duración del gancho
 
     segundos_gancho = min(
         2.5,
@@ -1103,31 +1242,29 @@ def main():
     )
 
     # ======================================
-    # PREPARAR ARCHIVOS TEMPORALES
+    # ARCHIVOS TEMPORALES
     # ======================================
 
     with tempfile.TemporaryDirectory(
-        prefix="alerta_ab4_",
+        prefix="ab17_",
         dir=VIDEO.parent
-    ) as temp:
+    ) as t:
 
-        trabajo = Path(
-            temp
+        carpeta = Path(
+            t
         )
 
         png = (
-            trabajo / "gancho.png"
+            carpeta / "gancho.png"
         )
 
         ass = (
-            trabajo / "subtitulos.ass"
+            carpeta / "subtitulos.ass"
         )
 
         resultado = (
-            trabajo / "short_ab4.mp4"
+            carpeta / "short_ab17.mp4"
         )
-
-        # Crear apertura visual
 
         meta = crear_gancho(
             guion,
@@ -1135,47 +1272,47 @@ def main():
             png
         )
 
-        # Crear subtítulos
-
         escribir_ass(
             ass,
             bloques
         )
 
-        inicio_fundido = max(
+        fin_fundido = max(
             0.25,
             segundos_gancho - 0.35
         )
 
-        # ======================================
+        # ==================================
         # FILTROS VISUALES
-        # ======================================
+        # ==================================
 
         filtros = (
             "[0:v]"
-            "drawbox=x=0:y=244:w=iw:h=229:"
+            "drawbox=x=0:y=246:w=iw:h=227:"
             "color=0x091D31:t=fill,"
             "subtitles=subtitulos.ass"
-            "[montaje];"
+            "[base];"
 
-            "[1:v]format=rgba,"
+            "[1:v]"
+            "format=rgba,"
 
             f"fade=t=out:"
-            f"st={inicio_fundido:.3f}:"
-            f"d=0.35:alpha=1"
+            f"st={fin_fundido:.3f}:"
+            "d=0.35:alpha=1"
             "[gancho];"
 
-            "[montaje][gancho]"
+            "[base][gancho]"
 
             f"overlay=x=30:y=70:"
             f"enable='between(t,0,{segundos_gancho:.3f})':"
-            "eof_action=pass"
+            "eof_action=pass:"
+            "repeatlast=0"
             "[v]"
         )
 
-        # ======================================
-        # GENERAR VIDEO FINAL
-        # ======================================
+        # ==================================
+        # GENERAR MP4 FINAL
+        # ==================================
 
         ejecutar(
             [
@@ -1230,35 +1367,35 @@ def main():
                 str(resultado)
             ],
 
-            cwd=trabajo,
-
+            cwd=carpeta,
             timeout=420
         )
 
-        # ======================================
+        # ==================================
         # COMPROBAR RESULTADO
-        # ======================================
+        # ==================================
 
         nueva_duracion = inspeccionar_video(
             resultado
         )
 
-        if abs(
-            nueva_duracion - duracion
-        ) > 0.35:
+        if (
+            abs(
+                nueva_duracion
+                - duracion
+            ) > 0.35
+
+            or resultado.stat().st_size < 30_000
+        ):
 
             raise RuntimeError(
-                "El vídeo cambió de duración"
+                "El vídeo final está incompleto "
+                "o cambió de duración"
             )
 
-        if resultado.stat().st_size < 30_000:
-
-            raise RuntimeError(
-                "El archivo resultante "
-                "parece incompleto"
-            )
-
-        # Sustituir únicamente tras validar
+        # ==================================
+        # SUSTITUIR VÍDEO
+        # ==================================
 
         os.replace(
             resultado,
@@ -1269,70 +1406,75 @@ def main():
     # GUARDAR INFORME
     # ======================================
 
+    INFORME.parent.mkdir(
+        parents=True,
+        exist_ok=True
+    )
+
+    informe = {
+        "canal": "alerta_binaria",
+
+        "fase": "AB-17",
+
+        "fecha_utc": datetime.now(
+            timezone.utc
+        ).isoformat(),
+
+        "video": "videos/short.mp4",
+
+        "duracion_s": round(
+            duracion,
+            3
+        ),
+
+        "gancho": {
+            **meta,
+
+            "duracion_s": round(
+                segundos_gancho,
+                3
+            )
+        },
+
+        "subtitulos": {
+            "bloques": len(
+                bloques
+            ),
+
+            "pausas_detectadas": len(
+                pausas
+            ),
+
+            "metodo": (
+                "estimacion_por_palabras_y_pausas"
+            ),
+
+            "sincronizacion_exacta": False,
+
+            "estilos": "normal_y_advertencia"
+        },
+
+        "zona_minijuego": (
+            "y=480..960 "
+            "(sin modificaciones)"
+        ),
+
+        "privacidad_modificada": False
+    }
+
     INFORME.write_text(
         json.dumps(
-            {
-                "canal": "alerta_binaria",
-
-                "fase": "AB-4",
-
-                "fecha_utc": datetime.now(
-                    timezone.utc
-                ).isoformat(),
-
-                "video": "videos/short.mp4",
-
-                "duracion_s": round(
-                    duracion,
-                    3
-                ),
-
-                "gancho": {
-                    **meta,
-
-                    "duracion_s": round(
-                        segundos_gancho,
-                        3
-                    )
-                },
-
-                "subtitulos": {
-                    "bloques": len(
-                        bloques
-                    ),
-
-                    "pausas_detectadas": len(
-                        pausas
-                    ),
-
-                    "metodo": (
-                        "estimacion_por_palabras_y_pausas"
-                    ),
-
-                    "sincronizacion_exacta": False
-                },
-
-                "zona_minijuego": (
-                    "y=480..960 "
-                    "(sin modificaciones)"
-                ),
-
-                "privacidad_modificada": False
-            },
-
+            informe,
             ensure_ascii=False,
             indent=2
         ) + "\n",
-
         encoding="utf-8"
     )
 
     print(
-        f"AB-4: {len(bloques)} subtítulos, "
+        f"AB-17: {len(bloques)} bloques; "
         f"{len(pausas)} pausas; "
-        f"gancho {segundos_gancho:.2f}s. "
-        "MP4 listo; privacidad sin cambios.",
-
+        f"gancho {segundos_gancho:.2f}s.",
         flush=True
     )
 

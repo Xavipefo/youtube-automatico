@@ -1,14 +1,12 @@
-"""AB-31.2 — Selección editorial y reintentos guiados de Alerta Binaria.
+"""AB-32.2 — Generación de guiones de Alerta Binaria.
 
-Alerta Binaria:
-- Prioriza temas revisados.
-- Evita temas repetidos.
-- Solicita 7 frases y entre 80 y 95 palabras.
-- Refuerza los conceptos principales del tema.
-- Corrige específicamente los errores entre intentos.
-- Mantiene la auditoría editorial AB-30.1.
-
-Dato Nebular conserva su funcionamiento anterior.
+Incluye:
+- Selección inteligente AB-30.4.
+- Lista de temas revisados AB-30.3.
+- Reintentos guiados AB-31.2.
+- Recuperación de borradores AB-32.2.
+- Auditoría editorial AB-32.1.
+- Compatibilidad con Dato Nebular.
 """
 
 import argparse
@@ -23,12 +21,15 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent
 SALIDA = RAIZ / "guiones"
-
 LLAMA = RAIZ / "llama.cpp/build/bin/llama-cli"
 MODELO = RAIZ / "modelo.gguf"
 
 MAX_INTENTOS = 4
 
+
+# =====================================================
+# CONFIGURACIÓN DE CANALES
+# =====================================================
 
 FRASES = {
     "dato_nebular": [
@@ -37,7 +38,6 @@ FRASES = {
         "Sigue a Dato Nebular para no perderte nuevas curiosidades.",
         "¿Te gustan estos datos? Suscríbete para descubrir más.",
     ],
-
     "alerta_binaria": [
         "Suscríbete a Alerta Binaria para aprender más sobre seguridad digital.",
         "Sigue a Alerta Binaria para proteger mejor tu privacidad.",
@@ -92,15 +92,13 @@ PATRONES_DATOS_NO_VERIFICADOS = [
 # =====================================================
 
 def normalizar(texto):
-
     texto = unicodedata.normalize(
         "NFD",
         str(texto).casefold()
     )
 
     return "".join(
-        c
-        for c in texto
+        c for c in texto
         if unicodedata.category(c) != "Mn"
     )
 
@@ -124,10 +122,7 @@ def limpiar_guion(texto):
     )
 
     if marcador:
-
-        texto = texto[
-            marcador.end():
-        ]
+        texto = texto[marcador.end():]
 
     elif any(
         x in texto
@@ -135,10 +130,9 @@ def limpiar_guion(texto):
             "Loading model...",
             "available commands:",
             "TEMA:",
-            "/no_think Escribe"
+            "/no_think Escribe",
         )
     ):
-
         raise ValueError(
             "No se pudo separar el prompt "
             "de la respuesta de Qwen3"
@@ -165,12 +159,7 @@ def limpiar_guion(texto):
         flags=re.I | re.S
     )
 
-    if re.search(
-        r"</?think>",
-        texto,
-        re.I
-    ):
-
+    if re.search(r"</?think>", texto, re.I):
         raise ValueError(
             "Qwen3 devolvió razonamiento incompleto"
         )
@@ -188,12 +177,9 @@ def limpiar_guion(texto):
         flags=re.I
     )
 
-    texto = " ".join(
-        texto.split()
-    ).strip()
+    texto = " ".join(texto.split()).strip()
 
     if not texto:
-
         raise ValueError(
             "No se ha extraído ninguna narración"
         )
@@ -202,22 +188,19 @@ def limpiar_guion(texto):
 
 
 # =====================================================
-# LEER LISTAS
+# LEER ARCHIVOS JSON
 # =====================================================
 
 def leer_lista(ruta):
 
     datos = json.loads(
-        ruta.read_text(
-            encoding="utf-8"
-        )
+        ruta.read_text(encoding="utf-8")
     )
 
     if not isinstance(datos, list) or not all(
         isinstance(x, str) and x.strip()
         for x in datos
     ):
-
         raise ValueError(
             f"{ruta} debe contener una lista "
             "de temas no vacíos"
@@ -235,15 +218,12 @@ def configuracion(canal):
     carpeta = RAIZ / "canales" / canal
 
     datos = json.loads(
-        (
-            carpeta / "config.json"
-        ).read_text(
+        (carpeta / "config.json").read_text(
             encoding="utf-8"
         )
     )
 
     if datos.get("id") != canal:
-
         raise RuntimeError(
             "Configuración de canal incorrecta"
         )
@@ -260,56 +240,16 @@ def configuracion(canal):
 # =====================================================
 
 ANCLAS_TEMA_ALERTA = (
-
-    (
-        r"\bwhatsapp\b",
-        "WhatsApp"
-    ),
-
-    (
-        r"\binstagram\b",
-        "Instagram"
-    ),
-
-    (
-        r"\btiktok\b",
-        "TikTok"
-    ),
-
-    (
-        r"\bfacebook\b",
-        "Facebook"
-    ),
-
-    (
-        r"\btelegram\b",
-        "Telegram"
-    ),
-
-    (
-        r"\bbizum\b",
-        "Bizum"
-    ),
-
-    (
-        r"\bapple id\b",
-        "Apple ID"
-    ),
-
-    (
-        r"\bsteam\b",
-        "Steam"
-    ),
-
-    (
-        r"\bsms\b|\bsmishing\b",
-        "SMS"
-    ),
-
-    (
-        r"\bqr\b|\bquishing\b",
-        "código QR"
-    ),
+    (r"\bwhatsapp\b", "WhatsApp"),
+    (r"\binstagram\b", "Instagram"),
+    (r"\btiktok\b", "TikTok"),
+    (r"\bfacebook\b", "Facebook"),
+    (r"\btelegram\b", "Telegram"),
+    (r"\bbizum\b", "Bizum"),
+    (r"\bapple id\b", "Apple ID"),
+    (r"\bsteam\b", "Steam"),
+    (r"\bsms\b|\bsmishing\b", "SMS"),
+    (r"\bqr\b|\bquishing\b", "código QR"),
 
     (
         r"\bofertas? de (?:trabajo|empleo)\b",
@@ -326,50 +266,15 @@ ANCLAS_TEMA_ALERTA = (
         "código de verificación"
     ),
 
-    (
-        r"\b(?:tiendas?|comercios?)\b",
-        "tienda"
-    ),
-
-    (
-        r"\b(?:bancos?|bancarios?|bancarias?)\b",
-        "banco"
-    ),
-
-    (
-        r"\b(?:chats?|conversaciones?)\b",
-        "chat"
-    ),
-
-    (
-        r"\bdesconocid\w*\b",
-        "desconocidos"
-    ),
-
-    (
-        r"\b(?:correos?|emails?)\b",
-        "correo electrónico"
-    ),
-
-    (
-        r"\b(?:enlaces?|links?)\b",
-        "enlace"
-    ),
-
-    (
-        r"\bsuplant\w*\b",
-        "suplantación"
-    ),
-
-    (
-        r"\bcontrasen\w*\b",
-        "contraseña"
-    ),
-
-    (
-        r"\b(?:wi ?fi|router)\b",
-        "wifi o router"
-    ),
+    (r"\b(?:tiendas?|comercios?)\b", "tienda"),
+    (r"\b(?:bancos?|bancarios?|bancarias?)\b", "banco"),
+    (r"\b(?:chats?|conversaciones?)\b", "chat"),
+    (r"\bdesconocid\w*\b", "desconocidos"),
+    (r"\b(?:correos?|emails?)\b", "correo electrónico"),
+    (r"\b(?:enlaces?|links?)\b", "enlace"),
+    (r"\bsuplant\w*\b", "suplantación"),
+    (r"\bcontrasen\w*\b", "contraseña"),
+    (r"\b(?:wi ?fi|router)\b", "wifi o router"),
 
     (
         r"\b(?:videollamadas?|videoconferencias?)\b",
@@ -377,10 +282,6 @@ ANCLAS_TEMA_ALERTA = (
     ),
 )
 
-
-# =====================================================
-# AB-31.2 — EXTRAER CONCEPTOS IMPORTANTES
-# =====================================================
 
 def anclas_tema_alerta(tema):
 
@@ -398,22 +299,20 @@ def anclas_tema_alerta(tema):
             re.search(patron, texto)
             and etiqueta not in resultado
         ):
-
-            resultado.append(
-                etiqueta
-            )
+            resultado.append(etiqueta)
 
     return resultado[:3]
 
 
 # =====================================================
-# AB-31.2 — PREPARAR PROMPT
+# AB-32.2 — CONSTRUIR PROMPT
 # =====================================================
 
 def crear_prompt(
     tema,
     ruta_prompt,
-    correccion=""
+    correccion="",
+    borrador=""
 ):
 
     plantilla = ruta_prompt.read_text(
@@ -421,7 +320,6 @@ def crear_prompt(
     )
 
     if "{tema}" not in plantilla:
-
         raise RuntimeError(
             "El prompt no contiene {tema}"
         )
@@ -431,9 +329,7 @@ def crear_prompt(
         tema
     )
 
-    # ======================================
-    # DATO NEBULAR
-    # ======================================
+    # Dato Nebular mantiene su prompt anterior.
 
     if ruta_prompt.parent.name == "dato_nebular":
 
@@ -445,13 +341,7 @@ def crear_prompt(
             "del prompt."
         )
 
-    # ======================================
-    # ALERTA BINARIA
-    # ======================================
-
-    anclas = anclas_tema_alerta(
-        tema
-    )
+    anclas = anclas_tema_alerta(tema)
 
     refuerzo = (
         "\n\nCONTROL FINAL ANTES DE RESPONDER: "
@@ -463,10 +353,6 @@ def crear_prompt(
         "tema exacto. "
     )
 
-    # ======================================
-    # EXIGIR CONCEPTOS DEL TEMA
-    # ======================================
-
     if anclas:
 
         refuerzo += (
@@ -477,7 +363,7 @@ def crear_prompt(
         )
 
     # ======================================
-    # CORRECCIÓN DEL INTENTO ANTERIOR
+    # AB-31.2 — CORRECCIÓN DEL ERROR
     # ======================================
 
     if correccion:
@@ -490,6 +376,30 @@ def crear_prompt(
             "sobre las correcciones."
         )
 
+    # ======================================
+    # AB-32.2 — REESCRIBIR UN BORRADOR
+    # ======================================
+
+    if borrador:
+
+        refuerzo += (
+            "\nBORRADOR ANTERIOR PARA REESCRIBIR "
+            "(NO ES LA RESPUESTA):\n"
+            + borrador[:1700]
+            + "\nFIN DEL BORRADOR.\n"
+
+            "Reescribe desde cero el texto anterior. "
+            "Mantén el tema concreto, el ejemplo y "
+            "las medidas de protección, pero elimina "
+            "repeticiones y relleno o añade contexto "
+            "útil según indique la corrección. "
+
+            "No agregues datos que no estén justificados. "
+            "Devuelve exactamente 7 frases, entre 80 y "
+            "95 palabras, en un único párrafo y SIN "
+            "copiar estas instrucciones."
+        )
+
     return (
         "/no_think\n"
         + instrucciones
@@ -498,7 +408,7 @@ def crear_prompt(
 
 
 # =====================================================
-# AB-31.2 — CREAR CORRECCIÓN PARA QWEN3
+# AB-31.2 — PREPARAR CORRECCIÓN DEL SIGUIENTE INTENTO
 # =====================================================
 
 def correccion_siguiente_alerta(
@@ -522,12 +432,11 @@ def correccion_siguiente_alerta(
     if 0 < palabras < 70:
 
         partes.append(
-            f"El borrador tenía solo {palabras} "
-            "palabras. Debes escribir de 80 a 95 "
-            "palabras, en 7 frases de aproximadamente "
-            "12 a 14 palabras. "
-            "Desarrolla un ejemplo y dos consejos "
-            "concretos, sin relleno."
+            f"El borrador tenía solo {palabras} palabras. "
+            "Debes escribir de 80 a 95 palabras, "
+            "en 7 frases de aproximadamente 12 a 14 "
+            "palabras. Amplía con una señal verificable "
+            "y medidas concretas; no añadas relleno."
         )
 
     # ======================================
@@ -538,31 +447,29 @@ def correccion_siguiente_alerta(
 
         partes.append(
             f"El borrador tenía {palabras} palabras. "
-            "Redúcelo a 80-95 palabras y 7 frases "
-            "sin perder el riesgo ni las medidas "
-            "de protección."
+            "Redúcelo a 80-95 palabras y 7 frases. "
+            "Elimina frases redundantes y ejemplos "
+            "secundarios, pero conserva el tema "
+            "concreto y dos medidas de protección."
         )
 
     # ======================================
-    # ERROR EDITORIAL
+    # OTRO ERROR EDITORIAL
     # ======================================
 
     else:
 
         partes.append(
             "El borrador anterior no superó los "
-            "controles editoriales. "
-            "Redáctalo de nuevo con 7 frases "
-            "y 80-95 palabras."
+            "controles editoriales. Redáctalo de "
+            "nuevo con 7 frases y 80-95 palabras."
         )
 
     # ======================================
-    # REFORZAR EL TEMA
+    # REFORZAR CONCEPTOS DEL TEMA
     # ======================================
 
-    anclas = anclas_tema_alerta(
-        tema
-    )
+    anclas = anclas_tema_alerta(tema)
 
     if anclas:
 
@@ -573,7 +480,7 @@ def correccion_siguiente_alerta(
         )
 
     # ======================================
-    # ANALIZAR ERROR DE AB-30.1
+    # INFORMACIÓN DE LA AUDITORÍA
     # ======================================
 
     if (
@@ -604,9 +511,7 @@ def correccion_siguiente_alerta(
 
                 partes.append(
                     "Faltan conceptos del tema: "
-                    + ", ".join(
-                        ausentes[:3]
-                    )
+                    + ", ".join(ausentes[:3])
                     + "."
                 )
 
@@ -614,9 +519,7 @@ def correccion_siguiente_alerta(
 
                 partes.append(
                     "Falta vocabulario específico: "
-                    + ", ".join(
-                        extras[:3]
-                    )
+                    + ", ".join(extras[:3])
                     + "."
                 )
 
@@ -626,26 +529,15 @@ def correccion_siguiente_alerta(
             ValueError,
             TypeError
         ):
-
-            # Esta excepción solo afecta
-            # a la información del reintento.
-            # No desactiva la auditoría.
-
             pass
 
-    # ======================================
-    # RECORDATORIO FINAL
-    # ======================================
-
     partes.append(
-        "Explica la situación exacta y dos medidas "
-        "útiles. No inventes datos ni incluyas "
-        "títulos o despedidas."
+        "Explica la situación exacta y dos "
+        "medidas útiles. No inventes datos "
+        "ni incluyas títulos o despedidas."
     )
 
-    return " ".join(
-        partes
-    )[:650]
+    return " ".join(partes)[:650]
 
 
 # =====================================================
@@ -656,17 +548,16 @@ def generar(
     tema,
     ruta_prompt,
     temperatura,
-    correccion=""
+    correccion="",
+    borrador=""
 ):
 
     if not LLAMA.is_file():
-
         raise FileNotFoundError(
             "No se encuentra llama-cli"
         )
 
     if not MODELO.is_file():
-
         raise FileNotFoundError(
             "No se encuentra modelo.gguf"
         )
@@ -681,12 +572,13 @@ def generar(
         crear_prompt(
             tema,
             ruta_prompt,
-            correccion
+            correccion,
+            borrador
         ),
 
         "-n",
         (
-            "420"
+            "320"
             if ruta_prompt.parent.name == "alerta_binaria"
             else "350"
         ),
@@ -718,9 +610,7 @@ def generar(
             + resultado.stderr[-1000:]
         )
 
-    return limpiar_guion(
-        resultado.stdout
-    )
+    return limpiar_guion(resultado.stdout)
 
 
 # =====================================================
@@ -734,7 +624,6 @@ def validar_guion(
 ):
 
     if not guion:
-
         raise ValueError(
             "La IA devolvió un texto vacío"
         )
@@ -745,31 +634,21 @@ def validar_guion(
         else (70, 100)
     )
 
-    n = len(
-        guion.split()
-    )
+    n = len(guion.split())
 
     if n < minimo:
-
         raise ValueError(
             f"Guion demasiado corto: "
             f"{n} palabras (mínimo {minimo})"
         )
 
     if n > maximo:
-
         raise ValueError(
             f"Guion demasiado largo: "
             f"{n} palabras (máximo {maximo})"
         )
 
-    texto = normalizar(
-        guion
-    )
-
-    # ======================================
-    # EVITAR INSTRUCCIONES INTERNAS
-    # ======================================
+    texto = normalizar(guion)
 
     for patron in PATRONES_PROHIBIDOS:
 
@@ -778,17 +657,12 @@ def validar_guion(
             texto,
             re.I | re.M
         ):
-
             raise ValueError(
                 "El guion contiene instrucciones "
                 "internas: " + patron
             )
 
-    if any(
-        x in guion
-        for x in "{}<>"
-    ):
-
+    if any(x in guion for x in "{}<>"):
         raise ValueError(
             "El guion contiene marcadores internos"
         )
@@ -797,7 +671,6 @@ def validar_guion(
         r"(^|\s)[#*]{1,3}\s",
         guion
     ):
-
         raise ValueError(
             "El guion contiene Markdown"
         )
@@ -807,14 +680,9 @@ def validar_guion(
         guion,
         re.I
     ):
-
         raise ValueError(
             "El guion contiene instrucciones"
         )
-
-    # ======================================
-    # EVITAR AUTOPROMOCIÓN
-    # ======================================
 
     if any(
         normalizar(nombre) in texto
@@ -824,30 +692,17 @@ def validar_guion(
             "Alerta Binaria"
         )
     ):
-
         raise ValueError(
             "La IA ha incluido el nombre del canal"
         )
 
-    # ======================================
-    # COMPROBAR ESTRUCTURA
-    # ======================================
-
-    if len(
-        re.findall(
-            r"[.!?]",
-            guion
-        )
-    ) < 3:
-
+    if len(re.findall(r"[.!?]", guion)) < 3:
         raise ValueError(
             "El guion no tiene suficientes frases"
         )
 
     frases = [
-        normalizar(
-            s.strip()
-        )
+        normalizar(s.strip())
 
         for s in re.split(
             r"(?<=[.!?])\s+",
@@ -857,17 +712,10 @@ def validar_guion(
         if len(s.split()) >= 5
     ]
 
-    if len(frases) != len(
-        set(frases)
-    ):
-
+    if len(frases) != len(set(frases)):
         raise ValueError(
             "El guion contiene frases repetidas"
         )
-
-    # ======================================
-    # EVITAR ESTADÍSTICAS INVENTADAS
-    # ======================================
 
     for patron in PATRONES_DATOS_NO_VERIFICADOS:
 
@@ -876,7 +724,6 @@ def validar_guion(
             texto,
             re.I
         ):
-
             raise ValueError(
                 "Cifra o atribución no verificada: "
                 + patron
@@ -919,161 +766,67 @@ def concepto_dato_nebular(tema):
 
 def clasificar_tema_dato_nebular(tema):
 
-    texto = normalizar(
-        tema
-    )
+    texto = normalizar(tema)
 
     espacio_fisica = (
-        "planeta",
-        "estrella",
-        "galaxia",
-        "nebulosa",
-        "agujero negro",
-        "satelite",
-        "asteroide",
-        "meteorito",
-        "cometa",
-        "supernova",
-        "orbita",
-        "gravedad",
-        "gravitac",
-        "relatividad",
-        "cuantic",
-        "radiacion",
-        "foton",
-        "electron",
-        "proton",
-        "neutron",
-        "fisica",
-        "onda",
-        "magnet",
-        "aceleracion",
-        "fusion nuclear",
-        "fision nuclear",
-        "hidrogeno",
-        "jupiter",
-        "saturno",
-        "neptuno",
-        "pluton",
-        "venus",
-        "urano",
-        "el sol",
-        "solar",
-        "la luna",
-        "lunas",
-        "hubble",
-        "webb",
-        "telescopio",
-        "astronomic",
-        "exoplaneta",
-        "espacial",
-        "cosmos",
-        "universo",
-        "energia oscura",
-        "materia oscura",
-        "marte",
-        "disco de acrecion",
+        "planeta", "estrella", "galaxia",
+        "nebulosa", "agujero negro",
+        "satelite", "asteroide", "meteorito",
+        "cometa", "supernova", "orbita",
+        "gravedad", "gravitac", "relatividad",
+        "cuantic", "radiacion", "foton",
+        "electron", "proton", "neutron",
+        "fisica", "onda", "magnet",
+        "aceleracion", "fusion nuclear",
+        "fision nuclear", "hidrogeno",
+        "jupiter", "saturno", "neptuno",
+        "pluton", "venus", "urano",
+        "el sol", "solar", "la luna",
+        "lunas", "hubble", "webb",
+        "telescopio", "astronomic",
+        "exoplaneta", "espacial",
+        "cosmos", "universo",
+        "energia oscura", "materia oscura",
+        "marte", "disco de acrecion",
     )
 
     naturaleza = (
-        "oceano",
-        "abisal",
-        "profundidad",
-        "antart",
-        "desierto",
-        "volcan",
-        "tornado",
-        "huracan",
-        "tormenta",
-        "rayos",
-        "tsunami",
-        "terremoto",
-        "geiser",
-        "cueva",
-        "duna",
-        "aurora polar",
-        "animal",
-        "especie",
-        "depredador",
-        "tiburon",
-        "orca",
-        "pulpo",
-        "sepia",
-        "camaleon",
-        "serpiente",
-        "tardigrado",
-        "medusa",
-        "cachalote",
-        "pinguino",
-        "cocodrilo",
-        "canguro",
-        "flamenco",
-        "gecko",
-        "ajolote",
-        "lobo",
-        "luciernaga",
-        "albatros",
-        "cactus",
-        "arrecife",
-        "coral",
-        "tropical",
-        "migracion",
-        "oso polar",
-        "elefante",
-        "pez",
-        "peces",
-        "murcielago",
-        "escarabajo",
-        "hormiga",
-        "rana",
-        "plancton",
-        "fosa marina",
-        "fosas marinas",
+        "oceano", "abisal", "profundidad",
+        "antart", "desierto", "volcan",
+        "tornado", "huracan", "tormenta",
+        "rayos", "tsunami", "terremoto",
+        "geiser", "cueva", "duna",
+        "aurora polar", "animal", "especie",
+        "depredador", "tiburon", "orca",
+        "pulpo", "sepia", "camaleon",
+        "serpiente", "tardigrado", "medusa",
+        "cachalote", "pinguino", "cocodrilo",
+        "canguro", "flamenco", "gecko",
+        "ajolote", "lobo", "luciernaga",
+        "albatros", "cactus", "arrecife",
+        "coral", "tropical", "migracion",
+        "oso polar", "elefante", "pez",
+        "peces", "murcielago", "escarabajo",
+        "hormiga", "rana", "plancton",
+        "fosa marina", "fosas marinas",
     )
 
     cuerpo = (
-        "cerebro",
-        "memoria",
-        "sueno",
-        "dormir",
-        "neurona",
-        "corazon",
-        "pulmon",
-        "sangre",
-        "globulo",
-        "musculo",
-        "hueso",
-        "insulina",
-        "higado",
-        "rinon",
-        "el ojo",
-        "los ojos",
-        "oido",
-        "piel",
-        "estomago",
-        "hormona",
-        "sistema inmun",
-        "anticuerpo",
-        "gusto",
-        "olfato",
-        "diente",
-        "fatiga",
-        "respiracion",
-        "parpadeo",
-        "reflejo",
-        "temperatura corporal",
-        "tos",
-        "hipo",
-        "estornudo",
-        "bostezo",
-        "dolor",
-        "adrenalina",
-        "lagrima",
-        "cicatrizacion",
-        "microbiota",
-        "cartilago",
-        "tendon",
-        "fiebre",
+        "cerebro", "memoria", "sueno",
+        "dormir", "neurona", "corazon",
+        "pulmon", "sangre", "globulo",
+        "musculo", "hueso", "insulina",
+        "higado", "rinon", "el ojo",
+        "los ojos", "oido", "piel",
+        "estomago", "hormona", "sistema inmun",
+        "anticuerpo", "gusto", "olfato",
+        "diente", "fatiga", "respiracion",
+        "parpadeo", "reflejo",
+        "temperatura corporal", "tos",
+        "hipo", "estornudo", "bostezo",
+        "dolor", "adrenalina", "lagrima",
+        "cicatrizacion", "microbiota",
+        "cartilago", "tendon", "fiebre",
         "papila gustativa",
     )
 
@@ -1081,21 +834,18 @@ def clasificar_tema_dato_nebular(tema):
         clave in texto
         for clave in espacio_fisica
     ):
-
         return "espacio_fisica"
 
     if any(
         clave in texto
         for clave in naturaleza
     ):
-
         return "naturaleza"
 
     if any(
         clave in texto
         for clave in cuerpo
     ):
-
         return "cuerpo"
 
     return "otros"
@@ -1106,7 +856,6 @@ def clasificar_tema_dato_nebular(tema):
 # =====================================================
 
 TEMAS_PRIORITARIOS_ALERTA = {
-
     "Cómo identificar un SMS falso de tu banco",
     "Señales de un correo electrónico de phishing",
     "Qué hacer si pulsaste un enlace sospechoso",
@@ -1165,75 +914,29 @@ TEMAS_PRIORITARIOS_ALERTA = {
 # =====================================================
 
 PATRONES_AMBIGUOS_ALERTA = (
-
     r"^como verificar que .+ sea legitimo$",
-
     r"^como verificar que .+ sean legitimos$",
-
     r"^senales de que alguien esta abusando de ",
-
     r"^como reconocer intentos de suplantacion mediante ",
-
     r"^como explicar los riesgos de .+ a tu familia$",
-
     r"^que informacion privada puede exponerse con ",
-
     r"^que hacer despues de un incidente relacionado con ",
-
     r"^como revisar la configuracion de seguridad de ",
-
     r"^que practicas conviene evitar al utilizar ",
-
     r"^como distinguir un aviso autentico de uno falso sobre ",
 )
 
 
 PLANTILLAS_ALERTA = (
-
-    (
-        r"^como proteger tus datos al usar ",
-        34
-    ),
-
-    (
-        r"^que hacer si sospechas un fraude con ",
-        30
-    ),
-
-    (
-        r"^como reducir el riesgo de estafas vinculadas a ",
-        29
-    ),
-
-    (
-        r"^como detectar riesgos relacionados con ",
-        23
-    ),
-
-    (
-        r"^tres senales de alerta en ",
-        21
-    ),
-
-    (
-        r"^errores frecuentes al utilizar ",
-        15
-    ),
-
-    (
-        r"^que comprobar antes de confiar en ",
-        10
-    ),
-
-    (
-        r"^consejos para principiantes sobre ",
-        -15
-    ),
-
-    (
-        r"^mitos y realidades sobre ",
-        -20
-    ),
+    (r"^como proteger tus datos al usar ", 34),
+    (r"^que hacer si sospechas un fraude con ", 30),
+    (r"^como reducir el riesgo de estafas vinculadas a ", 29),
+    (r"^como detectar riesgos relacionados con ", 23),
+    (r"^tres senales de alerta en ", 21),
+    (r"^errores frecuentes al utilizar ", 15),
+    (r"^que comprobar antes de confiar en ", 10),
+    (r"^consejos para principiantes sobre ", -15),
+    (r"^mitos y realidades sobre ", -20),
 )
 
 
@@ -1336,13 +1039,10 @@ BASES_PERMITIDAS_ALERTA = {
 
 
 # =====================================================
-# AB-30.2 — VALORAR TEMA ORIGINAL
+# AB-30.2 — VALORAR TEMAS ORIGINALES
 # =====================================================
 
-def valorar_tema_alerta(
-    tema,
-    dominios
-):
+def valorar_tema_alerta(tema, dominios):
 
     texto = re.sub(
         r"\s+",
@@ -1351,10 +1051,6 @@ def valorar_tema_alerta(
     ).strip()
 
     motivos = []
-
-    # ======================================
-    # TEMAS INICIALES REVISADOS
-    # ======================================
 
     if tema in TEMAS_PRIORITARIOS_ALERTA:
 
@@ -1365,9 +1061,7 @@ def valorar_tema_alerta(
             ""
         )
 
-        n_dom = len(
-            meta["dominios_tema"]
-        )
+        n_dom = len(meta["dominios_tema"])
 
         n_extra = len(
             meta["conceptos_especificos_adicionales"]
@@ -1388,81 +1082,46 @@ def valorar_tema_alerta(
             ),
         ]
 
-    # ======================================
-    # LONGITUD DEL TÍTULO
-    # ======================================
-
-    if not 5 <= len(
-        texto.split()
-    ) <= 17:
-
+    if not 5 <= len(texto.split()) <= 17:
         return None, [
             "longitud del título poco adecuada"
         ]
 
     if len(texto) > 105:
-
         return None, [
             "título demasiado extenso"
         ]
-
-    # ======================================
-    # REPETICIONES
-    # ======================================
 
     if re.search(
         r"\b(\w+)\s+\1\b",
         texto
     ):
-
         return None, [
             "repite una palabra consecutiva"
         ]
 
-    # ======================================
-    # PLANTILLAS AMBIGUAS
-    # ======================================
-
     for patron in PATRONES_AMBIGUOS_ALERTA:
 
-        if re.search(
-            patron,
-            texto
-        ):
-
+        if re.search(patron, texto):
             return None, [
                 "plantilla demasiado ambigua"
             ]
 
-    # ======================================
-    # COMBINACIÓN PERMITIDA
-    # ======================================
-
     combinacion_aceptada = any(
-
         texto.startswith(prefijo)
-
-        and texto[
-            len(prefijo):
-        ] in objetos
+        and texto[len(prefijo):] in objetos
 
         for prefijo, objetos
         in BASES_PERMITIDAS_ALERTA.items()
     )
 
     if not combinacion_aceptada:
-
         return None, [
             "combinación no priorizada "
             "para uso automático"
         ]
 
-    # ======================================
-    # CONCEPTOS RECONOCIDOS
-    # ======================================
-
     conceptos = [
-
         nombre
 
         for nombre, (
@@ -1478,42 +1137,28 @@ def valorar_tema_alerta(
     ]
 
     if not conceptos:
-
         return None, [
             "sin concepto conocido por AB-30.1"
         ]
 
-    # ======================================
-    # PUNTUACIÓN
-    # ======================================
-
     puntos = (
         38
-        + min(
-            20,
-            12 * len(conceptos)
-        )
+        + min(20, 12 * len(conceptos))
     )
 
     motivos.append(
         "conceptos: "
-        + ", ".join(
-            conceptos[:4]
-        )
+        + ", ".join(conceptos[:4])
     )
 
     for patron, bono in PLANTILLAS_ALERTA:
 
-        if re.search(
-            patron,
-            texto
-        ):
+        if re.search(patron, texto):
 
             puntos += bono
 
             motivos.append(
-                "plantilla: "
-                + str(bono)
+                "plantilla: " + str(bono)
             )
 
             break
@@ -1522,14 +1167,13 @@ def valorar_tema_alerta(
         "relacionados con" in texto
         and len(conceptos) == 1
     ):
-
         puntos -= 5
 
     return puntos, motivos
 
 
 # =====================================================
-# AB-30.4 — NUEVA BASE DE TEMAS
+# AB-30.4 — BASE DE TEMAS REVISADOS
 # =====================================================
 
 RUTA_TEMAS_REVISADOS_ALERTA = (
@@ -1541,7 +1185,7 @@ RUTA_TEMAS_REVISADOS_ALERTA = (
 
 
 # =====================================================
-# AB-30.4 — PALABRAS PARA COMPARAR TÍTULOS
+# AB-30.4 — PALABRAS GENÉRICAS
 # =====================================================
 
 STOP_SIMILITUD_ALERTA = set("""
@@ -1556,7 +1200,7 @@ seguridad digital digitales datos riesgos riesgo importante
 
 
 # =====================================================
-# AB-30.4 — FIRMA DE CADA TEMA
+# AB-30.4 — FIRMA DEL TEMA
 # =====================================================
 
 def firma_tema_alerta(tema):
@@ -1577,8 +1221,6 @@ def firma_tema_alerta(tema):
         ):
             continue
 
-        # Unificar palabras similares.
-
         for comienzo, forma in (
             ("suplant", "suplantacion"),
             ("contrasen", "contrasena"),
@@ -1589,10 +1231,7 @@ def firma_tema_alerta(tema):
             ("codig", "codigo"),
         ):
 
-            if token.startswith(
-                comienzo
-            ):
-
+            if token.startswith(comienzo):
                 token = forma
                 break
 
@@ -1602,23 +1241,17 @@ def firma_tema_alerta(tema):
                 len(token) >= 7
                 and token.endswith("es")
             ):
-
                 token = token[:-2]
 
             elif (
                 len(token) >= 6
                 and token.endswith("s")
             ):
-
                 token = token[:-1]
 
-        tokens.append(
-            token
-        )
+        tokens.append(token)
 
-    return set(
-        tokens
-    )
+    return set(tokens)
 
 
 # =====================================================
@@ -1634,23 +1267,13 @@ def parecidos_firmas_alerta(
     if not a or not b:
         return False
 
-    comun = len(
-        a & b
-    )
+    comun = len(a & b)
 
     if comun < 2:
         return False
 
-    jaccard = (
-        comun / len(a | b)
-    )
-
-    cobertura = (
-        comun / min(
-            len(a),
-            len(b)
-        )
-    )
+    jaccard = comun / len(a | b)
+    cobertura = comun / min(len(a), len(b))
 
     if reciente:
 
@@ -1670,10 +1293,6 @@ def parecidos_firmas_alerta(
         )
     )
 
-
-# =====================================================
-# AB-30.4 — COMPARAR DOS TEMAS
-# =====================================================
 
 def demasiado_parecidos_alerta(
     uno,
@@ -1701,9 +1320,7 @@ def nota_revisor_alerta(tema):
         ""
     )
 
-    dominios = info[
-        "dominios_tema"
-    ]
+    dominios = info["dominios_tema"]
 
     extras = info[
         "conceptos_especificos_adicionales"
@@ -1711,38 +1328,25 @@ def nota_revisor_alerta(tema):
 
     nota = (
         100
-        + 6 * min(
-            2,
-            len(dominios)
-        )
+        + 6 * min(2, len(dominios))
     )
 
     nota -= (
-        7 * min(
-            5,
-            len(extras)
-        )
+        7 * min(5, len(extras))
     )
 
     nota -= (
-        7 * max(
-            0,
-            len(dominios) - 2
-        )
+        7 * max(0, len(dominios) - 2)
     )
 
     if not dominios:
         nota -= 24
 
-    return (
-        nota,
-        dominios,
-        extras
-    )
+    return nota, dominios, extras
 
 
 # =====================================================
-# AB-30.4 — SELECCIÓN CON VARIEDAD
+# AB-30.4 — ELEGIR TEMAS VARIADOS
 # =====================================================
 
 def elegir_diverso_alerta(
@@ -1755,31 +1359,22 @@ def elegir_diverso_alerta(
     ultimos = historial[-8:]
 
     categorias_recientes = [
-
         set(
             relacion_tema(
                 tema,
                 ""
             )["dominios_tema"]
         )
-
         for tema in ultimos
     ]
 
     ultima_categoria = (
         categorias_recientes[-1]
-
         if categorias_recientes
-
         else set()
     )
 
-    # ======================================
-    # EVITAR LA ÚLTIMA CATEGORÍA
-    # ======================================
-
     sin_repetir_categoria = [
-
         candidato
 
         for candidato in candidatos
@@ -1793,30 +1388,20 @@ def elegir_diverso_alerta(
     if sin_repetir_categoria:
 
         candidatos = sin_repetir_categoria
-
         filtro_ultima = True
 
     else:
 
         filtro_ultima = False
 
-    # ======================================
-    # PENALIZAR REPETICIONES RECIENTES
-    # ======================================
-
     con_nota = []
 
     for candidato in candidatos:
 
-        categorias = set(
-            candidato[4]
-        )
+        categorias = set(candidato[4])
 
         penalizacion = sum(
-
-            2 * len(
-                categorias & recientes
-            )
+            2 * len(categorias & recientes)
 
             for recientes
             in categorias_recientes
@@ -1835,7 +1420,6 @@ def elegir_diverso_alerta(
     )
 
     finalistas = [
-
         candidato
 
         for puntuacion, candidato
@@ -1844,28 +1428,20 @@ def elegir_diverso_alerta(
         if puntuacion >= mejor - 17
     ]
 
-    # ======================================
-    # DISTRIBUIR POR FAMILIAS
-    # ======================================
-
     familias = {}
 
     for candidato in finalistas:
 
         clave = (
             candidato[4][0]
-
             if candidato[4]
-
             else "otros"
         )
 
         familias.setdefault(
             clave,
             []
-        ).append(
-            candidato
-        )
+        ).append(candidato)
 
     familia = random.choice(
         sorted(familias)
@@ -1883,17 +1459,13 @@ def elegir_diverso_alerta(
 
 
 # =====================================================
-# AB-30.4 — SELECCIONAR TEMA DE ALERTA BINARIA
+# AB-30.4 — SELECCIÓN INTELIGENTE DE TEMAS
 # =====================================================
 
 def seleccionar_tema_alerta(
     temas,
     historial
 ):
-
-    # ======================================
-    # COMPROBAR BASE REVISADA
-    # ======================================
 
     if not RUTA_TEMAS_REVISADOS_ALERTA.is_file():
 
@@ -1910,24 +1482,16 @@ def seleccionar_tema_alerta(
     )
 
     if not revisados:
-
         raise ValueError(
-            "AB-30.4: temas_revisados.json "
-            "está vacío"
+            "AB-30.4: temas_revisados.json está vacío"
         )
 
-    # ======================================
-    # HISTORIAL
-    # ======================================
-
     historial_norm = {
-
         re.sub(
             r"[^a-z0-9]+",
             " ",
             normalizar(tema)
         ).strip()
-
         for tema in historial
     }
 
@@ -1938,9 +1502,7 @@ def seleccionar_tema_alerta(
         for tema in historial
     ]
 
-    firmas_recientes = (
-        firmas_historial[-8:]
-    )
+    firmas_recientes = firmas_historial[-8:]
 
     pool_revisados = []
     pool_originales = []
@@ -1952,19 +1514,9 @@ def seleccionar_tema_alerta(
 
     from revisar_guion_alerta import DOMINIOS
 
-    # ======================================
-    # RECORRER AMBAS BASES
-    # ======================================
-
     for origen, coleccion in (
-        (
-            "revisado_ab30_3",
-            revisados
-        ),
-        (
-            "original",
-            temas
-        ),
+        ("revisado_ab30_3", revisados),
+        ("original", temas),
     ):
 
         for tema in coleccion:
@@ -1975,54 +1527,33 @@ def seleccionar_tema_alerta(
                 normalizar(tema)
             ).strip()
 
-            # ==================================
-            # DESCARTAR TEMAS YA UTILIZADOS
-            # ==================================
-
             if identificador in historial_norm:
 
                 omitidos_por_historial += 1
                 continue
-
-            # ==================================
-            # EVITAR DUPLICADOS ENTRE LISTAS
-            # ==================================
 
             if identificador in vistos:
 
                 omitidos_por_duplicado += 1
                 continue
 
-            vistos.add(
-                identificador
-            )
+            vistos.add(identificador)
 
-            # ==================================
-            # EVITAR TEMAS MUY PARECIDOS
-            # ==================================
-
-            firma_candidata = firma_tema_alerta(
-                tema
-            )
+            firma_candidata = firma_tema_alerta(tema)
 
             if any(
-
                 parecidos_firmas_alerta(
                     firma_candidata,
                     firma,
                     reciente=False
                 )
-
                 for firma in firmas_historial
-
             ) or any(
-
                 parecidos_firmas_alerta(
                     firma_candidata,
                     firma,
                     reciente=True
                 )
-
                 for firma in firmas_recientes
             ):
 
@@ -2030,17 +1561,13 @@ def seleccionar_tema_alerta(
                 continue
 
             # ==================================
-            # NUEVA BASE REVISADA
+            # TEMAS REVISADOS
             # ==================================
 
             if origen == "revisado_ab30_3":
 
-                (
-                    nota,
-                    dominios,
-                    extras
-                ) = nota_revisor_alerta(
-                    tema
+                nota, dominios, extras = (
+                    nota_revisor_alerta(tema)
                 )
 
                 if not dominios:
@@ -2064,7 +1591,7 @@ def seleccionar_tema_alerta(
                 continue
 
             # ==================================
-            # BASE ORIGINAL
+            # TEMAS ORIGINALES
             # ==================================
 
             puntuacion, motivos = (
@@ -2082,12 +1609,8 @@ def seleccionar_tema_alerta(
                 originales_no_priorizados += 1
                 continue
 
-            (
-                nota,
-                dominios,
-                extras
-            ) = nota_revisor_alerta(
-                tema
+            nota, dominios, extras = (
+                nota_revisor_alerta(tema)
             )
 
             puntuacion = round(
@@ -2107,20 +1630,13 @@ def seleccionar_tema_alerta(
             )
 
     # ======================================
-    # PRIORIZAR BASE REVISADA
+    # PRIORIZAR TEMAS REVISADOS
     # ======================================
 
     if pool_revisados:
-
         candidatos = pool_revisados
-
     else:
-
         candidatos = pool_originales
-
-    # ======================================
-    # COMPROBAR SI QUEDAN TEMAS
-    # ======================================
 
     if not candidatos:
 
@@ -2130,10 +1646,6 @@ def seleccionar_tema_alerta(
             "y el historial; añade nuevos temas "
             "revisados antes de ejecutar Qwen3."
         )
-
-    # ======================================
-    # ELEGIR CON VARIEDAD
-    # ======================================
 
     (
         elegido,
@@ -2153,7 +1665,7 @@ def seleccionar_tema_alerta(
     ) = elegido
 
     # ======================================
-    # INFORME PARA GITHUB
+    # REGISTRO PARA GITHUB ACTIONS
     # ======================================
 
     print(
@@ -2244,7 +1756,7 @@ def seleccionar_tema_alerta(
 
 
 # =====================================================
-# SELECCIÓN DE TEMA SEGÚN EL CANAL
+# SELECCIÓN SEGÚN EL CANAL
 # =====================================================
 
 def seleccionar_tema(
@@ -2272,7 +1784,106 @@ def seleccionar_tema(
 
 
 # =====================================================
-# AB-31.2 — GENERAR GUION CON REINTENTOS
+# AB-32.2 — COMPROBAR SI UN BORRADOR ES RECUPERABLE
+# =====================================================
+
+def borrador_reparable_alerta(
+    tema,
+    guion,
+    cierre
+):
+    """
+    Comprueba si un borrador solo falla por longitud.
+
+    No acepta borradores con errores temáticos,
+    ausencia de medidas o problemas de seguridad.
+
+    No sustituye la auditoría editorial.
+    """
+
+    if not guion or not cierre:
+        return None
+
+    palabras = len(
+        guion.split()
+    )
+
+    # No intentamos recuperar textos excesivamente
+    # cortos o largos.
+
+    if (
+        not 50 <= palabras <= 145
+        or 70 <= palabras <= 100
+    ):
+        return None
+
+    # ======================================
+    # AUDITORÍA PRELIMINAR
+    # ======================================
+
+    try:
+
+        from revisar_guion_alerta import revisar
+
+        informe = revisar(
+            tema,
+            guion.rstrip() + " " + cierre
+        )
+
+    except (
+        ImportError,
+        AttributeError,
+        ValueError,
+        TypeError,
+        KeyError
+    ):
+        return None
+
+    errores = informe.get(
+        "errores",
+        []
+    )
+
+    # ======================================
+    # EXIGIR CORRESPONDENCIA CON EL TEMA
+    # ======================================
+
+    if not informe.get("coherente"):
+        return None
+
+    # ======================================
+    # EXIGIR MEDIDAS DE PROTECCIÓN
+    # ======================================
+
+    if not informe.get(
+        "acciones_detectadas",
+        0
+    ):
+        return None
+
+    if not errores:
+        return None
+
+    # ======================================
+    # SOLO ACEPTAR ERRORES DE LONGITUD
+    # ======================================
+
+    if any(
+        not (
+            str(error).startswith("Narración de ")
+            or str(error).startswith(
+                "Longitud total incompatible"
+            )
+        )
+        for error in errores
+    ):
+        return None
+
+    return guion
+
+
+# =====================================================
+# AB-32.2 — GENERACIÓN CON REINTENTOS INTELIGENTES
 # =====================================================
 
 def generar_guion_valido(
@@ -2284,6 +1895,10 @@ def generar_guion_valido(
 
     ultimo_error = None
     correccion = ""
+
+    # Borrador seguro que podremos reutilizar.
+
+    borrador_referencia = None
 
     for intento in range(
         1,
@@ -2310,16 +1925,26 @@ def generar_guion_valido(
             # GENERAR BORRADOR
             # ==================================
 
-            guion = generar(
-                tema,
-                prompt,
-                temperatura,
-                (
-                    correccion
-                    if canal == "alerta_binaria"
-                    else ""
+            if canal == "alerta_binaria":
+
+                guion = generar(
+                    tema,
+                    prompt,
+                    temperatura,
+                    correccion=correccion,
+                    borrador=borrador_referencia or ""
                 )
-            )
+
+            else:
+
+                # Mantener llamada original
+                # de Dato Nebular.
+
+                guion = generar(
+                    tema,
+                    prompt,
+                    temperatura
+                )
 
             # ==================================
             # VALIDACIÓN BÁSICA
@@ -2348,15 +1973,13 @@ def generar_guion_valido(
 
                 informe = revisar(
                     tema,
-                    guion.rstrip()
-                    + " "
-                    + cierre
+                    guion.rstrip() + " " + cierre
                 )
 
                 if informe.get("errores"):
 
                     raise ValueError(
-                        "Auditoría editorial AB-30.1: "
+                        "Auditoría editorial AB-32.1: "
                         + "; ".join(
                             informe["errores"]
                         )[:450]
@@ -2425,7 +2048,7 @@ def generar_guion_valido(
                 )
 
             # ==================================
-            # AB-31.2 — FEEDBACK ESPECÍFICO
+            # PREPARAR SIGUIENTE INTENTO
             # ==================================
 
             if (
@@ -2441,14 +2064,71 @@ def generar_guion_valido(
                     )
                 )
 
+                # ==================================
+                # COMPROBAR BORRADOR
+                # ==================================
+
+                candidato = (
+                    borrador_reparable_alerta(
+                        tema,
+                        guion,
+                        cierre
+                    )
+                )
+
+                # ==================================
+                # CONSERVAR EL MEJOR BORRADOR
+                # ==================================
+
+                if candidato and (
+                    not borrador_referencia
+
+                    or abs(
+                        len(candidato.split()) - 87
+                    ) < abs(
+                        len(borrador_referencia.split()) - 87
+                    )
+                ):
+
+                    borrador_referencia = candidato
+
+                    print(
+                        "AB-32.2 — borrador recuperable:",
+                        len(candidato.split()),
+                        "palabras",
+                        flush=True
+                    )
+
+                # ==================================
+                # INFORMAR DEL SIGUIENTE INTENTO
+                # ==================================
+
+                if borrador_referencia:
+
+                    print(
+                        "AB-32.2 — próximo intento: "
+                        "reescritura del borrador, "
+                        "sin recortes automáticos.",
+                        flush=True
+                    )
+
+                else:
+
+                    print(
+                        "AB-32.2 — próximo intento: "
+                        "guion nuevo (el borrador anterior "
+                        "no era recuperable).",
+                        flush=True
+                    )
+
                 print(
-                    "AB-31.2 — ajuste del siguiente intento:",
+                    "AB-32.2 — ajuste:",
                     correccion,
                     flush=True
                 )
 
     # ======================================
-    # TODOS LOS INTENTOS FALLARON
+    # CUATRO INTENTOS FALLIDOS
     # ======================================
 
     raise RuntimeError(
@@ -2480,7 +2160,7 @@ def main():
     ).strip()
 
     # ======================================
-    # VERIFICAR CANAL
+    # COMPROBAR CANAL
     # ======================================
 
     if (
@@ -2515,9 +2195,7 @@ def main():
         ruta_temas,
         ruta_historial,
         ruta_prompt
-    ) = configuracion(
-        canal
-    )
+    ) = configuracion(canal)
 
     temas = leer_lista(
         ruta_temas
@@ -2569,13 +2247,11 @@ def main():
             ruta.unlink()
 
     # ======================================
-    # ELEGIR DESPEDIDA
+    # ELEGIR CIERRE
     # ======================================
 
     cierre = (
-        random.choice(
-            FRASES[canal]
-        )
+        random.choice(FRASES[canal])
         if canal == "alerta_binaria"
         else ""
     )
@@ -2592,35 +2268,27 @@ def main():
     )
 
     guion_final = (
-        guion.rstrip()
-        + " "
-        + cierre
-
+        guion.rstrip() + " " + cierre
         if cierre
-
         else guion.rstrip()
     )
 
     # ======================================
-    # GUARDAR RESULTADOS
+    # GUARDAR GUION
     # ======================================
 
-    (
-        SALIDA / "guion.txt"
-    ).write_text(
+    (SALIDA / "guion.txt").write_text(
         guion_final,
         encoding="utf-8"
     )
 
-    (
-        SALIDA / "tema_actual.txt"
-    ).write_text(
+    (SALIDA / "tema_actual.txt").write_text(
         tema,
         encoding="utf-8"
     )
 
     # ======================================
-    # MOSTRAR RESULTADO
+    # RESULTADO
     # ======================================
 
     print(

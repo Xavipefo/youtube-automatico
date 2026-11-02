@@ -74,6 +74,7 @@ jobs:
               "optimizar_presentacion_alerta.py",
               "auditar_presentacion_alerta.py",
               "generar_revision_alerta.py",
+              "resumen_github_alerta.py",
           ]:
               if not Path(nuevo).is_file():
                   raise RuntimeError(
@@ -88,6 +89,7 @@ jobs:
             optimizar_presentacion_alerta.py \
             auditar_presentacion_alerta.py \
             generar_revision_alerta.py \
+            resumen_github_alerta.py \
             insertar_visuales_alerta.py \
             mejorar_short_alerta.py \
             comprobar_calidad_alerta.py \
@@ -428,8 +430,8 @@ jobs:
             --canal alerta_binaria
 
       # ======================================
-      # AB-34.7: GENERAR INFORME DE REVISION
-      # Se ejecuta incluso si falla una auditoria.
+      # AB-34.7: GENERAR INFORME HTML
+      # Incluso cuando falla alguna auditoria
       # ======================================
 
       - name: AB-34.7 - Generar informe HTML de revision
@@ -489,7 +491,6 @@ jobs:
 
       # ======================================
       # SUBIR EN PRIVADO A YOUTUBE
-      # SOLO DESPUES DE TODAS LAS AUDITORIAS
       # ======================================
 
       - name: Subir Short PRIVADO a YouTube
@@ -687,3 +688,14 @@ jobs:
           echo "Canal: Alerta Binaria"
           echo "YouTube: PRIVADO verificado"
           echo "Instagram: omitido (integracion pausada)"
+
+      # ======================================
+      # AB-34.8: RESUMEN FINAL EN GITHUB ACTIONS
+      # Se ejecuta aunque falle alguna fase
+      # ======================================
+
+      - name: AB-34.8 - Mostrar resumen de la ejecucion
+        if: always()
+        run: |
+          python resumen_github_alerta.py \
+            --canal alerta_binaria

@@ -1,0 +1,369 @@
+name: Alerta Binaria - Verificacion segura sin publicacion
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: alerta-binaria-verificacion-segura
+  cancel-in-progress: false
+
+jobs:
+  verificar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+
+    steps:
+
+      # ======================================
+      # PREPARAR REPOSITORIO
+      # ======================================
+
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar dependencias de comprobacion
+        run: |
+          python -m pip install --disable-pip-version-check \
+            'pillow>=10,<13' 'PyYAML>=6,<7'
+
+      # ======================================
+      # AB-34.9: VERIFICAR ARCHIVOS Y SINTAXIS
+      # ======================================
+
+      - name: AB-34.9 - Verificar archivos y sintaxis
+        run: |
+          python - <<'PY'
+          import py_compile
+          from pathlib import Path
+
+          archivos = [
+              'generar_presentacion.py',
+              'optimizar_presentacion_alerta.py',
+              'auditar_presentacion_alerta.py',
+              'generar_revision_alerta.py',
+              'resumen_github_alerta.py',
+          ]
+
+          for nombre in archivos:
+              ruta = Path(nombre)
+
+              if not ruta.is_file():
+                  raise SystemExit(
+                      f'Falta el archivo: {nombre}'
+                  )
+
+              py_compile.compile(
+                  str(ruta),
+                  doraise=True
+              )
+
+              print('OK:', nombre)
+          PY
+
+      # ======================================
+      # AB-34.9: REVISAR WORKFLOW PRINCIPAL
+      # ======================================
+
+      - name: AB-34.9 - Verificar integracion del workflow principal
+        run: |
+          python - <<'PY'
+          import yaml
+          from pathlib import Path
+
+          ruta = Path(
+              '.github/workflows/alerta_binaria_publicar.yml'
+          )
+
+          with ruta.open(encoding='utf-8') as archivo:
+              datos = yaml.safe_load(archivo)
+
+          if not isinstance(datos, dict):
+              raise SystemExit(
+                  'El workflow principal no es un YAML valido.'
+              )
+
+          trabajos = datos.get('jobs', {})
+
+          pasos = trabajos.get(
+              'publicar', {}
+          ).get('steps', [])
+
+          nombres = [
+              str(p.get('name', ''))
+              for p in pasos
+          ]
+
+          requeridos = [
+              'AB-34.5 - Optimizar titulo y miniatura',
+              'AB-34.6 - Auditar titulo y miniatura',
+              'AB-34.7 - Generar informe HTML de revision',
+              'AB-34.8 - Mostrar resumen de la ejecucion',
+              'Subir Short PRIVADO a YouTube',
+          ]
+
+          for nombre in requeridos:
+
+              if nombre not in nombres:
+                  raise SystemExit(
+                      f'Falta un paso del workflow: {nombre}'
+                  )
+
+              print('OK:', nombre)
+
+          if not (
+              nombres.index(
+                  'AB-34.5 - Optimizar titulo y miniatura'
+              )
+              <
+              nombres.index(
+                  'AB-34.6 - Auditar titulo y miniatura'
+              )
+              <
+              nombres.index(
+                  'Subir Short PRIVADO a YouTube'
+              )
+          ):
+              raise SystemExit(
+                  'El orden de las auditorias no es correcto.'
+              )
+
+          print('Orden de integracion correcto.')
+          PY
+
+      # ======================================
+      # AB-34.9: REVISAR TODOS LOS TITULOS
+      # ======================================
+
+      - name: AB-34.9 - Revisar titulos de todos los temas
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          from optimizar_presentacion_alerta import (
+              concepto_y_titulo,
+              concepto_portada,
+          )
+
+          carpeta = Path(
+              'canales/alerta_binaria'
+          )
+
+          titulos = {}
+          total = 0
+          temas_vistos = set()
+
+          for nombre in (
+              'temas.json',
+              'temas_revisados.json'
+          ):
+
+              ruta = carpeta / nombre
+
+              if not ruta.is_file():
+                  raise SystemExit(
+                      f'No existe {ruta}'
+                  )
+
+              temas = json.loads(
+                  ruta.read_text(
+                      encoding='utf-8'
+                  )
+              )
+
+              if not isinstance(temas, list):
+                  raise SystemExit(
+                      f'{ruta} debe contener una lista.'
+                  )
+
+              for tema in temas:
+
+                  if (
+                      not isinstance(tema, str)
+                      or not tema.strip()
+                  ):
+                      raise SystemExit(
+                          f'Hay un tema invalido en {ruta}.'
+                      )
+
+                  tema_id = tema.strip().casefold()
+
+                  if tema_id in temas_vistos:
+                      raise SystemExit(
+                          f'Tema duplicado: {tema}'
+                      )
+
+                  temas_vistos.add(tema_id)
+
+                  titulo, concepto, _ = (
+                      concepto_y_titulo(tema)
+                  )
+
+                  if not 15 <= len(titulo) <= 100:
+                      raise SystemExit(
+                          f'Titulo fuera de rango: {titulo}'
+                      )
+
+                  portada = concepto_portada(
+                      concepto
+                  )
+
+                  if not portada.strip():
+                      raise SystemExit(
+                          f'Texto de miniatura vacio: {tema}'
+                      )
+
+                  clave = titulo.casefold().strip()
+
+                  if (
+                      clave in titulos
+                      and titulos[clave] != tema
+                  ):
+                      raise SystemExit(
+                          'Titulo repetido entre temas: '
+                          + titulo
+                      )
+
+                  titulos[clave] = tema
+
+                  total += 1
+
+          print(
+              f'RESULTADO: {total} temas; '
+              f'{len(titulos)} titulos unicos.'
+          )
+
+          with open(
+              'resumen_validacion_alerta.txt',
+              'w',
+              encoding='utf-8'
+          ) as archivo:
+
+              archivo.write(
+                  f'Temas revisados: {total}\n'
+              )
+
+              archivo.write(
+                  f'Titulos unicos: {len(titulos)}\n'
+              )
+
+              archivo.write(
+                  'No se han generado ni publicado videos.\n'
+              )
+          PY
+
+      # ======================================
+      # AB-34.9: SIMULAR PRESENTACION
+      # NO SE GENERA NINGUN VIDEO
+      # ======================================
+
+      - name: AB-34.9 - Crear una miniatura de ejemplo
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from generar_presentacion import ab_generar_presentacion
+
+          tema = 'Cómo identificar un SMS falso de tu banco'
+
+          Path('guiones').mkdir(
+              exist_ok=True
+          )
+
+          Path('videos').mkdir(
+              exist_ok=True
+          )
+
+          Path(
+              'guiones/tema_actual.txt'
+          ).write_text(
+              tema,
+              encoding='utf-8'
+          )
+
+          Path(
+              'guiones/guion.txt'
+          ).write_text(
+              'EJEMPLO DE DIAGNOSTICO. '
+              'Este texto no es un video real.',
+              encoding='utf-8'
+          )
+
+          Path(
+              'guiones/descripcion.txt'
+          ).write_text(
+              'Ejemplo de validacion local; '
+              'no se ha publicado nada.',
+              encoding='utf-8'
+          )
+
+          ab_generar_presentacion(
+              tema
+          )
+          PY
+
+          python optimizar_presentacion_alerta.py
+
+          python auditar_presentacion_alerta.py \
+            --canal alerta_binaria
+
+          python generar_revision_alerta.py \
+            --canal alerta_binaria
+
+      # ======================================
+      # AB-34.9: RESUMEN DEL DIAGNOSTICO
+      # ======================================
+
+      - name: AB-34.9 - Mostrar resultado de verificacion
+        if: always()
+        run: |
+          {
+            echo '## Alerta Binaria - Verificacion segura'
+            echo ''
+            echo 'Este workflow no genera videos ni ejecuta publicaciones.'
+            echo 'Solo analiza archivos y crea una miniatura de ejemplo.'
+            echo ''
+
+            if [ -f resumen_validacion_alerta.txt ]; then
+              echo '### Reglas de titulos'
+              cat resumen_validacion_alerta.txt
+            fi
+
+            echo ''
+
+            if [ -s videos/auditoria_presentacion_alerta.json ]; then
+              echo '### Auditoria de ejemplo'
+              echo '```json'
+              cat videos/auditoria_presentacion_alerta.json
+              echo '```'
+            fi
+
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # ======================================
+      # AB-34.9: GUARDAR RESULTADOS
+      # ======================================
+
+      - name: AB-34.9 - Guardar diagnostico descargable
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: alerta-binaria-verificacion-segura
+          path: |
+            resumen_validacion_alerta.txt
+            videos/miniatura.jpg
+            videos/informe_miniatura_alerta.json
+            videos/auditoria_presentacion_alerta.json
+            videos/revision_alerta.html
+            guiones/titulo.txt
+          if-no-files-found: warn
+          retention-days: 7

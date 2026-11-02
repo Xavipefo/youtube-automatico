@@ -1,16 +1,13 @@
-"""AB-30.1: auditoria editorial de guiones de Alerta Binaria.
+"""AB-32.1 — Auditoría editorial de Alerta Binaria.
 
 Uso:
-python revisar_guion_alerta.py --canal alerta_binaria
+    python revisar_guion_alerta.py --canal alerta_binaria
 
-Integracion:
-from revisar_guion_alerta import revisar
+Integración:
+    from revisar_guion_alerta import revisar
 
-No consulta Internet ni puede verificar por completo
-la exactitud factual de un guion.
-
-Bloquea cuando no aparecen los conceptos principales
-del tema seleccionado.
+Mantiene compatibilidad con AB-30.1.
+No verifica automáticamente toda la exactitud factual.
 """
 
 import argparse
@@ -38,7 +35,7 @@ REPORTE = (
 
 
 # =====================================================
-# DESPEDIDAS DEL CANAL
+# CIERRES PROMOCIONALES
 # =====================================================
 
 CIERRES = (
@@ -52,58 +49,52 @@ CIERRES = (
 # PALABRAS GENÉRICAS
 # =====================================================
 
-# Estas palabras no demuestran que se esté
-# desarrollando realmente el tema.
-#
-# «Alguien», «señales» y «abusando» provocaron
-# el falso aprobado del último vídeo.
-
 STOP = set("""
 a al algo alguien alguna algunas alguno algunos
 ante antes aprender abusando abusar abuso
 configuracion configura configuraciones
-revela revelar protegerte protegerse protege datos
-compartida compartido compartidas compartidos
-importante importancia claves recomendaciones
-actuar ayuda ayudar caso casos causas como con
-consejo consejos contra cual cuando cuales de
-deber debemos debes debe deben del despues desde
-detectar deteccion es en entre error errores
-esta estas este estos estar estan forma formas
-frecuente frecuentes hacer hacia identificar
-intento intentos informacion internet las les
-lo los la mas mediante mejor mejores muy no
-nos nuestras nuestros nueva nuevas nuevo nuevos
-o otro otra otros otras para pasos persona
-personas poder porque por practica practicas
-prevenir prevencion primeras primeros
-principiante principiantes proteger proteccion
-que quien quienes reconocer revisar riesgo
-riesgos saber se seguridad senal senales si
-sin sistema sistemas sobre sus tambien tener
-tiene tienen tipos toda todas todo todos tras
-tu tus un una unas uno unos usar uso utiliza
-utilizar utilizados varios varias ver verificar
-y ya online digital digitales falsa falso
-falsas falsos fraudulenta fraudulentas
-fraudulento fraudulentos sospechosa sospechoso
-sospechosas sospechosos alternativa alternativas
-relacionado relacionados relacionada relacionadas
+revela revelar protegerte protegerse protege
+datos compartida compartido compartidas
+compartidos importante importancia claves
+recomendaciones actuar ayuda ayudar caso casos
+causas como con consejo consejos contra cual
+cuando cuales de deber debemos debes debe
+deben del despues desde detectar deteccion
+es en entre error errores esta estas este estos
+estar estan forma formas frecuente frecuentes
+hacer hacia identificar intento intentos
+informacion internet las les lo los la mas
+mediante mejor mejores muy no nos nuestras
+nuestros nueva nuevas nuevo nuevos o otro
+otra otros otras para pasos persona personas
+poder porque por practica practicas prevenir
+prevencion primeras primeros principiante
+principiantes proteger proteccion que quien
+quienes reconocer revisar riesgo riesgos
+saber se seguridad senal senales si sin
+sistema sistemas sobre sus tambien tener
+tiene tienen tipos toda todas todo todos
+tras tu tus un una unas uno unos usar uso
+utiliza utilizar utilizados varios varias
+ver verificar y ya online digital digitales
+falsa falso falsas falsos fraudulenta
+fraudulentas fraudulento fraudulentos
+sospechosa sospechoso sospechosas sospechosos
+alternativa alternativas relacionado
+relacionados relacionada relacionadas
 """.split())
 
 
 # =====================================================
-# AB-30.1 — CONCEPTOS DEL TEMA
+# DOMINIOS TEMÁTICOS
 # =====================================================
 
-# Cada categoría contiene:
+# Cada dominio contiene:
 #
-# 1. Expresión que identifica el concepto en el tema.
-# 2. Expresiones equivalentes aceptadas en el guion.
-# 3. Palabras representadas por esa categoría.
-#
-# Se comprueban conceptos completos, no únicamente
-# palabras aisladas.
+# 1. Expresión que identifica el tema.
+# 2. Expresiones admitidas en el guion.
+# 3. Palabras cubiertas por el dominio.
+
 
 DOMINIOS = {
 
@@ -113,8 +104,7 @@ DOMINIOS = {
 
         r"\b(?:tarjetas?|pases?)\s+de\s+embarque\b|"
         r"\bboarding\s+passes?\b|"
-        r"\bpase\s+para\s+"
-        r"(?:abordar|subir\s+al\s+avion)\b",
+        r"\bpase\s+para\s+(?:abordar|subir\s+al\s+avion)\b",
 
         (
             "tarjeta", "tarjetas", "pase", "pases",
@@ -150,8 +140,9 @@ DOMINIOS = {
         r"\b(?:altavoz|altavoces|asistente\s+virtual)\b",
 
         (
-            "altavoz", "altavoces", "inteligente",
-            "inteligentes", "asistente", "voz"
+            "altavoz", "altavoces",
+            "inteligente", "inteligentes",
+            "asistente", "voz"
         ),
     ),
 
@@ -163,8 +154,7 @@ DOMINIOS = {
         r"\bvirtual\s+card\b",
 
         (
-            "tarjeta", "tarjetas",
-            "virtual", "virtuales"
+            "tarjeta", "tarjetas", "virtual", "virtuales"
         ),
     ),
 
@@ -219,7 +209,9 @@ DOMINIOS = {
         r"\bcuentas?\b|"
         r"\bperfil\s+de\s+usuario\b",
 
-        ("cuenta", "cuentas"),
+        (
+            "cuenta", "cuentas"
+        ),
     ),
 
     "chats": (
@@ -267,8 +259,8 @@ DOMINIOS = {
         r"\bmensaje\s+de\s+texto\b",
 
         (
-            "sms", "smishing",
-            "mensaje", "mensajes", "texto"
+            "sms", "smishing", "mensaje",
+            "mensajes", "texto"
         ),
     ),
 
@@ -286,8 +278,8 @@ DOMINIOS = {
         r"\bbandeja\s+de\s+entrada\b",
 
         (
-            "correo", "correos", "email",
-            "phishing", "electronico"
+            "correo", "correos",
+            "email", "phishing", "electronico"
         ),
     ),
 
@@ -309,9 +301,10 @@ DOMINIOS = {
         r"\b(?:cuenta|sesion|compartir|compartas)\b",
 
         (
-            "codigo", "codigos", "verificacion",
-            "confirmacion", "acceso", "doble",
-            "factor", "pasos", "autenticacion",
+            "codigo", "codigos",
+            "verificacion", "confirmacion",
+            "acceso", "doble", "factor",
+            "pasos", "autenticacion",
             "otp", "2fa", "mfa"
         ),
     ),
@@ -324,7 +317,9 @@ DOMINIOS = {
         r"\bquishing\b|"
         r"\bcodigo\s+cuadrado\b",
 
-        ("qr", "quishing"),
+        (
+            "qr", "quishing"
+        ),
     ),
 
     "suplantacion": (
@@ -356,8 +351,9 @@ DOMINIOS = {
         r"\bcompras?\s+(?:en\s+linea|online)\b",
 
         (
-            "tienda", "tiendas", "comercio",
-            "comercios", "compras", "compra"
+            "tienda", "tiendas",
+            "comercio", "comercios",
+            "compras", "compra"
         ),
     ),
 
@@ -386,7 +382,10 @@ DOMINIOS = {
         r"\bdireccion\s+web\b|"
         r"\bhipervinculo\b",
 
-        ("enlace", "enlaces", "link", "links", "url"),
+        (
+            "enlace", "enlaces",
+            "link", "links", "url"
+        ),
     ),
 
     "empleo": (
@@ -409,19 +408,18 @@ DOMINIOS = {
         r"\bcontrasen\w*\b|"
         r"\bpassword\b|"
         r"\bpasskeys?\b|"
-        r"\bgestores?\s+de\s+"
-        r"(?:claves|contrasenas)\b",
+        r"\bgestores?\s+de\s+(?:claves|contrasenas)\b",
 
         r"\bcontrasen\w*\b|"
         r"\bpassword\b|"
         r"\bpasskeys?\b|"
-        r"\bgestores?\s+de\s+"
-        r"(?:claves|contrasenas)\b|"
+        r"\bgestores?\s+de\s+(?:claves|contrasenas)\b|"
         r"\bclave\s+de\s+acceso\b",
 
         (
-            "contrasena", "contrasenas", "password",
-            "passkey", "gestor", "claves", "clave"
+            "contrasena", "contrasenas",
+            "password", "passkey",
+            "gestor", "claves", "clave"
         ),
     ),
 
@@ -436,8 +434,9 @@ DOMINIOS = {
         r"\bpunto\s+de\s+acceso\b",
 
         (
-            "wifi", "wi", "fi", "router",
-            "red", "publica", "inalambrica"
+            "wifi", "wi", "fi",
+            "router", "red",
+            "publica", "inalambrica"
         ),
     ),
 
@@ -450,7 +449,9 @@ DOMINIOS = {
         r"\bte\s+llama\w*\b|"
         r"\b(?:por|al)\s+telefono\b",
 
-        ("llamada", "llamadas", "vishing"),
+        (
+            "llamada", "llamadas", "vishing"
+        ),
     ),
 
     "malware": (
@@ -468,8 +469,9 @@ DOMINIOS = {
         r"\bprograma\s+malicioso\b",
 
         (
-            "malware", "ransomware", "troyano",
-            "virus", "software", "malicioso"
+            "malware", "ransomware",
+            "troyano", "virus",
+            "software", "malicioso"
         ),
     ),
 
@@ -482,7 +484,10 @@ DOMINIOS = {
         r"\bbackup\b|"
         r"\brespaldo\s+de\s+datos\b",
 
-        ("copia", "copias", "backup", "respaldo"),
+        (
+            "copia", "copias",
+            "backup", "respaldo"
+        ),
     ),
 
     "redes_sociales": (
@@ -501,9 +506,11 @@ DOMINIOS = {
         r"\btelegram\b",
 
         (
-            "red", "redes", "social", "sociales",
-            "instagram", "tiktok", "facebook",
-            "whatsapp", "telegram"
+            "red", "redes",
+            "social", "sociales",
+            "instagram", "tiktok",
+            "facebook", "whatsapp",
+            "telegram"
         ),
     ),
 
@@ -518,8 +525,9 @@ DOMINIOS = {
         r"\bdatos\s+privados\b",
 
         (
-            "privacidad", "datos", "personales",
-            "informacion", "privada", "privados"
+            "privacidad", "datos",
+            "personales", "informacion",
+            "privada", "privados"
         ),
     ),
 
@@ -532,7 +540,8 @@ DOMINIOS = {
         r"\bprogramas?\s+instalados?\b",
 
         (
-            "aplicacion", "aplicaciones", "app", "apps"
+            "aplicacion", "aplicaciones",
+            "app", "apps"
         ),
     ),
 
@@ -546,9 +555,9 @@ DOMINIOS = {
         r"\bimagen\w*\b",
 
         (
-            "fotografia", "fotografias", "foto",
-            "fotos", "imagen", "imagenes",
-            "compartida"
+            "fotografia", "fotografias",
+            "foto", "fotos", "imagen",
+            "imagenes", "compartida"
         ),
     ),
 
@@ -563,8 +572,8 @@ DOMINIOS = {
         r"\bdispositivo\s+movil\b",
 
         (
-            "telefono", "telefonos", "movil",
-            "moviles", "smartphone"
+            "telefono", "telefonos",
+            "movil", "moviles", "smartphone"
         ),
     ),
 
@@ -572,11 +581,14 @@ DOMINIOS = {
         r"\b(?:roban|robado|robo|"
         r"sustraido|sustraccion)\b",
 
-        r"\b(?:roban|robado|robo|sustraido|"
-        r"sustraccion|han\s+quitado|"
-        r"han\s+robado)\b",
+        r"\b(?:roban|robado|robo|"
+        r"sustraido|sustraccion|"
+        r"han\s+quitado|han\s+robado)\b",
 
-        ("roban", "robado", "robo", "sustraido"),
+        (
+            "roban", "robado",
+            "robo", "sustraido"
+        ),
     ),
 
     "filtracion": (
@@ -587,7 +599,9 @@ DOMINIOS = {
         r"\bbrecha\s+de\s+datos\b|"
         r"\bdatos\s+expuestos\b",
 
-        ("filtracion", "filtraciones", "brecha"),
+        (
+            "filtracion", "filtraciones", "brecha"
+        ),
     ),
 
     "navegador": (
@@ -622,10 +636,11 @@ DOMINIOS = {
 
 
 # =====================================================
-# MEDIDAS DE PROTECCIÓN
+# AB-32.1 — ACCIONES DE PROTECCIÓN
 # =====================================================
 
 ACCIONES = (
+
     r"\b(?:comprueba|verifica|revisa|"
     r"contrasta|confirma|compara)\b",
 
@@ -639,7 +654,8 @@ ACCIONES = (
     r"descargues|instales|reenvies)\b",
 
     r"\b(?:activa|actualiza|cambia|"
-    r"configura|desactiva|revoca)\b",
+    r"configura|desactiva|revoca|"
+    r"guarda|cifra|restaura)\b",
 
     r"\b(?:contacta|consulta|llama)\b"
     r".{0,65}"
@@ -653,8 +669,70 @@ ACCIONES = (
 
     r"\b(?:usa|utiliza)\b"
     r".{0,55}"
-    r"\b(?:gestor|doble\s+factor|autenticacion|"
-    r"aplicacion\s+oficial)\b",
+    r"\b(?:gestor|doble\s+factor|"
+    r"autenticacion|aplicacion\s+oficial|"
+    r"almacenamiento\s+seguro)\b",
+
+    # No abrir = No abras.
+
+    r"\b(?:no|nunca)\s+"
+    r"(?:debes\s+|conviene\s+)?"
+    r"(?:abrir|pulsar|compartir|entregar|"
+    r"introducir|facilitar|seguir|descargar|"
+    r"instalar|enviar|responder|reenviar)\b",
+
+    # La primera medida es verificar...
+
+    r"\b(?:primera|segunda|tercera)\s+"
+    r"(?:medida|recomendacion|accion)\s+es\s+"
+    r"(?:no\s+)?"
+    r"(?:verificar|comprobar|revisar|eliminar|"
+    r"bloquear|contactar|guardar|cifrar|"
+    r"restaurar|activar|cambiar|abrir|compartir)\b",
+
+    # La segunda es verificar...
+
+    r"\b(?:la\s+)?"
+    r"(?:primera|segunda|tercera)\s+es\s+"
+    r"(?:no\s+)?"
+    r"(?:verificar|comprobar|revisar|eliminar|"
+    r"bloquear|contactar|guardar|cifrar|"
+    r"restaurar|activar|cambiar|abrir|compartir)\b",
+
+    # Debes verificar / conviene revisar.
+
+    r"\b(?:conviene|debes|deberias|"
+    r"es\s+recomendable|es\s+mejor|recomendamos)"
+    r"\s+(?:no\s+)?"
+    r"(?:verificar|comprobar|revisar|eliminar|"
+    r"bloquear|contactar|guardar|cifrar|"
+    r"restaurar|activar|cambiar|abrir|"
+    r"compartir|configurar)\b",
+)
+
+
+# =====================================================
+# AB-32.1 — MEDIDAS PARA COPIAS DE SEGURIDAD
+# =====================================================
+
+ACCIONES_PARA_COPIAS = (
+
+    r"\b(?:copias?|backup|respaldo)\b"
+    r".{0,90}"
+    r"\b(?:restaur\w*|recuper\w*|guard\w*|"
+    r"cifr\w*|verific\w*|comprob\w*|"
+    r"prob\w*|almacen\w*|proteg\w*|activ\w*)\b",
+
+    r"\b(?:guard\w*|cifr\w*|restaur\w*|"
+    r"recuper\w*|verific\w*|comprob\w*|"
+    r"prob\w*|activ\w*|almacen\w*)\b"
+    r".{0,90}"
+    r"\b(?:copias?|backup|respaldo)\b",
+
+    r"\b(?:guarda|guardar|cifra|cifrar|"
+    r"almacena|almacenar|restaura|restaurar)\b"
+    r".{0,85}"
+    r"\b(?:fotos?|archivos?|imagenes?)\b",
 )
 
 
@@ -721,9 +799,6 @@ ALERTAS = (
 # INSTRUCCIONES INSEGURAS
 # =====================================================
 
-# Solo se bloquean órdenes inseguras evidentes.
-# No se bloquea describir lo que dice un estafador.
-
 INSEGURAS = (
 
     (
@@ -731,11 +806,10 @@ INSEGURAS = (
 
         r"(?:^|[.!?;]\s+)"
         r"(?:comparte|envia|facilita|entrega|reenvia)"
-        r"\s+(?:tu\s+|el\s+|los\s+)?"
-        r"codig\w*"
+        r"\s+(?:tu\s+|el\s+|los\s+)?codig\w*"
         r".{0,60}"
-        r"\b(?:agente|soporte|operador|asesor|"
-        r"desconocido|tercero)\b",
+        r"\b(?:agente|soporte|operador|"
+        r"asesor|desconocido|tercero)\b",
 
         "El guion aconseja compartir "
         "códigos con terceros.",
@@ -746,8 +820,7 @@ INSEGURAS = (
 
         r"(?:^|[.!?;]\s+)"
         r"(?:introduce|escribe|pega)"
-        r"\s+(?:tu\s+|el\s+)?"
-        r"codig\w*"
+        r"\s+(?:tu\s+|el\s+)?codig\w*"
         r".{0,60}"
         r"\b(?:enlace|pagina|web|sitio)"
         r"\s+(?:sospechoso|desconocido|recibido)\b",
@@ -772,7 +845,7 @@ INSEGURAS = (
 
 
 # =====================================================
-# NORMALIZAR TEXTO
+# NORMALIZACIÓN
 # =====================================================
 
 def normalizar(texto):
@@ -796,7 +869,7 @@ def normalizar(texto):
 
 
 # =====================================================
-# ELIMINAR DESPEDIDA PROMOCIONAL
+# RETIRAR CIERRE PROMOCIONAL
 # =====================================================
 
 def quitar_cierre(guion):
@@ -838,7 +911,7 @@ def frases_de(texto):
 
 
 # =====================================================
-# RAÍCES PARA PLURALES
+# RAÍCES DE PALABRAS
 # =====================================================
 
 def raiz(token):
@@ -860,16 +933,15 @@ def raiz(token):
 
 
 # =====================================================
-# EXTRAER PALABRAS IMPORTANTES DEL TEMA
+# EXTRAER PALABRAS DEL TEMA
 # =====================================================
 
 def claves_importantes(tema):
 
     siglas = {
-        "ssh", "wps", "nfc",
-        "apk", "vpn", "usb",
-        "pin", "dns", "ia",
-        "ceo", "nft", "voz"
+        "ssh", "wps", "nfc", "apk",
+        "vpn", "usb", "pin", "dns",
+        "ia", "ceo", "nft", "voz"
     }
 
     return list(
@@ -890,16 +962,21 @@ def claves_importantes(tema):
 
 
 # =====================================================
-# AB-30.1 — RELACIÓN ENTRE TEMA Y GUION
+# RELACIÓN ENTRE TEMA Y GUION
 # =====================================================
 
 def relacion_tema(tema, narracion):
 
-    t = normalizar(tema)
-    g = normalizar(narracion)
+    t = normalizar(
+        tema
+    )
+
+    g = normalizar(
+        narracion
+    )
 
     # ======================================
-    # DETECTAR CONCEPTOS DEL TEMA
+    # CONCEPTOS DEL TEMA
     # ======================================
 
     dominios_tema = [
@@ -919,7 +996,7 @@ def relacion_tema(tema, narracion):
     ]
 
     # ======================================
-    # COMPROBAR LOS CONCEPTOS EN EL GUION
+    # CONCEPTOS PRESENTES
     # ======================================
 
     dominios_guion = [
@@ -943,13 +1020,6 @@ def relacion_tema(tema, narracion):
         if nombre not in dominios_guion
     ]
 
-    # Todos los conceptos identificados son
-    # obligatorios.
-    #
-    # Por ejemplo, SMS bancario exige:
-    # - SMS
-    # - Contexto bancario
-
     conceptos_necesarios = len(
         dominios_tema
     )
@@ -959,7 +1029,7 @@ def relacion_tema(tema, narracion):
     )
 
     # ======================================
-    # PALABRAS IMPORTANTES
+    # VOCABULARIO ESPECÍFICO
     # ======================================
 
     palabras_tema = claves_importantes(
@@ -972,23 +1042,10 @@ def relacion_tema(tema, narracion):
     }
 
     coincidencias = [
-
         p
-
         for p in palabras_tema
-
         if p in palabras_guion
     ]
-
-    # ======================================
-    # VOCABULARIO NO CUBIERTO
-    # ======================================
-
-    # Detectar términos específicos que no
-    # están representados por las categorías.
-    #
-    # Por ejemplo: Steam, copyright,
-    # biografías, WPS, NFT, etc.
 
     cubiertas = {
 
@@ -1027,14 +1084,10 @@ def relacion_tema(tema, narracion):
     ]
 
     # ======================================
-    # REQUISITOS DE COINCIDENCIA
+    # REQUISITOS
     # ======================================
 
     if dominios_tema:
-
-        # Si conocemos los conceptos principales,
-        # también exigimos una palabra específica
-        # adicional si existe.
 
         residuales_necesarios = min(
             1,
@@ -1043,18 +1096,10 @@ def relacion_tema(tema, narracion):
 
     else:
 
-        # Si no tenemos una categoría conocida,
-        # exigimos dos palabras importantes
-        # siempre que el tema las contenga.
-
         residuales_necesarios = min(
             2,
             len(residuales)
         )
-
-    # ======================================
-    # DECISIÓN
-    # ======================================
 
     coherente = (
 
@@ -1069,10 +1114,6 @@ def relacion_tema(tema, narracion):
             or residuales_necesarios > 0
         )
     )
-
-    # ======================================
-    # INFORME DE COHERENCIA
-    # ======================================
 
     return {
 
@@ -1116,7 +1157,7 @@ def relacion_tema(tema, narracion):
 
 
 # =====================================================
-# AB-30.1 — AUDITORÍA DEL GUION
+# AB-32.1 — AUDITORÍA PRINCIPAL
 # =====================================================
 
 def revisar(tema, guion):
@@ -1124,10 +1165,6 @@ def revisar(tema, guion):
     errores = []
     avisos = []
     alertas = []
-
-    # ======================================
-    # EXCLUIR DESPEDIDA
-    # ======================================
 
     cuerpo, cierre = quitar_cierre(
         guion
@@ -1181,25 +1218,26 @@ def revisar(tema, guion):
         )
 
     # ======================================
-    # EXTENSIÓN TOTAL
+    # LONGITUD TOTAL
     # ======================================
 
     if not 40 <= total <= 160:
 
         errores.append(
-            "Longitud total incompatible "
+            f"Longitud total incompatible "
             f"con AB-8: {total} palabras (40-160)."
         )
 
     # ======================================
-    # EXTENSIÓN SIN DESPEDIDA
+    # LONGITUD SIN DESPEDIDA
     # ======================================
 
     if not 70 <= palabras_cuerpo <= 100:
 
         errores.append(
-            f"Narración de {palabras_cuerpo} palabras: "
-            "exige entre 70 y 100, sin despedida."
+            f"Narración de {palabras_cuerpo} "
+            "palabras: exige entre 70 y 100, "
+            "sin despedida."
         )
 
     elif palabras_cuerpo > 90:
@@ -1210,7 +1248,7 @@ def revisar(tema, guion):
         )
 
     # ======================================
-    # CIERRE AUTOMÁTICO
+    # CIERRE
     # ======================================
 
     if not cierre:
@@ -1239,26 +1277,21 @@ def revisar(tema, guion):
         )
 
     # ======================================
-    # ETIQUETAS INTERNAS DE QWEN3
+    # ETIQUETAS INTERNAS
     # ======================================
 
     if re.search(
         r"<\s*/?think\b|"
         r"<\|im_(?:start|end)\|>|"
-        r"```|"
-        r"loading model|"
-        r"tokens predicted|"
-        r"prompt eval|"
-        r"truncated|"
-        r"tema obligatorio|"
-        r"reglas obligatorias|"
-        r"tu tarea es|"
+        r"```|loading model|"
+        r"tokens predicted|prompt eval|"
+        r"truncated|tema obligatorio|"
+        r"reglas obligatorias|tu tarea es|"
         r"formato de salida|"
         r"como modelo de lenguaje",
 
         guion,
-
-        re.IGNORECASE
+        re.I
     ):
 
         errores.append(
@@ -1271,7 +1304,6 @@ def revisar(tema, guion):
     # ======================================
 
     repetidas = [
-
         normalizar(frase)
 
         for frase in frases
@@ -1284,8 +1316,8 @@ def revisar(tema, guion):
     ):
 
         errores.append(
-            "Se repite literalmente "
-            "una frase de la narración."
+            "Se repite literalmente una "
+            "frase de la narración."
         )
 
     # ======================================
@@ -1296,12 +1328,16 @@ def revisar(tema, guion):
 
         motivo = []
 
-        if relacion["dominios_ausentes"]:
+        if relacion[
+            "dominios_ausentes"
+        ]:
 
             motivo.append(
                 "conceptos ausentes: "
                 + ", ".join(
-                    relacion["dominios_ausentes"]
+                    relacion[
+                        "dominios_ausentes"
+                    ]
                 )
             )
 
@@ -1371,12 +1407,11 @@ def revisar(tema, guion):
         )
 
     # ======================================
-    # FRASES DEMASIADO LARGAS
+    # FRASES EXTENSAS
     # ======================================
 
     if any(
         len(frase.split()) > 32
-
         for frase in frases
     ):
 
@@ -1386,7 +1421,7 @@ def revisar(tema, guion):
         )
 
     # ======================================
-    # MEDIDAS DE PROTECCIÓN
+    # AB-32.1 — DETECTAR CONSEJOS
     # ======================================
 
     acciones = [
@@ -1407,9 +1442,51 @@ def revisar(tema, guion):
     if not acciones:
 
         errores.append(
-            "No se detecta una medida "
-            "de protección concreta y aplicable."
+            "No se detecta una medida de "
+            "protección concreta y aplicable."
         )
+
+    # ======================================
+    # AB-32.1 — PROTEGER COPIAS
+    # ======================================
+
+    accion_especifica_copias = None
+
+    if "copias" in relacion[
+        "dominios_tema"
+    ]:
+
+        accion_especifica_copias = any(
+
+            any(
+                re.search(
+                    patron,
+                    normalizar(frase)
+                )
+
+                for patron in ACCIONES_PARA_COPIAS
+            )
+
+            and any(
+                re.search(
+                    patron,
+                    normalizar(frase)
+                )
+
+                for patron in ACCIONES
+            )
+
+            for frase in frases
+        )
+
+        if not accion_especifica_copias:
+
+            errores.append(
+                "El tema trata de copias de seguridad, "
+                "pero no hay una medida específica "
+                "para guardarlas, protegerlas, "
+                "verificarlas o restaurarlas."
+            )
 
     # ======================================
     # ALERTAS DE PRECISIÓN
@@ -1442,9 +1519,6 @@ def revisar(tema, guion):
     # INSTRUCCIONES INSEGURAS
     # ======================================
 
-    # Conservar signos de puntuación para
-    # diferenciar órdenes de explicaciones.
-
     texto_con_puntuacion = (
         unicodedata.normalize(
             "NFD",
@@ -1458,7 +1532,9 @@ def revisar(tema, guion):
 
         for caracter in texto_con_puntuacion
 
-        if unicodedata.category(caracter) != "Mn"
+        if unicodedata.category(
+            caracter
+        ) != "Mn"
     )
 
     for (
@@ -1470,7 +1546,7 @@ def revisar(tema, guion):
         if re.search(
             patron,
             texto_con_puntuacion,
-            re.IGNORECASE | re.DOTALL
+            re.I | re.S
         ):
 
             errores.append(
@@ -1486,7 +1562,7 @@ def revisar(tema, guion):
             )
 
     # ======================================
-    # CIFRAS SIN VERIFICAR
+    # CIFRAS
     # ======================================
 
     if re.search(
@@ -1507,7 +1583,7 @@ def revisar(tema, guion):
 
         "canal": "alerta_binaria",
 
-        "fase": "AB-30.1",
+        "fase": "AB-32.1",
 
         "fecha_utc": datetime.now(
             timezone.utc
@@ -1539,6 +1615,10 @@ def revisar(tema, guion):
 
         "acciones_detectadas": len(
             acciones
+        ),
+
+        "accion_especifica_copias": (
+            accion_especifica_copias
         ),
 
         "alertas_de_precision": alertas,
@@ -1574,7 +1654,7 @@ def main():
     args = parser.parse_args()
 
     # ======================================
-    # PROTEGER DATO NEBULAR
+    # PROTEGER OTROS CANALES
     # ======================================
 
     if os.environ.get(
@@ -1621,7 +1701,7 @@ def main():
     )
 
     # ======================================
-    # EJECUTAR AUDITORÍA
+    # EJECUTAR REVISIÓN
     # ======================================
 
     informe = revisar(
@@ -1668,18 +1748,18 @@ def main():
     )
 
     # ======================================
-    # BLOQUEAR SI HAY ERRORES
+    # BLOQUEAR GUIONES INCORRECTOS
     # ======================================
 
     if informe["errores"]:
 
         raise SystemExit(
-            "AB-30.1: guion bloqueado. "
+            "AB-32.1: guion bloqueado. "
             "Revisa informe_editorial_alerta.json"
         )
 
     print(
-        "AB-30.1: controles automáticos superados; "
+        "AB-32.1: controles automáticos superados; "
         "revisar avisos antes de publicar.",
         flush=True
     )

@@ -1,14 +1,10 @@
-"""
-Alerta Binaria - AB-10
-Auditoria editorial previa al montaje.
+"""Alerta Binaria — AB-19.2: auditoría editorial previa a voz y vídeo.
 
-Uso:
-python revisar_guion_alerta.py --canal alerta_binaria
+Uso: python revisar_guion_alerta.py --canal alerta_binaria
+No usa APIs, no modifica el guion y no publica contenidos.
 
-No utiliza APIs.
-No modifica el guion.
-No publica contenido.
-No afecta a Dato Nebular.
+Los errores estructurales y las instrucciones inseguras inequívocas bloquean.
+Las sospechas de imprecisión generan AVISOS para revisión humana.
 """
 
 import argparse
@@ -22,7 +18,7 @@ from pathlib import Path
 
 
 # ==========================================
-# CONFIGURACION
+# CONFIGURACIÓN
 # ==========================================
 
 RAIZ = Path(__file__).resolve().parent
@@ -36,43 +32,194 @@ REPORTE = (
 
 
 # ==========================================
-# CIERRES AUTOMATICOS DEL CANAL
+# CIERRES AUTOMÁTICOS
 # ==========================================
 
+# Deben coincidir con los cierres del
+# generador generar_guion_local.py.
+
 CIERRES_AUTOMATICOS = (
-
     "Suscríbete a Alerta Binaria para aprender más sobre seguridad digital.",
-
     "Sigue a Alerta Binaria para proteger mejor tu privacidad.",
-
     "Descubre más consejos de ciberseguridad en Alerta Binaria.",
-
 )
 
 
 # ==========================================
-# PALABRAS GENERICAS
+# PALABRAS GENÉRICAS
 # ==========================================
 
 PALABRAS_VACIAS = {
-
-    "como", "cuando", "donde", "porque",
-    "para", "desde", "sobre", "entre",
-    "ante", "este", "esta", "estos",
-    "estas", "cual", "cuales",
-    "puede", "pueden", "hacer",
-    "evitar", "reconocer", "identificar",
-    "funciona", "funcionan",
-    "seguridad", "digital", "digitales",
-    "online", "internet",
-    "riesgo", "riesgos",
-    "que", "una", "uno", "unos",
-    "unas", "los", "las",
-    "del", "con", "por",
-    "sin", "sus", "tus",
-    "son", "ser", "hay", "mas",
-
+    "que", "como", "cuando", "donde", "cual",
+    "porque", "antes", "tras", "entre",
+    "para", "sobre", "desde", "ante",
+    "hacia", "evitar", "utilizar", "seguir",
+    "hacer", "conocer", "saber", "comprobar",
+    "identificar", "detectar", "reconocer",
+    "confiar", "conviene", "puedes", "pueden",
+    "debemos", "debes", "esta", "este",
+    "estos", "estas", "ellas", "ellos",
+    "cuales", "unos", "unas", "los", "las",
+    "una", "uno", "del", "con", "por",
+    "sin", "sus", "tus", "son", "ser",
+    "hay", "mas", "muy", "digital",
+    "digitales", "seguridad", "internet",
+    "riesgo", "riesgos", "proteccion",
+    "proteger", "medidas", "practicas",
 }
+
+
+# ==========================================
+# AB-19.2: ALERTAS DE PRECISIÓN
+# ==========================================
+
+# Estas expresiones generan avisos.
+# NO se consideran automáticamente falsas.
+
+ALERTAS_DE_PRECISION = (
+
+    (
+        "codigo_falso",
+
+        r"\b(?:codigo|codigos)\s+"
+        r"(?:de\s+verificacion\s+)?"
+        r"(?:falso|falsos|falsificado|falsificados)\b|"
+        r"\bcodigo(?:\s+de\s+verificacion)?"
+        r"(?:\s+\w+){0,12}"
+        r"\s+(?:es|puede\s+ser)\s+fals[oa]\b",
+
+        "Revisar la explicación de los códigos: "
+        "un código auténtico también puede "
+        "usarse en una estafa."
+    ),
+
+    (
+        "codigo_en_app",
+
+        r"\b(?:busca|buscar|encuentra|comprueba|"
+        r"verifica|revisa)\s+"
+        r"(?:el\s+|tu\s+|los\s+)?codigos?\s+"
+        r"(?:de\s+verificacion\s+)?"
+        r"(?:en|dentro\s+de)\s+"
+        r"(?:la\s+|una\s+|tu\s+)?"
+        r"(?:app|aplicacion)\b",
+
+        "No todos los servicios muestran "
+        "el código en su aplicación; "
+        "revisa el consejo."
+    ),
+
+    (
+        "https_confianza",
+
+        r"\b(?:https|candado|certificado|"
+        r"logo|logotipo)\b"
+        r".{0,85}"
+        r"\b(?:garantiza|demuestra|confirma)\b"
+        r".{0,45}"
+        r"\b(?:seguro|segura|legitimo|"
+        r"legitima|autentico|autentica)\b",
+
+        "HTTPS, candados, logotipos y "
+        "certificados no demuestran por "
+        "sí solos la legitimidad."
+    ),
+
+    (
+        "promesa_absoluta",
+
+        r"\b(?:100\s*%\s*segur[oa]|"
+        r"infalible|proteccion\s+garantizada|"
+        r"nunca\s+te\s+(?:estafaran|hackearan)|"
+        r"garantiza\s+que\s+no)\b",
+
+        "Evita promesas de protección "
+        "absoluta o resultados garantizados."
+    ),
+
+    (
+        "enlace_para_verificar",
+
+        r"\b(?:pulsa|pincha|abre|sigue)\s+"
+        r"(?:en|sobre\s+)?"
+        r"(?:el\s+|un\s+)?enlace\b"
+        r".{0,80}"
+        r"\b(?:verificar|comprobar|confirmar)\b",
+
+        "Comprobar que no se aconseja "
+        "seguir un enlace sospechoso "
+        "para verificar la identidad."
+    ),
+
+    (
+        "tono_formal",
+
+        r"\b(?:no\s+comparta|compruebe\s+usted|"
+        r"revise\s+usted|usted|"
+        r"tenga\s+cuidado\s+usted)\b",
+
+        "El guion debe mantener el tuteo. "
+        "Por ejemplo, utiliza «no compartas»."
+    ),
+
+    (
+        "lenguaje_poco_natural",
+
+        r"\b(?:el\s+look|no\s+confiados|"
+        r"fake\s+news|haga\s+click|"
+        r"tenga\s+precaucion)\b",
+
+        "Revisar la naturalidad de esta "
+        "expresión en español de España."
+    ),
+)
+
+
+# ==========================================
+# INSTRUCCIONES PELIGROSAS
+# ==========================================
+
+# Solo bloqueamos instrucciones formuladas
+# claramente como órdenes inseguras.
+#
+# No bloqueamos menciones de lo que podría
+# pedir un estafador ni consejos negativos
+# como «No compartas tu código».
+
+INSTRUCCIONES_PELIGROSAS = (
+
+    (
+        r"(?:^|[.!?;]\s+)"
+        r"(?:comparte|envia|facilita|entrega|"
+        r"reenvia)\s+"
+        r"(?:tu\s+|el\s+|los\s+)?"
+        r"(?:codigo|codigos)\s+"
+        r"(?:de\s+verificacion\s+)?"
+        r"(?:a\s+|con\s+|por\s+)"
+        r"(?:un\s+|el\s+|la\s+)?"
+        r"(?:desconocido|soporte|agente|asesor|"
+        r"operador|chat|whatsapp|tercero)\b",
+
+        "El guion recomienda compartir "
+        "códigos de verificación con terceros."
+    ),
+
+    (
+        r"(?:^|[.!?;]\s+)"
+        r"(?:introduce|escribe|pega)\s+"
+        r"(?:tu\s+|el\s+)?"
+        r"codigo\s+"
+        r"(?:de\s+verificacion\s+)?"
+        r"(?:en|dentro\s+de)\s+"
+        r"(?:el\s+|un\s+)?"
+        r"(?:enlace|sitio|web|pagina)\s+"
+        r"(?:recibido|sospechoso|desconocido)\b",
+
+        "El guion indica introducir "
+        "un código en un enlace o "
+        "sitio sospechoso."
+    ),
+)
 
 
 # ==========================================
@@ -87,13 +234,12 @@ def normalizar(texto):
     )
 
     texto = "".join(
-        caracter
-        for caracter in texto
-        if unicodedata.category(caracter) != "Mn"
+        c for c in texto
+        if unicodedata.category(c) != "Mn"
     )
 
     return re.sub(
-        r"[^a-z0-9]+",
+        r"[^a-z0-9%]+",
         " ",
         texto
     ).strip()
@@ -114,8 +260,7 @@ def leer(ruta, errores):
     except (OSError, UnicodeError) as error:
 
         errores.append(
-            "No se puede leer "
-            f"{ruta.relative_to(RAIZ)}: {error}"
+            f"No se puede leer {ruta.name}: {error}"
         )
 
         return ""
@@ -123,185 +268,120 @@ def leer(ruta, errores):
     if not contenido:
 
         errores.append(
-            "Archivo vacío: "
-            f"{ruta.relative_to(RAIZ)}"
+            f"El archivo {ruta.name} está vacío."
         )
 
     return contenido
 
 
 # ==========================================
-# IDENTIFICAR CIERRE AUTOMATICO
+# SEPARAR CIERRE DEL CANAL
 # ==========================================
 
 def separar_cierre(guion):
 
-    for frase in CIERRES_AUTOMATICOS:
+    limpio = guion.strip()
 
-        if guion.endswith(frase):
+    for cierre in CIERRES_AUTOMATICOS:
 
-            cuerpo = guion[
-                :-len(frase)
+        if limpio.endswith(cierre):
+
+            cuerpo = limpio[
+                :-len(cierre)
             ].strip()
 
-            return cuerpo, frase
+            return cuerpo, cierre
 
-    return guion, ""
+    return limpio, ""
 
 
 # ==========================================
-# SEPARAR FRASES
+# DIVIDIR FRASES
 # ==========================================
 
 def frases_de(texto):
 
-    texto = " ".join(
-        texto.split()
-    )
-
     return [
+        x.strip()
 
-        frase.strip()
-
-        for frase in re.split(
-            r"(?<=[.!?])\s+",
-            texto
+        for x in re.split(
+            r"(?<=[.!?;])\s+",
+            " ".join(texto.split())
         )
 
-        if frase.strip()
-
+        if x.strip()
     ]
 
 
 # ==========================================
-# COMPROBAR RELACION CON EL TEMA
+# EXTRAER PALABRAS DEL TEMA
 # ==========================================
 
-def coincidencia_tema(tema, narracion):
+def tokens_clave(texto):
 
-    claves = {
+    """
+    Coincidencia orientativa.
 
-        palabra
+    No constituye una validación
+    semántica ni factual.
+    """
 
-        for palabra in normalizar(
-            tema
-        ).split()
+    resultado = set()
+
+    for palabra in normalizar(texto).split():
 
         if (
-            len(palabra) >= 4
-            and palabra not in PALABRAS_VACIAS
-        )
+            len(palabra) < 4
+            or palabra in PALABRAS_VACIAS
+        ):
+            continue
 
-    }
+        # Unificar plurales sencillos.
 
-    palabras_guion = set(
-        normalizar(narracion).split()
-    )
+        if (
+            palabra.endswith("es")
+            and len(palabra) > 6
+        ):
 
-    presentes = sorted(
-        claves & palabras_guion
-    )
+            palabra = palabra[:-2]
 
-    return sorted(claves), presentes
+        elif (
+            palabra.endswith("s")
+            and len(palabra) > 5
+        ):
+
+            palabra = palabra[:-1]
+
+        resultado.add(palabra)
+
+    return resultado
 
 
 # ==========================================
-# REVISION EDITORIAL
+# AUDITORÍA EDITORIAL
 # ==========================================
 
 def revisar(tema, guion):
 
     errores = []
     avisos = []
+    alertas = []
 
     narracion, cierre = separar_cierre(
         guion
     )
 
-    palabras = guion.split()
-
-    palabras_cuerpo = narracion.split()
-
     frases = frases_de(
         narracion
     )
 
-    # ======================================
-    # EXTENSION
-    # ======================================
-
-    if not 40 <= len(palabras) <= 160:
-
-        errores.append(
-            "Longitud incompatible con AB-8: "
-            f"{len(palabras)} palabras. "
-            "Se admiten entre 40 y 160."
-        )
-
-    elif not 70 <= len(palabras) <= 115:
-
-        avisos.append(
-            "Extensión fuera del objetivo: "
-            f"{len(palabras)} palabras. "
-            "Se recomiendan aproximadamente "
-            "70-115 incluyendo el cierre."
-        )
-
-    # ======================================
-    # ESTRUCTURA
-    # ======================================
-
-    if len(frases) < 3:
-
-        errores.append(
-            "El cuerpo del guion tiene "
-            "menos de tres frases completas."
-        )
-
-    if not narracion:
-
-        errores.append(
-            "El cuerpo de la narración está vacío."
-        )
-
-    # ======================================
-    # RESTOS DEL MODELO
-    # ======================================
-
-    patrones = (
-
-        r"<think\b|</think>|"
-        r"<\|im_start\|>|<\|im_end\|>",
-
-        r"(?i)\bloading model\b|"
-        r"\bprompt eval\b|"
-        r"\btokens predicted\b",
-
-        r"(?i)\b(?:tema obligatorio|"
-        r"reglas obligatorias|"
-        r"tu tarea es)\b",
-
-        r"(?i)\btruncated\b|```",
-
+    total_palabras = len(
+        guion.split()
     )
 
-    for patron in patrones:
-
-        if re.search(
-            patron,
-            guion
-        ):
-
-            errores.append(
-                "El guion contiene etiquetas "
-                "o instrucciones técnicas."
-            )
-
-            break
-
-    # ======================================
-    # GANCHO INICIAL
-    # ======================================
+    palabras_cuerpo = len(
+        narracion.split()
+    )
 
     primera = (
         frases[0]
@@ -309,51 +389,178 @@ def revisar(tema, guion):
         else ""
     )
 
-    palabras_gancho = len(
+    primeras_palabras = len(
         primera.split()
     )
 
-    if (
-        primera
-        and not 5 <= palabras_gancho <= 18
-    ):
+    texto = normalizar(
+        narracion
+    )
+
+    # ======================================
+    # LONGITUD
+    # ======================================
+
+    if not 40 <= total_palabras <= 160:
+
+        errores.append(
+            "Longitud incompatible con AB-8: "
+            f"{total_palabras} palabras (40–160)."
+        )
+
+    elif not 80 <= total_palabras <= 110:
 
         avisos.append(
-            "La primera frase contiene "
-            f"{palabras_gancho} palabras. "
-            "Conviene un gancho de 6-12."
+            f"Extensión total {total_palabras}: "
+            "objetivo aproximado 80–110 "
+            "incluyendo el cierre."
         )
 
     # ======================================
-    # GANCHOS GENERICOS
+    # CIERRE AUTOMÁTICO
     # ======================================
 
-    ganchos_genericos = (
+    if not cierre:
 
+        avisos.append(
+            "No se reconoce el cierre "
+            "automático del canal."
+        )
+
+    # ======================================
+    # LONGITUD DE LA NARRACIÓN
+    # ======================================
+
+    if not 60 <= palabras_cuerpo <= 115:
+
+        avisos.append(
+            "La narración principal contiene "
+            f"{palabras_cuerpo} palabras; "
+            "objetivo 70–90."
+        )
+
+    elif not 70 <= palabras_cuerpo <= 90:
+
+        avisos.append(
+            f"Narración de {palabras_cuerpo} "
+            "palabras; preferibles 70–90."
+        )
+
+    # ======================================
+    # ESTRUCTURA
+    # ======================================
+
+    if not narracion:
+
+        errores.append(
+            "La narración principal está vacía."
+        )
+
+    if len(frases) < 3:
+
+        errores.append(
+            "El cuerpo del guion necesita "
+            "al menos tres frases."
+        )
+
+    elif not 5 <= len(frases) <= 9:
+
+        avisos.append(
+            "Se recomiendan entre "
+            "5 y 7 frases principales."
+        )
+
+    # ======================================
+    # ETIQUETAS DEL MODELO
+    # ======================================
+
+    patrones_tecnicos = (
+
+        r"<\s*/?think\b|"
+        r"<\|im_(?:start|end)\|>|```",
+
+        r"\b(?:loading model|prompt eval|"
+        r"tokens predicted|truncated)\b",
+
+        r"\b(?:tema obligatorio|"
+        r"reglas obligatorias|"
+        r"tu tarea es|"
+        r"como modelo de lenguaje|"
+        r"formato de salida)\b",
+
+    )
+
+    if any(
+        re.search(
+            patron,
+            guion,
+            re.IGNORECASE
+        )
+
+        for patron in patrones_tecnicos
+    ):
+
+        errores.append(
+            "El guion contiene instrucciones "
+            "o etiquetas internas del modelo."
+        )
+
+    # ======================================
+    # FRASES REPETIDAS
+    # ======================================
+
+    largas_normalizadas = [
+        normalizar(frase)
+
+        for frase in frases
+
+        if len(frase.split()) >= 4
+    ]
+
+    if len(largas_normalizadas) != len(
+        set(largas_normalizadas)
+    ):
+
+        errores.append(
+            "El guion contiene una frase "
+            "repetida literalmente."
+        )
+
+    # ======================================
+    # GANCHO INICIAL
+    # ======================================
+
+    if (
+        primera
+        and not 5 <= primeras_palabras <= 18
+    ):
+
+        avisos.append(
+            "El gancho contiene "
+            f"{primeras_palabras} palabras; "
+            "se recomiendan 6–14."
+        )
+
+    ganchos_genericos = (
         "sabias que",
         "hoy vamos a",
         "en este video",
         "te voy a explicar",
         "quedate hasta el final",
         "no te lo vas a creer",
-
-    )
-
-    primera_normalizada = normalizar(
-        primera
     )
 
     if any(
-        primera_normalizada.startswith(
-            expresion
+        normalizar(primera).startswith(
+            patron
         )
 
-        for expresion in ganchos_genericos
+        for patron in ganchos_genericos
     ):
 
         avisos.append(
-            "La apertura utiliza un "
-            "gancho genérico."
+            "El gancho inicial "
+            "es demasiado genérico."
         )
 
     # ======================================
@@ -361,74 +568,146 @@ def revisar(tema, guion):
     # ======================================
 
     frases_largas = [
-
         frase
 
         for frase in frases
 
-        if len(frase.split()) > 34
-
+        if len(frase.split()) > 32
     ]
 
     if frases_largas:
 
         avisos.append(
             f"Hay {len(frases_largas)} "
-            "frases de más de 34 palabras."
+            "frases con más de 32 palabras."
         )
 
     # ======================================
-    # FRASES REPETIDAS
+    # RELACIÓN CON EL TEMA
     # ======================================
 
-    normalizadas = [
+    claves = tokens_clave(
+        tema
+    )
 
-        normalizar(frase)
-
-        for frase in frases
-
-        if len(frase.split()) >= 4
-
-    ]
-
-    if len(normalizadas) != len(
-        set(normalizadas)
-    ):
-
-        errores.append(
-            "El guion contiene frases repetidas."
-        )
-
-    # ======================================
-    # CIERRE AUTOMATICO
-    # ======================================
-
-    if not cierre:
-
-        avisos.append(
-            "No se reconoce el cierre "
-            "automático habitual del canal."
-        )
-
-    # ======================================
-    # RELACION CON EL TEMA
-    # ======================================
-
-    claves, presentes = coincidencia_tema(
-        tema,
-        narracion
+    presentes = sorted(
+        claves & tokens_clave(narracion)
     )
 
     if claves and not presentes:
 
         avisos.append(
-            "No hay coincidencia literal entre "
-            "las palabras clave del tema "
-            "y el guion. Revisar coherencia."
+            "No se detecta coincidencia "
+            "literal clara con el tema; "
+            "revisar el enfoque."
         )
 
     # ======================================
-    # CIFRAS SIN VERIFICAR
+    # DETECTAR MEDIDAS DE PROTECCIÓN
+    # ======================================
+
+    verbos_accion = (
+        "comprueba",
+        "revisa",
+        "verifica",
+        "contacta",
+        "accede",
+        "abre",
+        "activa",
+        "utiliza",
+        "usa",
+        "desconfia",
+        "bloquea",
+        "cambia",
+        "actualiza",
+        "denuncia",
+        "no compartas",
+        "no pulses",
+        "no abras",
+        "no facilites",
+        "no introduzcas",
+        "no respondas",
+        "consulta",
+        "asegurate",
+        "confirma",
+        "entra",
+    )
+
+    if not any(
+        re.search(
+            rf"\b{re.escape(verbo)}\b",
+            texto
+        )
+
+        for verbo in verbos_accion
+    ):
+
+        avisos.append(
+            "No se detecta una medida "
+            "de protección concreta; "
+            "revisar el cierre."
+        )
+
+    # ======================================
+    # DETECTAR IMPRECISIONES
+    # ======================================
+
+    for codigo, patron, explicacion in (
+        ALERTAS_DE_PRECISION
+    ):
+
+        if re.search(
+            patron,
+            texto,
+            re.IGNORECASE | re.DOTALL
+        ):
+
+            alertas.append({
+                "codigo": codigo,
+                "nivel": "revision",
+                "explicacion": explicacion
+            })
+
+            avisos.append(
+                explicacion
+            )
+
+    # ======================================
+    # DETECTAR CONSEJOS PELIGROSOS
+    # ======================================
+
+    # Conservar los signos de puntuación
+    # para identificar órdenes directas.
+
+    texto_con_puntuacion = (
+        unicodedata.normalize(
+            "NFD",
+            narracion.casefold()
+        )
+    )
+
+    texto_con_puntuacion = "".join(
+        c for c in texto_con_puntuacion
+
+        if unicodedata.category(c) != "Mn"
+    )
+
+    for patron, explicacion in (
+        INSTRUCCIONES_PELIGROSAS
+    ):
+
+        if re.search(
+            patron,
+            texto_con_puntuacion,
+            re.IGNORECASE
+        ):
+
+            errores.append(
+                explicacion
+            )
+
+    # ======================================
+    # ESTADÍSTICAS SIN VERIFICAR
     # ======================================
 
     if re.search(
@@ -437,37 +716,29 @@ def revisar(tema, guion):
     ):
 
         avisos.append(
-            "Hay porcentajes: comprobar "
-            "fuente y contexto."
+            "Hay un porcentaje; necesita "
+            "comprobación externa."
         )
 
-    # ======================================
-    # AFIRMACIONES ABSOLUTAS
-    # ======================================
-
     if re.search(
-        (
-            r"(?i)\b(?:garantiza|"
-            r"garantizado|infalible|"
-            r"100% seguro)\b"
-        ),
-        narracion
+        r"\b(?:segun\s+un\s+estudio|"
+        r"millones\s+de\s+personas)\b",
+        texto
     ):
 
         avisos.append(
-            "Revisar si el guion promete "
-            "protección absoluta."
+            "Se menciona una estadística "
+            "o estudio que requiere fuente."
         )
 
     # ======================================
-    # GENERAR RESULTADO
+    # GENERAR INFORME
     # ======================================
 
     return {
-
         "canal": "alerta_binaria",
 
-        "fase": "AB-10",
+        "fase": "AB-19.2",
 
         "fecha_utc": datetime.now(
             timezone.utc
@@ -481,38 +752,37 @@ def revisar(tema, guion):
 
         "tema": tema,
 
-        "palabras_total": len(
-            palabras
-        ),
+        "palabras_total": total_palabras,
 
-        "palabras_cuerpo": len(
-            palabras_cuerpo
-        ),
+        "palabras_cuerpo": palabras_cuerpo,
 
-        "numero_frases": len(
-            frases
-        ),
+        "numero_frases": len(frases),
 
         "palabras_primera_frase": (
-            palabras_gancho
+            primeras_palabras
         ),
 
         "cierre_automatico_identificado": (
             bool(cierre)
         ),
 
-        "palabras_clave_tema": claves,
+        "palabras_clave_tema": sorted(
+            claves
+        ),
 
         "coincidencias_tema": presentes,
 
+        "alertas_de_precision": alertas,
+
         "errores": errores,
 
-        "avisos": avisos,
+        "avisos": list(
+            dict.fromkeys(avisos)
+        ),
 
         "requiere_revision_humana": True,
 
         "verificacion_factual_automatica": False,
-
     }
 
 
@@ -536,17 +806,19 @@ def main():
     # PROTEGER OTROS CANALES
     # ======================================
 
-    canal_entorno = os.getenv(
+    if os.environ.get(
         "CANAL",
         "alerta_binaria"
-    )
-
-    if canal_entorno != args.canal:
+    ) != args.canal:
 
         raise SystemExit(
-            "Bloqueado: el canal no coincide "
-            "con el entorno."
+            "Canal incorrecto: este revisor "
+            "solo sirve para Alerta Binaria."
         )
+
+    # ======================================
+    # LEER ARCHIVOS
+    # ======================================
 
     errores_lectura = []
 
@@ -560,14 +832,14 @@ def main():
         errores_lectura
     )
 
+    # ======================================
+    # REVISAR GUION
+    # ======================================
+
     resultado = revisar(
         tema,
         guion
     )
-
-    # ======================================
-    # INCORPORAR ERRORES DE LECTURA
-    # ======================================
 
     resultado["errores"] = (
         errores_lectura
@@ -606,18 +878,19 @@ def main():
     )
 
     # ======================================
-    # BLOQUEAR SI EXISTEN ERRORES
+    # BLOQUEAR SI HAY ERRORES
     # ======================================
 
     if resultado["errores"]:
 
         raise SystemExit(
-            "AB-10: guion bloqueado. "
-            "Consulta el informe editorial."
+            "AB-19.2: guion bloqueado; "
+            "revisa el informe editorial."
         )
 
     print(
-        "AB-10: revisión editorial superada.",
+        "AB-19.2: controles editoriales "
+        "superados; avisos en el informe.",
         flush=True
     )
 

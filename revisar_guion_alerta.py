@@ -1,19 +1,16 @@
-"""
-AB-25 — Auditoría editorial de Alerta Binaria.
+"""AB-30.1: auditoria editorial de guiones de Alerta Binaria.
 
 Uso:
 python revisar_guion_alerta.py --canal alerta_binaria
 
-Compatible con generar_guion_local.py:
+Integracion:
 from revisar_guion_alerta import revisar
 
-No utiliza APIs.
-No modifica el guion.
-No afecta a Dato Nebular.
-No publica contenido.
+No consulta Internet ni puede verificar por completo
+la exactitud factual de un guion.
 
-Esta auditoría reduce errores detectables, pero
-no sustituye la revisión humana de exactitud factual.
+Bloquea cuando no aparecen los conceptos principales
+del tema seleccionado.
 """
 
 import argparse
@@ -41,7 +38,7 @@ REPORTE = (
 
 
 # =====================================================
-# CIERRES AUTOMÁTICOS
+# DESPEDIDAS DEL CANAL
 # =====================================================
 
 CIERRES = (
@@ -55,327 +52,697 @@ CIERRES = (
 # PALABRAS GENÉRICAS
 # =====================================================
 
-STOP = {
-    "consejo",
-    "consejos",
-    "principiante",
-    "principiantes",
-    "guia",
-    "como",
-    "cuando",
-    "donde",
-    "porque",
-    "cual",
-    "sobre",
-    "para",
-    "antes",
-    "despues",
-    "desde",
-    "hasta",
-    "entre",
-    "contra",
-    "evitar",
-    "identificar",
-    "detectar",
-    "reconocer",
-    "aprender",
-    "proteger",
-    "proteccion",
-    "seguridad",
-    "digital",
-    "digitales",
-    "internet",
-    "practica",
-    "practicas",
-    "conviene",
-    "recomendaciones",
-    "pasos",
-    "usar",
-    "utilizar",
-    "hacer",
-    "saber",
-    "tener",
-    "puedes",
-    "debes",
-    "este",
-    "esta",
-    "estos",
-    "estas",
-    "otro",
-    "otra",
-    "ellos",
-    "ellas",
-    "estar",
-    "las",
-    "los",
-    "una",
-    "uno",
-    "unos",
-    "unas",
-    "del",
-    "con",
-    "sin",
-    "que",
-    "por",
-    "muy",
-    "mas",
-    "sus",
-    "tus",
-    "son",
-    "riesgo",
-    "riesgos",
-    "amenaza",
-    "amenazas",
-    "mejor",
-    "forma",
-    "manera",
-}
-
-
-# =====================================================
-# AB-25 — GRUPOS TEMÁTICOS
-# =====================================================
-
-# Permiten reconocer distintas formas de referirse
-# a un mismo concepto.
+# Estas palabras no demuestran que se esté
+# desarrollando realmente el tema.
 #
-# La comprobación se hace sobre la narración
-# sin incluir el cierre promocional.
+# «Alguien», «señales» y «abusando» provocaron
+# el falso aprobado del último vídeo.
 
-GRUPOS = {
+STOP = set("""
+a al algo alguien alguna algunas alguno algunos
+ante antes aprender abusando abusar abuso
+configuracion configura configuraciones
+revela revelar protegerte protegerse protege datos
+compartida compartido compartidas compartidos
+importante importancia claves recomendaciones
+actuar ayuda ayudar caso casos causas como con
+consejo consejos contra cual cuando cuales de
+deber debemos debes debe deben del despues desde
+detectar deteccion es en entre error errores
+esta estas este estos estar estan forma formas
+frecuente frecuentes hacer hacia identificar
+intento intentos informacion internet las les
+lo los la mas mediante mejor mejores muy no
+nos nuestras nuestros nueva nuevas nuevo nuevos
+o otro otra otros otras para pasos persona
+personas poder porque por practica practicas
+prevenir prevencion primeras primeros
+principiante principiantes proteger proteccion
+que quien quienes reconocer revisar riesgo
+riesgos saber se seguridad senal senales si
+sin sistema sistemas sobre sus tambien tener
+tiene tienen tipos toda todas todo todos tras
+tu tus un una unas uno unos usar uso utiliza
+utilizar utilizados varios varias ver verificar
+y ya online digital digitales falsa falso
+falsas falsos fraudulenta fraudulentas
+fraudulento fraudulentos sospechosa sospechoso
+sospechosas sospechosos alternativa alternativas
+relacionado relacionados relacionada relacionadas
+""".split())
+
+
+# =====================================================
+# AB-30.1 — CONCEPTOS DEL TEMA
+# =====================================================
+
+# Cada categoría contiene:
+#
+# 1. Expresión que identifica el concepto en el tema.
+# 2. Expresiones equivalentes aceptadas en el guion.
+# 3. Palabras representadas por esa categoría.
+#
+# Se comprueban conceptos completos, no únicamente
+# palabras aisladas.
+
+DOMINIOS = {
+
+    "tarjetas_de_embarque": (
+        r"\b(?:tarjetas?|pases?)\s+de\s+embarque\b|"
+        r"\bboarding\s+passes?\b",
+
+        r"\b(?:tarjetas?|pases?)\s+de\s+embarque\b|"
+        r"\bboarding\s+passes?\b|"
+        r"\bpase\s+para\s+"
+        r"(?:abordar|subir\s+al\s+avion)\b",
+
+        (
+            "tarjeta", "tarjetas", "pase", "pases",
+            "embarque", "boarding", "pass"
+        ),
+    ),
+
+    "enlace_pulsado": (
+        r"\b(?:pulsaste|pinchaste|abriste|clicaste)"
+        r"\s+(?:un|el)\s+enlace\b|"
+        r"\b(?:tras|despues\s+de)\s+"
+        r"(?:pulsar|abrir)\s+(?:un|el)\s+enlace\b",
+
+        r"\b(?:pulsaste|pinchaste|abriste|clicaste)"
+        r"\s+(?:un|el)\s+enlace\b|"
+        r"\b(?:has|haber)\s+(?:abierto|pulsado)"
+        r"\s+(?:un|el)\s+enlace\b|"
+        r"\b(?:tras|despues\s+de)\s+"
+        r"(?:pulsar|abrir)\s+(?:un|el)\s+enlace\b",
+
+        (
+            "pulsaste", "pinchaste", "abriste",
+            "clicaste", "pulsar", "abrir"
+        ),
+    ),
+
+    "altavoces_inteligentes": (
+        r"\baltavoces?\s+inteligentes?\b|"
+        r"\basistentes?\s+de\s+voz\b",
+
+        r"\baltavoces?\s+inteligentes?\b|"
+        r"\basistentes?\s+de\s+voz\b|"
+        r"\b(?:altavoz|altavoces|asistente\s+virtual)\b",
+
+        (
+            "altavoz", "altavoces", "inteligente",
+            "inteligentes", "asistente", "voz"
+        ),
+    ),
+
+    "tarjetas_virtuales": (
+        r"\btarjetas?\s+virtuales?\b",
+
+        r"\btarjetas?\s+virtuales?\b|"
+        r"\btarjeta\s+digital\b|"
+        r"\bvirtual\s+card\b",
+
+        (
+            "tarjeta", "tarjetas",
+            "virtual", "virtuales"
+        ),
+    ),
+
+    "transferencias_inmediatas": (
+        r"\btransferencias?\s+inmediatas?\b",
+
+        r"\btransferencias?\s+inmediatas?\b|"
+        r"\benvio\s+instantaneo\s+de\s+dinero\b",
+
+        (
+            "transferencia", "transferencias",
+            "inmediata", "inmediatas"
+        ),
+    ),
+
+    "cajeros_automaticos": (
+        r"\bcajeros?\s+automaticos?\b|"
+        r"\b(?:atm|cajero)\b",
+
+        r"\bcajeros?\s+automaticos?\b|"
+        r"\b(?:atm|cajero)\b|"
+        r"\bmaquina\s+de\s+sacar\s+dinero\b",
+
+        (
+            "cajero", "cajeros",
+            "automatico", "automaticos", "atm"
+        ),
+    ),
+
+    "paqueteria": (
+        r"\bpaqueteria\b|"
+        r"\b(?:reparto|entrega)\s+de\s+paquet\w*\b|"
+        r"\bpaquetes?\b",
+
+        r"\bpaqueteria\b|"
+        r"\bpaquetes?\b|"
+        r"\b(?:reparto|entrega|envio)\s+de\s+paquet\w*\b",
+
+        (
+            "paqueteria", "paquete", "paquetes",
+            "reparto", "entrega"
+        ),
+    ),
+
+    "cuentas_online": (
+        r"\bcuentas?\s+(?:de|en)\s+"
+        r"(?:steam|google|instagram|tiktok|facebook)\b|"
+        r"\bsesiones?\s+de\s+cuenta\b",
+
+        r"\bcuentas?\s+(?:de|en)\s+"
+        r"(?:steam|google|instagram|tiktok|facebook)\b|"
+        r"\bcuentas?\b|"
+        r"\bperfil\s+de\s+usuario\b",
+
+        ("cuenta", "cuentas"),
+    ),
 
     "chats": (
-        r"\bchats?\b",
-        r"\bconversacion(?:es)?\b",
+        r"\bchats?\b|"
+        r"\bconversacion(?:es)?\b|"
         r"\bmensajeria\b",
-        r"\bmensaj(?:e|es)\s+privad",
-        r"\bte\s+escrib\w*\b",
+
+        r"\bchats?\b|"
+        r"\bconversacion(?:es)?\b|"
+        r"\bmensajeria\b|"
+        r"\bmensaj(?:e|es)\s+privad\w*\b|"
+        r"\bte\s+escrib\w*\b|"
         r"\bte\s+contact\w*\b",
-        r"\bmensaje\b",
-        r"\bhabl\w*\s+por\s+internet\b",
+
+        (
+            "chat", "chats", "conversacion",
+            "conversaciones", "mensajeria"
+        ),
     ),
 
     "desconocidos": (
-        r"\bdesconocid\w*\b",
-        r"\bextrano\w*\b",
-        r"\bque\s+no\s+conoc\w*\b",
-        r"\bno\s+conoc\w*\b",
-        r"\bpersona\s+ajena\b",
-        r"\bperfil\s+que\s+no\s+conoc\w*\b",
-        r"\bquien\s+te\s+escrib\w*\b",
-        r"\bcontacto\s+no\s+guardado\b",
+        r"\bdesconocid\w*\b|"
+        r"\bpersona\w*\s+que\s+no\s+conoc\w*\b",
+
+        r"\bdesconocid\w*\b|"
+        r"\b(?:persona\w*|alguien)\s+"
+        r"que\s+no\s+conoc\w*\b|"
+        r"\bno\s+conoc\w*\b|"
+        r"\bquien\s+te\s+escrib\w*\b|"
+        r"\bperfil\s+no\s+identificado\b",
+
+        (
+            "desconocido", "desconocidos",
+            "desconocida", "desconocidas"
+        ),
     ),
 
     "sms": (
-        r"\bsms\b",
-        r"\bsmishing\b",
+        r"\bsms\b|"
+        r"\bsmishing\b|"
         r"\bmensaje\s+de\s+texto\b",
+
+        r"\bsms\b|"
+        r"\bsmishing\b|"
+        r"\bmensaje\s+de\s+texto\b",
+
+        (
+            "sms", "smishing",
+            "mensaje", "mensajes", "texto"
+        ),
     ),
 
     "correo": (
-        r"\bcorreo\w*\b",
-        r"\bemails?\b",
-        r"\be\s*mail\b",
+        r"\bcorreo\b|"
+        r"\bemail\b|"
+        r"\be\s*mail\b|"
         r"\bphishing\b",
+
+        r"\bcorreos?\b|"
+        r"\bemail\b|"
+        r"\be\s*mail\b|"
+        r"\bphishing\b|"
+        r"\bremitente\b|"
         r"\bbandeja\s+de\s+entrada\b",
+
+        (
+            "correo", "correos", "email",
+            "phishing", "electronico"
+        ),
+    ),
+
+    "codigos_de_verificacion": (
+        r"\bcodig\w*\s+de\s+"
+        r"(?:verificacion|confirmacion|acceso)\b|"
+        r"\b(?:2fa|mfa|otp)\b|"
+        r"\bdoble\s+factor\b|"
+        r"\bdos\s+pasos\b|"
+        r"\bautenticacion\b",
+
+        r"\bcodig\w*\s+(?:de\s+)?"
+        r"(?:verificacion|confirmacion|acceso|temporal\w*)\b|"
+        r"\b(?:2fa|mfa|otp)\b|"
+        r"\bdoble\s+factor\b|"
+        r"\bdos\s+pasos\b|"
+        r"\bautenticacion\b|"
+        r"\bcodig\w*\b.{0,35}"
+        r"\b(?:cuenta|sesion|compartir|compartas)\b",
+
+        (
+            "codigo", "codigos", "verificacion",
+            "confirmacion", "acceso", "doble",
+            "factor", "pasos", "autenticacion",
+            "otp", "2fa", "mfa"
+        ),
     ),
 
     "qr": (
-        r"\bqr\b",
+        r"\bqr\b|"
         r"\bquishing\b",
-    ),
 
-    "codigos": (
-        r"\bcodig\w*\b",
-        r"\botp\b",
-        r"\b2fa\b",
-        r"\bmfa\b",
-        r"\bdoble\s+factor\b",
-        r"\bautenticac\w*\b",
-        r"\bverificacion\b",
-    ),
+        r"\bqr\b|"
+        r"\bquishing\b|"
+        r"\bcodigo\s+cuadrado\b",
 
-    "contrasenas": (
-        r"\bcontrasen\w*\b",
-        r"\bpassword\b",
-        r"\bpasskeys?\b",
-        r"\bgestor\s+de\s+claves\b",
-        r"\bcredencial\w*\b",
-    ),
-
-    "wifi": (
-        r"\bwifi\b",
-        r"\bwi\s+fi\b",
-        r"\brouter\b",
-        r"\bred\s+publica\b",
-        r"\bred\s+inalambrica\b",
-    ),
-
-    "bancos": (
-        r"\bbanc\w*\b",
-        r"\bentidad\s+financiera\b",
-        r"\bcuenta\s+bancaria\b",
-    ),
-
-    "proveedores": (
-        r"\bproveedor\w*\b",
-        r"\bvendedor\w*\b",
-        r"\bcomerciante\w*\b",
-    ),
-
-    "malware": (
-        r"\bmalware\b",
-        r"\bransomware\b",
-        r"\btroyan\w*\b",
-        r"\bvirus\b",
-        r"\bsoftware\s+malicioso\b",
-    ),
-
-    "copias": (
-        r"\bbackup\b",
-        r"\bcopia\s+de\s+seguridad\b",
-        r"\bcopias\s+de\s+seguridad\b",
-        r"\brespaldo\s+de\s+datos\b",
-    ),
-
-    "privacidad": (
-        r"\bprivacidad\b",
-        r"\bdatos\s+personales\b",
-        r"\binformacion\s+personal\b",
-        r"\bdatos\s+privados\b",
-    ),
-
-    "llamadas": (
-        r"\bvishing\b",
-        r"\bllamada\w*\b",
-        r"\bllama\s+por\s+telefono\b",
-    ),
-
-    "redes_sociales": (
-        r"\bred\w*\s+social\w*\b",
-        r"\binstagram\b",
-        r"\btiktok\b",
-        r"\bfacebook\b",
-        r"\bwhatsapp\b",
-        r"\btelegram\b",
+        ("qr", "quishing"),
     ),
 
     "suplantacion": (
-        r"\bsuplantacion\b",
-        r"\bse\s+hace\s+pasar\b",
-        r"\bse\s+hacen\s+pasar\b",
+        r"\bsuplant\w*\b|"
+        r"\bhacerse\s+pasar\b|"
         r"\bidentidad\s+falsa\b",
-        r"\brobo\s+de\s+identidad\b",
+
+        r"\bsuplant\w*\b|"
+        r"\b(?:se\s+hace|se\s+hacen|hacerse|fing\w*)"
+        r"\s+pasar\b|"
+        r"\bimit\w*\s+(?:a\s+)?(?:una?\s+)?"
+        r"(?:entidad|empresa|persona|marca|comercio|tienda)\b|"
+        r"\bidentidad\s+falsa\b",
+
+        (
+            "suplantacion", "suplantar",
+            "suplanta", "suplantan", "identidad"
+        ),
+    ),
+
+    "tiendas": (
+        r"\btiendas?\b|"
+        r"\bcomercio\w*\b|"
+        r"\bcompras?\s+(?:en\s+linea|online)\b",
+
+        r"\btiendas?\b|"
+        r"\bcomercio\w*\b|"
+        r"\b(?:web|pagina|sitio)\s+(?:de\s+)?compras\b|"
+        r"\bcompras?\s+(?:en\s+linea|online)\b",
+
+        (
+            "tienda", "tiendas", "comercio",
+            "comercios", "compras", "compra"
+        ),
+    ),
+
+    "banco": (
+        r"\bbanc\w*\b|"
+        r"\bentidad\s+financiera\b",
+
+        r"\bbanc\w*\b|"
+        r"\bentidad\s+financiera\b|"
+        r"\bcuenta\s+bancaria\b",
+
+        (
+            "banco", "bancos", "bancaria",
+            "bancario", "entidad", "financiera"
+        ),
+    ),
+
+    "enlaces": (
+        r"\benlaces?\b|"
+        r"\blinks?\b|"
+        r"\burl\b",
+
+        r"\benlaces?\b|"
+        r"\blinks?\b|"
+        r"\burl\b|"
+        r"\bdireccion\s+web\b|"
+        r"\bhipervinculo\b",
+
+        ("enlace", "enlaces", "link", "links", "url"),
+    ),
+
+    "empleo": (
+        r"\bempleo\b|"
+        r"\boferta\s+de\s+trabajo\b|"
+        r"\btrabajo\s+falso\b",
+
+        r"\bempleo\b|"
+        r"\boferta\s+de\s+trabajo\b|"
+        r"\bpuesto\s+de\s+trabajo\b|"
+        r"\banuncio\s+laboral\b",
+
+        (
+            "empleo", "oferta", "ofertas",
+            "trabajo", "laboral"
+        ),
+    ),
+
+    "contrasenas": (
+        r"\bcontrasen\w*\b|"
+        r"\bpassword\b|"
+        r"\bpasskeys?\b|"
+        r"\bgestores?\s+de\s+"
+        r"(?:claves|contrasenas)\b",
+
+        r"\bcontrasen\w*\b|"
+        r"\bpassword\b|"
+        r"\bpasskeys?\b|"
+        r"\bgestores?\s+de\s+"
+        r"(?:claves|contrasenas)\b|"
+        r"\bclave\s+de\s+acceso\b",
+
+        (
+            "contrasena", "contrasenas", "password",
+            "passkey", "gestor", "claves", "clave"
+        ),
+    ),
+
+    "wifi": (
+        r"\bwi\s*fi\b|"
+        r"\brouter\b|"
+        r"\bred\s+(?:publica|inalambrica)\b",
+
+        r"\bwi\s*fi\b|"
+        r"\brouter\b|"
+        r"\bred\s+(?:publica|inalambrica)\b|"
+        r"\bpunto\s+de\s+acceso\b",
+
+        (
+            "wifi", "wi", "fi", "router",
+            "red", "publica", "inalambrica"
+        ),
+    ),
+
+    "llamadas": (
+        r"\bllamadas?\b|"
+        r"\bvishing\b",
+
+        r"\bllamadas?\b|"
+        r"\bvishing\b|"
+        r"\bte\s+llama\w*\b|"
+        r"\b(?:por|al)\s+telefono\b",
+
+        ("llamada", "llamadas", "vishing"),
+    ),
+
+    "malware": (
+        r"\bmalware\b|"
+        r"\bransomware\b|"
+        r"\btroyano\b|"
+        r"\bvirus\b|"
+        r"\bsoftware\s+malicioso\b",
+
+        r"\bmalware\b|"
+        r"\bransomware\b|"
+        r"\btroyano\b|"
+        r"\bvirus\b|"
+        r"\bsoftware\s+malicioso\b|"
+        r"\bprograma\s+malicioso\b",
+
+        (
+            "malware", "ransomware", "troyano",
+            "virus", "software", "malicioso"
+        ),
+    ),
+
+    "copias": (
+        r"\bcopias?\s+de\s+seguridad\b|"
+        r"\bbackup\b|"
+        r"\brespaldo\s+de\s+datos\b",
+
+        r"\bcopias?\s+de\s+seguridad\b|"
+        r"\bbackup\b|"
+        r"\brespaldo\s+de\s+datos\b",
+
+        ("copia", "copias", "backup", "respaldo"),
+    ),
+
+    "redes_sociales": (
+        r"\bredes?\s+sociales?\b|"
+        r"\binstagram\b|"
+        r"\btiktok\b|"
+        r"\bfacebook\b|"
+        r"\bwhatsapp\b|"
+        r"\btelegram\b",
+
+        r"\bredes?\s+sociales?\b|"
+        r"\binstagram\b|"
+        r"\btiktok\b|"
+        r"\bfacebook\b|"
+        r"\bwhatsapp\b|"
+        r"\btelegram\b",
+
+        (
+            "red", "redes", "social", "sociales",
+            "instagram", "tiktok", "facebook",
+            "whatsapp", "telegram"
+        ),
+    ),
+
+    "privacidad": (
+        r"\bprivacidad\b|"
+        r"\bdatos\s+personales\b|"
+        r"\binformacion\s+privada\b",
+
+        r"\bprivacidad\b|"
+        r"\bdatos\s+personales\b|"
+        r"\binformacion\s+privada\b|"
+        r"\bdatos\s+privados\b",
+
+        (
+            "privacidad", "datos", "personales",
+            "informacion", "privada", "privados"
+        ),
+    ),
+
+    "aplicaciones": (
+        r"\baplicaciones?\b|"
+        r"\bapps?\b",
+
+        r"\baplicaciones?\b|"
+        r"\bapps?\b|"
+        r"\bprogramas?\s+instalados?\b",
+
+        (
+            "aplicacion", "aplicaciones", "app", "apps"
+        ),
+    ),
+
+    "fotografia": (
+        r"\bfotografias?\b|"
+        r"\bfotos?\b|"
+        r"\bimagen\w*\s+compartid\w*\b",
+
+        r"\bfotografias?\b|"
+        r"\bfotos?\b|"
+        r"\bimagen\w*\b",
+
+        (
+            "fotografia", "fotografias", "foto",
+            "fotos", "imagen", "imagenes",
+            "compartida"
+        ),
+    ),
+
+    "telefono": (
+        r"\btelefonos?\b|"
+        r"\bmoviles?\b|"
+        r"\bsmartphones?\b",
+
+        r"\btelefonos?\b|"
+        r"\bmoviles?\b|"
+        r"\bsmartphones?\b|"
+        r"\bdispositivo\s+movil\b",
+
+        (
+            "telefono", "telefonos", "movil",
+            "moviles", "smartphone"
+        ),
+    ),
+
+    "robo": (
+        r"\b(?:roban|robado|robo|"
+        r"sustraido|sustraccion)\b",
+
+        r"\b(?:roban|robado|robo|sustraido|"
+        r"sustraccion|han\s+quitado|"
+        r"han\s+robado)\b",
+
+        ("roban", "robado", "robo", "sustraido"),
+    ),
+
+    "filtracion": (
+        r"\bfiltracion\w*\b|"
+        r"\bbrecha\s+de\s+datos\b",
+
+        r"\bfiltracion\w*\b|"
+        r"\bbrecha\s+de\s+datos\b|"
+        r"\bdatos\s+expuestos\b",
+
+        ("filtracion", "filtraciones", "brecha"),
+    ),
+
+    "navegador": (
+        r"\bnavegador\w*\b|"
+        r"\bextension\w*\b",
+
+        r"\bnavegador\w*\b|"
+        r"\bextension\w*\b|"
+        r"\bcomplemento\s+del\s+navegador\b",
+
+        (
+            "navegador", "navegadores",
+            "extension", "extensiones"
+        ),
+    ),
+
+    "videollamadas": (
+        r"\bvideollamadas?\b|"
+        r"\bvideoconferencia\w*\b|"
+        r"\breunion\s+virtual\b",
+
+        r"\bvideollamadas?\b|"
+        r"\bvideoconferencia\w*\b|"
+        r"\breunion\s+virtual\b",
+
+        (
+            "videollamada", "videollamadas",
+            "videoconferencia", "reunion", "virtual"
+        ),
     ),
 }
 
 
 # =====================================================
-# AB-25 — ALERTAS DE PRECISIÓN
+# MEDIDAS DE PROTECCIÓN
 # =====================================================
 
-# Estas comprobaciones generan avisos.
-# No bloquean por sí solas el guion.
+ACCIONES = (
+    r"\b(?:comprueba|verifica|revisa|"
+    r"contrasta|confirma|compara)\b",
 
-AVISOS_PRECISION = (
+    r"\b(?:bloquea|denuncia|reporta|"
+    r"silencia|elimina)\b",
+
+    r"\b(?:no|nunca)\s+"
+    r"(?:(?:se|te|lo|la|los|las)\s+){0,2}"
+    r"(?:compartas|facilites|entregues|envies|"
+    r"pulses|abras|introduzcas|respondas|"
+    r"descargues|instales|reenvies)\b",
+
+    r"\b(?:activa|actualiza|cambia|"
+    r"configura|desactiva|revoca)\b",
+
+    r"\b(?:contacta|consulta|llama)\b"
+    r".{0,65}"
+    r"\b(?:oficial|entidad|banco|servicio|"
+    r"empresa|aerolinea)\b",
+
+    r"\b(?:accede|entra|abre)\b"
+    r".{0,55}"
+    r"\b(?:oficial|por\s+tu\s+cuenta|"
+    r"directamente)\b",
+
+    r"\b(?:usa|utiliza)\b"
+    r".{0,55}"
+    r"\b(?:gestor|doble\s+factor|autenticacion|"
+    r"aplicacion\s+oficial)\b",
+)
+
+
+# =====================================================
+# ALERTAS DE PRECISIÓN
+# =====================================================
+
+ALERTAS = (
 
     (
         "codigo_falso",
 
-        r"\bcodig\w*"
-        r"(?:\s+de\s+verificacion)?"
-        r"\s+fals\w*\b",
+        r"\bcodig\w*\s+"
+        r"(?:de\s+verificacion\s+)?fals\w*\b",
 
-        "Revisa la afirmación: un código auténtico "
-        "también puede utilizarse en una estafa.",
+        "Un código auténtico también puede "
+        "ser utilizado en una estafa.",
     ),
 
     (
-        "codigo_en_app",
+        "https_no_demuestra",
 
-        r"\b(?:busca|encuentra|comprueba|revisa)"
-        r"\s+(?:el|tu|los)?\s*codig\w*"
-        r".{0,35}"
-        r"\b(?:en|dentro\s+de)\s+"
-        r"(?:la|tu|una)?\s*(?:app|aplicacion)\b",
-
-        "No todos los servicios muestran sus códigos "
-        "dentro de la aplicación.",
-    ),
-
-    (
-        "https_confianza",
-
-        r"\b(?:https|candado|certificado|logo)\b"
-        r".{0,60}"
-        r"\b(?:garantiza|demuestra|confirma)\b"
+        r"\b(?:https|candado|logotipo)\b"
+        r".{0,65}"
+        r"\b(?:demuestra|garantiza)\b"
         r".{0,35}"
         r"\b(?:seguro|legitimo|autentico)\b",
 
-        "HTTPS y los símbolos gráficos no garantizan "
-        "que una web sea legítima.",
+        "El candado, HTTPS o un logotipo "
+        "no prueban por sí solos legitimidad.",
     ),
 
     (
-        "absolutos",
+        "garantias_absolutas",
 
         r"\b(?:infalible|100\s*%\s*segur\w*|"
         r"proteccion\s+garantizada)\b",
 
-        "Revisa las promesas de seguridad absoluta.",
+        "Evita promesas de seguridad absoluta.",
     ),
 
     (
-        "formalidad",
+        "cambio_de_trato",
 
-        r"\b(?:usted|compruebe|comparta|"
-        r"revise\s+usted)\b",
+        r"\b(?:usted|compruebe\s+usted|"
+        r"no\s+comparta|revise\s+usted)\b",
 
-        "Mantén el tuteo de forma consistente.",
+        "Mantén el tuteo en la narración.",
     ),
 
     (
-        "lenguaje_vago",
+        "frase_vaga",
 
         r"\b(?:juego\s+de\s+palabras|"
         r"si\s+no\s+sabes\s+que\s+hacer)\b",
 
-        "Sustituye la metáfora o el consejo vago "
-        "por una acción concreta.",
+        "Sustituye frases vagas por "
+        "recomendaciones aplicables.",
     ),
 )
 
 
 # =====================================================
-# AB-25 — RECOMENDACIONES INSEGURAS
+# INSTRUCCIONES INSEGURAS
 # =====================================================
 
-# Estas reglas detectan algunas instrucciones
-# directamente peligrosas.
-#
-# No deben bloquear recomendaciones negativas
-# como «No compartas tu código».
+# Solo se bloquean órdenes inseguras evidentes.
+# No se bloquea describir lo que dice un estafador.
 
-REGLAS_INSEGURAS = (
+INSEGURAS = (
 
     (
-        "compartir_codigos",
+        "compartir_codigo",
 
         r"(?:^|[.!?;]\s+)"
         r"(?:comparte|envia|facilita|entrega|reenvia)"
         r"\s+(?:tu\s+|el\s+|los\s+)?"
         r"codig\w*"
-        r"(?:\s+de\s+verificacion)?"
-        r".{0,55}"
+        r".{0,60}"
         r"\b(?:agente|soporte|operador|asesor|"
         r"desconocido|tercero)\b",
 
-        "No se debe recomendar compartir códigos "
-        "de acceso con terceros.",
+        "El guion aconseja compartir "
+        "códigos con terceros.",
     ),
 
     (
-        "introducir_codigo_en_enlace",
+        "introducir_codigo",
 
         r"(?:^|[.!?;]\s+)"
         r"(?:introduce|escribe|pega)"
@@ -385,75 +752,22 @@ REGLAS_INSEGURAS = (
         r"\b(?:enlace|pagina|web|sitio)"
         r"\s+(?:sospechoso|desconocido|recibido)\b",
 
-        "El guion aconseja introducir un código "
-        "en una web o enlace no verificado.",
+        "El guion aconseja introducir "
+        "códigos en un sitio sospechoso.",
     ),
 
     (
         "idioma_como_prueba",
 
         r"\b(?:comprueba|verifica|fijate|asegurate)"
-        r"\s+si\s+"
-        r"(?:el\s+|un\s+)?"
+        r"\s+si\s+(?:el\s+|un\s+)?"
         r"(?:chat|mensaje|correo)"
-        r".{0,45}"
-        r"\b(?:esta|es|escribe)"
-        r"\s+en\s+espanol\b",
+        r".{0,50}"
+        r"\b(?:esta|es|escribe)\s+en\s+espanol\b",
 
-        "El idioma del chat o mensaje no es "
-        "una prueba de autenticidad.",
+        "El idioma del mensaje no demuestra "
+        "su autenticidad.",
     ),
-
-    (
-        "apariencia_como_prueba",
-
-        r"\b(?:confia|es\s+seguro|es\s+legitimo|"
-        r"puedes\s+confiar)\b"
-        r".{0,70}"
-        r"\b(?:esta\s+en\s+espanol|"
-        r"parece\s+ser\s+de\s+un\s+amigo|"
-        r"foto\s+de\s+perfil)\b",
-
-        "El idioma, la foto o el aspecto del "
-        "remitente no bastan para confiar.",
-    ),
-)
-
-
-# =====================================================
-# AB-25 — MEDIDAS DE PROTECCIÓN
-# =====================================================
-
-# Se comprueba que haya instrucciones concretas.
-# «No hagas nada» no cuenta por sí solo.
-
-ACCIONES = (
-
-    r"\b(?:comprueba|verifica|revisa|"
-    r"contrasta|confirma)\b",
-
-    r"\b(?:bloquea|denuncia|reporta|silencia)\b",
-
-    r"\b(?:contacta|consulta|llama)\b"
-    r".{0,65}"
-    r"\b(?:oficial|entidad|banco|servicio|empresa)\b",
-
-    r"\b(?:no\s+|nunca\s+)"
-    r"(?:compartas|facilites|entregues|envies|"
-    r"pulses|abras|introduzcas|respondas|"
-    r"descargues|instales|reenvies)\b",
-
-    r"\b(?:activa|actualiza|cambia|configura|"
-    r"desactiva|revoca)\b",
-
-    r"\b(?:accede|entra|abre)\b"
-    r".{0,50}"
-    r"\b(?:oficial|por\s+tu\s+cuenta)\b",
-
-    r"\b(?:utiliza|usa)\b"
-    r".{0,50}"
-    r"\b(?:gestor|autenticacion|"
-    r"dos\s+factores|verificacion)\b",
 )
 
 
@@ -469,9 +783,9 @@ def normalizar(texto):
     )
 
     texto = "".join(
-        caracter
-        for caracter in texto
-        if unicodedata.category(caracter) != "Mn"
+        c
+        for c in texto
+        if unicodedata.category(c) != "Mn"
     )
 
     return re.sub(
@@ -482,86 +796,41 @@ def normalizar(texto):
 
 
 # =====================================================
-# NORMALIZAR PLURALES
+# ELIMINAR DESPEDIDA PROMOCIONAL
 # =====================================================
 
-def forma_token(palabra):
+def quitar_cierre(guion):
 
-    p = normalizar(palabra)
-
-    if (
-        p.endswith("es")
-        and len(p) >= 7
-    ):
-        return p[:-2]
-
-    if (
-        p.endswith("s")
-        and len(p) >= 6
-    ):
-        return p[:-1]
-
-    return p
-
-
-# =====================================================
-# PALABRAS CLAVE DEL TEMA
-# =====================================================
-
-def claves_tema(tema):
-
-    claves = set()
-
-    for palabra in normalizar(tema).split():
-
-        if (
-            len(palabra) >= 4
-            and palabra not in STOP
-        ):
-            claves.add(
-                forma_token(palabra)
-            )
-
-    return sorted(claves)
-
-
-# =====================================================
-# SEPARAR FRASE PROMOCIONAL
-# =====================================================
-
-def separar_cierre(guion):
-
-    limpio = guion.strip()
+    guion = " ".join(
+        str(guion).split()
+    ).strip()
 
     for cierre in CIERRES:
 
-        if limpio.endswith(cierre):
+        if guion.casefold().endswith(
+            cierre.casefold()
+        ):
 
-            cuerpo = limpio[
-                :-len(cierre)
-            ].strip()
+            return (
+                guion[:-len(cierre)].strip(),
+                cierre
+            )
 
-            return cuerpo, cierre
-
-    return limpio, ""
+    return guion, ""
 
 
 # =====================================================
-# SEPARAR FRASES
+# DIVIDIR FRASES
 # =====================================================
 
 def frases_de(texto):
-
-    limpio = " ".join(
-        texto.split()
-    )
 
     return [
         frase.strip()
 
         for frase in re.split(
             r"(?<=[.!?;])\s+",
-            limpio
+            texto
         )
 
         if frase.strip()
@@ -569,129 +838,285 @@ def frases_de(texto):
 
 
 # =====================================================
-# BUSCAR PATRONES TEMÁTICOS
+# RAÍCES PARA PLURALES
 # =====================================================
 
-def contiene_patron(texto_normal, patrones):
+def raiz(token):
 
-    return any(
-        re.search(
-            patron,
-            texto_normal
+    if (
+        len(token) >= 7
+        and token.endswith("es")
+        and not token.endswith("aes")
+    ):
+        return token[:-2]
+
+    if (
+        len(token) >= 6
+        and token.endswith("s")
+    ):
+        return token[:-1]
+
+    return token
+
+
+# =====================================================
+# EXTRAER PALABRAS IMPORTANTES DEL TEMA
+# =====================================================
+
+def claves_importantes(tema):
+
+    siglas = {
+        "ssh", "wps", "nfc",
+        "apk", "vpn", "usb",
+        "pin", "dns", "ia",
+        "ceo", "nft", "voz"
+    }
+
+    return list(
+        dict.fromkeys(
+
+            raiz(p)
+
+            for p in normalizar(tema).split()
+
+            if (
+                len(p) >= 4
+                or p in siglas
+            )
+
+            and p not in STOP
         )
-
-        for patron in patrones
     )
 
 
 # =====================================================
-# AB-25 — COMPROBAR COHERENCIA TEMÁTICA
+# AB-30.1 — RELACIÓN ENTRE TEMA Y GUION
 # =====================================================
 
 def relacion_tema(tema, narracion):
 
-    tema_n = normalizar(
-        tema
-    )
+    t = normalizar(tema)
+    g = normalizar(narracion)
 
-    guion_n = normalizar(
-        narracion
-    )
+    # ======================================
+    # DETECTAR CONCEPTOS DEL TEMA
+    # ======================================
 
-    # Detectar conceptos del tema.
+    dominios_tema = [
 
-    dominios = [
         nombre
 
-        for nombre, patrones in GRUPOS.items()
+        for nombre, (
+            patron_t,
+            _,
+            _
+        ) in DOMINIOS.items()
 
-        if contiene_patron(
-            tema_n,
-            patrones
+        if re.search(
+            patron_t,
+            t
         )
     ]
 
-    # Comprobar cuáles aparecen en el guion.
+    # ======================================
+    # COMPROBAR LOS CONCEPTOS EN EL GUION
+    # ======================================
 
-    presentes = [
+    dominios_guion = [
+
         nombre
 
-        for nombre in dominios
+        for nombre in dominios_tema
 
-        if contiene_patron(
-            guion_n,
-            GRUPOS[nombre]
+        if re.search(
+            DOMINIOS[nombre][1],
+            g
         )
     ]
 
-    faltantes = [
+    ausentes = [
+
         nombre
 
-        for nombre in dominios
+        for nombre in dominios_tema
 
-        if nombre not in presentes
+        if nombre not in dominios_guion
     ]
 
-    # Comprobación complementaria
-    # mediante palabras individuales.
+    # Todos los conceptos identificados son
+    # obligatorios.
+    #
+    # Por ejemplo, SMS bancario exige:
+    # - SMS
+    # - Contexto bancario
 
-    claves = claves_tema(
+    conceptos_necesarios = len(
+        dominios_tema
+    )
+
+    conceptos_cubiertos = len(
+        dominios_guion
+    )
+
+    # ======================================
+    # PALABRAS IMPORTANTES
+    # ======================================
+
+    palabras_tema = claves_importantes(
         tema
     )
 
     palabras_guion = {
-        forma_token(palabra)
-
-        for palabra in guion_n.split()
+        raiz(p)
+        for p in g.split()
     }
 
-    coincidencias = sorted(
-        set(claves) & palabras_guion
-    )
+    coincidencias = [
 
-    # Si el tema contiene uno o dos conceptos
-    # reconocidos, se exigen ambos.
+        p
+
+        for p in palabras_tema
+
+        if p in palabras_guion
+    ]
+
+    # ======================================
+    # VOCABULARIO NO CUBIERTO
+    # ======================================
+
+    # Detectar términos específicos que no
+    # están representados por las categorías.
     #
-    # Para temas más amplios se exigen dos
-    # conceptos como mínimo.
+    # Por ejemplo: Steam, copyright,
+    # biografías, WPS, NFT, etc.
 
-    necesarios = min(
-        2,
-        len(dominios)
-    )
+    cubiertas = {
 
-    if dominios:
+        raiz(x)
 
-        coherente = (
-            len(presentes) >= necesarios
+        for nombre in dominios_tema
+
+        for x in DOMINIOS[nombre][2]
+    }
+
+    residuales = [
+
+        p
+
+        for p in palabras_tema
+
+        if p not in cubiertas
+    ]
+
+    presentes_residuales = [
+
+        p
+
+        for p in residuales
+
+        if p in palabras_guion
+    ]
+
+    faltantes_residuales = [
+
+        p
+
+        for p in residuales
+
+        if p not in palabras_guion
+    ]
+
+    # ======================================
+    # REQUISITOS DE COINCIDENCIA
+    # ======================================
+
+    if dominios_tema:
+
+        # Si conocemos los conceptos principales,
+        # también exigimos una palabra específica
+        # adicional si existe.
+
+        residuales_necesarios = min(
+            1,
+            len(residuales)
         )
 
     else:
 
-        coherente = (
-            bool(coincidencias)
-            or not claves
+        # Si no tenemos una categoría conocida,
+        # exigimos dos palabras importantes
+        # siempre que el tema las contenga.
+
+        residuales_necesarios = min(
+            2,
+            len(residuales)
         )
 
+    # ======================================
+    # DECISIÓN
+    # ======================================
+
+    coherente = (
+
+        conceptos_cubiertos == conceptos_necesarios
+
+        and len(
+            presentes_residuales
+        ) >= residuales_necesarios
+
+        and (
+            conceptos_necesarios > 0
+            or residuales_necesarios > 0
+        )
+    )
+
+    # ======================================
+    # INFORME DE COHERENCIA
+    # ======================================
+
     return {
-        "coherente": coherente,
 
-        "dominios_tema": dominios,
+        "coherente": bool(
+            coherente
+        ),
 
-        "dominios_guion": presentes,
+        "dominios_tema": dominios_tema,
 
-        "dominios_ausentes": faltantes,
+        "dominios_guion": dominios_guion,
 
-        "dominios_necesarios": necesarios,
+        "dominios_ausentes": ausentes,
 
-        "palabras_clave_tema": claves,
+        "dominios_necesarios": conceptos_necesarios,
+
+        "palabras_clave_tema": palabras_tema,
 
         "coincidencias_tema": coincidencias,
+
+        "conceptos_especificos_adicionales": (
+            residuales
+        ),
+
+        "conceptos_adicionales_presentes": (
+            presentes_residuales
+        ),
+
+        "conceptos_adicionales_ausentes": (
+            faltantes_residuales
+        ),
+
+        "conceptos_adicionales_necesarios": (
+            residuales_necesarios
+        ),
+
+        "metodo": (
+            "dominios_obligatorios_y_"
+            "palabras_especificas"
+        ),
     }
 
 
 # =====================================================
-# AB-25 — AUDITORÍA EDITORIAL
+# AB-30.1 — AUDITORÍA DEL GUION
 # =====================================================
 
 def revisar(tema, guion):
@@ -701,23 +1126,27 @@ def revisar(tema, guion):
     alertas = []
 
     # ======================================
-    # EXCLUIR EL CIERRE PROMOCIONAL
+    # EXCLUIR DESPEDIDA
     # ======================================
 
-    narracion, cierre = separar_cierre(
+    cuerpo, cierre = quitar_cierre(
         guion
     )
 
     frases = frases_de(
-        narracion
+        cuerpo
+    )
+
+    texto = normalizar(
+        cuerpo
     )
 
     total = len(
         guion.split()
     )
 
-    cuerpo = len(
-        narracion.split()
+    palabras_cuerpo = len(
+        cuerpo.split()
     )
 
     primera = (
@@ -726,18 +1155,18 @@ def revisar(tema, guion):
         else ""
     )
 
-    texto = normalizar(
-        narracion
+    longitud_gancho = len(
+        primera.split()
     )
-
-    # ======================================
-    # COHERENCIA CON EL TEMA
-    # ======================================
 
     relacion = relacion_tema(
         tema,
-        narracion
+        cuerpo
     )
+
+    # ======================================
+    # TEMA Y NARRACIÓN
+    # ======================================
 
     if not tema.strip():
 
@@ -745,7 +1174,7 @@ def revisar(tema, guion):
             "El tema está vacío."
         )
 
-    if not narracion:
+    if not cuerpo:
 
         errores.append(
             "La narración principal está vacía."
@@ -759,87 +1188,77 @@ def revisar(tema, guion):
 
         errores.append(
             "Longitud total incompatible "
-            f"con AB-8: {total} palabras "
-            "(40–160)."
+            f"con AB-8: {total} palabras (40-160)."
         )
 
     # ======================================
-    # EXTENSIÓN DE LA NARRACIÓN
+    # EXTENSIÓN SIN DESPEDIDA
     # ======================================
 
-    if not 70 <= cuerpo <= 100:
+    if not 70 <= palabras_cuerpo <= 100:
 
         errores.append(
-            f"Narración de {cuerpo} palabras: "
-            "AB-25 exige entre 70 y 100 "
-            "antes del cierre."
+            f"Narración de {palabras_cuerpo} palabras: "
+            "exige entre 70 y 100, sin despedida."
         )
 
-    elif cuerpo > 90:
+    elif palabras_cuerpo > 90:
 
         avisos.append(
             "La narración supera el objetivo "
-            "recomendado de 70–90 palabras."
+            "recomendado de 70-90 palabras."
         )
 
     # ======================================
-    # IDENTIFICAR CIERRE
+    # CIERRE AUTOMÁTICO
     # ======================================
 
     if not cierre:
 
         avisos.append(
-            "No se reconoce la frase final "
-            "automática del canal."
+            "No se reconoce el cierre "
+            "promocional automático del canal."
         )
 
     # ======================================
-    # ESTRUCTURA DE FRASES
+    # ESTRUCTURA
     # ======================================
 
     if len(frases) < 3:
 
         errores.append(
-            "La narración debe tener "
-            "al menos tres frases."
+            "El guion necesita al menos "
+            "tres frases completas."
         )
 
     elif not 5 <= len(frases) <= 9:
 
         avisos.append(
-            "Se recomiendan 5–7 "
-            "frases principales."
+            "Se recomiendan 5-7 frases "
+            "para un Short."
         )
 
     # ======================================
-    # DETECTAR ETIQUETAS DEL MODELO
+    # ETIQUETAS INTERNAS DE QWEN3
     # ======================================
 
-    etiquetas = (
-
-        r"<\s*/?think\b",
-
-        r"<\|im_(?:start|end)\|>",
-
-        r"```",
-
-        r"loading model|tokens predicted|"
-        r"prompt eval|truncated",
-
-        r"tema obligatorio|reglas obligatorias|"
-        r"tu tarea es|formato de salida",
-
+    if re.search(
+        r"<\s*/?think\b|"
+        r"<\|im_(?:start|end)\|>|"
+        r"```|"
+        r"loading model|"
+        r"tokens predicted|"
+        r"prompt eval|"
+        r"truncated|"
+        r"tema obligatorio|"
+        r"reglas obligatorias|"
+        r"tu tarea es|"
+        r"formato de salida|"
         r"como modelo de lenguaje",
-    )
 
-    if any(
-        re.search(
-            patron,
-            guion,
-            re.IGNORECASE
-        )
+        guion,
 
-        for patron in etiquetas
+        re.IGNORECASE
     ):
 
         errores.append(
@@ -851,7 +1270,8 @@ def revisar(tema, guion):
     # FRASES REPETIDAS
     # ======================================
 
-    repeticiones = [
+    repetidas = [
+
         normalizar(frase)
 
         for frase in frases
@@ -859,8 +1279,8 @@ def revisar(tema, guion):
         if len(frase.split()) >= 4
     ]
 
-    if len(repeticiones) != len(
-        set(repeticiones)
+    if len(repetidas) != len(
+        set(repetidas)
     ):
 
         errores.append(
@@ -869,64 +1289,85 @@ def revisar(tema, guion):
         )
 
     # ======================================
-    # TEMA PRINCIPAL
+    # COHERENCIA TEMÁTICA
     # ======================================
 
     if not relacion["coherente"]:
 
-        detalle = (
-            ", ".join(
-                relacion["dominios_ausentes"]
+        motivo = []
+
+        if relacion["dominios_ausentes"]:
+
+            motivo.append(
+                "conceptos ausentes: "
+                + ", ".join(
+                    relacion["dominios_ausentes"]
+                )
             )
-            or "conceptos principales"
-        )
+
+        if (
+            len(
+                relacion[
+                    "conceptos_adicionales_presentes"
+                ]
+            )
+
+            < relacion[
+                "conceptos_adicionales_necesarios"
+            ]
+        ):
+
+            motivo.append(
+                "vocabulario específico insuficiente; "
+                "faltan: "
+                + ", ".join(
+                    relacion[
+                        "conceptos_adicionales_ausentes"
+                    ][:5]
+                )
+            )
+
+        if not motivo:
+
+            motivo.append(
+                "no se identifican conceptos "
+                "evaluables del tema"
+            )
 
         errores.append(
-            "El guion no cubre suficientemente "
-            "el tema: faltan "
-            + detalle
-            + ". Se comprueba sin contar "
-            "el mensaje promocional."
+            "El guion no desarrolla el tema "
+            "seleccionado ("
+            + "; ".join(motivo)
+            + "). Menciona y explica el objeto "
+            "o mecanismo concreto del tema."
         )
 
     # ======================================
-    # GANCHO INICIAL
+    # GANCHO
     # ======================================
-
-    gancho_n = normalizar(
-        primera
-    )
-
-    palabras_gancho = len(
-        primera.split()
-    )
 
     if (
         primera
-        and not 6 <= palabras_gancho <= 14
+        and not 6 <= longitud_gancho <= 14
     ):
 
         avisos.append(
-            f"Gancho de {palabras_gancho} "
-            "palabras; objetivo 6–14."
+            f"Gancho de {longitud_gancho} palabras; "
+            "se recomiendan 6-14."
         )
 
-    ganchos_genericos = (
-        "sabias que",
-        "hoy vamos a",
-        "en este video",
-        "te voy a explicar",
-        "quedate hasta el final",
-        "no te lo vas a creer",
-    )
-
-    if gancho_n.startswith(
-        ganchos_genericos
+    if normalizar(primera).startswith(
+        (
+            "sabias que",
+            "hoy vamos a",
+            "en este video",
+            "te voy a explicar",
+            "quedate hasta el final"
+        )
     ):
 
         avisos.append(
-            "El gancho inicial "
-            "es demasiado genérico."
+            "El gancho inicial es genérico."
         )
 
     # ======================================
@@ -940,18 +1381,19 @@ def revisar(tema, guion):
     ):
 
         avisos.append(
-            "Hay frases de más de "
-            "32 palabras; conviene dividirlas."
+            "Hay frases de más de 32 palabras; "
+            "conviene dividirlas."
         )
 
     # ======================================
-    # MEDIDAS CONCRETAS DE PROTECCIÓN
+    # MEDIDAS DE PROTECCIÓN
     # ======================================
 
-    acciones = sorted({
-        indice
+    acciones = [
 
-        for indice, patron in enumerate(
+        i
+
+        for i, patron in enumerate(
             ACCIONES,
             1
         )
@@ -960,57 +1402,62 @@ def revisar(tema, guion):
             patron,
             texto
         )
-    })
+    ]
 
     if not acciones:
 
         errores.append(
-            "No se ha detectado ninguna medida "
-            "de protección concreta. "
-            "El vídeo debe decir qué hacer "
-            "o evitar frente al riesgo."
+            "No se detecta una medida "
+            "de protección concreta y aplicable."
         )
 
     # ======================================
-    # AVISOS DE PRECISIÓN
+    # ALERTAS DE PRECISIÓN
     # ======================================
 
     for (
         codigo,
         patron,
         explicacion
-    ) in AVISOS_PRECISION:
+    ) in ALERTAS:
 
         if re.search(
             patron,
             texto
         ):
 
-            alertas.append({
-                "codigo": codigo,
-                "nivel": "revision",
-                "explicacion": explicacion,
-            })
-
             avisos.append(
                 explicacion
             )
 
+            alertas.append(
+                {
+                    "codigo": codigo,
+                    "nivel": "revision",
+                    "explicacion": explicacion
+                }
+            )
+
     # ======================================
-    # REGLAS DE SEGURIDAD
+    # INSTRUCCIONES INSEGURAS
     # ======================================
 
-    # Se conservan los signos de puntuación
-    # para reconocer órdenes directas.
+    # Conservar signos de puntuación para
+    # diferenciar órdenes de explicaciones.
 
-    marcado = unicodedata.normalize(
-        "NFD",
-        narracion.casefold()
+    texto_con_puntuacion = (
+        unicodedata.normalize(
+            "NFD",
+            cuerpo.casefold()
+        )
     )
 
-    marcado = "".join(
+    texto_con_puntuacion = "".join(
+
         caracter
-        for caracter in marcado
+
+        for caracter in texto_con_puntuacion
+
         if unicodedata.category(caracter) != "Mn"
     )
 
@@ -1018,11 +1465,11 @@ def revisar(tema, guion):
         codigo,
         patron,
         explicacion
-    ) in REGLAS_INSEGURAS:
+    ) in INSEGURAS:
 
         if re.search(
             patron,
-            marcado,
+            texto_con_puntuacion,
             re.IGNORECASE | re.DOTALL
         ):
 
@@ -1030,35 +1477,37 @@ def revisar(tema, guion):
                 explicacion
             )
 
-            alertas.append({
-                "codigo": codigo,
-                "nivel": "bloqueo",
-                "explicacion": explicacion,
-            })
+            alertas.append(
+                {
+                    "codigo": codigo,
+                    "nivel": "bloqueo",
+                    "explicacion": explicacion
+                }
+            )
 
     # ======================================
-    # DATOS ESTADÍSTICOS
+    # CIFRAS SIN VERIFICAR
     # ======================================
 
     if re.search(
         r"\b\d+(?:[.,]\d+)?\s*%",
-        narracion
+        cuerpo
     ):
 
         avisos.append(
-            "Se incluye un porcentaje: "
-            "debe comprobarse su fuente."
+            "Se incluye un porcentaje "
+            "que requiere una fuente verificable."
         )
 
     # ======================================
-    # CONSTRUIR INFORME FINAL
+    # INFORME FINAL
     # ======================================
 
-    resultado = {
+    return {
 
         "canal": "alerta_binaria",
 
-        "fase": "AB-25",
+        "fase": "AB-30.1",
 
         "fecha_utc": datetime.now(
             timezone.utc
@@ -1074,15 +1523,13 @@ def revisar(tema, guion):
 
         "palabras_total": total,
 
-        "palabras_cuerpo": cuerpo,
+        "palabras_cuerpo": palabras_cuerpo,
 
         "numero_frases": len(
             frases
         ),
 
-        "palabras_primera_frase": (
-            palabras_gancho
-        ),
+        "palabras_primera_frase": longitud_gancho,
 
         "cierre_automatico_identificado": (
             bool(cierre)
@@ -1108,8 +1555,6 @@ def revisar(tema, guion):
 
         "verificacion_factual_automatica": False,
     }
-
-    return resultado
 
 
 # =====================================================
@@ -1138,8 +1583,8 @@ def main():
     ) != args.canal:
 
         raise SystemExit(
-            "Este revisor es exclusivo "
-            "de Alerta Binaria."
+            "Este revisor solo funciona "
+            "con Alerta Binaria."
         )
 
     # ======================================
@@ -1162,8 +1607,7 @@ def main():
         ) as error:
 
             errores_lectura.append(
-                f"No se puede leer "
-                f"{ruta.name}: {error}"
+                f"No se pudo leer {ruta.name}: {error}"
             )
 
             return ""
@@ -1180,19 +1624,19 @@ def main():
     # EJECUTAR AUDITORÍA
     # ======================================
 
-    resultado = revisar(
+    informe = revisar(
         tema,
         guion
     )
 
     if errores_lectura:
 
-        resultado["errores"] = (
+        informe["errores"] = (
             errores_lectura
-            + resultado["errores"]
+            + informe["errores"]
         )
 
-        resultado["estado"] = (
+        informe["estado"] = (
             "bloqueado"
         )
 
@@ -1207,7 +1651,7 @@ def main():
 
     REPORTE.write_text(
         json.dumps(
-            resultado,
+            informe,
             ensure_ascii=False,
             indent=2
         ) + "\n",
@@ -1216,7 +1660,7 @@ def main():
 
     print(
         json.dumps(
-            resultado,
+            informe,
             ensure_ascii=False,
             indent=2
         ),
@@ -1224,19 +1668,19 @@ def main():
     )
 
     # ======================================
-    # BLOQUEAR GUIONES INCORRECTOS
+    # BLOQUEAR SI HAY ERRORES
     # ======================================
 
-    if resultado["errores"]:
+    if informe["errores"]:
 
         raise SystemExit(
-            "AB-25: guion bloqueado; "
-            "revisar informe_editorial_alerta.json"
+            "AB-30.1: guion bloqueado. "
+            "Revisa informe_editorial_alerta.json"
         )
 
     print(
-        "AB-25: auditoría superada. "
-        "Revisar los avisos antes de publicar.",
+        "AB-30.1: controles automáticos superados; "
+        "revisar avisos antes de publicar.",
         flush=True
     )
 

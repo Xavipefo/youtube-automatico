@@ -73,6 +73,7 @@ jobs:
               "generar_presentacion.py",
               "optimizar_presentacion_alerta.py",
               "auditar_presentacion_alerta.py",
+              "generar_revision_alerta.py",
           ]:
               if not Path(nuevo).is_file():
                   raise RuntimeError(
@@ -86,6 +87,7 @@ jobs:
             generar_presentacion.py \
             optimizar_presentacion_alerta.py \
             auditar_presentacion_alerta.py \
+            generar_revision_alerta.py \
             insertar_visuales_alerta.py \
             mejorar_short_alerta.py \
             comprobar_calidad_alerta.py \
@@ -324,7 +326,7 @@ jobs:
           PY
 
       # ======================================
-      # AB-34.6: AUDITORIA FINAL PRESENTACION
+      # AB-34.6: AUDITORIA DE PRESENTACION
       # ======================================
 
       - name: AB-34.6 - Auditar titulo y miniatura
@@ -426,6 +428,17 @@ jobs:
             --canal alerta_binaria
 
       # ======================================
+      # AB-34.7: GENERAR INFORME DE REVISION
+      # Se ejecuta incluso si falla una auditoria.
+      # ======================================
+
+      - name: AB-34.7 - Generar informe HTML de revision
+        if: always()
+        run: |
+          python generar_revision_alerta.py \
+            --canal alerta_binaria
+
+      # ======================================
       # COMPROBAR ARCHIVOS
       # ======================================
 
@@ -437,6 +450,7 @@ jobs:
           test -s videos/miniatura.jpg
           test -s videos/informe_miniatura_alerta.json
           test -s videos/auditoria_presentacion_alerta.json
+          test -s videos/revision_alerta.html
           test -s guiones/descripcion.txt
           test -s guiones/informe_editorial_alerta.json
           test -s videos/informe_visuales_alerta.json
@@ -458,6 +472,7 @@ jobs:
             videos/miniatura.jpg
             videos/informe_miniatura_alerta.json
             videos/auditoria_presentacion_alerta.json
+            videos/revision_alerta.html
             videos/creditos.txt
             videos/informe_visuales_alerta.json
             videos/informe_presentacion_alerta.json
@@ -474,7 +489,7 @@ jobs:
 
       # ======================================
       # SUBIR EN PRIVADO A YOUTUBE
-      # SOLO DESPUES DE LAS AUDITORIAS
+      # SOLO DESPUES DE TODAS LAS AUDITORIAS
       # ======================================
 
       - name: Subir Short PRIVADO a YouTube

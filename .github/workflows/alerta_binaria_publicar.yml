@@ -75,6 +75,7 @@ jobs:
               "auditar_presentacion_alerta.py",
               "generar_revision_alerta.py",
               "resumen_github_alerta.py",
+              "generar_guion_alerta_resistente.py",
           ]:
               if not Path(nuevo).is_file():
                   raise RuntimeError(
@@ -90,10 +91,37 @@ jobs:
             auditar_presentacion_alerta.py \
             generar_revision_alerta.py \
             resumen_github_alerta.py \
+            generar_guion_alerta_resistente.py \
             insertar_visuales_alerta.py \
             mejorar_short_alerta.py \
             comprobar_calidad_alerta.py \
             revisar_guion_alerta.py
+
+      # ======================================
+      # AB-35: VERIFICAR COMPATIBILIDAD
+      # ======================================
+
+      - name: AB-35 - Comprobar funciones del generador
+        run: |
+          python - <<'PY'
+          import generar_guion_local as base
+          import generar_guion_alerta_resistente as ab35
+          from revisar_guion_alerta import revisar
+
+          assert callable(base.main)
+          assert callable(base.generar)
+          assert callable(base.validar_guion)
+          assert callable(ab35.generar_robusto)
+          assert callable(ab35.recortar_frases_completas)
+          assert callable(revisar)
+
+          assert ab35.GENERAR_ORIGINAL is base.generar
+
+          print(
+              "AB-35: funciones compatibles "
+              "con el generador original."
+          )
+          PY
 
       # ======================================
       # INSTALAR DEPENDENCIAS
@@ -195,12 +223,12 @@ jobs:
           key: qwen3-1-7b-q8-ubuntu-24-04-v1
 
       # ======================================
-      # GENERAR GUION
+      # AB-35: GENERAR GUION RESISTENTE
       # ======================================
 
-      - name: Generar guion
+      - name: AB-35 - Generar guion resistente
         run: |
-          python generar_guion_local.py \
+          python generar_guion_alerta_resistente.py \
             --canal alerta_binaria
 
       # ======================================
@@ -230,7 +258,7 @@ jobs:
           python optimizar_presentacion_alerta.py
 
       # ======================================
-      # AB-34.4: VERIFICAR TITULO Y MINIATURA
+      # AB-34.4: VERIFICAR PRESENTACION
       # ======================================
 
       - name: AB-34.4 - Verificar titulo y miniatura
@@ -241,6 +269,7 @@ jobs:
           from PIL import Image
 
           raiz = Path('.')
+
           ruta_tema = raiz / 'guiones/tema_actual.txt'
           ruta_titulo = raiz / 'guiones/titulo.txt'
           ruta_miniatura = raiz / 'videos/miniatura.jpg'
@@ -252,7 +281,10 @@ jobs:
               ruta_miniatura,
               ruta_informe,
           ):
-              if not ruta.is_file() or ruta.stat().st_size == 0:
+              if (
+                  not ruta.is_file()
+                  or ruta.stat().st_size == 0
+              ):
                   raise SystemExit(
                       f'AB-34.4: falta un archivo: {ruta}'
                   )
@@ -276,7 +308,10 @@ jobs:
                   'AB-34.4: el tema esta vacio.'
               )
 
-          if not 15 <= len(titulo) <= 100 or '\n' in titulo:
+          if (
+              not 15 <= len(titulo) <= 100
+              or '\n' in titulo
+          ):
               raise SystemExit(
                   'AB-34.4: titulo no valido.'
               )
@@ -291,7 +326,10 @@ jobs:
                   'AB-34.4: falta aplicar AB-34.5.'
               )
 
-          if informe.get('criterio') != 'tema_especifico_ab_34_5':
+          if (
+              informe.get('criterio')
+              != 'tema_especifico_ab_34_5'
+          ):
               raise SystemExit(
                   'AB-34.4: falta el criterio de optimizacion.'
               )
@@ -306,13 +344,19 @@ jobs:
                   'AB-34.4: el titulo no coincide con el informe.'
               )
 
-          if not informe.get('miniatura_principal', '').strip():
+          if not informe.get(
+              'miniatura_principal', ''
+          ).strip():
               raise SystemExit(
                   'AB-34.4: el texto principal esta vacio.'
               )
 
           with Image.open(ruta_miniatura) as imagen:
-              if imagen.format != 'JPEG' or imagen.size != (1080, 1920):
+
+              if (
+                  imagen.format != 'JPEG'
+                  or imagen.size != (1080, 1920)
+              ):
                   raise SystemExit(
                       'AB-34.4: miniatura invalida.'
                   )
@@ -322,6 +366,7 @@ jobs:
           print(
               'AB-34.4: titulo y miniatura comprobados.'
           )
+
           print('Tema:', tema)
           print('Titulo:', titulo)
           print('Categoria:', informe.get('categoria'))
@@ -430,8 +475,7 @@ jobs:
             --canal alerta_binaria
 
       # ======================================
-      # AB-34.7: GENERAR INFORME HTML
-      # Incluso cuando falla alguna auditoria
+      # AB-34.7: INFORME HTML
       # ======================================
 
       - name: AB-34.7 - Generar informe HTML de revision
@@ -602,12 +646,14 @@ jobs:
               )
 
           print(
-              "Auditorias editorial, tecnica y de presentacion aprobadas."
+              "Auditorias editorial, tecnica "
+              "y de presentacion aprobadas."
           )
           PY
 
-          # Mantener la publicacion privada existente.
-          # Instagram permanece desactivado.
+          # ======================================
+          # PUBLICACION PRIVADA
+          # ======================================
 
           python publicar_redes.py \
             --canal alerta_binaria
@@ -690,8 +736,7 @@ jobs:
           echo "Instagram: omitido (integracion pausada)"
 
       # ======================================
-      # AB-34.8: RESUMEN FINAL EN GITHUB ACTIONS
-      # Se ejecuta aunque falle alguna fase
+      # AB-34.8: RESUMEN EN GITHUB ACTIONS
       # ======================================
 
       - name: AB-34.8 - Mostrar resumen de la ejecucion

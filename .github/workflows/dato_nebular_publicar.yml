@@ -2,8 +2,17 @@ name: Dato Nebular Automatico
 
 on:
   workflow_dispatch:
+
+  # ======================================
+  # DN-36.3 - SEIS SHORTS SEMANALES
+  # ======================================
+
   schedule:
-    - cron: '0 7,13,19 * * *'
+    - cron: '23 6 * * 1,3,5,6'
+      timezone: 'Europe/Madrid'
+
+    - cron: '23 11 * * 3,5'
+      timezone: 'Europe/Madrid'
 
 permissions:
   contents: write
@@ -38,6 +47,161 @@ jobs:
           python-version: '3.11'
 
       # ======================================
+      # DN-36.3 - COMPROBACIONES PREVIAS
+      # ======================================
+
+      - name: DN-36.3 - Validar configuracion antes de preparar IA
+        env:
+          YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
+          YOUTUBE_CHANNEL_ID: ${{ secrets.YOUTUBE_CHANNEL_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import py_compile
+          from pathlib import Path
+
+          raiz = Path.cwd()
+          carpeta = raiz / 'canales' / 'dato_nebular'
+          config_path = carpeta / 'config.json'
+
+          # ==================================
+          # VERIFICAR CONFIGURACION
+          # ==================================
+
+          if not config_path.is_file():
+              raise SystemExit(
+                  'DN-36.3: falta config.json de Dato Nebular'
+              )
+
+          config = json.loads(
+              config_path.read_text(encoding='utf-8')
+          )
+
+          if (
+              not isinstance(config, dict)
+              or config.get('id') != 'dato_nebular'
+          ):
+              raise SystemExit(
+                  'DN-36.3: configuracion del canal incorrecta'
+              )
+
+          # ==================================
+          # VERIFICAR TEMAS E HISTORIAL
+          # ==================================
+
+          for campo in ('temas', 'historial', 'prompt'):
+
+              valor = config.get(campo)
+
+              if (
+                  not isinstance(valor, str)
+                  or not valor.strip()
+              ):
+                  raise SystemExit(
+                      f'DN-36.3: ruta de {campo} ausente'
+                  )
+
+              ruta = (raiz / valor).resolve()
+
+              if (
+                  not ruta.is_relative_to(raiz.resolve())
+                  or not ruta.is_file()
+              ):
+                  raise SystemExit(
+                      f'DN-36.3: archivo {campo} inexistente '
+                      'o fuera del proyecto'
+                  )
+
+              if ruta.stat().st_size == 0:
+                  raise SystemExit(
+                      f'DN-36.3: archivo {campo} vacio'
+                  )
+
+              if campo in ('temas', 'historial'):
+
+                  datos = json.loads(
+                      ruta.read_text(encoding='utf-8')
+                  )
+
+                  if (
+                      campo == 'temas'
+                      and (
+                          not isinstance(datos, list)
+                          or not datos
+                      )
+                  ):
+                      raise SystemExit(
+                          'DN-36.3: no hay temas disponibles'
+                      )
+
+          # ==================================
+          # VERIFICAR CREDENCIALES
+          # ==================================
+
+          necesarias = (
+              'YOUTUBE_TOKEN',
+              'YOUTUBE_CHANNEL_ID',
+              'YOUTUBE_CLIENT_SECRET',
+          )
+
+          faltantes = [
+              nombre
+              for nombre in necesarias
+              if not os.environ.get(nombre, '').strip()
+          ]
+
+          if faltantes:
+              raise SystemExit(
+                  'DN-36.3: secretos ausentes: '
+                  + ', '.join(faltantes)
+              )
+
+          # ==================================
+          # VERIFICAR SCRIPTS
+          # ==================================
+
+          scripts = (
+              'generar_guion_local.py',
+              'generar_presentacion_nebular.py',
+              'generar_descripcion.py',
+              'generar_voz.py',
+              'generar_video_nebular.py',
+              'insertar_clips_nebular.py',
+              'auditar_visuales_nebular.py',
+              'comprobar_calidad_short.py',
+              'publicar_redes.py',
+              'registrar_tema.py',
+          )
+
+          for nombre in scripts:
+
+              ruta = raiz / nombre
+
+              if not ruta.is_file():
+                  raise SystemExit(
+                      f'DN-36.3: falta {nombre}'
+                  )
+
+              py_compile.compile(
+                  str(ruta),
+                  doraise=True
+              )
+
+          print(
+              'DN-36.3: configuracion, '
+              'credenciales y sintaxis correctas.'
+          )
+
+          print(
+              'No se han descargado modelos '
+              'ni generado videos.'
+          )
+          PY
+
+      # ======================================
       # DN-36.1 - OPTIMIZAR INSTALACIONES
       # ======================================
 
@@ -49,18 +213,24 @@ jobs:
           faltantes=()
 
           for herramienta in cmake g++ git curl; do
+
             if ! command -v "$herramienta" >/dev/null 2>&1; then
               faltantes+=("$herramienta")
             fi
+
           done
 
           if ! command -v ffmpeg >/dev/null 2>&1 || \
              ! command -v ffprobe >/dev/null 2>&1; then
+
             faltantes+=(ffmpeg)
+
           fi
 
           if [ ! -f /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf ]; then
+
             faltantes+=(fonts-dejavu-core)
+
           fi
 
           if [ "${#faltantes[@]}" -gt 0 ]; then
@@ -118,9 +288,6 @@ jobs:
       # DN-36.2 - CACHE LIGERA DE LLAMA.CPP
       # ======================================
 
-      # Recuperar solamente los ejecutables
-      # y sus bibliotecas compiladas.
-
       - name: DN-36.2 - Recuperar binarios de llama.cpp
         id: cache_llama_ligera
         uses: actions/cache/restore@v4
@@ -132,10 +299,6 @@ jobs:
       # ======================================
       # RECUPERAR CACHE ANTIGUA
       # ======================================
-
-      # Durante la primera ejecucion,
-      # recuperar la cache anterior si existe.
-      # Asi evitamos recompilar innecesariamente.
 
       - name: DN-36.2 - Recuperar cache antigua si hace falta
         if: steps.cache_llama_ligera.outputs.cache-hit != 'true'
@@ -155,9 +318,6 @@ jobs:
           set -euo pipefail
 
           BINARIO="llama.cpp/build/bin/llama-cli"
-
-          # Comprobar que el ejecutable existe
-          # y que puede iniciarse correctamente.
 
           if [ -x "$BINARIO" ] && \
              "$BINARIO" --help >/dev/null 2>&1; then
@@ -186,10 +346,6 @@ jobs:
               -j 2
 
           fi
-
-          # ==================================
-          # VERIFICACION FINAL
-          # ==================================
 
           test -x "$BINARIO"
 
@@ -246,8 +402,6 @@ jobs:
             echo "Modelo Qwen3 recuperado de cache."
 
           fi
-
-          # Verificar la integridad del modelo.
 
           echo "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597  modelo.gguf" | sha256sum -c -
 
@@ -443,7 +597,7 @@ jobs:
           retention-days: 7
 
       # ======================================
-      # SUBIR A YOUTUBE E INSTAGRAM
+      # SUBIR A YOUTUBE
       # ======================================
 
       - name: Publicar en YouTube e Instagram

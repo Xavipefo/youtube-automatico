@@ -1,0 +1,495 @@
+name: Alerta Binaria - Verificar AB35 sin publicar
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verificar_ab35:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+
+      # ======================================
+      # DESCARGAR REPOSITORIO
+      # ======================================
+
+      - name: Descargar repositorio sin credenciales persistentes
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # ======================================
+      # AB-35.1: VERIFICACION SIN QWEN
+      # ======================================
+
+      - name: AB-35.1 - Comprobar generador sin ejecutar Qwen
+        run: |
+          python - <<'PY'
+          import json
+          import py_compile
+          import traceback
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          resultado = {
+              "canal": "alerta_binaria",
+              "fase": "AB-35.1",
+              "fecha_utc": datetime.now(
+                  timezone.utc
+              ).isoformat(),
+              "estado": "error",
+              "comprobaciones": [],
+              "publicacion": "No realizada",
+              "modelo_ia": "No ejecutado",
+          }
+
+          # ======================================
+          # REGISTRAR COMPROBACIONES
+          # ======================================
+
+          def comprobar(nombre, condicion):
+
+              if not condicion:
+                  raise AssertionError(nombre)
+
+              resultado["comprobaciones"].append(
+                  nombre
+              )
+
+              print(
+                  "OK:",
+                  nombre,
+                  flush=True
+              )
+
+          base = None
+          ab35 = None
+          generar_anterior = None
+          generador_real = None
+
+          try:
+
+              # ======================================
+              # VERIFICAR ARCHIVOS
+              # ======================================
+
+              for archivo in (
+                  "generar_guion_local.py",
+                  "generar_guion_alerta_resistente.py",
+                  "revisar_guion_alerta.py",
+              ):
+
+                  comprobar(
+                      "Existe " + archivo,
+                      Path(archivo).is_file()
+                  )
+
+                  py_compile.compile(
+                      archivo,
+                      doraise=True
+                  )
+
+              # ======================================
+              # IMPORTAR GENERADORES
+              # ======================================
+
+              import generar_guion_local as base
+
+              import generar_guion_alerta_resistente as ab35
+
+              from revisar_guion_alerta import revisar
+
+              # ======================================
+              # COMPROBAR FUNCIONES
+              # ======================================
+
+              comprobar(
+                  "Funciones originales disponibles",
+                  all(
+                      callable(
+                          getattr(base, nombre, None)
+                      )
+                      for nombre in (
+                          "main",
+                          "generar",
+                          "generar_guion_valido",
+                          "validar_guion",
+                          "normalizar",
+                      )
+                  )
+              )
+
+              comprobar(
+                  "Funciones AB-35 disponibles",
+                  all(
+                      callable(
+                          getattr(ab35, nombre, None)
+                      )
+                      for nombre in (
+                          "generar_robusto",
+                          "recortar_frases_completas",
+                      )
+                  )
+              )
+
+              comprobar(
+                  "Auditoria editorial disponible",
+                  callable(revisar)
+              )
+
+              comprobar(
+                  "Generador original correctamente referenciado",
+                  ab35.GENERAR_ORIGINAL is base.generar
+              )
+
+              # ======================================
+              # BORRADOR DEL ERROR ORIGINAL
+              # ======================================
+
+              tema = (
+                  "Un enlace sospechoso "
+                  "en redes sociales"
+              )
+
+              borrador = (
+                  "Un enlace sospechoso en redes sociales es un mensaje que te envía alguien "
+                  "con el objetivo de hacerte click en él. "
+                  "Aparece generalmente en mensajes de texto, correos o publicaciones. "
+                  "Una señal observable es que el enlace tenga un color diferente al del sitio "
+                  "web que quieres visitar. "
+                  "Por ejemplo, un enlace en rojo o con un texto en negrita. "
+                  "Una consecuencia podría ser que te redirija a un sitio malicioso o que te "
+                  "haga comprometer tus datos personales. "
+                  "La primera medida de protección es no hacer clic en el enlace. "
+                  "La segunda es revisar el sitio web que aparece en la barra de direcciones "
+                  "y asegurarte de que sea el correcto. "
+                  "Recomienda siempre verificar la autenticidad del mensaje antes de hacer "
+                  "clic en cualquier enlace."
+              )
+
+              comprobar(
+                  "Borrador original de 126 palabras",
+                  len(borrador.split()) == 126
+              )
+
+              # ======================================
+              # INTENTAR RECUPERAR BORRADOR
+              # ======================================
+
+              recuperado = (
+                  ab35.recortar_frases_completas(
+                      borrador,
+                      tema
+                  )
+              )
+
+              comprobar(
+                  "Se recupera el borrador largo",
+                  isinstance(recuperado, str)
+              )
+
+              comprobar(
+                  "Longitud recuperada entre 70 y 100 palabras",
+                  70 <= len(recuperado.split()) <= 100
+              )
+
+              # ======================================
+              # COMPROBAR INFORMACION ENGAÑOSA
+              # ======================================
+
+              comprobar(
+                  "No mantiene falsas señales basadas en colores",
+                  "color diferente" not in recuperado.lower()
+                  and "en rojo o" not in recuperado.lower()
+              )
+
+              # ======================================
+              # COMPROBAR MEDIDAS DE PROTECCION
+              # ======================================
+
+              comprobar(
+                  "Se conservan medidas de proteccion",
+                  "no hacer clic" in recuperado.lower()
+                  and "revisar el sitio web" in recuperado.lower()
+              )
+
+              # ======================================
+              # VALIDACION ORIGINAL
+              # ======================================
+
+              comprobar(
+                  "Validacion original superada",
+                  base.validar_guion(
+                      recuperado,
+                      tema,
+                      "alerta_binaria"
+                  ) is True
+              )
+
+              # ======================================
+              # AUDITORIA EDITORIAL
+              # ======================================
+
+              cierre = base.FRASES[
+                  "alerta_binaria"
+              ][0]
+
+              auditoria = revisar(
+                  tema,
+                  recuperado + " " + cierre
+              )
+
+              comprobar(
+                  "Auditoria editorial superada",
+                  not auditoria.get("errores")
+              )
+
+              # ======================================
+              # PREPARAR SIMULACION SIN IA
+              # ======================================
+
+              generar_anterior = base.generar
+
+              generador_real = (
+                  ab35.GENERAR_ORIGINAL
+              )
+
+              prompt_alerta = Path(
+                  "canales/alerta_binaria/prompt.txt"
+              )
+
+              comprobar(
+                  "Prompt de Alerta Binaria disponible",
+                  prompt_alerta.is_file()
+              )
+
+              # No se ejecuta Qwen.
+              # Se devuelve una respuesta fija.
+
+              ab35.GENERAR_ORIGINAL = (
+                  lambda *args, **kwargs: borrador
+              )
+
+              base.generar = (
+                  ab35.generar_robusto
+              )
+
+              # ======================================
+              # COMPROBAR INTEGRACION COMPLETA
+              # ======================================
+
+              integrado = (
+                  base.generar_guion_valido(
+                      tema,
+                      prompt_alerta,
+                      "alerta_binaria",
+                      cierre
+                  )
+              )
+
+              comprobar(
+                  "Integracion con los reintentos existentes",
+                  70 <= len(integrado.split()) <= 100
+              )
+
+              comprobar(
+                  "Integracion y auditoria producen el mismo guion",
+                  integrado == recuperado
+              )
+
+              # ======================================
+              # COMPROBAR GUIONES CORTOS
+              # ======================================
+
+              texto_breve = (
+                  "Texto breve sin cambios."
+              )
+
+              ab35.GENERAR_ORIGINAL = (
+                  lambda *args, **kwargs: texto_breve
+              )
+
+              comprobar(
+                  "No altera borradores cortos",
+                  ab35.generar_robusto(
+                      tema,
+                      prompt_alerta,
+                      0.35
+                  ) == texto_breve
+              )
+
+              # ======================================
+              # COMPROBAR GUIONES NO REPARABLES
+              # ======================================
+
+              no_reparable = (
+                  ("Palabra " * 110).strip() + "."
+              )
+
+              ab35.GENERAR_ORIGINAL = (
+                  lambda *args, **kwargs: no_reparable
+              )
+
+              devuelto = (
+                  ab35.generar_robusto(
+                      tema,
+                      prompt_alerta,
+                      0.35
+                  )
+              )
+
+              comprobar(
+                  "No aprueba automaticamente textos imposibles de reparar",
+                  devuelto == no_reparable
+              )
+
+              try:
+
+                  base.validar_guion(
+                      devuelto,
+                      tema,
+                      "alerta_binaria"
+                  )
+
+              except ValueError:
+                  rechazo_correcto = True
+
+              else:
+                  rechazo_correcto = False
+
+              comprobar(
+                  "El validador rechaza el texto no reparable",
+                  rechazo_correcto
+              )
+
+              # ======================================
+              # PROTEGER DATO NEBULAR
+              # ======================================
+
+              ab35.GENERAR_ORIGINAL = (
+                  lambda *args, **kwargs: borrador
+              )
+
+              sin_cambiar = (
+                  ab35.generar_robusto(
+                      tema,
+                      Path(
+                          "canales/dato_nebular/prompt.txt"
+                      ),
+                      0.35
+                  )
+              )
+
+              comprobar(
+                  "No aplica recortes a Dato Nebular",
+                  sin_cambiar == borrador
+              )
+
+              # ======================================
+              # RESULTADO CORRECTO
+              # ======================================
+
+              resultado["palabras_originales"] = (
+                  len(borrador.split())
+              )
+
+              resultado["palabras_recuperadas"] = (
+                  len(recuperado.split())
+              )
+
+              resultado["estado"] = (
+                  "apto_para_prueba_real"
+              )
+
+          # ======================================
+          # CAPTURAR ERRORES
+          # ======================================
+
+          except Exception as error:
+
+              resultado["error"] = str(error)
+
+              traceback.print_exc()
+
+              raise
+
+          # ======================================
+          # RESTAURAR Y GUARDAR INFORME
+          # ======================================
+
+          finally:
+
+              if (
+                  base is not None
+                  and generar_anterior is not None
+              ):
+
+                  base.generar = generar_anterior
+
+              if (
+                  ab35 is not None
+                  and generador_real is not None
+              ):
+
+                  ab35.GENERAR_ORIGINAL = (
+                      generador_real
+                  )
+
+              Path(
+                  "verificacion_ab35.json"
+              ).write_text(
+                  json.dumps(
+                      resultado,
+                      ensure_ascii=False,
+                      indent=2
+                  ) + "\n",
+                  encoding="utf-8"
+              )
+
+              print(
+                  "Informe guardado: verificacion_ab35.json",
+                  flush=True
+              )
+
+          PY
+
+      # ======================================
+      # MOSTRAR INFORME EN GITHUB ACTIONS
+      # ======================================
+
+      - name: AB-35.1 - Mostrar informe en GitHub Actions
+        if: always()
+        run: |
+          {
+            echo '## Alerta Binaria - Verificacion AB-35.1'
+            echo ''
+            echo 'Comprobacion local con respuestas simuladas.'
+            echo 'No se genero video ni se accedio a YouTube.'
+            echo ''
+
+            if [ -f verificacion_ab35.json ]; then
+              echo '```json'
+              cat verificacion_ab35.json
+              echo '```'
+            else
+              echo 'No se pudo generar el informe. Revisa el registro.'
+            fi
+
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # ======================================
+      # GUARDAR RESULTADOS
+      # ======================================
+
+      - name: AB-35.1 - Guardar informe descargable
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: alerta-binaria-verificacion-ab35
+          path: verificacion_ab35.json
+          if-no-files-found: warn
+          retention-days: 7

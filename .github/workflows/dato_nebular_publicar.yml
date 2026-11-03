@@ -38,7 +38,7 @@ jobs:
           python-version: '3.11'
 
       # ======================================
-      # DN-36.1: OPTIMIZAR HERRAMIENTAS
+      # DN-36.1 - OPTIMIZAR INSTALACIONES
       # ======================================
 
       - name: DN-36.1 - Preparar herramientas solo si faltan
@@ -48,33 +48,21 @@ jobs:
 
           faltantes=()
 
-          # Comprobar herramientas existentes
           for herramienta in cmake g++ git curl; do
-
             if ! command -v "$herramienta" >/dev/null 2>&1; then
-
               faltantes+=("$herramienta")
-
             fi
-
           done
 
-          # Comprobar FFmpeg y FFprobe
           if ! command -v ffmpeg >/dev/null 2>&1 || \
              ! command -v ffprobe >/dev/null 2>&1; then
-
             faltantes+=(ffmpeg)
-
           fi
 
-          # Comprobar tipografia
           if [ ! -f /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf ]; then
-
             faltantes+=(fonts-dejavu-core)
-
           fi
 
-          # Instalar unicamente lo necesario
           if [ "${#faltantes[@]}" -gt 0 ]; then
 
             echo "Paquetes necesarios: ${faltantes[*]}"
@@ -87,29 +75,24 @@ jobs:
 
           else
 
-            echo "Todas las herramientas están disponibles."
-            echo "Se omite apt-get update e install."
+            echo "Todas las herramientas estan disponibles."
+            echo "Se omite apt-get."
 
           fi
 
-          # Confirmar herramientas
           for herramienta in cmake g++ git curl ffmpeg ffprobe; do
 
             command -v "$herramienta" >/dev/null 2>&1 || {
-
               echo "ERROR: falta $herramienta"
               exit 1
-
             }
 
           done
 
           test -f /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
 
-          echo "DN-36.1: herramientas preparadas."
-
       # ======================================
-      # DN-36.1: CACHE DE PYTHON
+      # DN-36.1 - CACHE DE PYTHON
       # ======================================
 
       - name: DN-36.1 - Recuperar cache de pip
@@ -117,10 +100,6 @@ jobs:
         with:
           path: ~/.cache/pip
           key: pip-dn-short-ubuntu2404-py311-v1
-
-      # ======================================
-      # INSTALAR LIBRERIAS PYTHON
-      # ======================================
 
       - name: Instalar librerias
         run: |
@@ -136,23 +115,60 @@ jobs:
             google-auth-httplib2
 
       # ======================================
-      # LLAMA.CPP
+      # DN-36.2 - CACHE LIGERA DE LLAMA.CPP
       # ======================================
 
-      - name: Recuperar llama.cpp de cache
-        id: cache_llama
+      # Recuperar solamente los ejecutables
+      # y sus bibliotecas compiladas.
+
+      - name: DN-36.2 - Recuperar binarios de llama.cpp
+        id: cache_llama_ligera
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: llama.cpp/build/bin
+          key: llama-ubuntu-24-04-cli-bin-v2
+
+      # ======================================
+      # RECUPERAR CACHE ANTIGUA
+      # ======================================
+
+      # Durante la primera ejecucion,
+      # recuperar la cache anterior si existe.
+      # Asi evitamos recompilar innecesariamente.
+
+      - name: DN-36.2 - Recuperar cache antigua si hace falta
+        if: steps.cache_llama_ligera.outputs.cache-hit != 'true'
         uses: actions/cache/restore@v4
         continue-on-error: true
         with:
           path: llama.cpp
           key: llama-ubuntu-24-04-cli-v1
 
-      - name: Preparar IA local
+      # ======================================
+      # PREPARAR LLAMA.CPP
+      # ======================================
+
+      - name: DN-36.2 - Preparar y verificar llama.cpp
+        shell: bash
         run: |
-          if [ -x llama.cpp/build/bin/llama-cli ]; then
-            echo "llama.cpp recuperado: no se compila de nuevo."
+          set -euo pipefail
+
+          BINARIO="llama.cpp/build/bin/llama-cli"
+
+          # Comprobar que el ejecutable existe
+          # y que puede iniciarse correctamente.
+
+          if [ -x "$BINARIO" ] && \
+             "$BINARIO" --help >/dev/null 2>&1; then
+
+            echo "llama.cpp recuperado correctamente."
+            echo "No es necesario compilar."
+
           else
-            echo "No hay compilacion guardada. Preparando llama.cpp..."
+
+            echo "No existe un binario funcional."
+            echo "Preparando llama.cpp..."
 
             rm -rf llama.cpp
 
@@ -168,17 +184,32 @@ jobs:
             cmake --build llama.cpp/build \
               --target llama-cli \
               -j 2
+
           fi
 
-          test -x llama.cpp/build/bin/llama-cli
+          # ==================================
+          # VERIFICACION FINAL
+          # ==================================
 
-      - name: Guardar llama.cpp en cache
-        if: steps.cache_llama.outputs.cache-hit != 'true'
+          test -x "$BINARIO"
+
+          "$BINARIO" --help >/dev/null 2>&1
+
+          echo "DN-36.2: llama.cpp listo."
+
+          du -sh llama.cpp/build/bin || true
+
+      # ======================================
+      # GUARDAR CACHE LIGERA
+      # ======================================
+
+      - name: DN-36.2 - Guardar cache ligera
+        if: steps.cache_llama_ligera.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         continue-on-error: true
         with:
-          path: llama.cpp
-          key: llama-ubuntu-24-04-cli-v1
+          path: llama.cpp/build/bin
+          key: llama-ubuntu-24-04-cli-bin-v2
 
       # ======================================
       # MODELO QWEN3
@@ -192,10 +223,15 @@ jobs:
           path: modelo.gguf
           key: qwen3-4b-instruct-2507-q4km-ubuntu-24-04-v1
 
+      # ======================================
+      # DESCARGAR MODELO SOLO SI FALTA
+      # ======================================
+
       - name: Descargar modelo si hace falta
         run: |
           if [ ! -s modelo.gguf ]; then
-            echo "Descargando Qwen3 4B Instruct 2507 por primera vez..."
+
+            echo "Descargando Qwen3 4B Instruct..."
 
             curl -fL \
               --retry 3 \
@@ -204,11 +240,20 @@ jobs:
               https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/main/Qwen3-4B-Instruct-2507-Q4_K_M.gguf
 
             mv modelo.gguf.tmp modelo.gguf
+
           else
-            echo "Modelo Qwen3 4B Instruct recuperado de cache."
+
+            echo "Modelo Qwen3 recuperado de cache."
+
           fi
 
+          # Verificar la integridad del modelo.
+
           echo "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597  modelo.gguf" | sha256sum -c -
+
+      # ======================================
+      # GUARDAR MODELO EN CACHE
+      # ======================================
 
       - name: Guardar Qwen3 4B Instruct en cache
         if: steps.cache_modelo.outputs.cache-hit != 'true'
@@ -219,7 +264,7 @@ jobs:
           key: qwen3-4b-instruct-2507-q4km-ubuntu-24-04-v1
 
       # ======================================
-      # GUION Y PRESENTACION
+      # GENERAR GUION
       # ======================================
 
       - name: Generar guion con IA
@@ -227,10 +272,18 @@ jobs:
           python generar_guion_local.py \
             --canal dato_nebular
 
+      # ======================================
+      # TITULO Y MINIATURA
+      # ======================================
+
       - name: Generar titulo y miniatura
         run: |
           python generar_presentacion_nebular.py \
             --canal dato_nebular
+
+      # ======================================
+      # DESCRIPCION
+      # ======================================
 
       - name: Generar descripcion y hashtags
         run: |
@@ -238,7 +291,7 @@ jobs:
             --canal dato_nebular
 
       # ======================================
-      # VOZ
+      # VOZ PIPER
       # ======================================
 
       - name: Recuperar voz Piper de cache
@@ -249,28 +302,41 @@ jobs:
           path: voz
           key: piper-es-es-sharvard-medium-v1
 
+      # ======================================
+      # DESCARGAR VOZ SI FALTA
+      # ======================================
+
       - name: Descargar voz si hace falta
         run: |
           mkdir -p voz
 
           if [ ! -s voz/es_ES-sharvard-medium.onnx ]; then
+
             curl -fL \
               --retry 3 \
               --retry-delay 3 \
               -o voz/es_ES-sharvard-medium.onnx \
               https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx
+
           fi
 
           if [ ! -s voz/es_ES-sharvard-medium.onnx.json ]; then
+
             curl -fL \
               --retry 3 \
               --retry-delay 3 \
               -o voz/es_ES-sharvard-medium.onnx.json \
               https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx.json
+
           fi
 
           test -s voz/es_ES-sharvard-medium.onnx
+
           test -s voz/es_ES-sharvard-medium.onnx.json
+
+      # ======================================
+      # GUARDAR VOZ EN CACHE
+      # ======================================
 
       - name: Guardar voz Piper en cache
         if: steps.cache_piper.outputs.cache-hit != 'true'
@@ -280,12 +346,16 @@ jobs:
           path: voz
           key: piper-es-es-sharvard-medium-v1
 
+      # ======================================
+      # GENERAR NARRACION
+      # ======================================
+
       - name: Generar voz artificial
         run: |
           python generar_voz.py
 
       # ======================================
-      # MONTAJE DEL SHORT
+      # MONTAR SHORT
       # ======================================
 
       - name: Generar Short con comparacion visual A/B
@@ -293,7 +363,7 @@ jobs:
           python generar_video_nebular.py
 
       # ======================================
-      # RECURSOS VISUALES
+      # INSERTAR RECURSOS VISUALES
       # ======================================
 
       - name: Insertar clips cientificos en Short
@@ -320,7 +390,7 @@ jobs:
             --canal dato_nebular
 
       # ======================================
-      # GUARDAR RESULTADOS
+      # GUARDAR GUION
       # ======================================
 
       - name: Guardar guion
@@ -338,6 +408,10 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
+      # ======================================
+      # GUARDAR NARRACION
+      # ======================================
+
       - name: Guardar narracion
         if: always()
         uses: actions/upload-artifact@v4
@@ -346,6 +420,10 @@ jobs:
           path: audio/narracion.wav
           if-no-files-found: warn
           retention-days: 7
+
+      # ======================================
+      # GUARDAR VIDEO
+      # ======================================
 
       - name: Guardar video
         if: always()
@@ -365,7 +443,7 @@ jobs:
           retention-days: 7
 
       # ======================================
-      # PUBLICAR
+      # SUBIR A YOUTUBE E INSTAGRAM
       # ======================================
 
       - name: Publicar en YouTube e Instagram
@@ -390,21 +468,25 @@ jobs:
             --canal dato_nebular
 
       # ======================================
-      # REGISTRAR TEMA
+      # REGISTRAR TEMA UTILIZADO
       # ======================================
 
       - name: Registrar tema utilizado
         if: steps.publicar.outcome == 'success' || steps.publicar.outcome == 'failure'
         run: |
           if [ -f guiones/publicacion_realizada.txt ]; then
+
             python registrar_tema.py \
               --canal dato_nebular
+
           else
+
             echo "No hubo publicaciones confirmadas."
+
           fi
 
       # ======================================
-      # HISTORIAL
+      # GUARDAR HISTORIAL
       # ======================================
 
       - name: Guardar historial de temas
@@ -419,10 +501,15 @@ jobs:
             canales/dato_nebular/historial_temas.json
 
           if git diff --cached --quiet; then
+
             echo "No hay cambios en el historial."
+
           else
+
             git commit -m "Actualizar historial Dato Nebular [skip ci]"
+
             git push origin HEAD:${{ github.event.repository.default_branch }}
+
           fi
 
       # ======================================

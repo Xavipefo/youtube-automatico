@@ -1,0 +1,806 @@
+name: Dato Nebular - Verificar DN36.7 documentales sin publicar
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dato-nebular-verificar-documentales
+  cancel-in-progress: false
+
+jobs:
+  verificar-documentales:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Descargar repositorio sin credenciales persistentes
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar lector YAML
+        run: python -m pip install --disable-pip-version-check 'PyYAML>=6,<7'
+
+      # ======================================
+      # DN-36.7 - VERIFICACION SEGURA
+      # ======================================
+
+      - name: DN-36.7 - Auditar estructura y simular calendario
+        shell: bash
+        run: |
+          python - <<'PY'
+          import importlib.util
+          import json
+          import py_compile
+          import sys
+          import traceback
+
+          from datetime import datetime, timezone
+          from pathlib import Path
+          from unittest.mock import patch
+          from zoneinfo import ZoneInfo
+
+          import yaml
+
+          raiz = Path.cwd()
+
+          salida = (
+              raiz
+              / 'informes_dn367'
+              / 'diagnostico_dn367.json'
+          )
+
+          salida.parent.mkdir(
+              parents=True,
+              exist_ok=True
+          )
+
+          informe = {
+              'canal': 'dato_nebular',
+              'fase': 'DN-36.7',
+              'fecha_utc': datetime.now(
+                  timezone.utc
+              ).isoformat(),
+              'estado': 'fallido',
+              'comprobaciones': [],
+              'videos_generados': 0,
+              'publicaciones_realizadas': 0,
+              'modelos_descargados': False,
+              'api_youtube_consultada': False,
+              'api_ejecuciones_github_consultada': False,
+          }
+
+          def comprobar(nombre, condicion):
+
+              if not condicion:
+                  raise AssertionError(nombre)
+
+              informe['comprobaciones'].append(
+                  nombre
+              )
+
+              print(
+                  'OK:',
+                  nombre,
+                  flush=True
+              )
+
+          def leer_yaml(ruta):
+
+              comprobar(
+                  'Existe ' + str(ruta),
+                  ruta.is_file()
+              )
+
+              datos = yaml.load(
+                  ruta.read_text(
+                      encoding='utf-8'
+                  ),
+                  Loader=yaml.BaseLoader,
+              )
+
+              comprobar(
+                  'YAML valido: ' + ruta.name,
+                  isinstance(datos, dict)
+              )
+
+              return datos
+
+          try:
+
+              # ==================================
+              # LEER LOS DOS WORKFLOWS
+              # ==================================
+
+              shorts_ruta = (
+                  raiz
+                  / '.github/workflows/dato_nebular_publicar.yml'
+              )
+
+              docs_ruta = (
+                  raiz
+                  / '.github/workflows/dato_nebular_documentales.yml'
+              )
+
+              shorts = leer_yaml(
+                  shorts_ruta
+              )
+
+              docs = leer_yaml(
+                  docs_ruta
+              )
+
+              # ==================================
+              # VERIFICAR CALENDARIO DE SHORTS
+              # ==================================
+
+              horarios = {
+                  (
+                      item.get('cron'),
+                      item.get('timezone')
+                  )
+                  for item in shorts.get(
+                      'on', {}
+                  ).get('schedule', [])
+              }
+
+              previstos = {
+                  (
+                      '23 6 * * 1,3,5,6',
+                      'Europe/Madrid'
+                  ),
+                  (
+                      '23 11 * * 3,5',
+                      'Europe/Madrid'
+                  ),
+              }
+
+              comprobar(
+                  'Seis Shorts semanales en hora de Madrid',
+                  horarios == previstos
+              )
+
+              # ==================================
+              # DOCUMENTALES SOLO MANUALES
+              # ==================================
+
+              comprobar(
+                  'Documentales solo bajo ejecucion manual',
+                  (
+                      'workflow_dispatch'
+                      in docs.get('on', {})
+                  )
+                  and (
+                      'schedule'
+                      not in docs.get('on', {})
+                  )
+              )
+
+              comprobar(
+                  'Permisos de documentales mantienen lectura de Actions',
+                  docs.get(
+                      'permissions', {}
+                  ).get('actions') == 'read'
+              )
+
+              trabajo = docs[
+                  'jobs'
+              ]['documental-privado']
+
+              comprobar(
+                  'Runner del documental ubuntu-24.04',
+                  trabajo.get(
+                      'runs-on'
+                  ) == 'ubuntu-24.04'
+              )
+
+              comprobar(
+                  'Limite del documental sigue en 90 minutos',
+                  trabajo.get(
+                      'timeout-minutes'
+                  ) == '90'
+              )
+
+              # ==================================
+              # VERIFICAR ETAPAS
+              # ==================================
+
+              pasos = trabajo['steps']
+
+              nombres = [
+                  paso.get(
+                      'name', ''
+                  )
+                  for paso in pasos
+              ]
+
+              comprobar(
+                  'Se conservan 44 pasos',
+                  len(pasos) == 44
+              )
+
+              comprobar(
+                  'Los pasos no tienen nombres duplicados',
+                  len(nombres) == len(
+                      set(nombres)
+                  )
+              )
+
+              secuencia = [
+                  'Fase 12 - Comprobaciones iniciales sin descargas',
+                  'DN-36.5 - Comprobar horario y actividad real de Shorts',
+                  'DN-36.6 - Preparar herramientas disponibles',
+                  'DN-36.6 - Recuperar cache de pip',
+                  'DN-36.6 - Instalar bibliotecas Python',
+                  'DN-36.6 - Recuperar llama.cpp ligero',
+                  'DN-36.6 - Recuperar llama.cpp anterior',
+                  'DN-36.6 - Preparar llama.cpp',
+                  'DN-36.6 - Guardar llama.cpp ligero',
+                  'Recuperar Qwen3',
+                  'Generar guion largo',
+                  'Generar narracion por capitulos',
+                  'Montar documental horizontal',
+                  'Fase 18 - Auditar montaje visual del documental',
+                  'Fase 12 - Ultimo control antes de subir en privado',
+                  'Subir documental en privado',
+                  'Guardar historial independiente',
+              ]
+
+              comprobar(
+                  'Pasos esenciales conservados',
+                  all(
+                      nombre in nombres
+                      for nombre in secuencia
+                  )
+              )
+
+              comprobar(
+                  'El orden protege la generacion y la subida',
+                  [
+                      nombres.index(nombre)
+                      for nombre in secuencia
+                  ]
+                  == sorted(
+                      nombres.index(nombre)
+                      for nombre in secuencia
+                  )
+              )
+
+              # ==================================
+              # PROTECCION DE HORARIOS
+              # ==================================
+
+              paso_guardia = next(
+                  paso
+                  for paso in pasos
+                  if paso.get('name')
+                  == secuencia[1]
+              )
+
+              comprobar(
+                  'Guardia de horarios con margen de 105 minutos',
+                  (
+                      'comprobar_actividad_shorts_dn36.py --minutos-minimos 105'
+                      in paso_guardia.get(
+                          'run', ''
+                      )
+                  )
+              )
+
+              comprobar(
+                  'Guardia obtiene token de GitHub sin guardarlo',
+                  (
+                      'GH_TOKEN'
+                      in paso_guardia.get(
+                          'env', {}
+                      )
+                  )
+                  and (
+                      'GH_REPOSITORY'
+                      in paso_guardia.get(
+                          'env', {}
+                      )
+                  )
+              )
+
+              # ==================================
+              # INSTALACION DE HERRAMIENTAS
+              # ==================================
+
+              paso_herramientas = next(
+                  paso
+                  for paso in pasos
+                  if paso.get('name')
+                  == secuencia[2]
+              )
+
+              comandos = paso_herramientas.get(
+                  'run', ''
+              )
+
+              comprobar(
+                  'FFmpeg y FFprobe se comprueban antes de instalarlos',
+                  (
+                      'command -v ffmpeg'
+                      in comandos
+                  )
+                  and (
+                      'command -v ffprobe'
+                      in comandos
+                  )
+                  and (
+                      'paquetes+=(ffmpeg)'
+                      in comandos
+                  )
+                  and (
+                      'if [ "${#paquetes[@]}" -gt 0 ]'
+                      in comandos
+                  )
+              )
+
+              # ==================================
+              # CACHE DE PYTHON
+              # ==================================
+
+              paso_pip = next(
+                  paso
+                  for paso in pasos
+                  if paso.get('name')
+                  == secuencia[3]
+              )
+
+              comprobar(
+                  'Cache pip configurada',
+                  paso_pip.get(
+                      'uses', ''
+                  ).startswith(
+                      'actions/cache@'
+                  )
+                  and paso_pip.get(
+                      'with', {}
+                  ).get('path') == '~/.cache/pip'
+              )
+
+              # ==================================
+              # CACHE DE IA
+              # ==================================
+
+              claves = {
+                  paso.get(
+                      'with', {}
+                  ).get('key'): paso.get(
+                      'with', {}
+                  ).get('path')
+                  for paso in pasos
+                  if isinstance(
+                      paso.get('with'),
+                      dict
+                  )
+              }
+
+              comprobar(
+                  'Cache ligera de llama.cpp disponible en workflow',
+                  claves.get(
+                      'llama-ubuntu-24-04-cli-bin-v2'
+                  ) == 'llama.cpp/build/bin'
+              )
+
+              comprobar(
+                  'Cache antigua de llama.cpp como respaldo',
+                  claves.get(
+                      'llama-ubuntu-24-04-cli-v1'
+                  ) == 'llama.cpp'
+              )
+
+              comprobar(
+                  'Se conserva modelo Qwen3 del documental',
+                  claves.get(
+                      'qwen3-1-7b-q8-ubuntu-24-04-v1'
+                  ) == 'modelo.gguf'
+              )
+
+              comprobar(
+                  'Se mantiene la voz Sharvard',
+                  (
+                      'piper-es-es-sharvard-medium-v1'
+                      in claves
+                  )
+              )
+
+              comprobar(
+                  'Se mantiene la voz DaveFX',
+                  (
+                      'piper-es-es-davefx-medium-v1'
+                      in claves
+                  )
+              )
+
+              # ==================================
+              # COMPROBAR SCRIPTS PYTHON
+              # ==================================
+
+              scripts = [
+                  'control_ejecucion_nebular.py',
+                  'comprobar_actividad_shorts_dn36.py',
+                  'verificar_documental_largo.py',
+                  'generar_guion_largo.py',
+                  'generar_voz_larga.py',
+                  'mejorar_voz_larga_nebular.py',
+                  'auditar_guion_largo_nebular.py',
+                  'generar_imagenes_largas.py',
+                  'optimizar_visuales_largos_nebular.py',
+                  'generar_video_largo.py',
+                  'generar_presentacion_larga.py',
+                  'insertar_clips_nebular.py',
+                  'auditar_visuales_nebular.py',
+                  'revisar_presentacion_larga_nebular.py',
+                  'subir_youtube_largo.py',
+              ]
+
+              for nombre in scripts:
+
+                  ruta = raiz / nombre
+
+                  comprobar(
+                      'Script presente: ' + nombre,
+                      ruta.is_file()
+                  )
+
+                  py_compile.compile(
+                      str(ruta),
+                      doraise=True
+                  )
+
+              comprobar(
+                  'Scripts de documental con sintaxis valida',
+                  True
+              )
+
+              # ==================================
+              # VERIFICAR PRIVACIDAD
+              # ==================================
+
+              publicador = (
+                  raiz / 'subir_youtube_largo.py'
+              ).read_text(
+                  encoding='utf-8'
+              )
+
+              comprobar(
+                  'El publicador solicita privacidad privada',
+                  (
+                      '"privacyStatus": "private"'
+                      in publicador
+                  )
+              )
+
+              comprobar(
+                  'El publicador comprueba privacidad tras subida',
+                  (
+                      'privacidad_verificada'
+                      in publicador
+                  )
+                  and (
+                      'privacyStatus'
+                      in publicador
+                  )
+              )
+
+              # ==================================
+              # SIMULAR CALENDARIO SIN INTERNET
+              # ==================================
+
+              ruta_guardia = (
+                  raiz
+                  / 'comprobar_actividad_shorts_dn36.py'
+              )
+
+              espec = (
+                  importlib.util.spec_from_file_location(
+                      'guardia_dn365',
+                      ruta_guardia
+                  )
+              )
+
+              modulo = (
+                  importlib.util.module_from_spec(
+                      espec
+                  )
+              )
+
+              # Impedir peticiones HTTP.
+              with patch(
+                  'urllib.request.urlopen',
+                  side_effect=AssertionError(
+                      'HTTP prohibido en DN-36.7'
+                  )
+              ):
+
+                  espec.loader.exec_module(
+                      modulo
+                  )
+
+                  with patch.object(
+                      sys,
+                      'argv',
+                      [
+                          'comprobar_actividad_shorts_dn36.py',
+                          '--solo-calendario'
+                      ]
+                  ):
+
+                      modulo.main()
+
+              comprobar(
+                  'Calendario ejecutado sin API ni publicaciones',
+                  True
+              )
+
+              # ==================================
+              # COMPROBAR DIAS CONCRETOS
+              # ==================================
+
+              zona = ZoneInfo(
+                  'Europe/Madrid'
+              )
+
+              programaciones = [
+                  (
+                      6,
+                      23,
+                      {1, 3, 5, 6}
+                  ),
+                  (
+                      11,
+                      23,
+                      {3, 5}
+                  )
+              ]
+
+              casos = [
+                  (
+                      (2026, 11, 2, 6, 0),
+                      (2026, 11, 2, 6, 23)
+                  ),
+                  (
+                      (2026, 11, 3, 12, 0),
+                      (2026, 11, 4, 6, 23)
+                  ),
+                  (
+                      (2026, 11, 4, 6, 30),
+                      (2026, 11, 4, 11, 23)
+                  ),
+                  (
+                      (2026, 11, 6, 12, 0),
+                      (2026, 11, 7, 6, 23)
+                  ),
+                  (
+                      (2026, 11, 8, 18, 0),
+                      (2026, 11, 9, 6, 23)
+                  ),
+              ]
+
+              for inicio, esperado in casos:
+
+                  real = modulo.siguiente_short(
+                      datetime(
+                          *inicio,
+                          tzinfo=zona
+                      ),
+                      programaciones
+                  )
+
+                  comprobar(
+                      'Proximo Short '
+                      + datetime(
+                          *inicio
+                      ).strftime(
+                          '%a %H:%M'
+                      ),
+                      real == datetime(
+                          *esperado,
+                          tzinfo=zona
+                      )
+                  )
+
+              # ==================================
+              # RESULTADO FINAL
+              # ==================================
+
+              informe[
+                  'pasos_documental'
+              ] = len(pasos)
+
+              informe[
+                  'programaciones_shorts_semanales'
+              ] = 6
+
+              informe[
+                  'estado'
+              ] = 'estructura_verificada_sin_generacion_real'
+
+          except Exception as error:
+
+              informe['error'] = str(
+                  error
+              )
+
+              traceback.print_exc()
+
+              raise
+
+          finally:
+
+              salida.write_text(
+                  json.dumps(
+                      informe,
+                      indent=2,
+                      ensure_ascii=False
+                  ) + '\n',
+                  encoding='utf-8'
+              )
+
+              print(
+                  'Informe:',
+                  salida,
+                  flush=True
+              )
+
+          PY
+
+      # ======================================
+      # CONSULTAR CACHE DE LLAMA.CPP
+      # No descarga archivos
+      # ======================================
+
+      - name: DN-36.7 - Consultar cache ligera de llama
+        id: llama_nueva
+        if: always()
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: llama.cpp/build/bin
+          key: llama-ubuntu-24-04-cli-bin-v2
+          lookup-only: true
+
+      - name: DN-36.7 - Consultar cache antigua de llama
+        id: llama_antigua
+        if: always()
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: llama.cpp
+          key: llama-ubuntu-24-04-cli-v1
+          lookup-only: true
+
+      # ======================================
+      # CONSULTAR CACHE DE QWEN3
+      # No descarga el modelo
+      # ======================================
+
+      - name: DN-36.7 - Consultar cache Qwen3 documental
+        id: modelo_largo
+        if: always()
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: modelo.gguf
+          key: qwen3-1-7b-q8-ubuntu-24-04-v1
+          lookup-only: true
+
+      # ======================================
+      # INCORPORAR RESULTADOS DE CACHE
+      # ======================================
+
+      - name: DN-36.7 - Guardar estado de caches
+        if: always()
+        env:
+          LLAMA_NUEVA: ${{ steps.llama_nueva.outputs.cache-hit }}
+          LLAMA_ANTIGUA: ${{ steps.llama_antigua.outputs.cache-hit }}
+          MODELO_LARGO: ${{ steps.modelo_largo.outputs.cache-hit }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          ruta = Path(
+              'informes_dn367/diagnostico_dn367.json'
+          )
+
+          if not ruta.exists():
+
+              print(
+                  'El diagnostico no se pudo crear.'
+              )
+
+              raise SystemExit(0)
+
+          datos = json.loads(
+              ruta.read_text(
+                  encoding='utf-8'
+              )
+          )
+
+          datos['caches_disponibles'] = {
+              'llama_ligera':
+                  os.getenv('LLAMA_NUEVA') == 'true',
+              'llama_anterior':
+                  os.getenv('LLAMA_ANTIGUA') == 'true',
+              'qwen3_documentales':
+                  os.getenv('MODELO_LARGO') == 'true',
+          }
+
+          datos['nota'] = (
+              'Una cache ausente no es necesariamente un error. '
+              'No se ha descargado ni generado contenido.'
+          )
+
+          ruta.write_text(
+              json.dumps(
+                  datos,
+                  ensure_ascii=False,
+                  indent=2
+              ) + '\n',
+              encoding='utf-8'
+          )
+
+          print(
+              'Caches verificadas:',
+              datos['caches_disponibles']
+          )
+
+          PY
+
+      # ======================================
+      # RESUMEN EN GITHUB
+      # ======================================
+
+      - name: DN-36.7 - Mostrar resumen
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo '## Dato Nebular - Verificacion segura DN-36.7'
+            echo ''
+            echo 'Solo se audita el codigo y se simula el calendario.'
+            echo 'No se inicia el workflow de documentales.'
+            echo 'No se generan videos ni se accede a YouTube.'
+            echo ''
+
+            if [ -f informes_dn367/diagnostico_dn367.json ]; then
+
+              echo '```json'
+
+              cat informes_dn367/diagnostico_dn367.json
+
+              echo '```'
+
+            else
+
+              echo 'No se pudo crear el informe.'
+
+            fi
+
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # ======================================
+      # GUARDAR INFORME DESCARGABLE
+      # ======================================
+
+      - name: DN-36.7 - Descargar informe
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dato-nebular-verificacion-dn367
+          path: informes_dn367/diagnostico_dn367.json
+          if-no-files-found: warn
+          retention-days: 7

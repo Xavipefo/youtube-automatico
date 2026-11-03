@@ -1,178 +1,492 @@
 #!/usr/bin/env python3
-
-# =====================================================
-# AB-35 - GENERADOR RESISTENTE DE GUIONES
-# Canal: Alerta Binaria
-#
-# OBJETIVOS:
-# - Recuperar guiones demasiado largos.
-# - No cortar frases por la mitad.
-# - Conservar las medidas de protección.
-# - Mantener la auditoría editorial.
-# - No utilizar APIs de pago.
-# - No modificar Dato Nebular.
-# =====================================================
+# ============================================================
+# AB-35.2 - GUIONES RESISTENTES Y FIELES AL TEMA
+# Exclusivo de Alerta Binaria.
+# No modifica generar_guion_local.py
+# ============================================================
 
 import argparse
 import itertools
 import re
+from pathlib import Path
 
 import generar_guion_local as original
 
-from revisar_guion_alerta import revisar
+from revisar_guion_alerta import (
+    DOMINIOS,
+    relacion_tema,
+    revisar,
+)
 
 
-# =====================================================
-# CONSERVAR GENERADOR ORIGINAL
-# =====================================================
+# ============================================================
+# CONSERVAR FUNCIONES ORIGINALES
+# ============================================================
 
 GENERAR_ORIGINAL = original.generar
 
+PROMPT_ORIGINAL = original.crear_prompt
 
-# =====================================================
+CORRECCION_ORIGINAL = (
+    original.correccion_siguiente_alerta
+)
+
+VALIDO_ORIGINAL = original.generar_guion_valido
+
+
+# ============================================================
+# IDENTIFICADORES INTERNOS
+# ============================================================
+
+ETIQUETAS_INTERNAS = [
+    nombre
+    for nombre in DOMINIOS
+    if "_" in nombre
+]
+
+EXPLICACIONES = {
+    "enlace_pulsado": (
+        "haber pulsado un enlace sospechoso "
+        "y los pasos posteriores"
+    ),
+    "enlaces": "enlaces web y su destino real",
+    "correo": "mensajes de correo electrónico",
+    "contrasenas": "contraseñas de las cuentas",
+    "copias": "copias de seguridad",
+}
+
+
+# ============================================================
+# ELIMINAR ETIQUETAS DE AUDITORÍA
+# ============================================================
+
+def limpiar_etiquetas(texto):
+
+    texto = str(texto or "")
+
+    for nombre in sorted(
+        ETIQUETAS_INTERNAS,
+        key=len,
+        reverse=True
+    ):
+
+        reemplazo = EXPLICACIONES.get(
+            nombre,
+            nombre.replace("_", " ")
+        )
+
+        texto = re.sub(
+            r"\b" + re.escape(nombre) + r"\b",
+            reemplazo,
+            texto,
+            flags=re.I
+        )
+
+    return texto
+
+
+# ============================================================
+# DETECTAR TEMA DE ENLACE YA PULSADO
+# ============================================================
+
+def tema_de_enlace_ya_pulsado(tema):
+
+    try:
+
+        relacion = relacion_tema(
+            tema,
+            ""
+        )
+
+        return (
+            "enlace_pulsado"
+            in relacion["dominios_tema"]
+        )
+
+    except (
+        KeyError,
+        TypeError,
+        ValueError
+    ):
+
+        return False
+
+
+# ============================================================
+# CREAR PROMPT MEJORADO
+# ============================================================
+
+def crear_prompt_mejorado(
+    tema,
+    ruta_prompt,
+    correccion="",
+    borrador=""
+):
+
+    # Mantener Dato Nebular independiente.
+
+    if Path(ruta_prompt).parent.name != "alerta_binaria":
+
+        return PROMPT_ORIGINAL(
+            tema,
+            ruta_prompt,
+            correccion,
+            borrador
+        )
+
+    # ========================================
+    # CORREGIR ETIQUETAS INTERNAS
+    # ========================================
+
+    correccion = limpiar_etiquetas(
+        correccion
+    )
+
+    # No permitir que Qwen copie un borrador
+    # que contiene identificadores técnicos.
+
+    contiene_etiquetas = any(
+
+        re.search(
+            r"\b" + re.escape(etiqueta) + r"\b",
+            borrador,
+            re.I
+        )
+
+        for etiqueta in ETIQUETAS_INTERNAS
+    )
+
+    if contiene_etiquetas:
+
+        borrador = ""
+
+    # ========================================
+    # GENERAR PROMPT ORIGINAL
+    # ========================================
+
+    prompt = PROMPT_ORIGINAL(
+        tema,
+        ruta_prompt,
+        correccion,
+        borrador
+    )
+
+    # ========================================
+    # REFORZAR CALIDAD DEL GUION
+    # ========================================
+
+    prompt += (
+        "\n\nIMPORTANTE: "
+        "Escribe únicamente la narración. "
+        "No uses identificadores técnicos, "
+        "nombres de comprobaciones ni "
+        "palabras con guiones bajos. "
+        "No inventes señales de fraude. "
+        "El color, la negrita o el aspecto "
+        "de un enlace no prueban que sea peligroso."
+    )
+
+    # ========================================
+    # CORRECCIÓN PARA ENLACES YA PULSADOS
+    # ========================================
+
+    if tema_de_enlace_ya_pulsado(tema):
+
+        prompt += (
+            "\nEL TEMA DESCRIBE UNA ACCIÓN "
+            "YA REALIZADA: el usuario ya pulsó "
+            "un enlace sospechoso. "
+
+            "NO expliques solamente cómo evitar "
+            "pulsarlo. "
+
+            "Menciona literalmente "
+            "'Si pulsaste un enlace sospechoso' "
+            "y explica las acciones DESPUÉS del clic. "
+
+            "Distingue entre abrir una página "
+            "y haber introducido datos o "
+            "descargado archivos: abrirla no implica "
+            "por sí solo el robo de contraseñas. "
+
+            "Recomienda cerrar la página, "
+            "no introducir datos, acceder al "
+            "sitio oficial y, solo si introdujo "
+            "una contraseña, cambiarla desde "
+            "la web o aplicación legítima. "
+
+            "Si facilitó datos bancarios, "
+            "contactar con su entidad. "
+
+            "Escribe 7 frases completas "
+            "de 80 a 95 palabras."
+        )
+
+    return prompt
+
+
+# ============================================================
+# CORREGIR INSTRUCCIONES ENTRE INTENTOS
+# ============================================================
+
+def correccion_siguiente_segura(
+    tema,
+    guion,
+    error
+):
+
+    ajuste = CORRECCION_ORIGINAL(
+        tema,
+        guion,
+        error
+    )
+
+    # Traducir identificadores de auditoría.
+
+    ajuste = limpiar_etiquetas(
+        ajuste
+    )
+
+    if tema_de_enlace_ya_pulsado(tema):
+
+        ajuste += (
+            " El espectador YA pulsó el enlace: "
+            "explica cómo actuar ahora; "
+            "no confundas esta situación "
+            "con prevenir el clic."
+        )
+
+    return ajuste[:900]
+
+
+# ============================================================
 # DIVIDIR TEXTO EN FRASES COMPLETAS
-# =====================================================
+# ============================================================
 
 def dividir_frases(texto):
 
     return [
+
         frase.strip()
+
         for frase in re.split(
             r"(?<=[.!?])\s+",
-            texto.strip()
+            str(texto).strip()
         )
+
         if frase.strip()
     ]
 
 
-# =====================================================
-# DETECTAR SEÑALES POCO FIABLES
-# =====================================================
+# ============================================================
+# DETECTAR SEÑALES DE ENLACES NO FIABLES
+# ============================================================
 
-def senal_de_enlace_no_fiable(frase, tema):
+def senal_de_enlace_no_fiable(
+    frase,
+    tema
+):
 
     tema_normalizado = original.normalizar(
         tema
     )
 
+    if not any(
+        palabra in tema_normalizado
+
+        for palabra in (
+            "enlace",
+            "link",
+            "url"
+        )
+    ):
+
+        return False
+
     frase_normalizada = original.normalizar(
         frase
     )
 
-    # El color y las negritas de un enlace
-    # no demuestran que exista un fraude.
+    indica_color = (
 
-    return (
         any(
-            palabra in tema_normalizado
+            palabra in frase_normalizada
+
             for palabra in (
                 "enlace",
                 "link",
                 "url"
             )
         )
-        and any(
+
+        and
+
+        any(
             palabra in frase_normalizada
-            for palabra in (
-                "enlace",
-                "link",
-                "url"
-            )
-        )
-        and any(
-            palabra in frase_normalizada
+
             for palabra in (
                 "color",
                 "rojo",
                 "negrita"
             )
         )
-        and not any(
-            expresion in frase_normalizada
-            for expresion in (
-                "no demuestra",
-                "no prueba",
-                "no permite saber",
-                "no es una senal"
-            )
+    )
+
+    aclaracion = any(
+
+        expresion in frase_normalizada
+
+        for expresion in (
+            "no demuestra",
+            "no prueba",
+            "no permite saber",
+            "no es una senal"
         )
     )
 
+    return (
+        indica_color
+        and not aclaracion
+    )
 
-# =====================================================
-# RECUPERAR GUIONES LARGOS
-# =====================================================
 
-def recortar_frases_completas(texto, tema):
+# ============================================================
+# VALIDACIÓN COMPLETA
+# ============================================================
+
+def candidato_valido(
+    tema,
+    guion
+):
+
+    try:
+
+        # ====================================
+        # VALIDACIÓN ORIGINAL
+        # ====================================
+
+        original.validar_guion(
+            guion,
+            tema,
+            "alerta_binaria"
+        )
+
+        # ====================================
+        # AUDITORÍA EDITORIAL
+        # ====================================
+
+        cierre = original.FRASES[
+            "alerta_binaria"
+        ][0]
+
+        informe = revisar(
+            tema,
+            guion.rstrip() + " " + cierre
+        )
+
+        return not informe.get(
+            "errores"
+        )
+
+    except (
+        ValueError,
+        RuntimeError,
+        TypeError,
+        KeyError
+    ):
+
+        return False
+
+
+# ============================================================
+# RECUPERAR BORRADORES DEMASIADO LARGOS
+# ============================================================
+
+def recortar_frases_completas(
+    texto,
+    tema
+):
 
     frases = dividir_frases(
         texto
     )
 
-    total_frases = len(
+    total = len(
         frases
     )
 
-    # Solamente trabajamos con narraciones
-    # cuya estructura permite recuperar
-    # frases completas.
-
-    if not 5 <= total_frases <= 12:
+    if not 5 <= total <= 12:
 
         return None
 
-    # ======================================
-    # DESCARTAR SEÑALES POCO FIABLES
-    # ======================================
+    # ========================================
+    # IDENTIFICAR FRASES NO APTAS
+    # ========================================
 
-    indices_descartados = {
-        indice
+    descartadas = set()
 
-        for indice, frase in enumerate(
-            frases
+    for indice, frase in enumerate(frases):
+
+        senal_incorrecta = (
+            senal_de_enlace_no_fiable(
+                frase,
+                tema
+            )
         )
 
-        if senal_de_enlace_no_fiable(
-            frase,
-            tema
-        )
-    }
+        etiqueta_interna = any(
 
-    # No alterar automáticamente un texto
-    # si su apertura o cierre contiene
-    # una afirmación poco fiable.
+            re.search(
+                r"\b" + re.escape(etiqueta) + r"\b",
+                frase,
+                re.I
+            )
+
+            for etiqueta in ETIQUETAS_INTERNAS
+        )
+
+        if (
+            senal_incorrecta
+            or etiqueta_interna
+        ):
+
+            descartadas.add(
+                indice
+            )
+
+    # No eliminar apertura o cierre
+    # para fabricar una narración incompleta.
 
     if (
-        0 in indices_descartados
-        or total_frases - 1 in indices_descartados
+        0 in descartadas
+        or total - 1 in descartadas
     ):
 
         return None
 
-    # ======================================
-    # CONSERVAR PRIMERA Y ÚLTIMA FRASE
-    # ======================================
-
     centrales = [
+
         indice
 
         for indice in range(
             1,
-            total_frases - 1
+            total - 1
         )
 
-        if indice not in indices_descartados
+        if indice not in descartadas
     ]
 
-    candidatos = []
+    mejor = None
 
-    # ======================================
-    # BUSCAR VERSIONES MÁS CORTAS
-    # ======================================
+    mejor_puntuacion = None
+
+    # ========================================
+    # BUSCAR COMBINACIONES VÁLIDAS
+    # ========================================
 
     for cantidad in range(
         5,
-        min(9, total_frases) + 1
+        min(9, total) + 1
     ):
 
         for seleccion in itertools.combinations(
@@ -183,139 +497,54 @@ def recortar_frases_completas(texto, tema):
             indices = (
                 (0,)
                 + seleccion
-                + (total_frases - 1,)
+                + (total - 1,)
             )
 
-            guion = " ".join(
+            candidato = " ".join(
+
                 frases[indice]
+
                 for indice in indices
             )
 
             palabras = len(
-                guion.split()
+                candidato.split()
             )
-
-            # ==================================
-            # COMPROBAR LONGITUD
-            # ==================================
 
             if not 70 <= palabras <= 100:
 
                 continue
 
-            # ==================================
-            # VALIDACIÓN ORIGINAL
-            # ==================================
+            # No aprobar automáticamente
+            # sin superar las auditorías.
 
-            try:
-
-                original.validar_guion(
-                    guion,
-                    tema,
-                    "alerta_binaria"
-                )
-
-                cierre = original.FRASES[
-                    "alerta_binaria"
-                ][0]
-
-                informe = revisar(
-                    tema,
-                    guion + " " + cierre
-                )
-
-                if informe.get(
-                    "errores"
-                ):
-
-                    continue
-
-            except (
-                ValueError,
-                RuntimeError,
-                KeyError,
-                TypeError
+            if not candidato_valido(
+                tema,
+                candidato
             ):
 
                 continue
 
-            # ==================================
-            # VALORAR MEDIDAS DE PROTECCIÓN
-            # ==================================
-
-            medidas = sum(
-
-                bool(
-                    re.search(
-
-                        r"\b(?:"
-                        r"evita|"
-                        r"comprueba|"
-                        r"verifica|"
-                        r"revisa|"
-                        r"activa|"
-                        r"desconfia|"
-                        r"no hagas|"
-                        r"no pulses|"
-                        r"no compartas|"
-                        r"no abras|"
-                        r"bloquea|"
-                        r"denuncia|"
-                        r"consulta|"
-                        r"protege"
-                        r")\b",
-
-                        original.normalizar(
-                            frases[indice]
-                        )
-
-                    )
-                )
-
-                for indice in indices
-            )
-
-            # ==================================
-            # PUNTUACIÓN DEL CANDIDATO
-            # ==================================
-
             puntuacion = (
-                medidas * 100
-                + cantidad * 10
-                - abs(
-                    palabras - 88
-                )
+                cantidad,
+                -abs(palabras - 88)
             )
 
-            candidatos.append(
-                (
-                    puntuacion,
-                    guion
-                )
-            )
+            if (
+                mejor_puntuacion is None
+                or puntuacion > mejor_puntuacion
+            ):
 
-    # ======================================
-    # NO HAY NINGÚN CANDIDATO VÁLIDO
-    # ======================================
+                mejor = candidato
 
-    if not candidatos:
+                mejor_puntuacion = puntuacion
 
-        return None
-
-    # ======================================
-    # ELEGIR EL MEJOR CANDIDATO
-    # ======================================
-
-    mejor = max(
-        candidatos
-    )
-
-    return mejor[1]
+    return mejor
 
 
-# =====================================================
-# GENERACIÓN RESISTENTE
-# =====================================================
+# ============================================================
+# GENERADOR RESISTENTE AB-35.2
+# ============================================================
 
 def generar_robusto(
     tema,
@@ -325,9 +554,9 @@ def generar_robusto(
     borrador=""
 ):
 
-    # ======================================
-    # GENERACIÓN ORIGINAL CON QWEN3
-    # ======================================
+    # ========================================
+    # GENERAR MEDIANTE QWEN3
+    # ========================================
 
     texto = GENERAR_ORIGINAL(
         tema,
@@ -337,75 +566,242 @@ def generar_robusto(
         borrador=borrador
     )
 
-    # ======================================
-    # NO MODIFICAR DATO NEBULAR
-    # ======================================
+    # ========================================
+    # PROTEGER DATO NEBULAR
+    # ========================================
 
-    if ruta_prompt.parent.name != "alerta_binaria":
+    if Path(ruta_prompt).parent.name != "alerta_binaria":
 
         return texto
 
-    # ======================================
-    # GUION DENTRO DEL LÍMITE
-    # ======================================
+    # ========================================
+    # DETECTAR IDENTIFICADORES INTERNOS
+    # ========================================
+
+    filtradas = [
+
+        etiqueta
+
+        for etiqueta in ETIQUETAS_INTERNAS
+
+        if re.search(
+            r"\b" + re.escape(etiqueta) + r"\b",
+            texto,
+            re.I
+        )
+    ]
+
+    if filtradas:
+
+        raise ValueError(
+            "Qwen copió identificadores internos: "
+            + ", ".join(filtradas[:3])
+            + ". Reescribe el tema con lenguaje natural."
+        )
+
+    # ========================================
+    # NO MODIFICAR GUIONES CORTOS
+    # ========================================
 
     if len(texto.split()) <= 100:
 
         return texto
 
-    # ======================================
-    # INTENTAR RECUPERAR BORRADOR
-    # ======================================
+    # ========================================
+    # RECUPERAR GUIONES LARGOS
+    # ========================================
 
-    reparado = recortar_frases_completas(
+    recuperado = recortar_frases_completas(
         texto,
         tema
     )
 
-    if reparado:
+    if recuperado:
 
         print(
-            "AB-35: borrador largo recuperado "
-            "sin cortar frases.",
-            flush=True
-        )
-
-        print(
-            "Palabras originales:",
+            "AB-35.2: recuperadas frases completas:",
             len(texto.split()),
+            "->",
+            len(recuperado.split()),
+            "palabras.",
             flush=True
         )
 
-        print(
-            "Palabras recuperadas:",
-            len(reparado.split()),
-            flush=True
-        )
+        return recuperado
 
-        return reparado
-
-    # ======================================
-    # NO APROBAR GUIONES INSEGUROS
-    # ======================================
+    # ========================================
+    # SOLICITAR NUEVA REDACCIÓN
+    # ========================================
 
     print(
-        "AB-35: no se encontró una reducción "
-        "que superase las auditorías.",
-        flush=True
-    )
-
-    print(
-        "Se mantiene el rechazo y se solicitará "
-        "una nueva redacción a Qwen3.",
+        "AB-35.2: sin recorte seguro; "
+        "se solicitará reescritura.",
         flush=True
     )
 
     return texto
 
 
-# =====================================================
+# ============================================================
+# GUION DE CONTINGENCIA ESPECÍFICO
+# ============================================================
+
+# Exclusivamente para los temas indicados.
+# No se utiliza para otros asuntos.
+# Solo se acepta si supera las auditorías.
+
+GUIÓN_ENLACE = (
+    "Si pulsaste un enlace sospechoso, "
+    "evita introducir datos o descargar "
+    "archivos desde esa página. "
+
+    "Abrirlo no implica necesariamente "
+    "que te hayan robado información, "
+    "pero conviene actuar con cuidado. "
+
+    "Cierra la página y entra al servicio "
+    "escribiendo su dirección oficial "
+    "en el navegador. "
+
+    "Si escribiste una contraseña, "
+    "cámbiala desde la aplicación legítima "
+    "y activa la verificación en dos pasos. "
+
+    "Si facilitaste datos bancarios, "
+    "llama a tu entidad usando su número oficial. "
+
+    "Revisa tus cuentas para detectar accesos "
+    "o movimientos que no reconozcas. "
+
+    "Si descargaste algo sospechoso, "
+    "no lo abras y analiza el dispositivo "
+    "con una herramienta de seguridad."
+)
+
+
+# ============================================================
+# COMPROBAR SI EXISTE RESPALDO ESPECÍFICO
+# ============================================================
+
+def respaldo_especifico(tema):
+
+    normalizado = original.normalizar(
+        tema
+    )
+
+    permitidos = {
+        "que hacer si pulsaste un enlace sospechoso",
+        "que hacer si pulsaste un enlace falso",
+        "que hacer despues de pulsar un enlace sospechoso",
+    }
+
+    if normalizado not in permitidos:
+
+        return None
+
+    if candidato_valido(
+        tema,
+        GUIÓN_ENLACE
+    ):
+
+        return GUIÓN_ENLACE
+
+    return None
+
+
+# ============================================================
+# GENERACIÓN CON RESPALDO
+# ============================================================
+
+def generar_guion_valido_resistente(
+    tema,
+    prompt,
+    canal,
+    cierre=""
+):
+
+    if canal != "alerta_binaria":
+
+        return VALIDO_ORIGINAL(
+            tema,
+            prompt,
+            canal,
+            cierre
+        )
+
+    try:
+
+        # Primero permitir los cuatro intentos
+        # de la generación original.
+
+        return VALIDO_ORIGINAL(
+            tema,
+            prompt,
+            canal,
+            cierre
+        )
+
+    except RuntimeError as error:
+
+        # No ocultar problemas técnicos
+        # del modelo o de llama.cpp.
+
+        if (
+            "No se consiguió generar un guion válido"
+            not in str(error)
+
+            or
+
+            "Fallo al generar el guion"
+            in str(error)
+        ):
+
+            raise
+
+        # ====================================
+        # BUSCAR ALTERNATIVA ESPECÍFICA
+        # ====================================
+
+        respaldo = respaldo_especifico(
+            tema
+        )
+
+        if respaldo is None:
+
+            raise
+
+        # ====================================
+        # VALIDAR ANTES DE ACEPTAR
+        # ====================================
+
+        original.validar_guion(
+            respaldo,
+            tema,
+            canal
+        )
+
+        informe = revisar(
+            tema,
+            respaldo + " " + cierre
+        )
+
+        if informe.get("errores"):
+
+            raise
+
+        print(
+            "AB-35.2: agotados los intentos de Qwen3; "
+            "se utiliza una alternativa específica "
+            "verificada.",
+            flush=True
+        )
+
+        return respaldo
+
+
+# ============================================================
 # PROGRAMA PRINCIPAL
-# =====================================================
+# ============================================================
 
 def main():
 
@@ -413,43 +809,42 @@ def main():
 
     parser.add_argument(
         "--canal",
-        choices=[
-            "alerta_binaria"
-        ],
+        choices=["alerta_binaria"],
         required=True
     )
 
-    args = parser.parse_args()
+    parser.parse_args()
 
-    if args.canal != "alerta_binaria":
+    # ========================================
+    # INTEGRAR SIN CAMBIAR ARCHIVO ORIGINAL
+    # ========================================
 
-        parser.error(
-            "Este generador es exclusivo "
-            "de Alerta Binaria."
-        )
+    original.crear_prompt = (
+        crear_prompt_mejorado
+    )
 
-    # ======================================
-    # REUTILIZAR GENERADOR EXISTENTE
-    # ======================================
+    original.correccion_siguiente_alerta = (
+        correccion_siguiente_segura
+    )
 
-    original.generar = generar_robusto
+    original.generar = (
+        generar_robusto
+    )
 
-    # El programa original mantiene:
-    #
-    # - Selección inteligente de temas.
-    # - Generación mediante Qwen3.
-    # - Reintentos de generación.
-    # - Auditoría editorial.
-    # - Cierre promocional.
-    # - Escritura de guion.txt.
-    # - Escritura de tema_actual.txt.
+    original.generar_guion_valido = (
+        generar_guion_valido_resistente
+    )
+
+    # ========================================
+    # EJECUTAR GENERADOR EXISTENTE
+    # ========================================
 
     original.main()
 
 
-# =====================================================
+# ============================================================
 # EJECUCIÓN
-# =====================================================
+# ============================================================
 
 if __name__ == "__main__":
 

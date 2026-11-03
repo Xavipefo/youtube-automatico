@@ -22,6 +22,11 @@ jobs:
       FORMATO_NEBULAR: alterno
 
     steps:
+
+      # ======================================
+      # PREPARAR REPOSITORIO
+      # ======================================
+
       - name: Descargar repositorio
         uses: actions/checkout@v4
         with:
@@ -32,21 +37,96 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Instalar herramientas
-        run: |
-          sudo apt-get update
+      # ======================================
+      # DN-36.1: OPTIMIZAR HERRAMIENTAS
+      # ======================================
 
-          sudo apt-get install -y \
-            cmake \
-            g++ \
-            git \
-            curl \
-            ffmpeg \
-            fonts-dejavu-core
+      - name: DN-36.1 - Preparar herramientas solo si faltan
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          faltantes=()
+
+          # Comprobar herramientas existentes
+          for herramienta in cmake g++ git curl; do
+
+            if ! command -v "$herramienta" >/dev/null 2>&1; then
+
+              faltantes+=("$herramienta")
+
+            fi
+
+          done
+
+          # Comprobar FFmpeg y FFprobe
+          if ! command -v ffmpeg >/dev/null 2>&1 || \
+             ! command -v ffprobe >/dev/null 2>&1; then
+
+            faltantes+=(ffmpeg)
+
+          fi
+
+          # Comprobar tipografia
+          if [ ! -f /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf ]; then
+
+            faltantes+=(fonts-dejavu-core)
+
+          fi
+
+          # Instalar unicamente lo necesario
+          if [ "${#faltantes[@]}" -gt 0 ]; then
+
+            echo "Paquetes necesarios: ${faltantes[*]}"
+
+            sudo apt-get update
+
+            sudo apt-get install -y \
+              --no-install-recommends \
+              "${faltantes[@]}"
+
+          else
+
+            echo "Todas las herramientas están disponibles."
+            echo "Se omite apt-get update e install."
+
+          fi
+
+          # Confirmar herramientas
+          for herramienta in cmake g++ git curl ffmpeg ffprobe; do
+
+            command -v "$herramienta" >/dev/null 2>&1 || {
+
+              echo "ERROR: falta $herramienta"
+              exit 1
+
+            }
+
+          done
+
+          test -f /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
+
+          echo "DN-36.1: herramientas preparadas."
+
+      # ======================================
+      # DN-36.1: CACHE DE PYTHON
+      # ======================================
+
+      - name: DN-36.1 - Recuperar cache de pip
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: pip-dn-short-ubuntu2404-py311-v1
+
+      # ======================================
+      # INSTALAR LIBRERIAS PYTHON
+      # ======================================
 
       - name: Instalar librerias
         run: |
           python -m pip install \
+            --disable-pip-version-check \
+            --prefer-binary \
             piper-tts \
             pillow \
             requests \
@@ -139,7 +219,7 @@ jobs:
           key: qwen3-4b-instruct-2507-q4km-ubuntu-24-04-v1
 
       # ======================================
-      # GUIÓN Y PRESENTACIÓN
+      # GUION Y PRESENTACION
       # ======================================
 
       - name: Generar guion con IA
@@ -213,7 +293,7 @@ jobs:
           python generar_video_nebular.py
 
       # ======================================
-      # FASES 14-17: RECURSOS VISUALES
+      # RECURSOS VISUALES
       # ======================================
 
       - name: Insertar clips cientificos en Short
@@ -223,7 +303,7 @@ jobs:
           python insertar_clips_nebular.py --tipo short
 
       # ======================================
-      # FASE 18: AUDITORÍA VISUAL
+      # AUDITORIA VISUAL
       # ======================================
 
       - name: Fase 18 - Auditar montaje visual del Short
@@ -344,6 +424,10 @@ jobs:
             git commit -m "Actualizar historial Dato Nebular [skip ci]"
             git push origin HEAD:${{ github.event.repository.default_branch }}
           fi
+
+      # ======================================
+      # COMPROBAR PUBLICACIONES
+      # ======================================
 
       - name: Comprobar publicaciones
         if: steps.publicar.outcome == 'failure'

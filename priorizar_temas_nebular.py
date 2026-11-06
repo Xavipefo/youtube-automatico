@@ -1,4 +1,8 @@
-"""Selección inteligente de temas de Dato Nebular."""
+"""DN-37.2: selección editorial de temas para Dato Nebular.
+
+Solo afecta al canal Dato Nebular. Mantiene la interfaz
+elegir_tema(temas, historial, clasificar) utilizada por el generador.
+"""
 
 import json
 import random
@@ -6,6 +10,7 @@ import re
 import unicodedata
 
 from pathlib import Path
+from functools import lru_cache
 
 
 RAIZ = Path(__file__).resolve().parent
@@ -24,6 +29,335 @@ CATEGORIAS = (
 
 
 # ==========================================
+# DN-37.2 - DICCIONARIO DE CLASIFICACION
+# ==========================================
+
+# Las expresiones se buscaran entre limites
+# de palabra para evitar coincidencias erroneas.
+
+INDICIOS = {
+
+    "espacio_fisica": (
+
+        r"planet\w*",
+        r"exoplanet\w*",
+        r"estrell\w*",
+        r"galaxi\w*",
+        r"nebulos\w*",
+        r"agujero\w* negro\w*",
+        r"satelit\w*",
+        r"asteroid\w*",
+        r"meteorit\w*",
+        r"comet\w*",
+        r"supernov\w*",
+        r"orbit\w*",
+        r"gravedad",
+        r"gravitac\w*",
+        r"relatividad",
+        r"cuantic\w*",
+        r"radiacion",
+        r"foton\w*",
+        r"electron\w*",
+        r"proton\w*",
+        r"neutron\w*",
+        r"fisic\w*",
+        r"onda\w*",
+        r"magnet\w*",
+        r"aceleracion",
+        r"fusion nuclear",
+        r"fision nuclear",
+        r"hidrogeno",
+        r"jupiter",
+        r"saturno",
+        r"neptuno",
+        r"pluton",
+        r"venus",
+        r"urano",
+        r"marte",
+        r"sol",
+        r"solar\w*",
+        r"luna",
+        r"lunas",
+        r"hubble",
+        r"webb",
+        r"telescopi\w*",
+        r"astronom\w*",
+        r"astronaut\w*",
+        r"espaci\w*",
+        r"cosmos",
+        r"universo",
+        r"andromeda",
+        r"constelacion\w*",
+        r"estelar\w*",
+        r"antimateria",
+        r"espaciotiempo",
+        r"observatori\w*",
+        r"eclipse\w*",
+        r"radiotelescopi\w*",
+        r"pendul\w*",
+        r"electric\w*",
+        r"refraccion",
+        r"reflexion",
+        r"isotop\w*",
+        r"atomo\w*",
+        r"molecul\w*",
+        r"fotograf\w*",
+        r"microonda\w*",
+        r"efecto doppler",
+        r"energia oscura",
+        r"materia oscura",
+        r"disco\w* de acrecion",
+        r"rayo\w* x",
+        r"rayos gamma",
+        r"energia cinetica",
+        r"energia potencial",
+        r"ley\w* de newton",
+        r"ley\w* de kepler",
+        r"movimiento",
+        r"inercia",
+        r"friccion",
+        r"presion",
+        r"densidad",
+        r"calor",
+        r"superconductividad",
+        r"fibra optica",
+        r"imanes",
+        r"electroiman\w*",
+        r"luz",
+        r"laser\w*",
+        r"polarizacion",
+        r"optica",
+        r"induccion electromagnetica",
+        r"voltaje",
+        r"energ\w*",
+        r"resonancia",
+        r"velocidad",
+        r"acelerador\w* de particul\w*",
+        r"sond\w* interplanetaria\w*",
+        r"cohete\w*",
+        r"via lactea",
+        r"titan",
+        r"encelado",
+        r"ganimedes",
+        r"io",
+        r"arcoiris",
+        r"reloj\w* atomico\w*",
+    ),
+
+    "naturaleza": (
+
+        r"ocean\w*",
+        r"abisal\w*",
+        r"antart\w*",
+        r"desiert\w*",
+        r"volcan\w*",
+        r"tornado\w*",
+        r"huracan\w*",
+        r"torment\w*",
+        r"tsunami\w*",
+        r"terremot\w*",
+        r"geiser\w*",
+        r"cueva\w*",
+        r"duna\w*",
+        r"aurora\w* polar\w*",
+        r"rayo\w*",
+        r"animal\w*",
+        r"especie\w*",
+        r"depredador\w*",
+        r"tiburon\w*",
+        r"orca\w*",
+        r"pulpo\w*",
+        r"sepia\w*",
+        r"camaleon\w*",
+        r"serpiente\w*",
+        r"tardigrado\w*",
+        r"medusa\w*",
+        r"cachalote\w*",
+        r"pinguino\w*",
+        r"cocodrilo\w*",
+        r"canguro\w*",
+        r"flamenco\w*",
+        r"gecko\w*",
+        r"ajolote\w*",
+        r"lobo\w*",
+        r"luciernaga\w*",
+        r"albatros\w*",
+        r"cactus",
+        r"arrecife\w*",
+        r"coral\w*",
+        r"tropical\w*",
+        r"migracion\w*",
+        r"oso polar",
+        r"elefante\w*",
+        r"pez",
+        r"peces",
+        r"murcielago\w*",
+        r"escarabajo\w*",
+        r"hormiga\w*",
+        r"rana\w*",
+        r"plancton",
+        r"fosa\w* marina\w*",
+        r"camuflaje",
+        r"erosion",
+        r"manantial\w*",
+        r"glaciar\w*",
+        r"fosil\w*",
+        r"biodiversidad",
+        r"ecosistema\w*",
+        r"polinizacion",
+        r"vegetacion",
+        r"bosque\w*",
+        r"selva\w*",
+        r"marea\w*",
+        r"ciclo del agua",
+        r"montana\w*",
+        r"rio\w*",
+        r"arbol\w*",
+        r"flor\w*",
+        r"fruto\w*",
+        r"semilla\w*",
+        r"planta\w*",
+        r"fotosintesis",
+        r"zorro\w*",
+        r"escorpion\w*",
+        r"pulgon\w*",
+        r"liquen\w*",
+        r"secuoya\w*",
+        r"abeja\w*",
+        r"hong\w*",
+        r"pradera\w*",
+        r"lago\w*",
+        r"lluvia",
+        r"niebla",
+        r"nieve",
+        r"viento",
+        r"clima\w*",
+        r"foca\w*",
+        r"panda\w*",
+        r"delfin\w*",
+        r"cuervo\w*",
+        r"aguila\w*",
+        r"colibri\w*",
+        r"mariposa\w*",
+        r"anguila\w*",
+        r"tortuga\w*",
+        r"calamar\w*",
+        r"termita\w*",
+        r"musgo\w*",
+        r"seta\w*",
+        r"polen",
+        r"algas?",
+        r"fitoplancton",
+        r"zooplancton",
+        r"germinacion",
+        r"reforestacion",
+        r"placa\w* tectonica\w*",
+        r"permafrost",
+        r"lava",
+        r"estalactita\w*",
+        r"ciclo del carbono",
+        r"adaptacion",
+        r"evolucion biologica",
+        r"seleccion natural",
+        r"desertificacion",
+        r"monzon\w*",
+        r"acuifer\w*",
+        r"insecto\w*",
+        r"humedal\w*",
+        r"ol\w* de calor",
+    ),
+
+    "cuerpo": (
+
+        r"cerebro\w*",
+        r"memoria",
+        r"sueno\w*",
+        r"dormir",
+        r"neuron\w*",
+        r"corazon\w*",
+        r"pulmon\w*",
+        r"sangre",
+        r"globulo\w*",
+        r"musculo\w*",
+        r"hueso\w*",
+        r"insulina",
+        r"higado",
+        r"rinon\w*",
+        r"ojo\w*",
+        r"oido\w*",
+        r"piel",
+        r"estomago\w*",
+        r"hormona\w*",
+        r"inmun\w*",
+        r"anticuerpo\w*",
+        r"gusto",
+        r"olfato",
+        r"diente\w*",
+        r"fatiga",
+        r"respiracion",
+        r"parpadeo\w*",
+        r"reflejo\w*",
+        r"temperatura corporal",
+        r"tos",
+        r"hipo",
+        r"estornudo\w*",
+        r"bostezo\w*",
+        r"dolor",
+        r"adrenalina",
+        r"lagrima\w*",
+        r"cicatrizacion",
+        r"microbiota",
+        r"cartilago\w*",
+        r"tendon\w*",
+        r"fiebre",
+        r"papila\w* gustativa\w*",
+        r"adn",
+        r"genetic\w*",
+        r"genoma\w*",
+        r"antibiotic\w*",
+        r"bacteri\w*",
+        r"virus",
+        r"vacuna\w*",
+        r"celula\w*",
+        r"enfermedad\w*",
+        r"alergia\w*",
+        r"vision humana",
+        r"sistema nervioso",
+        r"infeccion\w*",
+        r"digest\w*",
+        r"cerebral\w*",
+        r"cardiac\w*",
+        r"valvula\w* cardiaca\w*",
+        r"sanguine\w*",
+        r"enzima\w*",
+        r"anestesia",
+        r"marcapasos",
+        r"plaqueta\w*",
+        r"propiocepcion",
+        r"esmalte dental",
+        r"huella\w* dactilar\w*",
+    ),
+}
+
+
+# ==========================================
+# EXCEPCIONES Y AMBIGUEDADES
+# ==========================================
+
+CONTEXTOS_TECNOLOGICOS = (
+
+    r"base\w* de datos",
+    r"memoria ram",
+    r"memoria de ordenador",
+    r"memoria de computadora",
+    r"memoria digital",
+    r"memoria de datos",
+    r"virus informatico",
+    r"red\w* neuronal\w* artificial\w*",
+)
+
+
+# ==========================================
 # NORMALIZACION
 # ==========================================
 
@@ -31,7 +365,7 @@ def normalizar(texto):
 
     texto = unicodedata.normalize(
         "NFD",
-        texto.casefold()
+        str(texto).casefold()
     )
 
     texto = "".join(
@@ -41,7 +375,7 @@ def normalizar(texto):
     )
 
     texto = re.sub(
-        r"[^a-z0-9 ]+",
+        r"[^a-z0-9]+",
         " ",
         texto
     )
@@ -53,49 +387,104 @@ def normalizar(texto):
     ).strip()
 
 
+def coincide(texto_normalizado, expresion):
+
+    return bool(
+        re.search(
+            r"\b(?:" + expresion + r")\b",
+            texto_normalizado
+        )
+    )
+
+
 # ==========================================
-# DETECCION DE TEMAS REPETIDOS
+# DETECTAR TEMAS REPETIDOS
 # ==========================================
 
 def concepto(tema):
 
     texto = normalizar(tema)
 
-    inicios = (
-        r"como (?:funciona|funcionan|se estudia|se estudian|se forma|se forman|se produce|se producen) ",
+    prefijos = (
+
+        r"como (?:funciona|funcionan|se estudia|se estudian|"
+        r"se forma|se forman|se produce|se producen) ",
+
         r"que (?:tiene|tienen) de sorprendente ",
+
         r"que (?:es|son) ",
+
         r"por que ",
     )
 
-    for inicio in inicios:
+    for prefijo in prefijos:
 
         texto = re.sub(
-            r"^" + inicio,
+            r"^" + prefijo,
             "",
             texto
         )
 
-    return re.sub(
+    texto = re.sub(
         r"^(?:el|la|los|las|un|una) ",
         "",
         texto
-    ).strip()
+    )
+
+    return texto.strip()
+
+
+def firma_concepto(tema):
+
+    omitidas = {
+        "el",
+        "la",
+        "los",
+        "las",
+        "de",
+        "del",
+        "un",
+        "una",
+    }
+
+    especiales = {
+        "leyes": "ley",
+        "peces": "pez",
+    }
+
+    palabras = []
+
+    for palabra in concepto(tema).split():
+
+        if palabra in omitidas:
+            continue
+
+        palabra = especiales.get(
+            palabra,
+            palabra
+        )
+
+        if (
+            palabra.endswith(("as", "os"))
+            and len(palabra) > 4
+        ):
+            palabra = palabra[:-1]
+
+        palabras.append(palabra)
+
+    return " ".join(palabras)
 
 
 # ==========================================
-# CONFIGURACION MANUAL
+# CARGAR AJUSTES DE DN-37.1
 # ==========================================
 
 def cargar_ajustes():
 
-    if not CONFIG.is_file():
-        raise FileNotFoundError(
-            f"Falta el archivo {CONFIG}"
-        )
-
     datos = json.loads(
-        CONFIG.read_text(encoding="utf-8")
+        CONFIG.read_text(
+            encoding="utf-8"
+        )
     )
 
     if not isinstance(datos, dict):
@@ -103,16 +492,22 @@ def cargar_ajustes():
             "La configuración debe ser un objeto JSON"
         )
 
-    pesos = datos.get("pesos_categorias", {})
+    pesos = datos.get(
+        "pesos_categorias",
+        {}
+    )
 
-    if not isinstance(pesos, dict):
+    if (
+        not isinstance(pesos, dict)
+        or set(pesos) != set(CATEGORIAS)
+    ):
         raise ValueError(
-            "pesos_categorias debe ser un objeto JSON"
+            "pesos_categorias debe contener las cuatro categorías"
         )
 
     for categoria in CATEGORIAS:
 
-        valor = pesos.get(categoria)
+        valor = pesos[categoria]
 
         if (
             type(valor) not in (int, float)
@@ -122,10 +517,7 @@ def cargar_ajustes():
                 f"Peso incorrecto: {categoria}"
             )
 
-    if not any(
-        pesos[categoria] > 0
-        for categoria in CATEGORIAS
-    ):
+    if not any(pesos.values()):
         raise ValueError(
             "Todas las categorías tienen peso cero"
         )
@@ -196,16 +588,103 @@ def cargar_ajustes():
 
 
 # ==========================================
+# PRECOMPILAR EXPRESIONES
+# ==========================================
+
+_EXPRESIONES = {
+
+    categoria: re.compile(
+        r"\b(?:"
+        + "|".join(patrones)
+        + r")\b"
+    )
+
+    for categoria, patrones in INDICIOS.items()
+}
+
+_OTROS = re.compile(
+    r"\b(?:"
+    + "|".join(CONTEXTOS_TECNOLOGICOS)
+    + r")\b"
+)
+
+
+# ==========================================
+# CLASIFICACION CON CACHE
+# ==========================================
+
+@lru_cache(maxsize=2048)
+def _clasificar_normalizado(texto):
+
+    if _OTROS.search(texto):
+        return "otros"
+
+    # Los rayos X pertenecen a fisica,
+    # no a fenomenos meteorologicos.
+
+    if coincide(
+        texto,
+        r"rayo\w* x"
+    ):
+        return "espacio_fisica"
+
+    puntuaciones = {
+
+        categoria: len(
+            expresion.findall(texto)
+        )
+
+        for categoria, expresion in _EXPRESIONES.items()
+    }
+
+    mayor = max(
+        puntuaciones.values(),
+        default=0
+    )
+
+    if mayor == 0:
+        return "otros"
+
+    for categoria in (
+        "naturaleza",
+        "cuerpo",
+        "espacio_fisica",
+    ):
+
+        if puntuaciones[categoria] == mayor:
+            return categoria
+
+    return "otros"
+
+
+def clasificar_con_precision(
+    tema,
+    clasificar=None
+):
+
+    # El argumento clasificar se mantiene
+    # por compatibilidad con el generador.
+    #
+    # No utilizamos el clasificador antiguo
+    # porque buscaba fragmentos de palabras.
+
+    return _clasificar_normalizado(
+        normalizar(tema)
+    )
+
+
+# ==========================================
 # PUNTUACION EDITORIAL
 # ==========================================
 
-def puntuacion_editorial(tema, ajustes):
+def puntuacion_editorial(
+    tema,
+    ajustes
+):
 
     titulo = normalizar(tema)
 
     puntos = 1.0
-
-    # Preguntas con potencial narrativo.
 
     buenos_inicios = (
         "por que ",
@@ -214,170 +693,104 @@ def puntuacion_editorial(tema, ajustes):
         "que ocurre si ",
     )
 
-    if titulo.startswith(buenos_inicios):
-
+    if titulo.startswith(
+        buenos_inicios
+    ):
         puntos += 1.2
 
     elif titulo.startswith((
         "como se ",
-        "como funcionan ",
         "como funciona ",
+        "como funcionan ",
     )):
-
         puntos += 0.1
 
-    # Reducir prioridad de títulos genéricos.
+    # Despriorizar formulas demasiado genericas.
 
     if titulo.startswith((
         "como se estudia ",
         "como se estudian ",
     )):
-
         puntos -= 0.45
 
     if "de sorprendente" in titulo:
-
         puntos -= 0.35
 
-    # Favorecer temas que pueden explicarse
-    # mediante una pregunta concreta.
-
     if 6 <= len(tema.split()) <= 14:
-
         puntos += 0.25
 
-    # Preferencias manuales.
+    # Preferencias del archivo DN-37.1.
 
-    for expresion in ajustes["palabras_favorecidas"]:
+    for expresion in ajustes[
+        "palabras_favorecidas"
+    ]:
 
-        if normalizar(expresion) in titulo:
-
+        if coincide(
+            titulo,
+            re.escape(normalizar(expresion))
+        ):
             puntos += 1.2
 
-    for expresion in ajustes["palabras_despriorizadas"]:
+    for expresion in ajustes[
+        "palabras_despriorizadas"
+    ]:
 
-        if normalizar(expresion) in titulo:
-
+        if coincide(
+            titulo,
+            re.escape(normalizar(expresion))
+        ):
             puntos -= 0.9
 
     prioritarios = {
-        normalizar(tema)
-        for tema in ajustes["temas_prioritarios"]
+        normalizar(t)
+        for t in ajustes["temas_prioritarios"]
     }
 
     if titulo in prioritarios:
-
         puntos += 3.0
 
-    return max(0.2, puntos)
+    return max(
+        0.2,
+        round(puntos, 2)
+    )
 
 
 # ==========================================
-# MEJORAR CLASIFICACION
+# SELECCION DE TEMAS
 # ==========================================
 
-def clasificar_con_precision(tema, clasificar):
-
-    categoria = clasificar(tema)
-
-    if categoria != "otros":
-        return categoria
-
-    texto = normalizar(tema)
-
-    adicionales = {
-
-        "espacio_fisica": (
-            "andromeda",
-            "estelar",
-            "constelacion",
-            "astronauta",
-            "agujero negro",
-            "via lactea",
-            "cielo nocturno",
-            "eclipse",
-            "astronomia",
-            "observatorio",
-            "espaciotiempo",
-            "antimateria",
-        ),
-
-        "naturaleza": (
-            "camuflaje",
-            "erosion",
-            "manantial",
-            "glaciar",
-            "fosil",
-            "biodiversidad",
-            "ecosistema",
-            "polinizacion",
-            "vegetacion",
-            "bosque",
-            "selva",
-            "mareas",
-            "arrecifes",
-            "ciclo del agua",
-        ),
-
-        "cuerpo": (
-            "adn",
-            "genetica",
-            "genoma",
-            "antibiotico",
-            "bacteria",
-            "virus",
-            "vacuna",
-            "celula",
-            "enfermedad",
-            "alergia",
-            "vision humana",
-            "sistema nervioso",
-            "infeccion",
-            "digest",
-        ),
-    }
-
-    for nombre, palabras in adicionales.items():
-
-        if any(
-            palabra in texto
-            for palabra in palabras
-        ):
-
-            return nombre
-
-    return "otros"
-
-
-# ==========================================
-# SELECCION INTELIGENTE
-# ==========================================
-
-def elegir_tema(temas, historial, clasificar):
+def elegir_tema(
+    temas,
+    historial,
+    clasificar=None
+):
 
     ajustes = cargar_ajustes()
 
-    # Recuperar los asuntos ya utilizados.
+    # Evitar repetir temas del historial.
 
     usados = {
-        concepto(tema)
-        for tema in historial
+        firma_concepto(t)
+        for t in historial
+        if isinstance(t, str)
     }
-
-    # Recuperar las exclusiones manuales.
 
     excluidos = {
-        normalizar(tema)
-        for tema in ajustes["temas_excluidos"]
+        normalizar(t)
+        for t in ajustes["temas_excluidos"]
     }
-
-    # Filtrar temas repetidos y excluidos.
 
     candidatos = {}
 
     for tema in temas:
 
-        clave = concepto(tema)
+        if (
+            not isinstance(tema, str)
+            or not tema.strip()
+        ):
+            continue
+
+        clave = firma_concepto(tema)
 
         if (
             not clave
@@ -396,7 +809,6 @@ def elegir_tema(temas, historial, clasificar):
     )
 
     if not disponibles:
-
         raise RuntimeError(
             "No quedan temas nuevos para Dato Nebular"
         )
@@ -417,18 +829,17 @@ def elegir_tema(temas, historial, clasificar):
             clasificar
         )
 
-        if categoria not in grupos:
-            categoria = "otros"
-
         grupos[categoria].append(
             tema
         )
 
     # ======================================
-    # ANALIZAR PUBLICACIONES RECIENTES
+    # PENALIZAR CATEGORIAS RECIENTES
     # ======================================
 
-    ventana = ajustes["ventana_reciente"]
+    ventana = ajustes[
+        "ventana_reciente"
+    ]
 
     recientes = (
         historial[-ventana:]
@@ -441,40 +852,44 @@ def elegir_tema(temas, historial, clasificar):
     for categoria in CATEGORIAS:
 
         repeticiones = sum(
+
             clasificar_con_precision(
                 tema,
                 clasificar
             ) == categoria
+
             for tema in recientes
+
+            if isinstance(tema, str)
         )
 
-        penalizacion = (
-            repeticiones
+        factor = max(
+            0.30,
+            1.0 - repeticiones
             * ajustes[
                 "penalizacion_por_publicacion_reciente"
             ]
         )
 
-        factor = max(
-            0.30,
-            1.0 - penalizacion
-        )
-
         pesos[categoria] = (
-            ajustes["pesos_categorias"][categoria]
-            * factor
+
+            ajustes[
+                "pesos_categorias"
+            ][categoria] * factor
+
             if grupos[categoria]
             else 0
         )
 
     categorias_validas = [
+
         categoria
         for categoria in CATEGORIAS
+
         if pesos[categoria] > 0
     ]
 
     if not categorias_validas:
-
         raise RuntimeError(
             "No hay categorías disponibles con prioridad"
         )
@@ -484,21 +899,24 @@ def elegir_tema(temas, historial, clasificar):
     # ======================================
 
     categoria = random.choices(
+
         categorias_validas,
+
         weights=[
             pesos[cat]
             for cat in categorias_validas
         ],
+
         k=1
+
     )[0]
 
     # ======================================
     # VALORAR TEMAS
     # ======================================
 
-    opciones = grupos[categoria]
-
     puntuadas = sorted(
+
         (
             (
                 puntuacion_editorial(
@@ -507,14 +925,17 @@ def elegir_tema(temas, historial, clasificar):
                 ),
                 tema
             )
-            for tema in opciones
+
+            for tema in grupos[categoria]
         ),
+
         key=lambda elemento: elemento[0],
+
         reverse=True
     )
 
     # ======================================
-    # EXPLORACION O PRIORIZACION
+    # EXPLORAR O PRIORIZAR
     # ======================================
 
     explorar = (
@@ -537,15 +958,21 @@ def elegir_tema(temas, historial, clasificar):
             (len(puntuadas) + 2) // 3
         )
 
-        mejores = puntuadas[:cantidad]
+        mejores = puntuadas[
+            :cantidad
+        ]
 
         puntuacion, elegido = random.choices(
+
             mejores,
+
             weights=[
                 valor
                 for valor, _ in mejores
             ],
+
             k=1
+
         )[0]
 
         modo = "prioridad_editorial"
@@ -571,6 +998,16 @@ def elegir_tema(temas, historial, clasificar):
 
     print(
         f"Puntuación editorial: {puntuacion:.2f}",
+        flush=True
+    )
+
+    cantidades = {
+        cat: len(grupos[cat])
+        for cat in CATEGORIAS
+    }
+
+    print(
+        f"Candidatos por categoría: {cantidades}",
         flush=True
     )
 

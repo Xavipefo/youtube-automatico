@@ -1,0 +1,588 @@
+name: Dato Nebular - Verificar DN37.2 sin publicar
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verificar-selector:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Descargar repositorio sin credenciales
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      # ======================================
+      # DN-37.2 - VERIFICACION SEGURA
+      # ======================================
+
+      - name: DN-37.2 - Validar prioridades y selector sin publicar
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python - <<'PY'
+          import ast
+          import contextlib
+          import importlib.util
+          import io
+          import json
+          import random
+          import traceback
+
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          ROOT = Path.cwd()
+
+          OUT = (
+              ROOT
+              / 'informes_dn372'
+              / 'diagnostico_dn372.json'
+          )
+
+          OUT.parent.mkdir(
+              parents=True,
+              exist_ok=True
+          )
+
+          report = {
+              'fase': 'DN-37.2',
+              'canal': 'dato_nebular',
+              'fecha_utc': datetime.now(
+                  timezone.utc
+              ).isoformat(),
+              'estado': 'fallido',
+              'comprobaciones': [],
+              'modelo_ejecutado': False,
+              'videos_generados': 0,
+              'publicaciones_realizadas': 0,
+          }
+
+          def check(desc, condition):
+
+              if not condition:
+                  raise AssertionError(desc)
+
+              report['comprobaciones'].append(desc)
+
+              print(
+                  'OK:',
+                  desc,
+                  flush=True
+              )
+
+          try:
+
+              selector = (
+                  ROOT / 'priorizar_temas_nebular.py'
+              )
+
+              config = (
+                  ROOT
+                  / 'canales/dato_nebular/prioridades_temas.json'
+              )
+
+              generator = (
+                  ROOT / 'generar_guion_local.py'
+              )
+
+              # ==================================
+              # ARCHIVOS
+              # ==================================
+
+              check(
+                  'Selector Python presente en la raíz',
+                  selector.is_file()
+              )
+
+              check(
+                  'Archivo de prioridades JSON presente',
+                  config.is_file()
+              )
+
+              check(
+                  'Generador principal presente',
+                  generator.is_file()
+              )
+
+              # ==================================
+              # CONFIGURACION JSON
+              # ==================================
+
+              data = json.loads(
+                  config.read_text(
+                      encoding='utf-8'
+                  )
+              )
+
+              check(
+                  'Prioridades: objeto JSON válido',
+                  isinstance(data, dict)
+              )
+
+              categorias = {
+                  'espacio_fisica',
+                  'naturaleza',
+                  'cuerpo',
+                  'otros'
+              }
+
+              check(
+                  'Pesos de las cuatro categorías',
+                  set(
+                      data.get(
+                          'pesos_categorias',
+                          {}
+                      )
+                  ) == categorias
+              )
+
+              check(
+                  'Pesos suman 100',
+                  sum(
+                      data['pesos_categorias'].values()
+                  ) == 100
+              )
+
+              check(
+                  'Exploración entre 0 y 1',
+                  0 <= data.get(
+                      'probabilidad_exploracion',
+                      -1
+                  ) <= 1
+              )
+
+              check(
+                  'Prioridades editoriales configuradas',
+                  bool(
+                      data.get(
+                          'temas_prioritarios'
+                      )
+                  )
+              )
+
+              # ==================================
+              # SINTAXIS PYTHON
+              # ==================================
+
+              ast.parse(
+                  selector.read_text(
+                      encoding='utf-8'
+                  ),
+                  filename=str(selector)
+              )
+
+              check(
+                  'Selector sin errores de sintaxis',
+                  True
+              )
+
+              # ==================================
+              # COMPATIBILIDAD DEL GENERADOR
+              # ==================================
+
+              tree = ast.parse(
+                  generator.read_text(
+                      encoding='utf-8'
+                  )
+              )
+
+              funcion = next(
+                  (
+                      n
+                      for n in tree.body
+                      if isinstance(
+                          n,
+                          (
+                              ast.FunctionDef,
+                              ast.AsyncFunctionDef
+                          )
+                      )
+                      and n.name == 'seleccionar_tema'
+                  ),
+                  None
+              )
+
+              check(
+                  'El generador conserva seleccionar_tema',
+                  funcion is not None
+              )
+
+              llamadas = [
+                  n
+                  for n in ast.walk(funcion)
+                  if isinstance(n, ast.Call)
+                  and isinstance(n.func, ast.Name)
+                  and n.func.id == 'elegir_tema'
+              ]
+
+              check(
+                  'El generador llama elegir_tema',
+                  bool(llamadas)
+              )
+
+              check(
+                  'La llamada conserva tres argumentos',
+                  any(
+                      len(n.args) == 3
+                      for n in llamadas
+                  )
+              )
+
+              imports = [
+                  n
+                  for n in ast.walk(funcion)
+                  if isinstance(n, ast.ImportFrom)
+              ]
+
+              check(
+                  'El generador importa el módulo de Dato Nebular',
+                  any(
+                      n.module == 'priorizar_temas_nebular'
+                      and any(
+                          v.name == 'elegir_tema'
+                          for v in n.names
+                      )
+                      for n in imports
+                  )
+              )
+
+              # ==================================
+              # IMPORTAR SOLO EL SELECTOR
+              # ==================================
+
+              spec = (
+                  importlib.util.spec_from_file_location(
+                      'selector_dn372',
+                      selector
+                  )
+              )
+
+              module = (
+                  importlib.util.module_from_spec(
+                      spec
+                  )
+              )
+
+              spec.loader.exec_module(
+                  module
+              )
+
+              check(
+                  'Selector importable sin Qwen3',
+                  True
+              )
+
+              module.cargar_ajustes()
+
+              check(
+                  'El selector carga prioridades correctamente',
+                  True
+              )
+
+              # ==================================
+              # PRUEBAS DE CLASIFICACION
+              # ==================================
+
+              casos = [
+                  (
+                      'Cómo funcionan las bases de datos',
+                      'otros'
+                  ),
+                  (
+                      'Cómo funciona la tos',
+                      'cuerpo'
+                  ),
+                  (
+                      'Cómo se forman los rayos X',
+                      'espacio_fisica'
+                  ),
+                  (
+                      'Cómo se forman los rayos de una tormenta',
+                      'naturaleza'
+                  ),
+                  (
+                      'Cómo funcionan los telescopios',
+                      'espacio_fisica'
+                  ),
+                  (
+                      'Cómo regeneran sus extremidades los ajolotes',
+                      'naturaleza'
+                  )
+              ]
+
+              for titulo, esperado in casos:
+
+                  resultado = (
+                      module.clasificar_con_precision(
+                          titulo
+                      )
+                  )
+
+                  check(
+                      'Clasificación: ' + titulo,
+                      resultado == esperado
+                  )
+
+              # ==================================
+              # DETECTAR TEMAS REPETIDOS
+              # ==================================
+
+              check(
+                  'Detecta telescopio/telescopios repetidos',
+                  module.firma_concepto(
+                      'Cómo funciona el telescopio'
+                  ) == module.firma_concepto(
+                      'Cómo funcionan los telescopios'
+                  )
+              )
+
+              check(
+                  'Detecta galaxia/galaxias repetidas',
+                  module.firma_concepto(
+                      'Cómo se estudia la galaxia'
+                  ) == module.firma_concepto(
+                      'Cómo se estudian las galaxias'
+                  )
+              )
+
+              check(
+                  'No confunde bases de datos con tos',
+                  module.firma_concepto(
+                      'Cómo funcionan las bases de datos'
+                  ) != module.firma_concepto(
+                      'Cómo funciona la tos'
+                  )
+              )
+
+              # ==================================
+              # CARGAR CATALOGO REAL
+              # ==================================
+
+              channel_path = (
+                  ROOT
+                  / 'canales/dato_nebular/config.json'
+              )
+
+              channel = json.loads(
+                  channel_path.read_text(
+                      encoding='utf-8'
+                  )
+              )
+
+              check(
+                  'Identidad correcta del canal',
+                  channel.get('id') == 'dato_nebular'
+              )
+
+              topics = json.loads(
+                  (
+                      ROOT / channel['temas']
+                  ).read_text(
+                      encoding='utf-8'
+                  )
+              )
+
+              history = json.loads(
+                  (
+                      ROOT / channel['historial']
+                  ).read_text(
+                      encoding='utf-8'
+                  )
+              )
+
+              check(
+                  'Catálogo no vacío de cadenas',
+                  isinstance(topics, list)
+                  and bool(topics)
+                  and all(
+                      isinstance(x, str)
+                      for x in topics
+                  )
+              )
+
+              check(
+                  'Historial válido de cadenas',
+                  isinstance(history, list)
+                  and all(
+                      isinstance(x, str)
+                      for x in history
+                  )
+              )
+
+              check(
+                  'Temas prioritarios presentes en el catálogo',
+                  all(
+                      t in topics
+                      for t in data['temas_prioritarios']
+                  )
+              )
+
+              # ==================================
+              # SIMULAR 30 SELECCIONES
+              # ==================================
+
+              used = {
+                  module.firma_concepto(t)
+                  for t in history
+              }
+
+              random.seed(372)
+
+              salida = io.StringIO()
+
+              with contextlib.redirect_stdout(
+                  salida
+              ):
+
+                  results = [
+                      module.elegir_tema(
+                          topics,
+                          history,
+                          None
+                      )
+                      for _ in range(30)
+                  ]
+
+              check(
+                  '30 selecciones reales sin errores',
+                  len(results) == 30
+              )
+
+              check(
+                  'Solo selecciona temas del catálogo',
+                  all(
+                      t in topics
+                      for t in results
+                  )
+              )
+
+              check(
+                  'No selecciona conceptos ya usados',
+                  all(
+                      module.firma_concepto(t)
+                      not in used
+                      for t in results
+                  )
+              )
+
+              # ==================================
+              # BLOQUEAR DUPLICADOS
+              # ==================================
+
+              try:
+
+                  with contextlib.redirect_stdout(
+                      io.StringIO()
+                  ):
+
+                      module.elegir_tema(
+                          [
+                              'Cómo funciona el telescopio',
+                              'Cómo funcionan los telescopios'
+                          ],
+                          [
+                              'Cómo funciona el telescopio'
+                          ],
+                          None
+                      )
+
+              except RuntimeError:
+                  blocked = True
+
+              else:
+                  blocked = False
+
+              check(
+                  'Bloquea candidatos duplicados del historial',
+                  blocked
+              )
+
+              # ==================================
+              # RESULTADO FINAL
+              # ==================================
+
+              report['temas_catalogo'] = len(
+                  topics
+              )
+
+              report['temas_historial'] = len(
+                  history
+              )
+
+              report['muestras_seleccion'] = (
+                  results[:5]
+              )
+
+              report['estado'] = (
+                  'selector_validado_sin_generacion'
+              )
+
+          except Exception as exc:
+
+              report['error'] = str(exc)
+
+              traceback.print_exc()
+
+              raise
+
+          finally:
+
+              OUT.write_text(
+                  json.dumps(
+                      report,
+                      indent=2,
+                      ensure_ascii=False
+                  ) + '\n',
+                  encoding='utf-8'
+              )
+
+              print(
+                  'Resultado:',
+                  report['estado'],
+                  '\nPruebas:',
+                  len(report['comprobaciones']),
+                  flush=True
+              )
+
+          PY
+
+      # ======================================
+      # RESUMEN EN GITHUB ACTIONS
+      # ======================================
+
+      - name: Resumen de validacion
+        if: always()
+        shell: bash
+        run: |
+          echo "## Dato Nebular — DN-37.2" >> "$GITHUB_STEP_SUMMARY"
+
+          if [ -f informes_dn372/diagnostico_dn372.json ]; then
+            echo '```json' >> "$GITHUB_STEP_SUMMARY"
+            cat informes_dn372/diagnostico_dn372.json >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # ======================================
+      # GUARDAR DIAGNOSTICO
+      # ======================================
+
+      - name: Guardar informe DN-37.2
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dato-nebular-verificacion-dn372
+          path: informes_dn372/diagnostico_dn372.json
+          if-no-files-found: warn
+          retention-days: 7

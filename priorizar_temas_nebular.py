@@ -32,308 +32,162 @@ CATEGORIAS = (
 # DN-37.2 - DICCIONARIO DE CLASIFICACION
 # ==========================================
 
-# Las expresiones se buscaran entre limites
-# de palabra para evitar coincidencias erroneas.
-
 INDICIOS = {
-
     "espacio_fisica": (
-
-        r"planet\w*",
-        r"exoplanet\w*",
-        r"estrell\w*",
-        r"galaxi\w*",
-        r"nebulos\w*",
-        r"agujero\w* negro\w*",
-        r"satelit\w*",
-        r"asteroid\w*",
-        r"meteorit\w*",
-        r"comet\w*",
-        r"supernov\w*",
-        r"orbit\w*",
-        r"gravedad",
-        r"gravitac\w*",
-        r"relatividad",
-        r"cuantic\w*",
-        r"radiacion",
-        r"foton\w*",
-        r"electron\w*",
-        r"proton\w*",
-        r"neutron\w*",
-        r"fisic\w*",
-        r"onda\w*",
-        r"magnet\w*",
-        r"aceleracion",
-        r"fusion nuclear",
-        r"fision nuclear",
-        r"hidrogeno",
-        r"jupiter",
-        r"saturno",
-        r"neptuno",
-        r"pluton",
-        r"venus",
-        r"urano",
-        r"marte",
-        r"sol",
-        r"solar\w*",
-        r"luna",
-        r"lunas",
-        r"hubble",
-        r"webb",
-        r"telescopi\w*",
-        r"astronom\w*",
-        r"astronaut\w*",
-        r"espaci\w*",
-        r"cosmos",
-        r"universo",
-        r"andromeda",
-        r"constelacion\w*",
-        r"estelar\w*",
-        r"antimateria",
-        r"espaciotiempo",
-        r"observatori\w*",
-        r"eclipse\w*",
-        r"radiotelescopi\w*",
-        r"pendul\w*",
-        r"electric\w*",
-        r"refraccion",
-        r"reflexion",
-        r"isotop\w*",
-        r"atomo\w*",
-        r"molecul\w*",
-        r"fotograf\w*",
-        r"microonda\w*",
-        r"efecto doppler",
-        r"energia oscura",
-        r"materia oscura",
+        r"planet\w*", r"exoplanet\w*", r"estrell\w*",
+        r"galaxi\w*", r"nebulos\w*",
+        r"agujero\w* negro\w*", r"satelit\w*",
+        r"asteroid\w*", r"meteorit\w*",
+        r"comet\w*", r"supernov\w*",
+        r"orbit\w*", r"gravedad",
+        r"gravitac\w*", r"relatividad",
+        r"cuantic\w*", r"radiacion",
+        r"foton\w*", r"electron\w*",
+        r"proton\w*", r"neutron\w*",
+        r"fisic\w*", r"onda\w*",
+        r"magnet\w*", r"aceleracion",
+        r"fusion nuclear", r"fision nuclear",
+        r"hidrogeno", r"jupiter",
+        r"saturno", r"neptuno",
+        r"pluton", r"venus",
+        r"urano", r"marte",
+        r"sol", r"solar\w*",
+        r"luna", r"lunas",
+        r"hubble", r"webb",
+        r"telescopi\w*", r"astronom\w*",
+        r"astronaut\w*", r"espaci\w*",
+        r"cosmos", r"universo",
+        r"andromeda", r"constelacion\w*",
+        r"estelar\w*", r"antimateria",
+        r"espaciotiempo", r"observatori\w*",
+        r"eclipse\w*", r"radiotelescopi\w*",
+        r"pendul\w*", r"electric\w*",
+        r"refraccion", r"reflexion",
+        r"isotop\w*", r"atomo\w*",
+        r"molecul\w*", r"fotograf\w*",
+        r"microonda\w*", r"efecto doppler",
+        r"energia oscura", r"materia oscura",
         r"disco\w* de acrecion",
-        r"rayo\w* x",
-        r"rayos gamma",
-        r"energia cinetica",
-        r"energia potencial",
-        r"ley\w* de newton",
-        r"ley\w* de kepler",
-        r"movimiento",
-        r"inercia",
-        r"friccion",
-        r"presion",
-        r"densidad",
-        r"calor",
-        r"superconductividad",
-        r"fibra optica",
-        r"imanes",
-        r"electroiman\w*",
-        r"luz",
-        r"laser\w*",
-        r"polarizacion",
-        r"optica",
+        r"rayo\w* x", r"rayos gamma",
+        r"energia cinetica", r"energia potencial",
+        r"ley\w* de newton", r"ley\w* de kepler",
+        r"movimiento", r"inercia",
+        r"friccion", r"presion",
+        r"densidad", r"calor",
+        r"superconductividad", r"fibra optica",
+        r"imanes", r"electroiman\w*",
+        r"luz", r"laser\w*",
+        r"polarizacion", r"optica",
         r"induccion electromagnetica",
-        r"voltaje",
-        r"energ\w*",
-        r"resonancia",
-        r"velocidad",
+        r"voltaje", r"energ\w*",
+        r"resonancia", r"velocidad",
         r"acelerador\w* de particul\w*",
         r"sond\w* interplanetaria\w*",
-        r"cohete\w*",
-        r"via lactea",
-        r"titan",
-        r"encelado",
-        r"ganimedes",
-        r"io",
-        r"arcoiris",
-        r"reloj\w* atomico\w*",
+        r"cohete\w*", r"via lactea",
+        r"titan", r"encelado",
+        r"ganimedes", r"io",
+        r"arcoiris", r"reloj\w* atomico\w*",
     ),
 
     "naturaleza": (
-
-        r"ocean\w*",
-        r"abisal\w*",
-        r"antart\w*",
-        r"desiert\w*",
-        r"volcan\w*",
-        r"tornado\w*",
-        r"huracan\w*",
-        r"torment\w*",
-        r"tsunami\w*",
-        r"terremot\w*",
-        r"geiser\w*",
-        r"cueva\w*",
-        r"duna\w*",
-        r"aurora\w* polar\w*",
-        r"rayo\w*",
-        r"animal\w*",
-        r"especie\w*",
-        r"depredador\w*",
-        r"tiburon\w*",
-        r"orca\w*",
-        r"pulpo\w*",
-        r"sepia\w*",
-        r"camaleon\w*",
-        r"serpiente\w*",
-        r"tardigrado\w*",
-        r"medusa\w*",
-        r"cachalote\w*",
-        r"pinguino\w*",
-        r"cocodrilo\w*",
-        r"canguro\w*",
-        r"flamenco\w*",
-        r"gecko\w*",
-        r"ajolote\w*",
-        r"lobo\w*",
-        r"luciernaga\w*",
-        r"albatros\w*",
-        r"cactus",
-        r"arrecife\w*",
-        r"coral\w*",
-        r"tropical\w*",
-        r"migracion\w*",
-        r"oso polar",
-        r"elefante\w*",
-        r"pez",
-        r"peces",
-        r"murcielago\w*",
-        r"escarabajo\w*",
-        r"hormiga\w*",
-        r"rana\w*",
-        r"plancton",
+        r"ocean\w*", r"abisal\w*",
+        r"antart\w*", r"desiert\w*",
+        r"volcan\w*", r"tornado\w*",
+        r"huracan\w*", r"torment\w*",
+        r"tsunami\w*", r"terremot\w*",
+        r"geiser\w*", r"cueva\w*",
+        r"duna\w*", r"aurora\w* polar\w*",
+        r"rayo\w*", r"animal\w*",
+        r"especie\w*", r"depredador\w*",
+        r"tiburon\w*", r"orca\w*",
+        r"pulpo\w*", r"sepia\w*",
+        r"camaleon\w*", r"serpiente\w*",
+        r"tardigrado\w*", r"medusa\w*",
+        r"cachalote\w*", r"pinguino\w*",
+        r"cocodrilo\w*", r"canguro\w*",
+        r"flamenco\w*", r"gecko\w*",
+        r"ajolote\w*", r"lobo\w*",
+        r"luciernaga\w*", r"albatros\w*",
+        r"cactus", r"arrecife\w*",
+        r"coral\w*", r"tropical\w*",
+        r"migracion\w*", r"oso polar",
+        r"elefante\w*", r"pez",
+        r"peces", r"murcielago\w*",
+        r"escarabajo\w*", r"hormiga\w*",
+        r"rana\w*", r"plancton",
         r"fosa\w* marina\w*",
-        r"camuflaje",
-        r"erosion",
-        r"manantial\w*",
-        r"glaciar\w*",
-        r"fosil\w*",
-        r"biodiversidad",
-        r"ecosistema\w*",
-        r"polinizacion",
-        r"vegetacion",
-        r"bosque\w*",
-        r"selva\w*",
-        r"marea\w*",
-        r"ciclo del agua",
-        r"montana\w*",
-        r"rio\w*",
-        r"arbol\w*",
-        r"flor\w*",
-        r"fruto\w*",
-        r"semilla\w*",
-        r"planta\w*",
-        r"fotosintesis",
-        r"zorro\w*",
-        r"escorpion\w*",
-        r"pulgon\w*",
-        r"liquen\w*",
-        r"secuoya\w*",
-        r"abeja\w*",
-        r"hong\w*",
-        r"pradera\w*",
-        r"lago\w*",
-        r"lluvia",
-        r"niebla",
-        r"nieve",
-        r"viento",
-        r"clima\w*",
-        r"foca\w*",
-        r"panda\w*",
-        r"delfin\w*",
-        r"cuervo\w*",
-        r"aguila\w*",
-        r"colibri\w*",
-        r"mariposa\w*",
-        r"anguila\w*",
-        r"tortuga\w*",
-        r"calamar\w*",
-        r"termita\w*",
-        r"musgo\w*",
-        r"seta\w*",
-        r"polen",
-        r"algas?",
-        r"fitoplancton",
-        r"zooplancton",
-        r"germinacion",
-        r"reforestacion",
+        r"camuflaje", r"erosion",
+        r"manantial\w*", r"glaciar\w*",
+        r"fosil\w*", r"biodiversidad",
+        r"ecosistema\w*", r"polinizacion",
+        r"vegetacion", r"bosque\w*",
+        r"selva\w*", r"marea\w*",
+        r"ciclo del agua", r"montana\w*",
+        r"rio\w*", r"arbol\w*",
+        r"flor\w*", r"fruto\w*",
+        r"semilla\w*", r"planta\w*",
+        r"fotosintesis", r"zorro\w*",
+        r"escorpion\w*", r"pulgon\w*",
+        r"liquen\w*", r"secuoya\w*",
+        r"abeja\w*", r"hong\w*",
+        r"pradera\w*", r"lago\w*",
+        r"lluvia", r"niebla",
+        r"nieve", r"viento",
+        r"clima\w*", r"foca\w*",
+        r"panda\w*", r"delfin\w*",
+        r"cuervo\w*", r"aguila\w*",
+        r"colibri\w*", r"mariposa\w*",
+        r"anguila\w*", r"tortuga\w*",
+        r"calamar\w*", r"termita\w*",
+        r"musgo\w*", r"seta\w*",
+        r"polen", r"algas?",
+        r"fitoplancton", r"zooplancton",
+        r"germinacion", r"reforestacion",
         r"placa\w* tectonica\w*",
-        r"permafrost",
-        r"lava",
-        r"estalactita\w*",
-        r"ciclo del carbono",
-        r"adaptacion",
-        r"evolucion biologica",
-        r"seleccion natural",
-        r"desertificacion",
-        r"monzon\w*",
-        r"acuifer\w*",
-        r"insecto\w*",
-        r"humedal\w*",
+        r"permafrost", r"lava",
+        r"estalactita\w*", r"ciclo del carbono",
+        r"adaptacion", r"evolucion biologica",
+        r"seleccion natural", r"desertificacion",
+        r"monzon\w*", r"acuifer\w*",
+        r"insecto\w*", r"humedal\w*",
         r"ol\w* de calor",
     ),
 
     "cuerpo": (
-
-        r"cerebro\w*",
-        r"memoria",
-        r"sueno\w*",
-        r"dormir",
-        r"neuron\w*",
-        r"corazon\w*",
-        r"pulmon\w*",
-        r"sangre",
-        r"globulo\w*",
-        r"musculo\w*",
-        r"hueso\w*",
-        r"insulina",
-        r"higado",
-        r"rinon\w*",
-        r"ojo\w*",
-        r"oido\w*",
-        r"piel",
-        r"estomago\w*",
-        r"hormona\w*",
-        r"inmun\w*",
-        r"anticuerpo\w*",
-        r"gusto",
-        r"olfato",
-        r"diente\w*",
-        r"fatiga",
-        r"respiracion",
-        r"parpadeo\w*",
-        r"reflejo\w*",
+        r"cerebro\w*", r"memoria",
+        r"sueno\w*", r"dormir",
+        r"neuron\w*", r"corazon\w*",
+        r"pulmon\w*", r"sangre",
+        r"globulo\w*", r"musculo\w*",
+        r"hueso\w*", r"insulina",
+        r"higado", r"rinon\w*",
+        r"ojo\w*", r"oido\w*",
+        r"piel", r"estomago\w*",
+        r"hormona\w*", r"inmun\w*",
+        r"anticuerpo\w*", r"gusto",
+        r"olfato", r"diente\w*",
+        r"fatiga", r"respiracion",
+        r"parpadeo\w*", r"reflejo\w*",
         r"temperatura corporal",
-        r"tos",
-        r"hipo",
-        r"estornudo\w*",
-        r"bostezo\w*",
-        r"dolor",
-        r"adrenalina",
-        r"lagrima\w*",
-        r"cicatrizacion",
-        r"microbiota",
-        r"cartilago\w*",
-        r"tendon\w*",
-        r"fiebre",
+        r"tos", r"hipo",
+        r"estornudo\w*", r"bostezo\w*",
+        r"dolor", r"adrenalina",
+        r"lagrima\w*", r"cicatrizacion",
+        r"microbiota", r"cartilago\w*",
+        r"tendon\w*", r"fiebre",
         r"papila\w* gustativa\w*",
-        r"adn",
-        r"genetic\w*",
-        r"genoma\w*",
-        r"antibiotic\w*",
-        r"bacteri\w*",
-        r"virus",
-        r"vacuna\w*",
-        r"celula\w*",
-        r"enfermedad\w*",
-        r"alergia\w*",
-        r"vision humana",
-        r"sistema nervioso",
-        r"infeccion\w*",
-        r"digest\w*",
-        r"cerebral\w*",
-        r"cardiac\w*",
+        r"adn", r"genetic\w*",
+        r"genoma\w*", r"antibiotic\w*",
+        r"bacteri\w*", r"virus",
+        r"vacuna\w*", r"celula\w*",
+        r"enfermedad\w*", r"alergia\w*",
+        r"vision humana", r"sistema nervioso",
+        r"infeccion\w*", r"digest\w*",
+        r"cerebral\w*", r"cardiac\w*",
         r"valvula\w* cardiaca\w*",
-        r"sanguine\w*",
-        r"enzima\w*",
-        r"anestesia",
-        r"marcapasos",
-        r"plaqueta\w*",
-        r"propiocepcion",
+        r"sanguine\w*", r"enzima\w*",
+        r"anestesia", r"marcapasos",
+        r"plaqueta\w*", r"propiocepcion",
         r"esmalte dental",
         r"huella\w* dactilar\w*",
     ),
@@ -341,11 +195,10 @@ INDICIOS = {
 
 
 # ==========================================
-# EXCEPCIONES Y AMBIGUEDADES
+# CONTEXTOS TECNOLOGICOS
 # ==========================================
 
 CONTEXTOS_TECNOLOGICOS = (
-
     r"base\w* de datos",
     r"memoria ram",
     r"memoria de ordenador",
@@ -358,7 +211,7 @@ CONTEXTOS_TECNOLOGICOS = (
 
 
 # ==========================================
-# NORMALIZACION
+# NORMALIZAR TEXTOS
 # ==========================================
 
 def normalizar(texto):
@@ -406,7 +259,6 @@ def concepto(tema):
     texto = normalizar(tema)
 
     prefijos = (
-
         r"como (?:funciona|funcionan|se estudia|se estudian|"
         r"se forma|se forman|se produce|se producen) ",
 
@@ -418,7 +270,6 @@ def concepto(tema):
     )
 
     for prefijo in prefijos:
-
         texto = re.sub(
             r"^" + prefijo,
             "",
@@ -437,14 +288,8 @@ def concepto(tema):
 def firma_concepto(tema):
 
     omitidas = {
-        "el",
-        "la",
-        "los",
-        "las",
-        "de",
-        "del",
-        "un",
-        "una",
+        "el", "la", "los", "las",
+        "de", "del", "un", "una",
     }
 
     especiales = {
@@ -476,7 +321,7 @@ def firma_concepto(tema):
 
 
 # ==========================================
-# CARGAR AJUSTES DE DN-37.1
+# CARGAR CONFIGURACION
 # ==========================================
 
 def cargar_ajustes():
@@ -588,17 +433,15 @@ def cargar_ajustes():
 
 
 # ==========================================
-# PRECOMPILAR EXPRESIONES
+# EXPRESIONES PRECOMPILADAS
 # ==========================================
 
 _EXPRESIONES = {
-
     categoria: re.compile(
         r"\b(?:"
         + "|".join(patrones)
         + r")\b"
     )
-
     for categoria, patrones in INDICIOS.items()
 }
 
@@ -619,9 +462,6 @@ def _clasificar_normalizado(texto):
     if _OTROS.search(texto):
         return "otros"
 
-    # Los rayos X pertenecen a fisica,
-    # no a fenomenos meteorologicos.
-
     if coincide(
         texto,
         r"rayo\w* x"
@@ -629,11 +469,9 @@ def _clasificar_normalizado(texto):
         return "espacio_fisica"
 
     puntuaciones = {
-
         categoria: len(
             expresion.findall(texto)
         )
-
         for categoria, expresion in _EXPRESIONES.items()
     }
 
@@ -650,7 +488,6 @@ def _clasificar_normalizado(texto):
         "cuerpo",
         "espacio_fisica",
     ):
-
         if puntuaciones[categoria] == mayor:
             return categoria
 
@@ -662,11 +499,8 @@ def clasificar_con_precision(
     clasificar=None
 ):
 
-    # El argumento clasificar se mantiene
-    # por compatibilidad con el generador.
-    #
-    # No utilizamos el clasificador antiguo
-    # porque buscaba fragmentos de palabras.
+    # Se conserva el argumento clasificar
+    # para mantener compatibilidad.
 
     return _clasificar_normalizado(
         normalizar(tema)
@@ -683,7 +517,6 @@ def puntuacion_editorial(
 ):
 
     titulo = normalizar(tema)
-
     puntos = 1.0
 
     buenos_inicios = (
@@ -693,9 +526,7 @@ def puntuacion_editorial(
         "que ocurre si ",
     )
 
-    if titulo.startswith(
-        buenos_inicios
-    ):
+    if titulo.startswith(buenos_inicios):
         puntos += 1.2
 
     elif titulo.startswith((
@@ -704,8 +535,6 @@ def puntuacion_editorial(
         "como funcionan ",
     )):
         puntos += 0.1
-
-    # Despriorizar formulas demasiado genericas.
 
     if titulo.startswith((
         "como se estudia ",
@@ -719,11 +548,7 @@ def puntuacion_editorial(
     if 6 <= len(tema.split()) <= 14:
         puntos += 0.25
 
-    # Preferencias del archivo DN-37.1.
-
-    for expresion in ajustes[
-        "palabras_favorecidas"
-    ]:
+    for expresion in ajustes["palabras_favorecidas"]:
 
         if coincide(
             titulo,
@@ -731,9 +556,7 @@ def puntuacion_editorial(
         ):
             puntos += 1.2
 
-    for expresion in ajustes[
-        "palabras_despriorizadas"
-    ]:
+    for expresion in ajustes["palabras_despriorizadas"]:
 
         if coincide(
             titulo,
@@ -756,7 +579,7 @@ def puntuacion_editorial(
 
 
 # ==========================================
-# SELECCION DE TEMAS
+# SELECCIONAR TEMA
 # ==========================================
 
 def elegir_tema(
@@ -766,8 +589,6 @@ def elegir_tema(
 ):
 
     ajustes = cargar_ajustes()
-
-    # Evitar repetir temas del historial.
 
     usados = {
         firma_concepto(t)
@@ -814,7 +635,7 @@ def elegir_tema(
         )
 
     # ======================================
-    # AGRUPAR POR CATEGORIAS
+    # AGRUPAR TEMAS
     # ======================================
 
     grupos = {
@@ -829,17 +650,13 @@ def elegir_tema(
             clasificar
         )
 
-        grupos[categoria].append(
-            tema
-        )
+        grupos[categoria].append(tema)
 
     # ======================================
-    # PENALIZAR CATEGORIAS RECIENTES
+    # AJUSTAR PESOS POR HISTORIAL
     # ======================================
 
-    ventana = ajustes[
-        "ventana_reciente"
-    ]
+    ventana = ajustes["ventana_reciente"]
 
     recientes = (
         historial[-ventana:]
@@ -852,14 +669,11 @@ def elegir_tema(
     for categoria in CATEGORIAS:
 
         repeticiones = sum(
-
             clasificar_con_precision(
                 tema,
                 clasificar
             ) == categoria
-
             for tema in recientes
-
             if isinstance(tema, str)
         )
 
@@ -872,20 +686,15 @@ def elegir_tema(
         )
 
         pesos[categoria] = (
-
-            ajustes[
-                "pesos_categorias"
-            ][categoria] * factor
-
+            ajustes["pesos_categorias"][categoria]
+            * factor
             if grupos[categoria]
             else 0
         )
 
     categorias_validas = [
-
         categoria
         for categoria in CATEGORIAS
-
         if pesos[categoria] > 0
     ]
 
@@ -895,28 +704,23 @@ def elegir_tema(
         )
 
     # ======================================
-    # SELECCIONAR CATEGORIA
+    # ELEGIR CATEGORIA
     # ======================================
 
     categoria = random.choices(
-
         categorias_validas,
-
         weights=[
             pesos[cat]
             for cat in categorias_validas
         ],
-
         k=1
-
     )[0]
 
     # ======================================
-    # VALORAR TEMAS
+    # PUNTUAR TEMAS
     # ======================================
 
     puntuadas = sorted(
-
         (
             (
                 puntuacion_editorial(
@@ -925,12 +729,9 @@ def elegir_tema(
                 ),
                 tema
             )
-
             for tema in grupos[categoria]
         ),
-
         key=lambda elemento: elemento[0],
-
         reverse=True
     )
 
@@ -958,27 +759,21 @@ def elegir_tema(
             (len(puntuadas) + 2) // 3
         )
 
-        mejores = puntuadas[
-            :cantidad
-        ]
+        mejores = puntuadas[:cantidad]
 
         puntuacion, elegido = random.choices(
-
             mejores,
-
             weights=[
                 valor
                 for valor, _ in mejores
             ],
-
             k=1
-
         )[0]
 
         modo = "prioridad_editorial"
 
     # ======================================
-    # MOSTRAR RESULTADOS
+    # MOSTRAR INFORMACION
     # ======================================
 
     print(

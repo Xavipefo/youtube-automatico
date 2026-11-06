@@ -1,0 +1,786 @@
+name: Dato Nebular - Verificar DN37.3 sin publicar
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dato-nebular-verificar-dn373
+  cancel-in-progress: false
+
+jobs:
+  verificar-titulos:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+
+      # ======================================
+      # PREPARAR REPOSITORIO
+      # ======================================
+
+      - name: Descargar repositorio sin credenciales persistentes
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar lector de YAML
+        run: python -m pip install --disable-pip-version-check 'PyYAML>=6,<7'
+
+      # ======================================
+      # DN-37.3 - VERIFICACION SEGURA
+      # ======================================
+
+      - name: DN-37.3 - Verificar titulos y workflow sin publicar
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python - <<'PY'
+          import ast
+          import hashlib
+          import json
+          import shutil
+          import subprocess
+          import sys
+          import tempfile
+          import traceback
+
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          import yaml
+
+          raiz = Path.cwd()
+
+          salida = (
+              raiz
+              / 'informes_dn373'
+              / 'diagnostico_dn373.json'
+          )
+
+          salida.parent.mkdir(
+              parents=True,
+              exist_ok=True
+          )
+
+          resultado = {
+              'canal': 'dato_nebular',
+              'fase': 'DN-37.3',
+              'fecha_utc': datetime.now(
+                  timezone.utc
+              ).isoformat(),
+              'estado': 'fallido',
+              'comprobaciones': [],
+              'qwen3_ejecutado': False,
+              'videos_generados': 0,
+              'publicaciones_realizadas': 0,
+              'credenciales_youtube_utilizadas': False,
+          }
+
+          # ==================================
+          # REGISTRAR COMPROBACIONES
+          # ==================================
+
+          def comprobar(nombre, condicion):
+
+              if not condicion:
+                  raise AssertionError(nombre)
+
+              resultado['comprobaciones'].append(
+                  nombre
+              )
+
+              print(
+                  'OK:',
+                  nombre,
+                  flush=True
+              )
+
+          # ==================================
+          # EJECUTAR OPTIMIZADOR AISLADO
+          # ==================================
+
+          def ejecutar(carpeta, *args):
+
+              return subprocess.run(
+                  [
+                      sys.executable,
+                      str(
+                          carpeta
+                          / 'optimizar_titulos_nebular_dn373.py'
+                      ),
+                      '--canal',
+                      'dato_nebular',
+                      *args,
+                  ],
+                  cwd=carpeta,
+                  capture_output=True,
+                  text=True,
+                  timeout=15,
+                  check=False,
+              )
+
+          # ==================================
+          # CREAR ARCHIVOS DE PRUEBA
+          # ==================================
+
+          def preparar_caso(
+              base,
+              nombre,
+              tema,
+              guion,
+              titulo,
+              candidatos
+          ):
+
+              carpeta = base / nombre
+
+              carpeta.mkdir(
+                  parents=True
+              )
+
+              shutil.copy2(
+                  raiz / 'optimizar_titulos_nebular_dn373.py',
+                  carpeta / 'optimizar_titulos_nebular_dn373.py',
+              )
+
+              guiones = carpeta / 'guiones'
+
+              guiones.mkdir()
+
+              (
+                  guiones / 'tema_actual.txt'
+              ).write_text(
+                  tema + '\n',
+                  encoding='utf-8'
+              )
+
+              (
+                  guiones / 'guion.txt'
+              ).write_text(
+                  guion + '\n',
+                  encoding='utf-8'
+              )
+
+              (
+                  guiones / 'titulo.txt'
+              ).write_text(
+                  titulo + '\n',
+                  encoding='utf-8'
+              )
+
+              informe = {
+                  'tema': tema,
+                  'titulo': titulo,
+                  'candidatos_ia': candidatos,
+                  'miniatura': 'videos/miniatura.jpg',
+              }
+
+              (
+                  guiones / 'informe_presentacion.json'
+              ).write_text(
+                  json.dumps(
+                      informe,
+                      ensure_ascii=False,
+                      indent=2
+                  ) + '\n',
+                  encoding='utf-8'
+              )
+
+              videos = carpeta / 'videos'
+
+              videos.mkdir()
+
+              (
+                  videos / 'miniatura.jpg'
+              ).write_bytes(
+                  b'MINIATURA_DE_PRUEBA'
+              )
+
+              return carpeta
+
+          try:
+
+              # ==================================
+              # COMPROBAR ARCHIVOS
+              # ==================================
+
+              script = (
+                  raiz
+                  / 'optimizar_titulos_nebular_dn373.py'
+              )
+
+              principal = (
+                  raiz
+                  / '.github/workflows/dato_nebular_publicar.yml'
+              )
+
+              presentacion = (
+                  raiz
+                  / 'generar_presentacion_nebular.py'
+              )
+
+              for archivo in (
+                  script,
+                  principal,
+                  presentacion
+              ):
+
+                  comprobar(
+                      'Existe ' + archivo.name,
+                      archivo.is_file()
+                  )
+
+              # ==================================
+              # COMPROBAR SINTAXIS
+              # ==================================
+
+              ast.parse(
+                  script.read_text(
+                      encoding='utf-8'
+                  ),
+                  filename=str(script)
+              )
+
+              comprobar(
+                  'Optimizador Python sin errores de sintaxis',
+                  True
+              )
+
+              # ==================================
+              # COMPROBAR WORKFLOW
+              # ==================================
+
+              principal_yaml = yaml.load(
+                  principal.read_text(
+                      encoding='utf-8'
+                  ),
+                  Loader=yaml.BaseLoader,
+              )
+
+              comprobar(
+                  'Workflow principal con YAML valido',
+                  isinstance(
+                      principal_yaml,
+                      dict
+                  )
+              )
+
+              trabajo = principal_yaml[
+                  'jobs'
+              ]['generar-video']
+
+              pasos = trabajo['steps']
+
+              nombres = [
+                  paso.get(
+                      'name',
+                      ''
+                  )
+                  for paso in pasos
+              ]
+
+              orden = [
+                  'Generar guion con IA',
+                  'Generar titulo y miniatura',
+                  'DN-37.3 - Optimizar titulo con respaldo seguro',
+                  'Generar descripcion y hashtags',
+                  'Generar voz artificial',
+                  'Publicar en YouTube e Instagram',
+              ]
+
+              comprobar(
+                  'Pasos de generacion presentes',
+                  all(
+                      nombre in nombres
+                      for nombre in orden
+                  )
+              )
+
+              posiciones = [
+                  nombres.index(nombre)
+                  for nombre in orden
+              ]
+
+              comprobar(
+                  'Optimizador entre titulo y descripcion',
+                  posiciones == sorted(
+                      posiciones
+                  )
+              )
+
+              # ==================================
+              # COMPROBAR RESPALDO
+              # ==================================
+
+              paso_dn373 = next(
+                  paso
+                  for paso in pasos
+                  if paso.get('name')
+                  == 'DN-37.3 - Optimizar titulo con respaldo seguro'
+              )
+
+              comando = paso_dn373.get(
+                  'run',
+                  ''
+              )
+
+              comprobar(
+                  'El paso ejecuta solo el optimizador de Dato Nebular',
+                  (
+                      'python optimizar_titulos_nebular_dn373.py'
+                      in comando
+                  )
+                  and (
+                      '--canal dato_nebular'
+                      in comando
+                  )
+              )
+
+              comprobar(
+                  'Conserva el titulo y el informe como respaldo',
+                  (
+                      'cp guiones/titulo.txt'
+                      in comando
+                  )
+                  and (
+                      'cp guiones/informe_presentacion.json'
+                      in comando
+                  )
+                  and (
+                      'cp "$respaldo/titulo.txt" guiones/titulo.txt'
+                      in comando
+                  )
+                  and (
+                      'cp "$respaldo/informe_presentacion.json"'
+                      in comando
+                  )
+              )
+
+              # ==================================
+              # COMPROBAR CALENDARIO
+              # ==================================
+
+              horarios = {
+                  (
+                      item['cron'],
+                      item['timezone']
+                  )
+                  for item in principal_yaml.get(
+                      'on',
+                      {}
+                  ).get(
+                      'schedule',
+                      []
+                  )
+              }
+
+              previstos = {
+                  (
+                      '23 6 * * 1,3,5,6',
+                      'Europe/Madrid'
+                  ),
+                  (
+                      '23 11 * * 3,5',
+                      'Europe/Madrid'
+                  ),
+              }
+
+              comprobar(
+                  'Calendario de seis Shorts mantenido',
+                  horarios == previstos
+              )
+
+              # ==================================
+              # COMPATIBILIDAD DEL GENERADOR
+              # ==================================
+
+              texto_presentacion = (
+                  presentacion.read_text(
+                      encoding='utf-8'
+                  )
+              )
+
+              comprobar(
+                  'Presentacion escribe el informe esperado',
+                  'informe_presentacion.json'
+                  in texto_presentacion
+              )
+
+              comprobar(
+                  'Presentacion conserva los candidatos de Qwen3',
+                  '"candidatos_ia": candidatos'
+                  in texto_presentacion
+              )
+
+              comprobar(
+                  'Presentacion conserva tema y titulo',
+                  (
+                      '"tema": tema'
+                      in texto_presentacion
+                  )
+                  and (
+                      '"titulo": titulo'
+                      in texto_presentacion
+                  )
+              )
+
+              # ==================================
+              # PRUEBAS CON DATOS SIMULADOS
+              # ==================================
+
+              with tempfile.TemporaryDirectory(
+                  prefix='dn373_seguro_'
+              ) as temporal:
+
+                  base = Path(
+                      temporal
+                  )
+
+                  # ==================================
+                  # AUTOPRUEBA
+                  # ==================================
+
+                  autoprueba = preparar_caso(
+                      base,
+                      'autoprueba',
+                      'Por qué flotan los barcos',
+                      (
+                          'Los barcos flotan por el empuje '
+                          'del agua y la densidad media.'
+                      ),
+                      '¿Por qué flotan los barcos?',
+                      [],
+                  )
+
+                  salida_auto = ejecutar(
+                      autoprueba,
+                      '--autoprueba'
+                  )
+
+                  comprobar(
+                      'Autoprueba integrada superada',
+                      salida_auto.returncode == 0
+                  )
+
+                  # ==================================
+                  # CASO 1 - MEJORAR TITULO
+                  # ==================================
+
+                  tema = (
+                      'Cómo funcionan los radiotelescopios'
+                  )
+
+                  guion = (
+                      'Los radiotelescopios detectan ondas '
+                      'de radio procedentes de galaxias '
+                      'y estrellas.'
+                  )
+
+                  caso = preparar_caso(
+                      base,
+                      'mejora',
+                      tema,
+                      guion,
+                      '¿Cómo funcionan los radiotelescopios?',
+                      [
+                          '¿Qué detectan los radiotelescopios?',
+                          'La NASA ha revelado el secreto de los radiotelescopios',
+                          '7 misterios de los radiotelescopios',
+                      ],
+                  )
+
+                  miniatura = (
+                      caso / 'videos/miniatura.jpg'
+                  )
+
+                  hash_anterior = hashlib.sha256(
+                      miniatura.read_bytes()
+                  ).hexdigest()
+
+                  primero = ejecutar(
+                      caso
+                  )
+
+                  comprobar(
+                      'Ejecucion del optimizador con datos simulados',
+                      primero.returncode == 0
+                  )
+
+                  titulo_final = (
+                      caso / 'guiones/titulo.txt'
+                  ).read_text(
+                      encoding='utf-8'
+                  ).strip()
+
+                  datos = json.loads(
+                      (
+                          caso
+                          / 'guiones/informe_presentacion.json'
+                      ).read_text(
+                          encoding='utf-8'
+                      )
+                  )
+
+                  comprobar(
+                      'Mejora un titulo generico por otro respaldado',
+                      titulo_final
+                      == '¿Qué detectan los radiotelescopios?'
+                  )
+
+                  comprobar(
+                      'Informe y titulo sincronizados',
+                      datos['titulo'] == titulo_final
+                  )
+
+                  auditoria = datos.get(
+                      'mejora_titulo_dn373',
+                      {}
+                  )
+
+                  candidatos = auditoria.get(
+                      'candidatos_revisados',
+                      []
+                  )
+
+                  comprobar(
+                      'Informe conserva la decision y los candidatos auditados',
+                      bool(candidatos)
+                  )
+
+                  # ==================================
+                  # RECHAZAR TITULOS ENGAÑOSOS
+                  # ==================================
+
+                  comprobar(
+                      'No acepta la afirmacion falsa sobre NASA',
+                      any(
+                          'NASA' in item['titulo']
+                          and item['puntuacion'] is None
+                          for item in candidatos
+                      )
+                  )
+
+                  comprobar(
+                      'No acepta cifras ausentes del guion',
+                      any(
+                          item['titulo'].startswith('7 ')
+                          and item['puntuacion'] is None
+                          for item in candidatos
+                      )
+                  )
+
+                  # ==================================
+                  # CONSERVAR MINIATURA
+                  # ==================================
+
+                  comprobar(
+                      'Miniatura intacta tras la mejora',
+                      hashlib.sha256(
+                          miniatura.read_bytes()
+                      ).hexdigest() == hash_anterior
+                  )
+
+                  # ==================================
+                  # SEGUNDA EJECUCION
+                  # ==================================
+
+                  antes = (
+                      caso
+                      / 'guiones/informe_presentacion.json'
+                  ).read_bytes()
+
+                  segundo = ejecutar(
+                      caso
+                  )
+
+                  comprobar(
+                      'Segunda ejecucion no falla',
+                      segundo.returncode == 0
+                  )
+
+                  comprobar(
+                      'Segunda ejecucion no modifica el informe',
+                      (
+                          caso
+                          / 'guiones/informe_presentacion.json'
+                      ).read_bytes() == antes
+                  )
+
+                  # ==================================
+                  # CASO 2 - CONSERVAR TITULO
+                  # ==================================
+
+                  caso2 = preparar_caso(
+                      base,
+                      'conservar',
+                      'Por qué flotan los barcos',
+                      (
+                          'Los barcos flotan por el empuje '
+                          'del agua y su densidad media.'
+                      ),
+                      '¿Por qué flotan los barcos?',
+                      [
+                          'La NASA confirma por qué flotan los barcos',
+                          '100 razones por las que flotan los barcos',
+                      ],
+                  )
+
+                  run2 = ejecutar(
+                      caso2
+                  )
+
+                  comprobar(
+                      'Titulo original valido se conserva',
+                      (
+                          run2.returncode == 0
+                      )
+                      and (
+                          (
+                              caso2 / 'guiones/titulo.txt'
+                          ).read_text(
+                              encoding='utf-8'
+                          ).strip()
+                          == '¿Por qué flotan los barcos?'
+                      )
+                  )
+
+                  # ==================================
+                  # CASO 3 - INFORME INCORRECTO
+                  # ==================================
+
+                  caso3 = preparar_caso(
+                      base,
+                      'discordante',
+                      'Por qué flotan los barcos',
+                      (
+                          'Los barcos flotan por '
+                          'el empuje del agua.'
+                      ),
+                      '¿Por qué flotan los barcos?',
+                      [],
+                  )
+
+                  informe3 = (
+                      caso3
+                      / 'guiones/informe_presentacion.json'
+                  )
+
+                  d3 = json.loads(
+                      informe3.read_text(
+                          encoding='utf-8'
+                      )
+                  )
+
+                  d3['tema'] = 'Otro tema'
+
+                  informe3.write_text(
+                      json.dumps(d3),
+                      encoding='utf-8'
+                  )
+
+                  antes3 = informe3.read_bytes()
+
+                  run3 = ejecutar(
+                      caso3
+                  )
+
+                  comprobar(
+                      'Bloquea informe discordante',
+                      run3.returncode != 0
+                  )
+
+                  comprobar(
+                      'No cambia archivos ante informe discordante',
+                      (
+                          informe3.read_bytes() == antes3
+                      )
+                      and (
+                          (
+                              caso3 / 'guiones/titulo.txt'
+                          ).read_text(
+                              encoding='utf-8'
+                          ).strip()
+                          == '¿Por qué flotan los barcos?'
+                      )
+                  )
+
+              # ==================================
+              # RESULTADO FINAL
+              # ==================================
+
+              resultado['estado'] = (
+                  'apto_para_prueba_real'
+              )
+
+          except Exception as error:
+
+              resultado['error'] = str(error)
+
+              traceback.print_exc()
+
+              raise
+
+          finally:
+
+              salida.write_text(
+                  json.dumps(
+                      resultado,
+                      ensure_ascii=False,
+                      indent=2
+                  ) + '\n',
+                  encoding='utf-8'
+              )
+
+              print(
+                  'Resultado:',
+                  resultado['estado'],
+                  '| Pruebas superadas:',
+                  len(resultado['comprobaciones']),
+                  flush=True
+              )
+
+          PY
+
+      # ======================================
+      # RESUMEN DE GITHUB ACTIONS
+      # ======================================
+
+      - name: DN-37.3 - Mostrar resumen
+        if: always()
+        shell: bash
+        run: |
+          echo '## Dato Nebular — Verificacion DN-37.3' >> "$GITHUB_STEP_SUMMARY"
+
+          echo 'Prueba aislada: sin IA, videos ni publicaciones.' >> "$GITHUB_STEP_SUMMARY"
+
+          if [ -f informes_dn373/diagnostico_dn373.json ]; then
+
+            echo '```json' >> "$GITHUB_STEP_SUMMARY"
+
+            cat informes_dn373/diagnostico_dn373.json >> "$GITHUB_STEP_SUMMARY"
+
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+          fi
+
+      # ======================================
+      # GUARDAR DIAGNOSTICO
+      # ======================================
+
+      - name: DN-37.3 - Guardar diagnostico
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dato-nebular-verificacion-dn373
+          path: informes_dn373/diagnostico_dn373.json
+          if-no-files-found: warn
+          retention-days: 7

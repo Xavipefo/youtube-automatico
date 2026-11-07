@@ -1,0 +1,551 @@
+name: Dato Nebular - Verificar DN37.5 sin publicar
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dato-nebular-verificar-dn375
+  cancel-in-progress: false
+
+jobs:
+  verificar-prompt:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Descargar repositorio sin credenciales persistentes
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar lector YAML
+        run: python -m pip install --disable-pip-version-check 'PyYAML>=6,<7'
+
+      # ======================================
+      # DN-37.5 - VERIFICACION DEL PROMPT
+      # ======================================
+
+      - name: DN-37.5 - Comprobar prompt y compatibilidad sin IA
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python - <<'PY'
+          import ast
+          import importlib.util
+          import json
+          import re
+          import sys
+          import traceback
+          import unicodedata
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          import yaml
+
+          raiz = Path.cwd()
+          destino = raiz / 'informes_dn375' / 'diagnostico_dn375.json'
+          destino.parent.mkdir(parents=True, exist_ok=True)
+
+          informe = {
+              'fase': 'DN-37.5',
+              'canal': 'dato_nebular',
+              'fecha_utc': datetime.now(timezone.utc).isoformat(),
+              'estado': 'fallido',
+              'comprobaciones': [],
+              'qwen3_ejecutado': False,
+              'videos_generados': 0,
+              'publicaciones_realizadas': 0,
+              'credenciales_youtube_utilizadas': False,
+          }
+
+          # ==================================
+          # FUNCIONES AUXILIARES
+          # ==================================
+
+          def verificar(nombre, condicion):
+              if not condicion:
+                  raise AssertionError(nombre)
+
+              informe['comprobaciones'].append(nombre)
+              print('OK:', nombre, flush=True)
+
+          def sin_acentos(texto):
+              texto = unicodedata.normalize('NFD', texto.casefold())
+
+              return ''.join(
+                  letra for letra in texto
+                  if unicodedata.category(letra) != 'Mn'
+              )
+
+          def cargar_modulo(nombre, ruta):
+              spec = importlib.util.spec_from_file_location(
+                  nombre,
+                  ruta
+              )
+
+              modulo = importlib.util.module_from_spec(spec)
+              spec.loader.exec_module(modulo)
+
+              return modulo
+
+          try:
+
+              # ==================================
+              # COMPROBAR ARCHIVOS
+              # ==================================
+
+              config_ruta = raiz / 'canales/dato_nebular/config.json'
+              guionista_ruta = raiz / 'generar_guion_local.py'
+              auditor_ruta = raiz / 'auditar_guion_nebular_dn374.py'
+              workflow_ruta = raiz / '.github/workflows/dato_nebular_publicar.yml'
+
+              for ruta in (
+                  config_ruta,
+                  guionista_ruta,
+                  auditor_ruta,
+                  workflow_ruta
+              ):
+                  verificar(
+                      'Existe ' + ruta.name,
+                      ruta.is_file()
+                  )
+
+              # ==================================
+              # CONFIGURACION DEL CANAL
+              # ==================================
+
+              config = json.loads(
+                  config_ruta.read_text(encoding='utf-8')
+              )
+
+              verificar(
+                  'Configuracion de Dato Nebular',
+                  config.get('id') == 'dato_nebular'
+              )
+
+              verificar(
+                  'La ruta del prompt esta configurada',
+                  isinstance(config.get('prompt'), str)
+              )
+
+              prompt_ruta = (raiz / config['prompt']).resolve()
+
+              verificar(
+                  'El prompt pertenece a Dato Nebular',
+                  prompt_ruta == (
+                      raiz / 'canales/dato_nebular/prompt.txt'
+                  ).resolve()
+              )
+
+              verificar(
+                  'Existe el nuevo prompt',
+                  prompt_ruta.is_file()
+              )
+
+              # ==================================
+              # COMPROBAR INSTRUCCIONES
+              # ==================================
+
+              plantilla = prompt_ruta.read_text(
+                  encoding='utf-8'
+              )
+
+              texto = sin_acentos(plantilla)
+
+              informe['palabras_prompt'] = len(
+                  plantilla.split()
+              )
+
+              verificar(
+                  'Un unico marcador {tema}',
+                  plantilla.count('{tema}') == 1
+              )
+
+              verificar(
+                  'Prompt con longitud razonable',
+                  250 <= len(plantilla.split()) <= 1100
+              )
+
+              verificar(
+                  'Objetivo de 65-85 palabras presente',
+                  '65 y 85 palabras' in texto
+              )
+
+              verificar(
+                  'Objetivo de 4-6 frases presente',
+                  '4 y 6 frases' in texto
+              )
+
+              verificar(
+                  'Gancho inicial especificado',
+                  'gancho' in texto
+              )
+
+              verificar(
+                  'Respuesta inmediata especificada',
+                  'segunda frase' in texto
+                  and 'respuesta' in texto
+              )
+
+              verificar(
+                  'Desarrollo y cierre especificados',
+                  'desarrollo' in texto
+                  and 'cierre' in texto
+              )
+
+              verificar(
+                  'Rigor cientifico especificado',
+                  'no inventes cifras' in texto
+                  and 'hipotesis' in texto
+              )
+
+              verificar(
+                  'Solo un parrafo de narracion',
+                  'un unico parrafo' in texto
+              )
+
+              verificar(
+                  'Evita llamadas a suscripcion',
+                  'no escribas el nombre del canal' in texto
+                  and 'suscripciones' in texto
+              )
+
+              # ==================================
+              # COMPATIBILIDAD CON EL GENERADOR
+              # ==================================
+
+              for ruta in (
+                  guionista_ruta,
+                  auditor_ruta
+              ):
+                  ast.parse(
+                      ruta.read_text(encoding='utf-8'),
+                      filename=str(ruta)
+                  )
+
+              verificar(
+                  'Generador y auditor con sintaxis Python valida',
+                  True
+              )
+
+              guionista = cargar_modulo(
+                  'dn375_generador',
+                  guionista_ruta
+              )
+
+              auditor = cargar_modulo(
+                  'dn375_auditor',
+                  auditor_ruta
+              )
+
+              verificar(
+                  'Se importan sin ejecutar modelos',
+                  callable(guionista.crear_prompt)
+                  and callable(auditor.auditar)
+              )
+
+              # ==================================
+              # PROBAR SUSTITUCION DEL TEMA
+              # ==================================
+
+              temas = (
+                  'Por qué flotan los barcos',
+                  'Cómo se detectan las ondas gravitacionales',
+                  'Cómo sobreviven los peces abisales',
+              )
+
+              for tema in temas:
+
+                  prompt_final = guionista.crear_prompt(
+                      tema,
+                      prompt_ruta
+                  )
+
+                  verificar(
+                      'Sustitucion correcta: ' + tema,
+                      tema in prompt_final
+                      and '{tema}' not in prompt_final
+                  )
+
+                  verificar(
+                      'No filtra marcadores internos: ' + tema,
+                      'No copies instrucciones del prompt'
+                      in prompt_final
+                  )
+
+              # ==================================
+              # COMPROBAR LIMITES DEL GENERADOR
+              # ==================================
+
+              def guion_muestra(n):
+                  trozos = [
+                      f'concepto{i}'
+                      for i in range(n)
+                  ]
+
+                  cortes = (
+                      0,
+                      n // 4,
+                      n // 2,
+                      3 * n // 4,
+                      n
+                  )
+
+                  return ' '.join(
+                      ' '.join(
+                          trozos[cortes[i]:cortes[i+1]]
+                      ) + '.'
+                      for i in range(4)
+                  )
+
+              for n in (65, 85):
+
+                  verificar(
+                      'Validador acepta ' + str(n) + ' palabras',
+                      guionista.validar_guion(
+                          guion_muestra(n),
+                          temas[0],
+                          'dato_nebular'
+                      ) is True
+                  )
+
+              for n in (54, 111):
+
+                  try:
+                      guionista.validar_guion(
+                          guion_muestra(n),
+                          temas[0],
+                          'dato_nebular'
+                      )
+
+                  except ValueError:
+                      bloqueado = True
+
+                  else:
+                      bloqueado = False
+
+                  verificar(
+                      'Validador rechaza ' + str(n) + ' palabras',
+                      bloqueado
+                  )
+
+              informe['limite_generador'] = (
+                  '55-110 palabras '
+                  '(mas amplio que el objetivo editorial de 65-85)'
+              )
+
+              # ==================================
+              # COMPATIBILIDAD CON DN-37.4
+              # ==================================
+
+              ejemplo = auditor.auditar(
+                  temas[0],
+                  '¿Por qué flotan los barcos? '
+                  'El agua ejerce una fuerza hacia arriba. '
+                  'La forma del casco permite desplazar mucha agua. '
+                  'El barco flota cuando el empuje equilibra su peso.'
+              )
+
+              verificar(
+                  'Auditor DN-37.4 acepta informes de guion',
+                  ejemplo['canal'] == 'dato_nebular'
+                  and 'avisos' in ejemplo
+              )
+
+              verificar(
+                  'El auditor no modifica guiones',
+                  ejemplo['guion_modificado'] is False
+              )
+
+              # ==================================
+              # COMPROBAR WORKFLOW PRINCIPAL
+              # ==================================
+
+              workflow = yaml.load(
+                  workflow_ruta.read_text(encoding='utf-8'),
+                  Loader=yaml.BaseLoader
+              )
+
+              verificar(
+                  'Workflow Shorts YAML valido',
+                  isinstance(workflow, dict)
+              )
+
+              pasos = workflow['jobs']['generar-video']['steps']
+
+              nombres = [
+                  paso.get('name', '')
+                  for paso in pasos
+              ]
+
+              secuencia = (
+                  'Generar guion con IA',
+                  'DN-37.4 - Auditar guion sin bloquear publicacion',
+                  'Generar titulo y miniatura',
+                  'DN-37.3 - Optimizar titulo con respaldo seguro',
+                  'Generar descripcion y hashtags',
+                  'Publicar en YouTube e Instagram',
+              )
+
+              verificar(
+                  'Se mantienen las etapas principales',
+                  all(
+                      n in nombres
+                      for n in secuencia
+                  )
+              )
+
+              posiciones = [
+                  nombres.index(n)
+                  for n in secuencia
+              ]
+
+              verificar(
+                  'Orden correcto de las etapas',
+                  posiciones == sorted(posiciones)
+              )
+
+              # ==================================
+              # COMPROBAR CALENDARIO
+              # ==================================
+
+              horarios = {
+                  (
+                      x.get('cron'),
+                      x.get('timezone')
+                  )
+                  for x in workflow.get(
+                      'on', {}
+                  ).get('schedule', [])
+              }
+
+              verificar(
+                  'Conserva seis Shorts semanales',
+                  horarios == {
+                      (
+                          '23 6 * * 1,3,5,6',
+                          'Europe/Madrid'
+                      ),
+                      (
+                          '23 11 * * 3,5',
+                          'Europe/Madrid'
+                      ),
+                  }
+              )
+
+              # ==================================
+              # SEGURIDAD DE ESTA VERIFICACION
+              # ==================================
+
+              comprobacion_ruta = (
+                  raiz
+                  / '.github/workflows/dato_nebular_verificar_dn375.yml'
+              )
+
+              comprobacion_txt = comprobacion_ruta.read_text(
+                  encoding='utf-8'
+              )
+
+              comprobacion = yaml.load(
+                  comprobacion_txt,
+                  Loader=yaml.BaseLoader
+              )
+
+              verificar(
+                  'Verificacion DN-37.5 solo manual',
+                  set(comprobacion.get('on', {}))
+                  == {'workflow_dispatch'}
+              )
+
+              pasos_verificacion = (
+                  comprobacion['jobs']['verificar-prompt']['steps']
+              )
+
+              verificar(
+                  'Verificacion sin pasos de publicacion ni credenciales',
+                  all(
+                      'env' not in paso
+                      for paso in pasos_verificacion
+                  )
+                  and all(
+                      not paso.get(
+                          'run', ''
+                      ).lstrip().startswith(
+                          'python publicar_redes.py'
+                      )
+                      for paso in pasos_verificacion
+                  )
+              )
+
+              informe['estado'] = (
+                  'verificacion_estatica_superada'
+              )
+
+          except Exception as error:
+
+              informe['error'] = str(error)
+              traceback.print_exc()
+              raise
+
+          finally:
+
+              destino.write_text(
+                  json.dumps(
+                      informe,
+                      ensure_ascii=False,
+                      indent=2
+                  ) + '\n',
+                  encoding='utf-8'
+              )
+
+              print(
+                  'Estado:',
+                  informe['estado'],
+                  'Pruebas:',
+                  len(informe['comprobaciones'])
+              )
+
+          PY
+
+      # ======================================
+      # RESUMEN EN GITHUB ACTIONS
+      # ======================================
+
+      - name: Resumen DN-37.5
+        if: always()
+        shell: bash
+        run: |
+          echo '## Dato Nebular — Verificacion DN-37.5' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Sin IA, sin videos y sin publicaciones.' >> "$GITHUB_STEP_SUMMARY"
+
+          if [ -f informes_dn375/diagnostico_dn375.json ]; then
+
+            echo '```json' >> "$GITHUB_STEP_SUMMARY"
+
+            cat informes_dn375/diagnostico_dn375.json >> "$GITHUB_STEP_SUMMARY"
+
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+          fi
+
+      # ======================================
+      # GUARDAR DIAGNOSTICO
+      # ======================================
+
+      - name: Guardar informe DN-37.5
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dato-nebular-verificacion-dn375
+          path: informes_dn375/diagnostico_dn375.json
+          if-no-files-found: warn
+          retention-days: 7

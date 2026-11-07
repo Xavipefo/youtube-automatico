@@ -147,6 +147,7 @@ jobs:
               'generar_descripcion.py',
               'generar_voz.py',
               'generar_video_nebular.py',
+              'generar_video_nebular_dn377.py',
               'insertar_clips_nebular.py',
               'insertar_clips_nebular_base.py',
               'priorizar_visuales_nebular_dn376.py',
@@ -189,7 +190,6 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-
           faltantes=()
 
           for herramienta in cmake g++ git curl; do
@@ -215,7 +215,6 @@ jobs:
             sudo apt-get install -y \
               --no-install-recommends \
               "${faltantes[@]}"
-
           else
             echo "Todas las herramientas estan disponibles."
             echo "Se omite apt-get."
@@ -381,11 +380,15 @@ jobs:
         run: |
           if python auditar_guion_nebular_dn374.py \
               --canal dato_nebular; then
+
             echo "DN-37.4: informe editorial generado."
+
           else
+
             echo "::warning::DN-37.4: no se pudo generar el informe editorial."
             echo "Se conserva el guion original y continua la generacion."
             echo "- DN-37.4: auditoria no disponible; el guion no se ha modificado." >> "$GITHUB_STEP_SUMMARY"
+
           fi
 
       # ======================================
@@ -488,15 +491,15 @@ jobs:
           python generar_voz.py
 
       # ======================================
-      # MONTAR SHORT
+      # DN-37.7 - RITMO VISUAL ADAPTATIVO
       # ======================================
 
       - name: Generar Short con comparacion visual A/B
         run: |
-          python generar_video_nebular.py
+          python generar_video_nebular_dn377.py --canal dato_nebular
 
       # ======================================
-      # DN-37.6 - SELECCION VISUAL
+      # DN-37.6 - SELECCION DE CLIPS
       # ======================================
 
       - name: Insertar clips cientificos en Short
@@ -556,7 +559,7 @@ jobs:
           retention-days: 7
 
       # ======================================
-      # GUARDAR VIDEO
+      # GUARDAR VIDEO E INFORME DE RITMO
       # ======================================
 
       - name: Guardar video
@@ -569,6 +572,7 @@ jobs:
             videos/creditos.txt
             videos/miniatura.jpg
             videos/formato_nebular.json
+            videos/ritmo_dn377.json
             videos/informe_clips_nebular.json
             videos/auditoria_visual_fase18.json
             videos/revision_visual_fase18.txt
@@ -577,7 +581,7 @@ jobs:
           retention-days: 7
 
       # ======================================
-      # PUBLICAR
+      # PUBLICAR EN YOUTUBE E INSTAGRAM
       # ======================================
 
       - name: Publicar en YouTube e Instagram
@@ -609,10 +613,14 @@ jobs:
         if: steps.publicar.outcome == 'success' || steps.publicar.outcome == 'failure'
         run: |
           if [ -f guiones/publicacion_realizada.txt ]; then
+
             python registrar_tema.py \
               --canal dato_nebular
+
           else
+
             echo "No hubo publicaciones confirmadas."
+
           fi
 
       # ======================================
@@ -631,10 +639,15 @@ jobs:
             canales/dato_nebular/historial_temas.json
 
           if git diff --cached --quiet; then
+
             echo "No hay cambios en el historial."
+
           else
+
             git commit -m "Actualizar historial Dato Nebular [skip ci]"
+
             git push origin HEAD:${{ github.event.repository.default_branch }}
+
           fi
 
       # ======================================

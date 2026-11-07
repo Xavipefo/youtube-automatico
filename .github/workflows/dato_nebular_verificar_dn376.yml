@@ -1,0 +1,887 @@
+name: Dato Nebular - Verificar DN37.6 sin publicar
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dato-nebular-verificar-dn376
+  cancel-in-progress: false
+
+jobs:
+  verificar-prioridad-visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+
+      # ======================================
+      # PREPARAR REPOSITORIO
+      # ======================================
+
+      - name: Descargar repositorio sin credenciales persistentes
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar lector YAML
+        run: python -m pip install --disable-pip-version-check 'PyYAML>=6,<7'
+
+      # ======================================
+      # DN-37.6 - VERIFICACION SEGURA
+      # ======================================
+
+      - name: DN-37.6 - Comprobar adaptador y motor sin generar videos
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python - <<'PY'
+          import ast
+          import contextlib
+          import importlib.util
+          import io
+          import json
+          import os
+          import sys
+          import traceback
+          import types
+
+          from datetime import datetime, timezone
+          from pathlib import Path
+          from unittest import mock
+
+          import yaml
+
+          ROOT = Path.cwd()
+          checks = []
+
+          report = {
+              'canal': 'dato_nebular',
+              'fase': 'DN-37.6.4',
+              'fecha_utc': datetime.now(
+                  timezone.utc
+              ).isoformat(),
+              'estado': 'fallido',
+              'comprobaciones': checks,
+              'simulacion_sin_red': True,
+              'qwen3_ejecutado': False,
+              'videos_generados': 0,
+              'publicaciones_realizadas': 0,
+              'credenciales_youtube_utilizadas': False
+          }
+
+          def check(name, ok):
+              if not ok:
+                  raise AssertionError(name)
+
+              checks.append(name)
+
+              print(
+                  'OK:', name,
+                  flush=True
+              )
+
+          try:
+
+              # ==================================
+              # COMPROBAR ARCHIVOS
+              # ==================================
+
+              prior_path = (
+                  ROOT / 'priorizar_visuales_nebular_dn376.py'
+              )
+
+              bridge_path = (
+                  ROOT / 'insertar_clips_nebular_dn376.py'
+              )
+
+              original = (
+                  ROOT / 'insertar_clips_nebular.py'
+              )
+
+              base = (
+                  ROOT / 'insertar_clips_nebular_base.py'
+              )
+
+              workflow = (
+                  ROOT
+                  / '.github/workflows/dato_nebular_publicar.yml'
+              )
+
+              for archivo in (
+                  prior_path,
+                  bridge_path,
+                  original,
+                  base,
+                  workflow
+              ):
+
+                  check(
+                      'Existe ' + archivo.name,
+                      archivo.is_file()
+                  )
+
+              # ==================================
+              # COMPROBAR PYTHON
+              # ==================================
+
+              for archivo in (
+                  prior_path,
+                  bridge_path,
+                  original,
+                  base
+              ):
+
+                  ast.parse(
+                      archivo.read_text(
+                          encoding='utf-8'
+                      )
+                  )
+
+              check(
+                  'Sintaxis Python valida',
+                  True
+              )
+
+              # ==================================
+              # COMPROBAR WORKFLOW
+              # ==================================
+
+              raw = yaml.load(
+                  workflow.read_text(
+                      encoding='utf-8'
+                  ),
+                  Loader=yaml.BaseLoader
+              )
+
+              check(
+                  'Workflow YAML valido',
+                  isinstance(raw, dict)
+              )
+
+              steps = raw[
+                  'jobs'
+              ]['generar-video']['steps']
+
+              names = [
+                  paso.get('name', '')
+                  for paso in steps
+              ]
+
+              sequence = [
+                  'Generar Short con comparacion visual A/B',
+                  'Insertar clips cientificos en Short',
+                  'Fase 18 - Auditar montaje visual del Short',
+                  'Verificar calidad tecnica del Short',
+                  'Publicar en YouTube e Instagram'
+              ]
+
+              check(
+                  'Etapas visuales y publicacion conservadas',
+                  all(
+                      nombre in names
+                      for nombre in sequence
+                  )
+              )
+
+              positions = [
+                  names.index(nombre)
+                  for nombre in sequence
+              ]
+
+              check(
+                  'Orden de montaje, clip, auditoria y publicacion',
+                  positions == sorted(positions)
+              )
+
+              clip_step = steps[
+                  names.index(
+                      'Insertar clips cientificos en Short'
+                  )
+              ]
+
+              check(
+                  'Workflow invoca adaptador exclusivo de Shorts',
+                  'python insertar_clips_nebular_dn376.py --tipo short'
+                  in clip_step.get('run', '')
+              )
+
+              check(
+                  'Clave PEXELS conservada',
+                  'PEXELS_API_KEY'
+                  in clip_step.get('env', {})
+              )
+
+              # ==================================
+              # COMPROBAR CALENDARIO
+              # ==================================
+
+              horarios = {
+                  (
+                      item.get('cron'),
+                      item.get('timezone')
+                  )
+                  for item in raw.get(
+                      'on', {}
+                  ).get('schedule', [])
+              }
+
+              previstos = {
+                  (
+                      '23 6 * * 1,3,5,6',
+                      'Europe/Madrid'
+                  ),
+                  (
+                      '23 11 * * 3,5',
+                      'Europe/Madrid'
+                  )
+              }
+
+              check(
+                  'Mismo calendario DN-36',
+                  horarios == previstos
+              )
+
+              # ==================================
+              # VERIFICAR COMPROBACION INICIAL
+              # ==================================
+
+              preflight = steps[
+                  names.index(
+                      'DN-36.3 - Validar configuracion antes de preparar IA'
+                  )
+              ]['run']
+
+              check(
+                  'Ambos scripts incluidos en preflight',
+                  all(
+                      nombre in preflight
+                      for nombre in (
+                          'priorizar_visuales_nebular_dn376.py',
+                          'insertar_clips_nebular_dn376.py'
+                      )
+                  )
+              )
+
+              # ==================================
+              # IMPORTAR PRIORIDAD VISUAL
+              # ==================================
+
+              spec = (
+                  importlib.util.spec_from_file_location(
+                      'priorizar_visuales_nebular_dn376',
+                      prior_path
+                  )
+              )
+
+              priority = (
+                  importlib.util.module_from_spec(
+                      spec
+                  )
+              )
+
+              sys.modules[
+                  spec.name
+              ] = priority
+
+              spec.loader.exec_module(
+                  priority
+              )
+
+              check(
+                  'Modulo prioritario importable',
+                  callable(
+                      priority.instalar_prioridad
+                  )
+              )
+
+              # ==================================
+              # SIMULAR COMMONS Y PEXELS
+              # ==================================
+
+              calls = []
+
+              def commons(q, clues, kind):
+
+                  calls.append(
+                      ('commons', q, kind)
+                  )
+
+                  if kind == 'video':
+
+                      return [{
+                          'origen': 'commons',
+                          'fuente': 'commons:test',
+                          'titulo': 'Archivo de prueba'
+                      }]
+
+                  return [{
+                      'origen': 'commons_foto',
+                      'fuente': 'foto:test',
+                      'titulo': 'Foto de prueba'
+                  }]
+
+              def pexels(q):
+
+                  calls.append(
+                      ('pexels', q)
+                  )
+
+                  return [{
+                      'origen': 'pexels',
+                      'fuente': 'pexels:test',
+                      'titulo': 'Video de prueba'
+                  }]
+
+              mock_base = types.SimpleNamespace(
+
+                  CATEGORIAS=(
+                      (
+                          'agujero negro',
+                          'black hole astronomy',
+                          ('black hole',)
+                      ),
+                      (
+                          'volcan',
+                          'volcano eruption',
+                          ('volcano',)
+                      )
+                  ),
+
+                  buscar_commons=commons,
+                  buscar_pexels=pexels
+              )
+
+              priority.instalar_prioridad(
+                  mock_base
+              )
+
+              check(
+                  'Prioridad instalada una vez',
+                  mock_base._dn376_instalado
+              )
+
+              # ==================================
+              # TEMA ABSTRACTO
+              # ==================================
+
+              black = mock_base.buscar_pexels(
+                  'black hole astronomy'
+              )
+
+              check(
+                  'Tema abstracto usa Commons',
+                  len(black) == 1
+                  and black[0]['origen'] == 'commons'
+              )
+
+              check(
+                  'Tema abstracto evita Pexels',
+                  not any(
+                      item[0] == 'pexels'
+                      for item in calls
+                  )
+              )
+
+              black2 = mock_base.buscar_commons(
+                  'black hole astronomy',
+                  ('black hole',),
+                  'video'
+              )
+
+              check(
+                  'Sin consulta Commons duplicada en clip',
+                  black2 == []
+                  and len([
+                      item
+                      for item in calls
+                      if item[0] == 'commons'
+                      and item[1] == 'black hole astronomy'
+                  ]) == 1
+              )
+
+              # ==================================
+              # TEMA OBSERVABLE
+              # ==================================
+
+              volcano = mock_base.buscar_pexels(
+                  'volcano eruption'
+              )
+
+              check(
+                  'Tema observable primero Commons y despues Pexels',
+                  [
+                      item['origen']
+                      for item in volcano
+                  ] == [
+                      'commons',
+                      'pexels'
+                  ]
+              )
+
+              # ==================================
+              # CONSULTAS DESCONOCIDAS
+              # ==================================
+
+              check(
+                  'Consulta desconocida no inserta Pexels',
+                  mock_base.buscar_pexels(
+                      'unknown science'
+                  ) == []
+              )
+
+              check(
+                  'Consulta desconocida conserva Commons normal',
+                  len(
+                      mock_base.buscar_commons(
+                          'unknown science',
+                          ('science',),
+                          'video'
+                      )
+                  ) == 1
+              )
+
+              # ==================================
+              # FOTOGRAFIAS
+              # ==================================
+
+              check(
+                  'Las fotografias siguen usando Commons',
+                  mock_base.buscar_commons(
+                      'volcano eruption',
+                      ('volcano',),
+                      'bitmap'
+                  )[0]['origen'] == 'commons_foto'
+              )
+
+              # ==================================
+              # EVITAR INSTALACIONES REPETIDAS
+              # ==================================
+
+              funcion_anterior = (
+                  mock_base.buscar_pexels
+              )
+
+              priority.instalar_prioridad(
+                  mock_base
+              )
+
+              check(
+                  'Instalacion repetida no anida funciones',
+                  mock_base.buscar_pexels
+                  is funcion_anterior
+              )
+
+              # ==================================
+              # IMPORTAR ADAPTADOR
+              # ==================================
+
+              bspec = (
+                  importlib.util.spec_from_file_location(
+                      'adaptador_dn376_seguro',
+                      bridge_path
+                  )
+              )
+
+              bridge = (
+                  importlib.util.module_from_spec(
+                      bspec
+                  )
+              )
+
+              bspec.loader.exec_module(
+                  bridge
+              )
+
+              check(
+                  'Adaptador importable',
+                  callable(bridge.main)
+              )
+
+              # ==================================
+              # SIMULAR MOTOR ORIGINAL
+              # ==================================
+
+              trace = []
+
+              def orig_com(q, clues, kind):
+
+                  trace.append(
+                      'commons_' + kind
+                  )
+
+                  return []
+
+              def orig_px(q):
+
+                  trace.append(
+                      'pexels'
+                  )
+
+                  return []
+
+              def orig_main():
+
+                  trace.append(
+                      'base_main'
+                  )
+
+                  assert stub_base._dn376_instalado
+
+                  stub_base.buscar_pexels(
+                      'black hole astronomy'
+                  )
+
+              stub_base = types.SimpleNamespace(
+
+                  CATEGORIAS=(
+                      (
+                          'agujero negro',
+                          'black hole astronomy',
+                          ('black hole',)
+                      ),
+                  ),
+
+                  buscar_commons=orig_com,
+                  buscar_pexels=orig_px,
+                  main=orig_main
+              )
+
+              orig_main_ref = (
+                  stub_base.main
+              )
+
+              def activate():
+
+                  trace.append(
+                      'extension_activada'
+                  )
+
+                  stub_base.CATEGORIAS += (
+                      (
+                          'volcan',
+                          'volcano eruption',
+                          ('volcano',)
+                      ),
+                  )
+
+              def motor_main():
+
+                  trace.append(
+                      'motor_main'
+                  )
+
+                  activate()
+
+                  return stub_base.main()
+
+              stub_motor = types.ModuleType(
+                  'insertar_clips_nebular'
+              )
+
+              stub_motor.base = stub_base
+
+              stub_motor.main = motor_main
+
+              # ==================================
+              # EJECUTAR ADAPTADOR SIMULADO
+              # ==================================
+
+              with mock.patch.dict(
+                  sys.modules,
+                  {
+                      'insertar_clips_nebular': stub_motor
+                  }
+              ), mock.patch.object(
+                  sys,
+                  'argv',
+                  [
+                      'adaptador',
+                      '--tipo',
+                      'short'
+                  ]
+              ), mock.patch.dict(
+                  os.environ,
+                  {
+                      'CANAL': 'dato_nebular'
+                  }
+              ):
+
+                  bridge.main()
+
+              check(
+                  'Adaptador ejecuta motor original y extension',
+                  trace[:3] == [
+                      'motor_main',
+                      'extension_activada',
+                      'base_main'
+                  ]
+              )
+
+              check(
+                  'La instalacion ocurre tras las categorias',
+                  len(stub_base.CATEGORIAS) == 2
+              )
+
+              check(
+                  'Adaptador restaura base.main',
+                  stub_base.main is orig_main_ref
+              )
+
+              check(
+                  'El motor delegado usa Commons',
+                  'commons_video' in trace
+              )
+
+              # ==================================
+              # SIMULAR FALLO DEL NUEVO SISTEMA
+              # ==================================
+
+              trace2 = []
+
+              def fail_main():
+
+                  trace2.append(
+                      'base_main'
+                  )
+
+                  assert not getattr(
+                      stub_base2,
+                      '_dn376_instalado',
+                      False
+                  )
+
+                  assert (
+                      stub_base2.buscar_commons
+                      is orig_com
+                  )
+
+                  assert (
+                      stub_base2.buscar_pexels
+                      is orig_px
+                  )
+
+              stub_base2 = types.SimpleNamespace(
+
+                  CATEGORIAS=(
+                      (
+                          'volcan',
+                          'volcano eruption',
+                          ('volcano',)
+                      ),
+                  ),
+
+                  buscar_commons=orig_com,
+                  buscar_pexels=orig_px,
+                  main=fail_main
+              )
+
+              stub_motor2 = types.ModuleType(
+                  'insertar_clips_nebular'
+              )
+
+              stub_motor2.base = stub_base2
+
+              stub_motor2.main = (
+                  lambda: stub_base2.main()
+              )
+
+              with mock.patch.dict(
+                  sys.modules,
+                  {
+                      'insertar_clips_nebular': stub_motor2
+                  }
+              ), mock.patch.object(
+                  sys,
+                  'argv',
+                  [
+                      'adaptador',
+                      '--tipo',
+                      'short'
+                  ]
+              ), mock.patch.dict(
+                  os.environ,
+                  {
+                      'CANAL': 'dato_nebular'
+                  }
+              ), mock.patch.object(
+                  priority,
+                  'instalar_prioridad',
+                  side_effect=RuntimeError(
+                      'fallo simulado'
+                  )
+              ):
+
+                  bridge.main()
+
+              check(
+                  'Fallo de extension usa motor original',
+                  trace2 == ['base_main']
+              )
+
+              check(
+                  'Fallo restaura funciones de busqueda',
+                  stub_base2.buscar_commons is orig_com
+                  and stub_base2.buscar_pexels is orig_px
+              )
+
+              check(
+                  'Fallo restaura base.main',
+                  stub_base2.main is fail_main
+              )
+
+              # ==================================
+              # PROTEGER DOCUMENTALES
+              # ==================================
+
+              with mock.patch.object(
+                  sys,
+                  'argv',
+                  [
+                      'adaptador',
+                      '--tipo',
+                      'largo'
+                  ]
+              ), contextlib.redirect_stderr(
+                  io.StringIO()
+              ):
+
+                  try:
+                      bridge.main()
+
+                  except SystemExit as error:
+                      rejected_largo = (
+                          error.code != 0
+                      )
+
+                  else:
+                      rejected_largo = False
+
+              check(
+                  'Adaptador rechaza documentales',
+                  rejected_largo
+              )
+
+              # ==================================
+              # PROTEGER ALERTA BINARIA
+              # ==================================
+
+              with mock.patch.object(
+                  sys,
+                  'argv',
+                  [
+                      'adaptador',
+                      '--tipo',
+                      'short'
+                  ]
+              ), mock.patch.dict(
+                  os.environ,
+                  {
+                      'CANAL': 'alerta_binaria'
+                  }
+              ):
+
+                  try:
+                      bridge.main()
+
+                  except RuntimeError:
+                      rejected_channel = True
+
+                  else:
+                      rejected_channel = False
+
+              check(
+                  'Adaptador rechaza Alerta Binaria',
+                  rejected_channel
+              )
+
+              # ==================================
+              # RESULTADO
+              # ==================================
+
+              report['estado'] = (
+                  'verificacion_segura_superada'
+              )
+
+          except Exception as error:
+
+              report['error'] = str(error)
+
+              traceback.print_exc()
+
+              raise
+
+          finally:
+
+              destino = (
+                  ROOT
+                  / 'informes_dn376'
+                  / 'diagnostico_dn376.json'
+              )
+
+              destino.parent.mkdir(
+                  parents=True,
+                  exist_ok=True
+              )
+
+              destino.write_text(
+                  json.dumps(
+                      report,
+                      ensure_ascii=False,
+                      indent=2
+                  ) + '\n',
+                  encoding='utf-8'
+              )
+
+              print(
+                  'Estado:',
+                  report['estado'],
+                  'Pruebas:',
+                  len(checks),
+                  flush=True
+              )
+
+          PY
+
+      # ======================================
+      # RESUMEN DE RESULTADOS
+      # ======================================
+
+      - name: Resumen DN-37.6
+        if: always()
+        shell: bash
+        run: |
+          echo '## Dato Nebular - Verificacion visual DN-37.6' >> "$GITHUB_STEP_SUMMARY"
+
+          echo 'Sin descargas de clips, sin IA, sin videos y sin publicaciones.' >> "$GITHUB_STEP_SUMMARY"
+
+          if [ -f informes_dn376/diagnostico_dn376.json ]; then
+
+            echo '```json' >> "$GITHUB_STEP_SUMMARY"
+
+            cat informes_dn376/diagnostico_dn376.json >> "$GITHUB_STEP_SUMMARY"
+
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+          fi
+
+      # ======================================
+      # GUARDAR DIAGNOSTICO
+      # ======================================
+
+      - name: Guardar diagnostico DN-37.6
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dato-nebular-verificacion-dn376
+          path: informes_dn376/diagnostico_dn376.json
+          if-no-files-found: warn
+          retention-days: 7

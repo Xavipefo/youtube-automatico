@@ -2,8 +2,6 @@ name: Dato Nebular Automatico
 
 on:
   workflow_dispatch:
-
-  # DN-36.3 - Seis Shorts semanales
   schedule:
     - cron: '23 6 * * 1,3,5,6'
       timezone: 'Europe/Madrid'
@@ -43,7 +41,7 @@ jobs:
           python-version: '3.11'
 
       # ======================================
-      # DN-36.3 - COMPROBACIONES PREVIAS
+      # COMPROBACIONES PREVIAS
       # ======================================
 
       - name: DN-36.3 - Validar configuracion antes de preparar IA
@@ -81,7 +79,6 @@ jobs:
               )
 
           for campo in ('temas', 'historial', 'prompt'):
-
               valor = config.get(campo)
 
               if (
@@ -109,7 +106,6 @@ jobs:
                   )
 
               if campo in ('temas', 'historial'):
-
                   datos = json.loads(
                       ruta.read_text(encoding='utf-8')
                   )
@@ -152,6 +148,9 @@ jobs:
               'generar_voz.py',
               'generar_video_nebular.py',
               'insertar_clips_nebular.py',
+              'insertar_clips_nebular_base.py',
+              'priorizar_visuales_nebular_dn376.py',
+              'insertar_clips_nebular_dn376.py',
               'auditar_visuales_nebular.py',
               'comprobar_calidad_short.py',
               'publicar_redes.py',
@@ -159,7 +158,6 @@ jobs:
           )
 
           for nombre in scripts:
-
               ruta = raiz / nombre
 
               if not ruta.is_file():
@@ -184,7 +182,7 @@ jobs:
           PY
 
       # ======================================
-      # DN-36.1 - OPTIMIZAR INSTALACIONES
+      # PREPARAR HERRAMIENTAS
       # ======================================
 
       - name: DN-36.1 - Preparar herramientas solo si faltan
@@ -195,11 +193,9 @@ jobs:
           faltantes=()
 
           for herramienta in cmake g++ git curl; do
-
             if ! command -v "$herramienta" >/dev/null 2>&1; then
               faltantes+=("$herramienta")
             fi
-
           done
 
           if ! command -v ffmpeg >/dev/null 2>&1 || \
@@ -212,7 +208,6 @@ jobs:
           fi
 
           if [ "${#faltantes[@]}" -gt 0 ]; then
-
             echo "Paquetes necesarios: ${faltantes[*]}"
 
             sudo apt-get update
@@ -222,25 +217,21 @@ jobs:
               "${faltantes[@]}"
 
           else
-
             echo "Todas las herramientas estan disponibles."
             echo "Se omite apt-get."
-
           fi
 
           for herramienta in cmake g++ git curl ffmpeg ffprobe; do
-
             command -v "$herramienta" >/dev/null 2>&1 || {
               echo "ERROR: falta $herramienta"
               exit 1
             }
-
           done
 
           test -f /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
 
       # ======================================
-      # DN-36.1 - CACHE DE PYTHON
+      # CACHE DE PYTHON
       # ======================================
 
       - name: DN-36.1 - Recuperar cache de pip
@@ -263,7 +254,7 @@ jobs:
             google-auth-httplib2
 
       # ======================================
-      # DN-36.2 - CACHE DE LLAMA.CPP
+      # CACHE DE LLAMA.CPP
       # ======================================
 
       - name: DN-36.2 - Recuperar binarios de llama.cpp
@@ -348,7 +339,6 @@ jobs:
       - name: Descargar modelo si hace falta
         run: |
           if [ ! -s modelo.gguf ]; then
-
             echo "Descargando Qwen3 4B Instruct..."
 
             curl -fL \
@@ -360,9 +350,7 @@ jobs:
             mv modelo.gguf.tmp modelo.gguf
 
           else
-
             echo "Modelo Qwen3 recuperado de cache."
-
           fi
 
           echo "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597  modelo.gguf" | sha256sum -c -
@@ -385,7 +373,7 @@ jobs:
             --canal dato_nebular
 
       # ======================================
-      # DN-37.4 - AUDITORIA DEL GUION
+      # DN-37.4 - AUDITORIA DE GUION
       # ======================================
 
       - name: DN-37.4 - Auditar guion sin bloquear publicacion
@@ -393,19 +381,15 @@ jobs:
         run: |
           if python auditar_guion_nebular_dn374.py \
               --canal dato_nebular; then
-
             echo "DN-37.4: informe editorial generado."
-
           else
-
             echo "::warning::DN-37.4: no se pudo generar el informe editorial."
             echo "Se conserva el guion original y continua la generacion."
             echo "- DN-37.4: auditoria no disponible; el guion no se ha modificado." >> "$GITHUB_STEP_SUMMARY"
-
           fi
 
       # ======================================
-      # GENERAR TITULO Y MINIATURA
+      # TITULO Y MINIATURA
       # ======================================
 
       - name: Generar titulo y miniatura
@@ -426,9 +410,7 @@ jobs:
           trap 'rm -rf "$respaldo"' EXIT
 
           cp guiones/titulo.txt "$respaldo/titulo.txt"
-
-          cp guiones/informe_presentacion.json \
-            "$respaldo/informe_presentacion.json"
+          cp guiones/informe_presentacion.json "$respaldo/informe_presentacion.json"
 
           if python optimizar_titulos_nebular_dn373.py \
               --canal dato_nebular; then
@@ -438,13 +420,9 @@ jobs:
           else
 
             cp "$respaldo/titulo.txt" guiones/titulo.txt
+            cp "$respaldo/informe_presentacion.json" guiones/informe_presentacion.json
 
-            cp "$respaldo/informe_presentacion.json" \
-              guiones/informe_presentacion.json
-
-            echo "AVISO: DN-37.3 fallo."
-            echo "Se conserva el titulo anterior."
-
+            echo "AVISO: DN-37.3 fallo; se conserva el titulo anterior."
             echo "- DN-37.3: se conservo el titulo original por un error del optimizador." >> "$GITHUB_STEP_SUMMARY"
 
           fi
@@ -475,27 +453,22 @@ jobs:
           mkdir -p voz
 
           if [ ! -s voz/es_ES-sharvard-medium.onnx ]; then
-
             curl -fL \
               --retry 3 \
               --retry-delay 3 \
               -o voz/es_ES-sharvard-medium.onnx \
               https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx
-
           fi
 
           if [ ! -s voz/es_ES-sharvard-medium.onnx.json ]; then
-
             curl -fL \
               --retry 3 \
               --retry-delay 3 \
               -o voz/es_ES-sharvard-medium.onnx.json \
               https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx.json
-
           fi
 
           test -s voz/es_ES-sharvard-medium.onnx
-
           test -s voz/es_ES-sharvard-medium.onnx.json
 
       - name: Guardar voz Piper en cache
@@ -515,7 +488,7 @@ jobs:
           python generar_voz.py
 
       # ======================================
-      # GENERAR VIDEO
+      # MONTAR SHORT
       # ======================================
 
       - name: Generar Short con comparacion visual A/B
@@ -523,14 +496,14 @@ jobs:
           python generar_video_nebular.py
 
       # ======================================
-      # INSERTAR CLIPS
+      # DN-37.6 - SELECCION VISUAL
       # ======================================
 
       - name: Insertar clips cientificos en Short
         env:
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
         run: |
-          python insertar_clips_nebular.py --tipo short
+          python insertar_clips_nebular_dn376.py --tipo short
 
       # ======================================
       # AUDITORIA VISUAL
@@ -550,7 +523,7 @@ jobs:
             --canal dato_nebular
 
       # ======================================
-      # GUARDAR GUION Y DIAGNOSTICOS
+      # GUARDAR GUION
       # ======================================
 
       - name: Guardar guion
@@ -604,7 +577,7 @@ jobs:
           retention-days: 7
 
       # ======================================
-      # PUBLICAR EN YOUTUBE E INSTAGRAM
+      # PUBLICAR
       # ======================================
 
       - name: Publicar en YouTube e Instagram
@@ -636,14 +609,10 @@ jobs:
         if: steps.publicar.outcome == 'success' || steps.publicar.outcome == 'failure'
         run: |
           if [ -f guiones/publicacion_realizada.txt ]; then
-
             python registrar_tema.py \
               --canal dato_nebular
-
           else
-
             echo "No hubo publicaciones confirmadas."
-
           fi
 
       # ======================================
@@ -662,15 +631,10 @@ jobs:
             canales/dato_nebular/historial_temas.json
 
           if git diff --cached --quiet; then
-
             echo "No hay cambios en el historial."
-
           else
-
             git commit -m "Actualizar historial Dato Nebular [skip ci]"
-
             git push origin HEAD:${{ github.event.repository.default_branch }}
-
           fi
 
       # ======================================

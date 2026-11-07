@@ -1,0 +1,304 @@
+name: Reparar Dato Nebular DN37.7 - restaurar dos archivos
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dato-nebular-automatico
+  cancel-in-progress: false
+
+jobs:
+  reparar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+
+      # ======================================
+      # DESCARGAR HISTORIAL DEL REPOSITORIO
+      # ======================================
+
+      - name: Descargar repositorio con historial completo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: true
+
+      # ======================================
+      # RESTAURAR LOS DOS ARCHIVOS
+      # ======================================
+
+      - name: Restaurar generador original y colocar adaptador DN-37.7
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python - <<'PY'
+          import ast
+          import hashlib
+          import subprocess
+          from pathlib import Path
+
+          original = Path(
+              'generar_video_nebular.py'
+          )
+
+          adaptador = Path(
+              'generar_video_nebular_dn377.py'
+          )
+
+          # ==================================
+          # HUELLAS DE LAS VERSIONES 19 Y 20
+          # ==================================
+
+          SHA_GENERADOR_V19 = (
+              '83b54e93578198306020d1fd4f96abf5'
+              'e30d838f10527cfb1017979e3d21f776'
+          )
+
+          SHA_ADAPTADOR = (
+              '44aea10b355aae6f70e9885c9d8afe8'
+              'c42b9c70a7604e1090f3a241607535dc4'
+          )
+
+          def huella(datos):
+              return hashlib.sha256(
+                  datos
+              ).hexdigest()
+
+          # ==================================
+          # VERIFICAR GENERADOR ACTUAL
+          # ==================================
+
+          if not original.is_file():
+              raise SystemExit(
+                  'ERROR: no existe generar_video_nebular.py'
+              )
+
+          contenido_actual = original.read_bytes()
+
+          hash_actual = huella(
+              contenido_actual
+          )
+
+          if hash_actual not in (
+              SHA_ADAPTADOR,
+              SHA_GENERADOR_V19
+          ):
+              raise SystemExit(
+                  'ERROR: el archivo actual no coincide '
+                  'con las versiones verificadas. '
+                  'No se sobrescribe nada. '
+                  f'SHA256: {hash_actual}'
+              )
+
+          # ==================================
+          # PROTEGER ARCHIVO DN-37.7
+          # ==================================
+
+          if adaptador.exists():
+
+              if huella(
+                  adaptador.read_bytes()
+              ) != SHA_ADAPTADOR:
+
+                  raise SystemExit(
+                      'ERROR: el adaptador ya existe '
+                      'con contenido diferente.'
+                  )
+
+          # ==================================
+          # RECUPERAR ADAPTADOR DN-37.7
+          # ==================================
+
+          if (
+              hash_actual == SHA_ADAPTADOR
+              and not adaptador.exists()
+          ):
+
+              ast.parse(
+                  contenido_actual.decode('utf-8')
+              )
+
+              adaptador.write_bytes(
+                  contenido_actual
+              )
+
+              print(
+                  'OK: adaptador DN-37.7 creado.'
+              )
+
+          # ==================================
+          # RECUPERAR GENERADOR ORIGINAL
+          # ==================================
+
+          if hash_actual == SHA_ADAPTADOR:
+
+              historial = subprocess.check_output(
+                  [
+                      'git',
+                      'log',
+                      '--all',
+                      '--format=%H',
+                      '--',
+                      original.as_posix()
+                  ],
+                  text=True
+              ).splitlines()
+
+              restaurado = None
+
+              for commit in historial:
+
+                  resultado = subprocess.run(
+                      [
+                          'git',
+                          'show',
+                          f'{commit}:{original.as_posix()}'
+                      ],
+                      capture_output=True,
+                      check=False
+                  )
+
+                  if (
+                      resultado.returncode == 0
+                      and huella(
+                          resultado.stdout
+                      ) == SHA_GENERADOR_V19
+                  ):
+
+                      restaurado = resultado.stdout
+                      break
+
+              if restaurado is None:
+
+                  raise SystemExit(
+                      'ERROR: no se encuentra '
+                      'la version 19 exacta '
+                      'en el historial de Git. '
+                      'No se guardaran cambios.'
+                  )
+
+              ast.parse(
+                  restaurado.decode('utf-8')
+              )
+
+              original.write_bytes(
+                  restaurado
+              )
+
+              print(
+                  'OK: generador original recuperado.'
+              )
+
+          # ==================================
+          # VERIFICAR AMBOS ARCHIVOS
+          # ==================================
+
+          if huella(
+              original.read_bytes()
+          ) != SHA_GENERADOR_V19:
+
+              raise SystemExit(
+                  'ERROR: checksum del generador incorrecto.'
+              )
+
+          if (
+              not adaptador.is_file()
+              or huella(
+                  adaptador.read_bytes()
+              ) != SHA_ADAPTADOR
+          ):
+
+              raise SystemExit(
+                  'ERROR: checksum del adaptador incorrecto.'
+              )
+
+          ast.parse(
+              original.read_text(
+                  encoding='utf-8'
+              )
+          )
+
+          ast.parse(
+              adaptador.read_text(
+                  encoding='utf-8'
+              )
+          )
+
+          print(
+              'OK: ambos archivos tienen sintaxis Python valida.'
+          )
+
+          print(
+              'Generador original:',
+              original
+          )
+
+          print(
+              'Adaptador DN-37.7:',
+              adaptador
+          )
+
+          PY
+
+          # ==================================
+          # AUTOPRUEBA SIN GENERAR VIDEOS
+          # ==================================
+
+          python generar_video_nebular_dn377.py \
+            --canal dato_nebular \
+            --autoprueba
+
+          git diff --check
+
+      # ======================================
+      # GUARDAR LOS CAMBIOS EN GITHUB
+      # ======================================
+
+      - name: Guardar los dos archivos reparados
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          git config user.name \
+            'github-actions[bot]'
+
+          git config user.email \
+            '41898282+github-actions[bot]@users.noreply.github.com'
+
+          git add -- \
+            generar_video_nebular.py \
+            generar_video_nebular_dn377.py
+
+          if git diff --cached --quiet; then
+
+            echo 'Los dos archivos ya estaban correctos.'
+
+          else
+
+            git commit -m \
+              'Reparar archivos DN-37.7 [skip ci]'
+
+            git push origin HEAD:main
+
+            echo 'Reparacion guardada en main.'
+
+          fi
+
+      # ======================================
+      # RESUMEN FINAL
+      # ======================================
+
+      - name: Mostrar resumen
+        if: success()
+        run: |
+          echo '### DN-37.7: restauracion correcta' >> "$GITHUB_STEP_SUMMARY"
+
+          echo 'Generador original recuperado y adaptador DN-37.7 colocado.' >> "$GITHUB_STEP_SUMMARY"
+
+          echo 'No se ha ejecutado ningun workflow de publicacion.' >> "$GITHUB_STEP_SUMMARY"

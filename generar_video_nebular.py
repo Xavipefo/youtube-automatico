@@ -1,2282 +1,361 @@
-"""Dato Nebular - Fase 25.
+#!/usr/bin/env python3
+"""DN-37.7: ajuste prudente del ritmo visual en Shorts de Dato Nebular.
 
-Mantiene las mejoras visuales de la Fase 21 y el formato clasico.
-
-En el formato cientifico:
-- Agrupa subtitulos respetando las frases.
-- Evita cortar articulos y preposiciones.
-- Detecta pausas del audio Piper.
-- Ajusta aproximadamente los cambios de subtitulo.
-
-No modifica publicaciones, Alerta Binaria, clips ni animaciones.
+Delega el montaje a generar_video_nebular.py sin editar el motor original.
+La duración de escena solo afecta a su formato «cientifico».
+No invoca modelos, no publica y no modifica documentales ni otros canales.
 """
 
-import html
-import io
+import argparse
 import json
 import math
 import os
-import re
-import subprocess
 import sys
-import unicodedata
-import urllib.parse
-import urllib.request
 import wave
 
-from array import array
 from datetime import datetime, timezone
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
-
-# ==========================================================
+# ==========================================
 # CONFIGURACION
-# ==========================================================
+# ==========================================
 
 BASE = Path(__file__).resolve().parent
 
-VIDEO = BASE / "videos/short.mp4"
-CREDITOS = BASE / "videos/creditos.txt"
-INFORME = BASE / "videos/formato_nebular.json"
-DESCRIPCION = BASE / "guiones/descripcion.txt"
-
-GUION = BASE / "guiones/guion.txt"
-TEMA = BASE / "guiones/tema_actual.txt"
 AUDIO = BASE / "audio/narracion.wav"
 
-HISTORIAL = (
-    BASE / "canales/dato_nebular/historial_temas.json"
-)
+FORMATO = BASE / "videos/formato_nebular.json"
 
-W = 540
-H = 960
-FPS = 24
+INFORME = BASE / "videos/ritmo_dn377.json"
 
-TIEMPO_ESCENA = 4.3
-
-AGENTE = os.environ.get(
-    "COMMONS_USER_AGENT",
-    "DatoNebular/25.0 (divulgacion cientifica; Wikimedia Commons)"
-)
+ESCENA_ORIGINAL = 4.3
 
 
-# ==========================================================
-# CATEGORIAS CIENTIFICAS
-# ==========================================================
+# ==========================================
+# SELECCIONAR DURACION DE ESCENA
+# ==========================================
 
-TEMAS_VISUALES = [
-    (
-        "agujero_negro",
-        ("agujero negro", "agujeros negros"),
-        "black hole astronomy",
-        ("black hole", "m87")
-    ),
-    (
-        "galaxia",
-        ("galaxia", "galaxias", "via lactea"),
-        "galaxy astronomy",
-        ("galaxy", "milky way", "andromeda")
-    ),
-    (
-        "nebulosa",
-        ("nebulosa", "nebulosas"),
-        "nebula astronomy",
-        ("nebula",)
-    ),
-    (
-        "exoplaneta",
-        ("exoplaneta", "exoplanetas"),
-        "exoplanet astronomy",
-        ("exoplanet",)
-    ),
-    (
-        "saturno",
-        ("saturno",),
-        "saturn planet nasa",
-        ("saturn",)
-    ),
-    (
-        "jupiter",
-        ("jupiter",),
-        "jupiter planet nasa",
-        ("jupiter",)
-    ),
-    (
-        "marte",
-        ("marte",),
-        "mars planet nasa",
-        ("mars",)
-    ),
-    (
-        "luna",
-        ("luna", "lunar"),
-        "moon lunar surface",
-        ("moon", "lunar")
-    ),
-    (
-        "sol",
-        ("sol", "solar"),
-        "sun solar nasa",
-        ("sun", "solar")
-    ),
-    (
-        "estrellas",
-        ("estrella", "estrellas"),
-        "stars astronomy",
-        ("stars", "star field")
-    ),
-    (
-        "telescopio",
-        ("telescopio", "telescopios"),
-        "astronomical telescope",
-        ("telescope",)
-    ),
-    (
-        "gravedad",
-        ("gravedad", "gravitacion"),
-        "gravity physics experiment",
-        ("gravity", "gravitational")
-    ),
-    (
-        "magnetismo",
-        ("magnetismo", "iman", "campo magnetico"),
-        "magnetic field experiment",
-        ("magnet", "magnetic")
-    ),
-    (
-        "adn",
-        ("adn", "doble helice", "genetica"),
-        "DNA double helix",
-        ("dna", "double helix")
-    ),
-    (
-        "cerebro",
-        ("cerebro", "cerebral"),
-        "human brain neuroscience",
-        ("brain",)
-    ),
-    (
-        "neuronas",
-        ("neurona", "neuronas", "sinapsis"),
-        "neuron microscopy",
-        ("neuron",)
-    ),
-    (
-        "celulas",
-        ("celula", "celulas"),
-        "cells microscopy",
-        ("cell", "cells")
-    ),
-    (
-        "bacteria",
-        ("bacteria", "bacterias"),
-        "bacteria microscope",
-        ("bacteria", "bacterium")
-    ),
-    (
-        "virus",
-        ("virus", "virion"),
-        "virus micrograph",
-        ("virus", "virion")
-    ),
-    (
-        "corazon",
-        ("corazon", "cardiaco"),
-        "human heart anatomy",
-        ("human heart", "heart anatomy")
-    ),
-    (
-        "pulmones",
-        ("pulmon", "pulmones"),
-        "human lungs anatomy",
-        ("lung",)
-    ),
-    (
-        "volcan",
-        ("volcan", "volcanes", "erupcion"),
-        "volcano eruption",
-        ("volcano", "volcanic")
-    ),
-    (
-        "sismos",
-        ("terremoto", "terremotos", "sismo", "seismo"),
-        "earthquake geology",
-        ("earthquake", "seismic")
-    ),
-    (
-        "oceano",
-        ("oceano", "mar profundo", "marino"),
-        "underwater ocean",
-        ("ocean", "underwater")
-    ),
-    (
-        "corales",
-        ("coral", "corales"),
-        "coral reef",
-        ("coral",)
-    ),
-    (
-        "pulpo",
-        ("pulpo", "pulpos"),
-        "octopus underwater",
-        ("octopus",)
-    ),
-    (
-        "tiburon",
-        ("tiburon", "tiburones"),
-        "shark underwater",
-        ("shark",)
-    ),
-    (
-        "robotica",
-        ("robot", "robots", "robotica"),
-        "industrial robotics",
-        ("robot",)
-    ),
-    (
-        "microchips",
-        ("microprocesador", "microchip", "procesador"),
-        "microprocessor computer chip",
-        ("microprocessor", "microchip")
-    ),
-    (
-        "laboratorio",
-        ("laboratorio", "cientificos", "investigadores"),
-        "science laboratory",
-        ("laboratory", "science lab")
-    ),
-    (
-        "metodo",
-        (
-            "metodo cientifico",
-            "hipotesis",
-            "hipotesis cientifica",
-            "experimento",
-            "experimentos",
-            "variable controlada",
-            "variables controladas"
-        ),
-        "scientific laboratory experiment",
-        ("laboratory", "experiment")
-    ),
-    (
-        "medicion",
-        (
-            "medicion",
-            "medir",
-            "mediciones",
-            "instrumento cientifico"
-        ),
-        "laboratory measurement instrument",
-        ("measurement", "laboratory")
-    ),
-    (
-        "microscopio",
-        ("microscopio", "microscopios"),
-        "microscope science",
-        ("microscope",)
-    )
-]
+def elegir_intervalo(duracion):
 
+    duracion = float(duracion)
 
-IGNORAR_ARCHIVOS = (
-    "logo",
-    "flag",
-    "coat of arms",
-    "football",
-    "soccer",
-    "poster",
-    "book cover",
-    "advert",
-    "politician",
-    "selfie",
-    "album cover",
-    "icon",
-    "mascot",
-    "cartoon",
-    "diagram",
-    "map of",
-    "screenshot"
-)
-
-
-# ==========================================================
-# NORMALIZAR TEXTO
-# ==========================================================
-
-def normalizar(s):
-
-    s = unicodedata.normalize(
-        "NFD",
-        str(s).casefold()
-    )
-
-    s = "".join(
-        c for c in s
-        if unicodedata.category(c) != "Mn"
-    )
-
-    return re.sub(
-        r"[^a-z0-9]+",
-        " ",
-        s
-    ).strip()
-
-
-def palabras_contiene(texto, expresion):
-
-    return (
-        f" {normalizar(expresion)} "
-        in f" {normalizar(texto)} "
-    )
-
-
-def conceptos(texto):
-
-    encontrados = []
-
-    for clave, sinonimos, consulta, pistas in TEMAS_VISUALES:
-
-        coincidencias = [
-            s for s in sinonimos
-            if palabras_contiene(texto, s)
-        ]
-
-        if coincidencias:
-
-            encontrados.append((
-                max(map(len, coincidencias)),
-                clave,
-                consulta,
-                pistas
-            ))
-
-    return sorted(
-        encontrados,
-        reverse=True
-    )
-
-
-def elegir_concepto(texto):
-
-    lista = conceptos(texto)
-
-    return lista[0] if lista else None
-
-
-# ==========================================================
-# TIPOGRAFIA
-# ==========================================================
-
-def fuente(tamano):
-
-    for ruta in (
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-        "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf"
+    if (
+        not math.isfinite(duracion)
+        or not 8 <= duracion <= 180
     ):
 
-        if Path(ruta).is_file():
+        raise ValueError(
+            "DN-37.7: duración del audio fuera de rango"
+        )
 
-            return ImageFont.truetype(
-                ruta,
-                tamano
-            )
+    if duracion <= 20:
+        return 3.2
 
-    return ImageFont.load_default()
+    if duracion <= 40:
+        return 3.6
+
+    if duracion <= 65:
+        return 3.9
+
+    return 4.1
 
 
-def envolver(
-    dibujo,
-    texto,
-    tipografia,
-    ancho,
-    max_lineas=None
-):
+# ==========================================
+# LEER DURACION DE LA NARRACION
+# ==========================================
 
-    filas = []
-    actual = ""
+def leer_duracion_wav(ruta):
 
-    for palabra in texto.split():
+    if not ruta.is_file():
 
-        nuevo = (
-            f"{actual} {palabra}"
-        ).strip()
+        raise FileNotFoundError(
+            f"DN-37.7: falta {ruta}"
+        )
+
+    with wave.open(
+        str(ruta),
+        "rb"
+    ) as archivo:
+
+        frecuencia = archivo.getframerate()
+
+        fotogramas = archivo.getnframes()
 
         if (
-            actual
-            and dibujo.textbbox(
-                (0, 0),
-                nuevo,
-                font=tipografia
-            )[2] > ancho
+            frecuencia <= 0
+            or fotogramas <= 0
         ):
 
-            filas.append(actual)
-            actual = palabra
-
-        else:
-
-            actual = nuevo
-
-    if actual:
-        filas.append(actual)
-
-    if max_lineas and len(filas) > max_lineas:
-
-        filas = filas[:max_lineas]
-
-        ultima = filas[-1]
-
-        while (
-            ultima
-            and dibujo.textbbox(
-                (0, 0),
-                ultima + "…",
-                font=tipografia
-            )[2] > ancho
-        ):
-
-            ultima = (
-                ultima.rsplit(" ", 1)[0]
-                if " " in ultima
-                else ultima[:-1]
-            )
-
-        filas[-1] = (
-            ultima.rstrip() + "…"
-        )
-
-    return filas
-
-
-def limpiar_html(texto):
-
-    return re.sub(
-        r"\s+",
-        " ",
-        html.unescape(
-            re.sub(
-                r"<[^>]*>",
-                " ",
-                texto or ""
-            )
-        )
-    ).strip()
-
-
-# ==========================================================
-# COMPROBAR LICENCIAS
-# ==========================================================
-
-def licencia_tipo(texto):
-
-    clave = normalizar(
-        texto
-    ).replace(" ", "")
-
-    if (
-        clave.startswith("cc0")
-        or clave in (
-            "publicdomain",
-            "pd",
-            "pdold",
-            "pdus"
-        )
-    ):
-        return "libre"
-
-    if (
-        clave.startswith("ccby")
-        and not any(
-            x in clave
-            for x in ("sa", "nd", "nc")
-        )
-    ):
-        return "atribucion"
-
-    return None
-
-
-# ==========================================================
-# DESCARGAR RECURSOS
-# ==========================================================
-
-def descargar(
-    url,
-    limite=7_000_000
-):
-
-    peticion = urllib.request.Request(
-        url,
-        headers={
-            "User-Agent": AGENTE
-        }
-    )
-
-    with urllib.request.urlopen(
-        peticion,
-        timeout=14
-    ) as respuesta:
-
-        if not respuesta.geturl().startswith(
-            "https://upload.wikimedia.org/"
-        ):
             raise ValueError(
-                "Redirección de archivo no permitida"
+                "DN-37.7: narración WAV vacía"
             )
 
-        datos = respuesta.read(
-            limite + 1
+        duracion = (
+            fotogramas / frecuencia
         )
 
-    if len(datos) > limite:
-        raise ValueError(
-            "Archivo demasiado grande"
-        )
+    elegir_intervalo(duracion)
 
-    return datos
+    return duracion
 
 
-# ==========================================================
-# FOTOGRAFIAS DE WIKIMEDIA
-# ==========================================================
+# ==========================================
+# AUTOPRUEBA SIN GENERAR VIDEOS
+# ==========================================
 
-def buscar_foto(
-    consulta,
-    pistas,
-    fuentes_usadas
-):
+def autoprueba():
 
-    parametros = urllib.parse.urlencode({
-        "action": "query",
-        "generator": "search",
-        "gsrnamespace": 6,
-        "gsrsearch": "filetype:bitmap " + consulta,
-        "gsrlimit": 18,
-        "prop": "imageinfo",
-        "iiprop": "url|mime|extmetadata",
-        "iiurlwidth": 900,
-        "format": "json",
-        "formatversion": 2
-    })
-
-    url = (
-        "https://commons.wikimedia.org/w/api.php?"
-        + parametros
+    ejemplos = (
+        (18, 3.2),
+        (30, 3.6),
+        (55, 3.9),
+        (90, 4.1),
     )
 
-    try:
+    for duracion, esperado in ejemplos:
 
-        peticion = urllib.request.Request(
-            url,
-            headers={
-                "User-Agent": AGENTE
-            }
+        resultado = elegir_intervalo(
+            duracion
         )
 
-        with urllib.request.urlopen(
-            peticion,
-            timeout=12
-        ) as respuesta:
+        assert resultado == esperado
 
-            datos = json.loads(
-                respuesta.read(1_500_000)
-            )
+        antes = math.ceil(
+            duracion / ESCENA_ORIGINAL
+        )
 
-    except (
-        OSError,
-        ValueError,
-        TimeoutError
-    ) as error:
+        despues = math.ceil(
+            duracion / resultado
+        )
+
+        assert despues >= antes
 
         print(
-            "Commons sin resultados:",
-            str(error)[:100],
-            flush=True
+            f"DN-37.7: {duracion}s: "
+            f"{antes} -> {despues} escenas previstas, "
+            f"intervalo {resultado}s"
         )
 
-        return None
+    # ======================================
+    # RECHAZAR DURACIONES INCORRECTAS
+    # ======================================
 
-    for pagina in datos.get(
-        "query", {}
-    ).get("pages", []):
-
-        info = next(
-            iter(
-                pagina.get("imageinfo", [])
-            ),
-            None
-        )
-
-        if not info:
-            continue
-
-        if info.get("mime") not in (
-            "image/jpeg",
-            "image/png"
-        ):
-            continue
-
-        titulo = pagina.get(
-            "title",
-            ""
-        )
-
-        nombre = normalizar(
-            titulo
-        )
-
-        if any(
-            re.search(
-                r"\b" + re.escape(p) + r"\b",
-                nombre
-            )
-            for p in IGNORAR_ARCHIVOS
-        ):
-            continue
-
-        if not any(
-            palabras_contiene(nombre, p)
-            for p in pistas
-        ):
-            continue
-
-        fuente_url = info.get(
-            "descriptionurl",
-            ""
-        )
-
-        archivo_url = (
-            info.get("thumburl")
-            or info.get("url")
-            or ""
-        )
-
-        if (
-            fuente_url in fuentes_usadas
-            or not archivo_url.startswith(
-                "https://upload.wikimedia.org/"
-            )
-        ):
-            continue
-
-        metadatos = info.get(
-            "extmetadata",
-            {}
-        )
-
-        def campo(c):
-
-            return limpiar_html(
-                metadatos.get(
-                    c,
-                    {}
-                ).get(
-                    "value",
-                    ""
-                )
-            )
-
-        licencia = campo(
-            "LicenseShortName"
-        )
-
-        tipo_licencia = licencia_tipo(
-            licencia
-        )
-
-        autor = campo(
-            "Artist"
-        )
-
-        licencia_url = campo(
-            "LicenseUrl"
-        )
-
-        if (
-            not tipo_licencia
-            or not fuente_url.startswith(
-                "https://commons.wikimedia.org/"
-            )
-        ):
-            continue
-
-        if (
-            tipo_licencia == "atribucion"
-            and (
-                not autor
-                or not licencia_url
-            )
-        ):
-            continue
+    for invalido in (
+        0,
+        7.9,
+        181,
+        float("nan")
+    ):
 
         try:
 
-            with Image.open(
-                io.BytesIO(
-                    descargar(archivo_url)
-                )
-            ) as imagen:
-
-                imagen = ImageOps.exif_transpose(
-                    imagen
-                )
-
-                if (
-                    min(imagen.size) < 280
-                    or imagen.width * imagen.height
-                    > 20_000_000
-                ):
-                    continue
-
-                foto = imagen.convert(
-                    "RGB"
-                )
-
-            return foto, {
-                "titulo": titulo,
-                "autor": autor or "Wikimedia Commons",
-                "licencia": licencia,
-                "licencia_url": licencia_url,
-                "fuente": fuente_url,
-                "consulta": consulta
-            }
-
-        except (
-            OSError,
-            ValueError,
-            TimeoutError
-        ) as error:
-
-            print(
-                "Fotografía descartada:",
-                str(error)[:100],
-                flush=True
+            elegir_intervalo(
+                invalido
             )
 
-    return None
+        except ValueError:
+
+            pass
+
+        else:
+
+            raise AssertionError(
+                "No se rechazó una duración inválida"
+            )
+
+    print(
+        "DN-37.7: autoprueba correcta. "
+        "Sin vídeo ni publicaciones."
+    )
 
 
-# ==========================================================
-# FRASES Y TIEMPOS DE LA NARRACION
-# ==========================================================
+# ==========================================
+# GUARDAR INFORME DE RITMO
+# ==========================================
 
-def frases_con_tiempos(
-    texto,
-    duracion
+def guardar_informe(
+    duracion,
+    intervalo
 ):
-
-    frases = [
-        frase.strip()
-        for frase in re.split(
-            r"(?<=[.!?;:])\s+",
-            re.sub(
-                r"\s+",
-                " ",
-                texto
-            )
-        )
-        if frase.strip()
-    ]
-
-    if not frases:
-        return []
-
-    pesos = [
-        max(
-            1,
-            len(frase.split())
-        )
-        for frase in frases
-    ]
-
-    total = sum(pesos)
-    acumulado = 0
-    salida = []
-
-    for frase, peso in zip(
-        frases,
-        pesos
-    ):
-
-        inicio = (
-            duracion * acumulado / total
-        )
-
-        acumulado += peso
-
-        final = (
-            duracion * acumulado / total
-        )
-
-        salida.append((
-            inicio,
-            final,
-            frase
-        ))
-
-    return salida
-
-
-def frase_en_segundo(
-    frases,
-    tiempo
-):
-
-    for inicio, final, frase in frases:
-
-        if inicio <= tiempo < final:
-            return frase
-
-    return (
-        frases[-1][2]
-        if frases
-        else ""
-    )
-
-
-def resumen_frase(
-    frase,
-    max_palabras=10
-):
-
-    limpia = re.sub(
-        r"\s+",
-        " ",
-        frase
-    ).strip().strip(
-        "¿?¡!"
-    )
-
-    palabras = limpia.split()
-
-    return (
-        " ".join(
-            palabras[:max_palabras]
-        )
-        + (
-            "…"
-            if len(palabras) > max_palabras
-            else ""
-        )
-    )
-
-
-# ==========================================================
-# TARJETAS EXPLICATIVAS
-# ==========================================================
-
-def tarjeta(
-    tema,
-    frase,
-    indice,
-    clave
-):
-
-    imagen = Image.new(
-        "RGB",
-        (W, 590),
-        "#081b2d"
-    )
-
-    dibujo = ImageDraw.Draw(
-        imagen
-    )
-
-    dibujo.rounded_rectangle(
-        (25, 24, 515, 564),
-        radius=22,
-        fill="#102b42",
-        outline="#27677f",
-        width=2
-    )
-
-    if (
-        clave == "metodo"
-        or any(
-            palabras_contiene(tema, p)
-            for p in (
-                "hipotesis",
-                "metodo cientifico",
-                "experimento"
-            )
-        )
-    ):
-
-        pasos = (
-            "OBSERVAR",
-            "HIPÓTESIS",
-            "EXPERIMENTO",
-            "RESULTADOS"
-        )
-
-        activo = indice % len(pasos)
-
-        dibujo.text(
-            (270, 67),
-            "COMPROBAR UNA IDEA",
-            font=fuente(22),
-            fill="#e8faff",
-            anchor="mm"
-        )
-
-        for j, etiqueta in enumerate(
-            pasos
-        ):
-
-            arriba = 112 + j * 92
-
-            color = (
-                "#42dbd0"
-                if j == activo
-                else "#2c5367"
-            )
-
-            dibujo.rounded_rectangle(
-                (
-                    60,
-                    arriba,
-                    480,
-                    arriba + 68
-                ),
-                radius=15,
-                fill="#18384f",
-                outline=color,
-                width=3
-            )
-
-            dibujo.text(
-                (96, arriba + 34),
-                str(j + 1),
-                font=fuente(23),
-                fill=color,
-                anchor="mm"
-            )
-
-            dibujo.text(
-                (165, arriba + 34),
-                etiqueta,
-                font=fuente(20),
-                fill="white",
-                anchor="lm"
-            )
-
-        dibujo.text(
-            (270, 518),
-            "ESQUEMA SIMPLIFICADO",
-            font=fuente(15),
-            fill="#a6dce7",
-            anchor="mm"
-        )
-
-    else:
-
-        dibujo.text(
-            (270, 74),
-            "DATO NEBULAR",
-            font=fuente(19),
-            fill="#75dff4",
-            anchor="mm"
-        )
-
-        dibujo.ellipse(
-            (200, 145, 340, 285),
-            outline="#42c7e5",
-            width=5
-        )
-
-        dibujo.ellipse(
-            (227, 172, 313, 258),
-            fill="#1b708c",
-            outline="#abeaf4",
-            width=3
-        )
-
-        dibujo.text(
-            (270, 333),
-            "IDEA CLAVE",
-            font=fuente(19),
-            fill="#7fe1eb",
-            anchor="mm"
-        )
-
-        resumen = resumen_frase(
-            frase or tema,
-            13
-        )
-
-        for j, linea in enumerate(
-            envolver(
-                dibujo,
-                resumen,
-                fuente(24),
-                420,
-                4
-            )
-        ):
-
-            dibujo.text(
-                (270, 390 + j * 36),
-                linea,
-                font=fuente(24),
-                fill="#f6fdff",
-                anchor="mm"
-            )
-
-        dibujo.text(
-            (270, 544),
-            "TEXTO DE LA NARRACIÓN",
-            font=fuente(13),
-            fill="#93c4d8",
-            anchor="mm"
-        )
-
-    return imagen
-
-
-# ==========================================================
-# PREPARAR ESCENAS
-# ==========================================================
-
-def preparar_escena(
-    imagen,
-    paso
-):
-
-    fondo = ImageOps.fit(
-        imagen,
-        (W, 590),
-        method=Image.Resampling.BILINEAR
-    )
-
-    fondo = Image.blend(
-        fondo.filter(
-            ImageFilter.GaussianBlur(12)
-        ),
-        Image.new(
-            "RGB",
-            (W, 590),
-            "#0c1524"
-        ),
-        0.32
-    )
-
-    foto = ImageOps.contain(
-        imagen,
-        (W - 20, 568),
-        Image.Resampling.LANCZOS
-    )
-
-    x = (
-        W - foto.width
-    ) // 2
-
-    y = (
-        590 - foto.height
-    ) // 2
-
-    margen = max(
-        0,
-        min(x, 10)
-    )
-
-    x += max(
-        -margen,
-        min(
-            margen,
-            (paso - 4) // 2
-        )
-    )
-
-    fondo.paste(
-        foto,
-        (x, y)
-    )
-
-    return fondo
-
-
-# ==========================================================
-# FASE 25 - SUBTITULOS MEJORADOS
-# ==========================================================
-
-PALABRAS_SIN_CORTE = {
-    "el",
-    "la",
-    "los",
-    "las",
-    "un",
-    "una",
-    "unos",
-    "unas",
-    "de",
-    "del",
-    "a",
-    "al",
-    "en",
-    "con",
-    "sin",
-    "por",
-    "para",
-    "que",
-    "se",
-    "su",
-    "sus",
-    "y",
-    "o",
-    "e",
-    "u",
-    "como",
-    "cuando",
-    "aunque",
-    "entre",
-    "sobre",
-    "desde",
-    "hacia"
-}
-
-
-# ==========================================================
-# DETECTAR PAUSAS DE LA VOZ PIPER
-# ==========================================================
-
-def detectar_pausas_piper(ruta):
 
     try:
 
-        with wave.open(
-            str(ruta),
-            "rb"
-        ) as wav:
-
-            if (
-                wav.getsampwidth() != 2
-                or wav.getcomptype() != "NONE"
-                or wav.getnchannels() not in (1, 2)
-            ):
-                return []
-
-            frecuencia = wav.getframerate()
-
-            ventana = max(
-                1,
-                round(frecuencia * 0.02)
+        datos = json.loads(
+            FORMATO.read_text(
+                encoding="utf-8"
             )
-
-            energias = []
-
-            while True:
-
-                bloque = wav.readframes(
-                    ventana
-                )
-
-                if not bloque:
-                    break
-
-                valores = array("h")
-
-                valores.frombytes(
-                    bloque
-                )
-
-                if sys.byteorder != "little":
-                    valores.byteswap()
-
-                energias.append(
-                    sum(
-                        abs(x)
-                        for x in valores
-                    ) / max(
-                        1,
-                        len(valores)
-                    )
-                )
-
-        if not energias:
-            return []
-
-        referencia = sorted(
-            energias
-        )[
-            int(
-                (len(energias) - 1) * 0.85
-            )
-        ]
-
-        umbral = max(
-            50.0,
-            referencia * 0.075
         )
 
-        marcas = []
-        comienzo = None
-
-        for i, volumen in enumerate(
-            energias + [float("inf")]
+        if not isinstance(
+            datos,
+            dict
         ):
 
-            if volumen < umbral:
+            raise ValueError(
+                "formato_nebular.json no es un objeto"
+            )
 
-                if comienzo is None:
-                    comienzo = i
+        formato_real = datos.get(
+            "formato",
+            "desconocido"
+        )
 
-            elif comienzo is not None:
+        escenas = datos.get(
+            "escenas",
+            []
+        )
 
-                if i - comienzo >= 6:
+        cantidad_real = (
+            len(escenas)
+            if isinstance(escenas, list)
+            else None
+        )
 
-                    centro = (
-                        comienzo + i
-                    ) * 0.01
+        # ==================================
+        # CREAR INFORME
+        # ==================================
 
-                    if (
-                        0.18 < centro
-                        < len(energias) * 0.02 - 0.18
-                    ):
-                        marcas.append(
-                            round(centro, 3)
-                        )
+        informe = {
 
-                comienzo = None
+            "fase": "DN-37.7",
 
-        return marcas
+            "canal": "dato_nebular",
+
+            "fecha_utc": datetime.now(
+                timezone.utc
+            ).isoformat(),
+
+            "formato_real": formato_real,
+
+            "duracion_audio_s": round(
+                duracion,
+                3
+            ),
+
+            "intervalo_original_s": (
+                ESCENA_ORIGINAL
+            ),
+
+            "intervalo_propuesto_s": (
+                intervalo
+            ),
+
+            "escenas_antes_estimadas": (
+                math.ceil(
+                    duracion
+                    / ESCENA_ORIGINAL
+                )
+            ),
+
+            "escenas_despues_estimadas": (
+                math.ceil(
+                    duracion
+                    / intervalo
+                )
+            ),
+
+            "escenas_en_informe_del_motor": (
+                cantidad_real
+            ),
+
+            "aplicado_al_formato_cientifico": (
+                formato_real == "cientifico"
+            ),
+
+            "guion_modificado": False,
+
+            "narracion_modificada": False,
+
+            "publicacion_realizada": False,
+
+            "nota": (
+                "Ajuste experimental de duración "
+                "de escenas. No demuestra una "
+                "mejora de retención. En formato "
+                "clásico el intervalo del motor "
+                "no se modifica."
+            ),
+        }
+
+        # ==================================
+        # GUARDAR JSON
+        # ==================================
+
+        INFORME.parent.mkdir(
+            parents=True,
+            exist_ok=True
+        )
+
+        temporal = INFORME.with_suffix(
+            ".json.tmp"
+        )
+
+        temporal.write_text(
+            json.dumps(
+                informe,
+                ensure_ascii=False,
+                indent=2
+            ) + "\n",
+            encoding="utf-8"
+        )
+
+        os.replace(
+            temporal,
+            INFORME
+        )
+
+        print(
+            "DN-37.7: informe guardado; "
+            f"formato real: {formato_real}; "
+            f"escenas: {cantidad_real}",
+            flush=True
+        )
 
     except (
         OSError,
         ValueError,
-        EOFError,
-        wave.Error
-    ):
-        return []
-
-
-# ==========================================================
-# DIVIDIR EL GUION EN ORACIONES
-# ==========================================================
-
-def separar_oraciones(texto):
-
-    texto = re.sub(
-        r"\s+",
-        " ",
-        texto
-    ).strip()
-
-    return [
-        oracion.split()
-        for oracion in re.split(
-            r"(?<=[.!?;:])\s+",
-            texto
-        )
-        if oracion.strip()
-    ]
-
-
-# ==========================================================
-# AGRUPAR PALABRAS SIN CORTES EXTRAÑOS
-# ==========================================================
-
-def agrupar_palabras(palabras):
-
-    n = len(palabras)
-
-    if n <= 2:
-        return [palabras] if palabras else []
-
-    mejor = [
-        (float("inf"), [])
-        for _ in range(n + 1)
-    ]
-
-    mejor[n] = (
-        0.0,
-        []
-    )
-
-    for i in range(
-        n - 1,
-        -1,
-        -1
-    ):
-
-        for j in range(
-            i + 1,
-            min(i + 5, n) + 1
-        ):
-
-            tramo = palabras[i:j]
-
-            texto = " ".join(
-                tramo
-            )
-
-            longitud = len(
-                texto
-            )
-
-            if (
-                longitud > 38
-                and j > i + 1
-            ):
-                continue
-
-            puntuacion = (
-                (len(tramo) - 3.7) ** 2
-                * 0.7
-            )
-
-            if (
-                len(tramo) == 1
-                and n > 1
-            ):
-                puntuacion += 9
-
-            if longitud > 38:
-                puntuacion += 9
-
-            if j < n:
-
-                ultimo = re.sub(
-                    r"[^a-záéíóúüñ]",
-                    "",
-                    tramo[-1].lower()
-                )
-
-                primero = re.sub(
-                    r"[^a-záéíóúüñ]",
-                    "",
-                    palabras[j].lower()
-                )
-
-                if ultimo in PALABRAS_SIN_CORTE:
-                    puntuacion += 6
-
-                if primero in PALABRAS_SIN_CORTE:
-                    puntuacion += 2
-
-                if tramo[-1].endswith(
-                    (",", ";", ":")
-                ):
-                    puntuacion -= 1.6
-
-            total = (
-                puntuacion
-                + mejor[j][0]
-            )
-
-            if total < mejor[i][0]:
-
-                mejor[i] = (
-                    total,
-                    [tramo] + mejor[j][1]
-                )
-
-    return (
-        mejor[0][1]
-        or [palabras]
-    )
-
-
-# ==========================================================
-# ESTIMAR DURACION DE UN BLOQUE
-# ==========================================================
-
-def peso_bloque(palabras):
-
-    peso = 0.0
-
-    for palabra in palabras:
-
-        letras = re.sub(
-            r"[^a-záéíóúüñ0-9]",
-            "",
-            palabra.lower()
-        )
-
-        peso += (
-            1.0
-            + min(12, len(letras)) * 0.12
-        )
-
-    if (
-        palabras
-        and palabras[-1].endswith(
-            (".", "!", "?", ";", ":")
-        )
-    ):
-        peso += 0.65
-
-    elif (
-        palabras
-        and palabras[-1].endswith(",")
-    ):
-        peso += 0.25
-
-    return peso
-
-
-# ==========================================================
-# CALCULAR SUBTITULOS
-# ==========================================================
-
-def subtitulos_fase25(
-    texto,
-    duracion,
-    archivo_audio
-):
-
-    oraciones = separar_oraciones(
-        texto
-    )
-
-    bloques = []
-
-    for oracion in oraciones:
-
-        bloques.extend(
-            agrupar_palabras(oracion)
-        )
-
-    if not bloques:
-
-        raise ValueError(
-            "No existen palabras para los subtítulos"
-        )
-
-    pesos = [
-        peso_bloque(b)
-        for b in bloques
-    ]
-
-    total = sum(pesos)
-
-    pausas = detectar_pausas_piper(
-        archivo_audio
-    )
-
-    fronteras = [0.0]
-    acumulado = 0.0
-
-    for i, peso in enumerate(
-        pesos[:-1]
-    ):
-
-        acumulado += peso
-
-        esperado = (
-            duracion * acumulado / total
-        )
-
-        final_frase = bloques[i][-1].endswith(
-            (".", "?", "!", ";", ":")
-        )
-
-        coma = bloques[i][-1].endswith(
-            ","
-        )
-
-        margen = (
-            0.55
-            if final_frase
-            else (
-                0.30
-                if coma
-                else 0.0
-            )
-        )
-
-        if margen:
-
-            opciones = [
-                p
-                for p in pausas
-                if (
-                    abs(p - esperado) <= margen
-                    and p > fronteras[-1] + 0.14
-                )
-            ]
-
-            if opciones:
-
-                esperado = min(
-                    opciones,
-                    key=lambda x: abs(x - esperado)
-                )
-
-        minimo = (
-            fronteras[-1] + 0.12
-        )
-
-        maximo = (
-            duracion
-            - (len(bloques) - i - 1) * 0.12
-        )
-
-        fronteras.append(
-            max(
-                minimo,
-                min(maximo, esperado)
-            )
-        )
-
-    fronteras.append(
-        duracion
-    )
-
-    salida = []
-
-    for i, bloque in enumerate(
-        bloques
-    ):
-
-        salida.append((
-            round(fronteras[i], 3),
-            round(fronteras[i + 1], 3),
-            " ".join(bloque)
-        ))
-
-    informacion = {
-        "metodo": "frases_y_pausas_estimadas",
-        "bloques": len(salida),
-        "pausas_detectadas": len(pausas),
-        "alineacion_palabra_a_palabra": False,
-        "ejemplo_bloques": [
-            b[2]
-            for b in salida[:6]
-        ]
-    }
-
-    return salida, informacion
-
-
-# ==========================================================
-# PLANIFICAR ESCENAS VISUALES
-# ==========================================================
-
-def plan_de_escenas(
-    tema,
-    guion,
-    duracion
-):
-
-    frases = frases_con_tiempos(
-        guion,
-        duracion
-    )
-
-    total = max(
-        1,
-        math.ceil(
-            duracion / TIEMPO_ESCENA
-        )
-    )
-
-    plan = []
-
-    for i in range(total):
-
-        inicio = (
-            i * TIEMPO_ESCENA
-        )
-
-        frase = frase_en_segundo(
-            frases,
-            min(
-                duracion - 0.01,
-                inicio + TIEMPO_ESCENA * 0.5
-            )
-        )
-
-        especifico = elegir_concepto(
-            frase
-        )
-
-        general = elegir_concepto(
-            tema
-        )
-
-        elegido = (
-            especifico
-            or general
-        )
-
-        plan.append({
-            "inicio": round(inicio, 2),
-            "frase": frase,
-            "clave": (
-                elegido[1]
-                if elegido
-                else "general"
-            ),
-            "consulta": (
-                elegido[2]
-                if elegido
-                else ""
-            ),
-            "pistas": (
-                elegido[3]
-                if elegido
-                else ()
-            ),
-            "origen_criterio": (
-                "frase"
-                if especifico
-                else (
-                    "titulo"
-                    if general
-                    else "sin_concepto"
-                )
-            )
-        })
-
-    return plan
-
-
-# ==========================================================
-# CREDITOS
-# ==========================================================
-
-def insertar_creditos(datos):
-
-    if not datos:
-
-        CREDITOS.write_text(
-            "Sin imágenes externas nuevas.\n",
-            encoding="utf-8"
-        )
-
-        return
-
-    lineas = []
-
-    for dato in datos:
-
-        lineas.append(
-            "Wikimedia Commons: "
-            f"{dato['titulo']} — "
-            f"{dato['autor']} — "
-            f"{dato['licencia']} — "
-            f"{dato['licencia_url']} — "
-            f"{dato['fuente']}"
-        )
-
-    CREDITOS.write_text(
-        "\n".join(lineas) + "\n",
-        encoding="utf-8"
-    )
-
-    if DESCRIPCION.is_file():
-
-        original = DESCRIPCION.read_text(
-            encoding="utf-8"
-        ).rstrip()
-
-        bloque = (
-            "\n\nImágenes utilizadas:\n"
-            + "\n".join(lineas)
-        )
-
-        if len(
-            (original + bloque).encode("utf-8")
-        ) <= 4000:
-
-            DESCRIPCION.write_text(
-                original + bloque + "\n",
-                encoding="utf-8"
-            )
-
-        else:
-
-            raise ValueError(
-                "No caben los créditos de las fotografías "
-                "en la descripción"
-            )
-
-
-# ==========================================================
-# MONTAR SHORT CIENTIFICO
-# ==========================================================
-
-def montar_cientifico(
-    tema,
-    guion,
-    duracion
-):
-
-    plan = plan_de_escenas(
-        tema,
-        guion,
-        duracion
-    )
-
-    fotos = {}
-    creditos = []
-    usadas = set()
-    consultas = []
-
-    for escena in plan:
-
-        if (
-            escena["consulta"]
-            and escena["clave"] not in consultas
-        ):
-
-            consultas.append(
-                escena["clave"]
-            )
-
-    for clave in consultas[:3]:
-
-        escena = next(
-            e for e in plan
-            if e["clave"] == clave
-        )
-
-        hallazgo = buscar_foto(
-            escena["consulta"],
-            escena["pistas"],
-            usadas
-        )
-
-        if not hallazgo:
-            continue
-
-        imagen, atribucion = hallazgo
-
-        candidato = (
-            creditos + [atribucion]
-        )
-
-        descripcion = (
-            DESCRIPCION.read_text(
-                encoding="utf-8"
-            )
-            if DESCRIPCION.is_file()
-            else ""
-        )
-
-        cred = (
-            "\n\nImágenes utilizadas:\n"
-            + "\n".join(
-                f"{d['titulo']} — "
-                f"{d['autor']} — "
-                f"{d['licencia']} — "
-                f"{d['licencia_url']} — "
-                f"{d['fuente']}"
-                for d in candidato
-            )
-        )
-
-        if len(
-            (descripcion + cred).encode("utf-8")
-        ) > 4000:
-            continue
-
-        fotos[clave] = imagen
-
-        creditos.append(
-            atribucion
-        )
-
-        usadas.add(
-            atribucion["fuente"]
-        )
-
-    insertar_creditos(
-        creditos
-    )
-
-    # ======================================
-    # PREPARAR FOTOGRAMAS
-    # ======================================
-
-    cache = {}
-
-    for i, escena in enumerate(
-        plan
-    ):
-
-        foto = (
-            fotos.get(
-                escena["clave"]
-            )
-            if i % 3 == 2
-            else None
-        )
-
-        clave_cache = (
-            escena["clave"]
-            if foto is not None
-            else f"tarjeta_{i}"
-        )
-
-        imagen = (
-            foto
-            if foto is not None
-            else tarjeta(
-                tema,
-                escena["frase"],
-                i,
-                escena["clave"]
-            )
-        )
-
-        cache[clave_cache] = [
-            preparar_escena(
-                imagen,
-                paso
-            )
-            for paso in range(9)
-        ]
-
-        escena["cache"] = clave_cache
-
-        escena["tipo"] = (
-            "fotografia"
-            if foto is not None
-            else "tarjeta"
-        )
-
-    # ======================================
-    # FONDO GENERAL
-    # ======================================
-
-    base = Image.new(
-        "RGB",
-        (W, H),
-        "#081222"
-    )
-
-    dibujo = ImageDraw.Draw(
-        base
-    )
-
-    dibujo.rounded_rectangle(
-        (155, 12, 385, 48),
-        radius=15,
-        fill="#12273d"
-    )
-
-    dibujo.text(
-        (270, 30),
-        "DATO NEBULAR",
-        font=fuente(18),
-        fill="#8ce9f7",
-        anchor="mm"
-    )
-
-    tipo_titulo = fuente(17)
-
-    titulo_lineas = envolver(
-        dibujo,
-        tema.upper(),
-        tipo_titulo,
-        485,
-        2
-    )
-
-    for i, linea in enumerate(
-        titulo_lineas
-    ):
-
-        dibujo.text(
-            (270, 65 + 25 * i),
-            linea,
-            font=tipo_titulo,
-            fill="white",
-            anchor="mm"
-        )
-
-    dibujo.rectangle(
-        (0, 710, W, 712),
-        fill="#17445b"
-    )
-
-    # Panel de subtitulos
-
-    dibujo.rounded_rectangle(
-        (26, 746, 514, 862),
-        radius=21,
-        fill="#11273f"
-    )
-
-    dibujo.text(
-        (270, 894),
-        "DESCUBRE LA CIENCIA",
-        font=fuente(14),
-        fill="#66b8d1",
-        anchor="mm"
-    )
-
-    # ======================================
-    # NUEVA GENERACION DE SUBTITULOS
-    # ======================================
-
-    subtitulos, info_subtitulos = subtitulos_fase25(
-        guion,
-        duracion,
-        AUDIO
-    )
-
-    print(
-        "FASE 25:",
-        info_subtitulos["bloques"],
-        "bloques de subtitulos;",
-        info_subtitulos["pausas_detectadas"],
-        "pausas detectadas",
-        flush=True
-    )
-
-    # ======================================
-    # CONFIGURAR FFMPEG
-    # ======================================
-
-    comando = [
-        "ffmpeg",
-        "-nostdin",
-        "-y",
-        "-loglevel",
-        "error",
-        "-f",
-        "rawvideo",
-        "-pix_fmt",
-        "rgb24",
-        "-s",
-        f"{W}x{H}",
-        "-r",
-        str(FPS),
-        "-i",
-        "-",
-        "-i",
-        str(AUDIO),
-        "-map",
-        "0:v:0",
-        "-map",
-        "1:a:0",
-        "-c:v",
-        "libx264",
-        "-preset",
-        "veryfast",
-        "-crf",
-        "23",
-        "-pix_fmt",
-        "yuv420p",
-        "-c:a",
-        "aac",
-        "-b:a",
-        "128k",
-        "-t",
-        f"{duracion:.3f}",
-        "-movflags",
-        "+faststart",
-        str(VIDEO)
-    ]
-
-    proceso = subprocess.Popen(
-        comando,
-        stdin=subprocess.PIPE,
-        stderr=subprocess.PIPE
-    )
-
-    try:
-
-        indice_sub = 0
-
-        total_frames = math.ceil(
-            duracion * FPS
-        )
-
-        for n in range(
-            total_frames
-        ):
-
-            tiempo = n / FPS
-
-            escena = plan[
-                min(
-                    len(plan) - 1,
-                    int(
-                        tiempo / TIEMPO_ESCENA
-                    )
-                )
-            ]
-
-            frames = cache[
-                escena["cache"]
-            ]
-
-            fase = (
-                tiempo - escena["inicio"]
-            ) / TIEMPO_ESCENA
-
-            indice = max(
-                0,
-                min(
-                    8,
-                    int(fase * 9)
-                )
-            )
-
-            fotograma = base.copy()
-
-            fotograma.paste(
-                frames[indice],
-                (0, 120)
-            )
-
-            # ==================================
-            # SUBTITULO ACTUAL
-            # ==================================
-
-            while (
-                indice_sub + 1 < len(subtitulos)
-                and tiempo >= subtitulos[indice_sub][1]
-            ):
-                indice_sub += 1
-
-            texto_sub = subtitulos[
-                indice_sub
-            ][2]
-
-            dibujo_frame = ImageDraw.Draw(
-                fotograma
-            )
-
-            tamano = 26
-
-            lineas = envolver(
-                dibujo_frame,
-                texto_sub,
-                fuente(tamano),
-                436
-            )
-
-            if len(lineas) > 3:
-
-                tamano = 21
-
-                lineas = envolver(
-                    dibujo_frame,
-                    texto_sub,
-                    fuente(tamano),
-                    445,
-                    3
-                )
-
-            y = (
-                799
-                - (
-                    (len(lineas) - 1) * 31
-                ) // 2
-            )
-
-            for linea in lineas:
-
-                dibujo_frame.text(
-                    (270, y),
-                    linea,
-                    font=fuente(tamano),
-                    fill="white",
-                    anchor="mm",
-                    stroke_width=2,
-                    stroke_fill="#06111f"
-                )
-
-                y += 31
-
-            # ==================================
-            # BARRA DE PROGRESO
-            # ==================================
-
-            dibujo_frame.rounded_rectangle(
-                (38, 927, 502, 934),
-                radius=3,
-                fill="#1a374a"
-            )
-
-            progreso = max(
-                1,
-                round(
-                    464
-                    * tiempo
-                    / max(duracion, 0.1)
-                )
-            )
-
-            dibujo_frame.rounded_rectangle(
-                (
-                    38,
-                    927,
-                    min(
-                        502,
-                        38 + progreso
-                    ),
-                    934
-                ),
-                radius=3,
-                fill="#65e3ff"
-            )
-
-            proceso.stdin.write(
-                fotograma.tobytes()
-            )
-
-        proceso.stdin.close()
-
-        error = proceso.stderr.read().decode(
-            "utf-8",
-            "replace"
-        )
-
-        codigo = proceso.wait(
-            timeout=70
-        )
-
-        if codigo:
-
-            raise RuntimeError(
-                "FFmpeg no pudo montar el Short: "
-                + error[-550:]
-            )
-
-    except Exception:
-
-        if proceso.poll() is None:
-            proceso.kill()
-
-        proceso.wait()
-        raise
-
-    finally:
-
-        if (
-            proceso.stdin
-            and not proceso.stdin.closed
-        ):
-            proceso.stdin.close()
-
-        if proceso.stderr:
-            proceso.stderr.close()
-
-    return (
-        plan,
-        len(creditos),
-        info_subtitulos
-    )
-
-
-# ==========================================================
-# FORMATO CLASICO
-# ==========================================================
-
-def montar_clasico():
-
-    subprocess.run(
-        [
-            sys.executable,
-            str(
-                BASE / "generar_video.py"
-            )
-        ],
-        cwd=BASE,
-        env={
-            **os.environ,
-            "CANAL": "dato_nebular"
-        },
-        check=True
-    )
-
-
-# ==========================================================
-# VALIDAR VIDEO FINAL
-# ==========================================================
-
-def validar_video_final(duracion):
-
-    if (
-        not VIDEO.is_file()
-        or VIDEO.stat().st_size < 20_000
-    ):
-
-        raise RuntimeError(
-            "No se ha generado un MP4 completo"
-        )
-
-    respuesta = subprocess.run(
-        [
-            "ffprobe",
-            "-v",
-            "error",
-            "-show_entries",
-            "format=duration:stream=codec_type,width,height",
-            "-of",
-            "json",
-            str(VIDEO)
-        ],
-        capture_output=True,
-        text=True,
-        check=True,
-        timeout=30
-    )
-
-    datos = json.loads(
-        respuesta.stdout
-    )
-
-    pistas = datos.get(
-        "streams",
-        []
-    )
-
-    video = next(
-        (
-            p for p in pistas
-            if p.get("codec_type") == "video"
-        ),
-        None
-    )
-
-    audio = next(
-        (
-            p for p in pistas
-            if p.get("codec_type") == "audio"
-        ),
-        None
-    )
-
-    if not video or not audio:
-
-        raise RuntimeError(
-            "Falta la pista de vídeo o audio"
-        )
-
-    if (
-        video.get("width"),
-        video.get("height")
-    ) != (W, H):
-
-        raise RuntimeError(
-            "Resolución inesperada del Short"
-        )
-
-    if abs(
-        float(
-            datos["format"]["duration"]
-        ) - duracion
-    ) > 0.5:
-
-        raise RuntimeError(
-            "Duración incorrecta del Short"
+        TypeError
+    ) as error:
+
+        # El informe es opcional.
+        # Si falla, no invalida el vídeo.
+
+        print(
+            "::warning::DN-37.7: "
+            "no se pudo guardar el informe: "
+            + str(error)[:180],
+            file=sys.stderr,
+            flush=True
         )
 
 
-# ==========================================================
+# ==========================================
 # PROGRAMA PRINCIPAL
-# ==========================================================
+# ==========================================
 
 def main():
+
+    parser = argparse.ArgumentParser(
+        description=__doc__
+    )
+
+    parser.add_argument(
+        "--canal",
+        choices=("dato_nebular",),
+        required=True
+    )
+
+    parser.add_argument(
+        "--autoprueba",
+        action="store_true"
+    )
+
+    args = parser.parse_args()
+
+    # ======================================
+    # COMPROBAR IDENTIDAD DEL CANAL
+    # ======================================
 
     if os.environ.get(
         "CANAL",
@@ -2284,183 +363,96 @@ def main():
     ) != "dato_nebular":
 
         raise RuntimeError(
-            "Este generador es exclusivo de Dato Nebular"
+            "DN-37.7: solo puede ejecutarse "
+            "para Dato Nebular"
         )
 
-    for ruta in (
-        GUION,
-        TEMA,
-        AUDIO,
-        DESCRIPCION
-    ):
+    # ======================================
+    # AUTOPRUEBA
+    # ======================================
 
-        if not ruta.is_file():
+    if args.autoprueba:
 
-            raise FileNotFoundError(
-                str(ruta)
-            )
+        autoprueba()
 
-    tema = TEMA.read_text(
-        encoding="utf-8"
-    ).strip()
+        return
 
-    guion = GUION.read_text(
-        encoding="utf-8"
-    ).strip()
+    # ======================================
+    # CALCULAR RITMO
+    # ======================================
 
-    if not tema or not guion:
-
-        raise ValueError(
-            "Tema o guion vacío"
-        )
-
-    with wave.open(
-        str(AUDIO),
-        "rb"
-    ) as wav:
-
-        duracion = (
-            wav.getnframes()
-            / wav.getframerate()
-        )
-
-    if not 8 <= duracion <= 180:
-
-        raise ValueError(
-            "Duración de audio no admitida"
-        )
-
-    VIDEO.parent.mkdir(
-        parents=True,
-        exist_ok=True
+    duracion = leer_duracion_wav(
+        AUDIO
     )
 
-    modo = os.getenv(
-        "FORMATO_NEBULAR",
-        "alterno"
-    ).strip().lower()
-
-    if modo not in (
-        "alterno",
-        "clasico",
-        "cientifico"
-    ):
-
-        raise ValueError(
-            "FORMATO_NEBULAR debe ser "
-            "alterno, clasico o cientifico"
-        )
-
-    if modo == "alterno":
-
-        historial = json.loads(
-            HISTORIAL.read_text(
-                encoding="utf-8"
-            )
-        )
-
-        if not isinstance(
-            historial,
-            list
-        ):
-
-            raise ValueError(
-                "Historial de temas inválido"
-            )
-
-        modo = (
-            "cientifico"
-            if len(historial) % 2 == 0
-            else "clasico"
-        )
-
-    plan = []
-    numero_fotos = 0
-
-    informacion_subtitulos = {
-        "metodo": "clasico_con_pausas_existente",
-        "alineacion_palabra_a_palabra": False
-    }
-
-    real = modo
-
-    if modo == "cientifico":
-
-        try:
-
-            (
-                plan,
-                numero_fotos,
-                informacion_subtitulos
-            ) = montar_cientifico(
-                tema,
-                guion,
-                duracion
-            )
-
-        except Exception as error:
-
-            print(
-                "Aviso: montaje científico falló; "
-                "se utiliza el formato clásico:",
-                error,
-                flush=True
-            )
-
-            montar_clasico()
-
-            real = "clasico_respaldo"
-
-    else:
-
-        montar_clasico()
-
-    validar_video_final(
+    intervalo = elegir_intervalo(
         duracion
     )
 
-    INFORME.write_text(
-        json.dumps(
-            {
-                "canal": "dato_nebular",
-                "formato": real,
-                "tema": tema,
-                "imagenes_externas": (
-                    numero_fotos
-                    if real == "cientifico"
-                    else None
-                ),
-                "subtitulos_fase25": (
-                    informacion_subtitulos
-                ),
-                "escenas": [
-                    {
-                        k: v
-                        for k, v in escena.items()
-                        if k != "cache"
-                    }
-                    for escena in plan
-                ],
-                "fecha_utc": datetime.now(
-                    timezone.utc
-                ).isoformat()
-            },
-            ensure_ascii=False,
-            indent=2
-        ) + "\n",
-        encoding="utf-8"
+    # ======================================
+    # IMPORTAR MOTOR ORIGINAL
+    # ======================================
+
+    import generar_video_nebular as motor
+
+    valor_anterior = (
+        motor.TIEMPO_ESCENA
     )
 
+    if (
+        not isinstance(
+            valor_anterior,
+            (int, float)
+        )
+        or valor_anterior <= 0
+    ):
+
+        raise RuntimeError(
+            "DN-37.7: intervalo del motor no válido"
+        )
+
     print(
-        "Short generado:",
-        VIDEO,
-        "| formato:",
-        real,
-        "| fotografías:",
-        numero_fotos,
+        "DN-37.7: preparando montaje. "
+        f"Escena base: {valor_anterior}s; "
+        f"escena ajustada: {intervalo}s. "
+        "Solo cambia el formato científico.",
         flush=True
+    )
+
+    # ======================================
+    # EJECUTAR MOTOR CON NUEVO RITMO
+    # ======================================
+
+    try:
+
+        motor.TIEMPO_ESCENA = (
+            intervalo
+        )
+
+        # Conserva el montaje, subtítulos,
+        # narración y controles originales.
+
+        motor.main()
+
+    finally:
+
+        # Restaurar siempre la configuración
+        # original del generador.
+
+        motor.TIEMPO_ESCENA = (
+            valor_anterior
+        )
+
+    # ======================================
+    # GUARDAR INFORME
+    # ======================================
+
+    guardar_informe(
+        duracion,
+        intervalo
     )
 
 
 if __name__ == "__main__":
+
     main()

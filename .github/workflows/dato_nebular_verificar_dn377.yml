@@ -1,0 +1,1008 @@
+name: Dato Nebular - Verificar DN37.7 sin publicar
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dato-nebular-verificar-dn377
+  cancel-in-progress: false
+
+jobs:
+  verificar-ritmo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Descargar repositorio sin credenciales persistentes
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar lector YAML
+        run: python -m pip install --disable-pip-version-check 'PyYAML>=6,<7'
+
+      # ======================================
+      # DN-37.7 - VERIFICACION SEGURA
+      # ======================================
+
+      - name: DN-37.7 - Verificar ritmo y workflow sin publicar
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python - <<'PY'
+          import ast
+          import contextlib
+          import importlib.util
+          import io
+          import json
+          import math
+          import os
+          import subprocess
+          import sys
+          import tempfile
+          import traceback
+          import types
+          import wave
+
+          from datetime import datetime, timezone
+          from pathlib import Path
+          from unittest import mock
+
+          import yaml
+
+          # ==================================
+          # CONFIGURACION DEL DIAGNOSTICO
+          # ==================================
+
+          root = Path.cwd()
+
+          destino = (
+              root
+              / 'informes_dn377'
+              / 'diagnostico_dn377.json'
+          )
+
+          destino.parent.mkdir(
+              parents=True,
+              exist_ok=True
+          )
+
+          informe = {
+              'fase': 'DN-37.7',
+              'canal': 'dato_nebular',
+              'fecha_utc': datetime.now(
+                  timezone.utc
+              ).isoformat(),
+              'estado': 'fallido',
+              'comprobaciones': [],
+              'pruebas_con_audio_simulado': True,
+              'motor_real_ejecutado': False,
+              'qwen3_ejecutado': False,
+              'videos_generados': 0,
+              'publicaciones_realizadas': 0,
+              'credenciales_youtube_utilizadas': False,
+          }
+
+          # ==================================
+          # REGISTRAR COMPROBACIONES
+          # ==================================
+
+          def verificar(descripcion, condicion):
+
+              if not condicion:
+                  raise AssertionError(descripcion)
+
+              informe['comprobaciones'].append(
+                  descripcion
+              )
+
+              print(
+                  'OK:',
+                  descripcion,
+                  flush=True
+              )
+
+          # ==================================
+          # INSPECCIONAR FUNCIONES
+          # ==================================
+
+          def metodo(arbol, nombre):
+
+              return next(
+                  (
+                      n
+                      for n in arbol.body
+                      if isinstance(
+                          n,
+                          ast.FunctionDef
+                      )
+                      and n.name == nombre
+                  ),
+                  None
+              )
+
+          def usa_constante(
+              funcion,
+              constante
+          ):
+
+              return (
+                  funcion is not None
+                  and any(
+                      isinstance(n, ast.Name)
+                      and n.id == constante
+                      for n in ast.walk(funcion)
+                  )
+              )
+
+          # ==================================
+          # CREAR AUDIO SIMULADO
+          # ==================================
+
+          def crear_wav(
+              ruta,
+              segundos
+          ):
+
+              ruta.parent.mkdir(
+                  parents=True,
+                  exist_ok=True
+              )
+
+              with wave.open(
+                  str(ruta),
+                  'wb'
+              ) as audio:
+
+                  audio.setnchannels(1)
+                  audio.setsampwidth(1)
+                  audio.setframerate(8000)
+
+                  audio.writeframes(
+                      b'\x80'
+                      * int(8000 * segundos)
+                  )
+
+          try:
+
+              # ==================================
+              # COMPROBAR ARCHIVOS
+              # ==================================
+
+              adaptador = (
+                  root
+                  / 'generar_video_nebular_dn377.py'
+              )
+
+              motor = (
+                  root
+                  / 'generar_video_nebular.py'
+              )
+
+              workflow = (
+                  root
+                  / '.github/workflows/dato_nebular_publicar.yml'
+              )
+
+              for archivo in (
+                  adaptador,
+                  motor,
+                  workflow
+              ):
+
+                  verificar(
+                      'Existe ' + archivo.name,
+                      archivo.is_file()
+                  )
+
+              # ==================================
+              # VALIDAR SINTAXIS PYTHON
+              # ==================================
+
+              ast_adaptador = ast.parse(
+                  adaptador.read_text(
+                      encoding='utf-8'
+                  )
+              )
+
+              ast_motor = ast.parse(
+                  motor.read_text(
+                      encoding='utf-8'
+                  )
+              )
+
+              verificar(
+                  'Sintaxis Python valida en adaptador y motor',
+                  True
+              )
+
+              # ==================================
+              # VERIFICAR INTERVALO ORIGINAL
+              # ==================================
+
+              verificar(
+                  'El motor define TIEMPO_ESCENA = 4.3',
+
+                  any(
+                      isinstance(
+                          n,
+                          ast.Assign
+                      )
+
+                      and any(
+                          isinstance(t, ast.Name)
+                          and t.id == 'TIEMPO_ESCENA'
+                          for t in n.targets
+                      )
+
+                      and isinstance(
+                          n.value,
+                          ast.Constant
+                      )
+
+                      and n.value.value == 4.3
+
+                      for n in ast_motor.body
+                  )
+              )
+
+              # ==================================
+              # COMPROBAR FORMATO CIENTIFICO
+              # ==================================
+
+              verificar(
+                  'Plan cientifico utiliza TIEMPO_ESCENA',
+
+                  usa_constante(
+                      metodo(
+                          ast_motor,
+                          'plan_de_escenas'
+                      ),
+                      'TIEMPO_ESCENA'
+                  )
+              )
+
+              verificar(
+                  'Montaje cientifico utiliza TIEMPO_ESCENA',
+
+                  usa_constante(
+                      metodo(
+                          ast_motor,
+                          'montar_cientifico'
+                      ),
+                      'TIEMPO_ESCENA'
+                  )
+              )
+
+              # ==================================
+              # PROTEGER FORMATO CLASICO
+              # ==================================
+
+              verificar(
+                  'Montaje clasico no depende de TIEMPO_ESCENA',
+
+                  metodo(
+                      ast_motor,
+                      'montar_clasico'
+                  ) is not None
+
+                  and not usa_constante(
+                      metodo(
+                          ast_motor,
+                          'montar_clasico'
+                      ),
+                      'TIEMPO_ESCENA'
+                  )
+              )
+
+              verificar(
+                  'Motor original conserva main()',
+
+                  metodo(
+                      ast_motor,
+                      'main'
+                  ) is not None
+              )
+
+              # ==================================
+              # VALIDAR WORKFLOW
+              # ==================================
+
+              datos = yaml.load(
+                  workflow.read_text(
+                      encoding='utf-8'
+                  ),
+                  Loader=yaml.BaseLoader
+              )
+
+              verificar(
+                  'Workflow YAML valido',
+                  isinstance(datos, dict)
+              )
+
+              verificar(
+                  'Activacion manual conservada',
+
+                  'workflow_dispatch'
+                  in datos.get('on', {})
+              )
+
+              # ==================================
+              # COMPROBAR CALENDARIO
+              # ==================================
+
+              horarios = {
+                  (
+                      item.get('cron'),
+                      item.get('timezone')
+                  )
+                  for item in datos['on'].get(
+                      'schedule',
+                      []
+                  )
+              }
+
+              verificar(
+                  'Seis Shorts semanales conservados',
+
+                  horarios == {
+                      (
+                          '23 6 * * 1,3,5,6',
+                          'Europe/Madrid'
+                      ),
+                      (
+                          '23 11 * * 3,5',
+                          'Europe/Madrid'
+                      ),
+                  }
+              )
+
+              # ==================================
+              # VERIFICAR ORDEN DE PRODUCCION
+              # ==================================
+
+              pasos = datos[
+                  'jobs'
+              ]['generar-video']['steps']
+
+              nombres = [
+                  paso.get(
+                      'name',
+                      ''
+                  )
+                  for paso in pasos
+              ]
+
+              orden = (
+                  'Generar voz artificial',
+                  'Generar Short con comparacion visual A/B',
+                  'Insertar clips cientificos en Short',
+                  'Fase 18 - Auditar montaje visual del Short',
+                  'Verificar calidad tecnica del Short',
+                  'Publicar en YouTube e Instagram',
+              )
+
+              verificar(
+                  'Etapas de produccion presentes',
+
+                  all(
+                      n in nombres
+                      for n in orden
+                  )
+              )
+
+              verificar(
+                  'Orden de produccion correcto',
+
+                  [
+                      nombres.index(n)
+                      for n in orden
+                  ]
+
+                  == sorted(
+                      nombres.index(n)
+                      for n in orden
+                  )
+              )
+
+              # ==================================
+              # COMPROBAR ADAPTADOR DN-37.7
+              # ==================================
+
+              montaje = pasos[
+                  nombres.index(
+                      'Generar Short con comparacion visual A/B'
+                  )
+              ]['run']
+
+              verificar(
+                  'Workflow usa el nuevo adaptador',
+
+                  'python generar_video_nebular_dn377.py --canal dato_nebular'
+                  in montaje
+              )
+
+              # ==================================
+              # CONSERVAR DN-37.6
+              # ==================================
+
+              clips = pasos[
+                  nombres.index(
+                      'Insertar clips cientificos en Short'
+                  )
+              ]['run']
+
+              verificar(
+                  'Seleccion visual DN-37.6 conservada',
+
+                  'python insertar_clips_nebular_dn376.py --tipo short'
+                  in clips
+              )
+
+              # ==================================
+              # COMPROBACION INICIAL
+              # ==================================
+
+              preflight = pasos[
+                  nombres.index(
+                      'DN-36.3 - Validar configuracion antes de preparar IA'
+                  )
+              ]['run']
+
+              verificar(
+                  'Adaptador incluido en el preflight',
+
+                  'generar_video_nebular_dn377.py'
+                  in preflight
+              )
+
+              # ==================================
+              # INFORME DE RITMO
+              # ==================================
+
+              artefactos = pasos[
+                  nombres.index(
+                      'Guardar video'
+                  )
+              ]['with']['path']
+
+              verificar(
+                  'Informe de ritmo incluido en artefactos',
+
+                  'videos/ritmo_dn377.json'
+                  in artefactos
+              )
+
+              # ==================================
+              # IMPORTAR ADAPTADOR SIN MOTOR
+              # ==================================
+
+              spec = (
+                  importlib.util.spec_from_file_location(
+                      'dn377_seguro',
+                      adaptador
+                  )
+              )
+
+              modulo = (
+                  importlib.util.module_from_spec(
+                      spec
+                  )
+              )
+
+              spec.loader.exec_module(
+                  modulo
+              )
+
+              verificar(
+                  'Importacion del adaptador sin ejecutar motor',
+
+                  callable(modulo.main)
+
+                  and callable(
+                      modulo.elegir_intervalo
+                  )
+              )
+
+              # ==================================
+              # PROBAR INTERVALOS
+              # ==================================
+
+              casos = [
+                  (8, 3.2),
+                  (18, 3.2),
+                  (20, 3.2),
+                  (20.1, 3.6),
+                  (30, 3.6),
+                  (40, 3.6),
+                  (40.1, 3.9),
+                  (55, 3.9),
+                  (65, 3.9),
+                  (65.1, 4.1),
+                  (90, 4.1),
+                  (180, 4.1),
+              ]
+
+              for duracion, esperado in casos:
+
+                  verificar(
+                      f'Intervalo {duracion}s = {esperado}s',
+
+                      modulo.elegir_intervalo(
+                          duracion
+                      ) == esperado
+                  )
+
+              # ==================================
+              # RECHAZAR DURACIONES INCORRECTAS
+              # ==================================
+
+              for invalido in (
+                  0,
+                  7.9,
+                  180.1,
+                  -1,
+                  float('nan'),
+                  float('inf')
+              ):
+
+                  try:
+
+                      modulo.elegir_intervalo(
+                          invalido
+                      )
+
+                  except ValueError:
+
+                      correcto = True
+
+                  else:
+
+                      correcto = False
+
+                  verificar(
+                      f'Rechaza duracion invalida {invalido}',
+                      correcto
+                  )
+
+              # ==================================
+              # AUTOPRUEBA INTEGRADA
+              # ==================================
+
+              prueba = subprocess.run(
+                  [
+                      sys.executable,
+                      str(adaptador),
+                      '--canal',
+                      'dato_nebular',
+                      '--autoprueba'
+                  ],
+                  capture_output=True,
+                  text=True,
+                  timeout=15,
+                  check=False
+              )
+
+              verificar(
+                  'Autoprueba integrada sin videos',
+
+                  prueba.returncode == 0
+              )
+
+              # ==================================
+              # PRUEBA CON ARCHIVOS TEMPORALES
+              # ==================================
+
+              with tempfile.TemporaryDirectory(
+                  prefix='dn377_aislado_'
+              ) as temporal:
+
+                  tmp = Path(
+                      temporal
+                  )
+
+                  ruta_wav = (
+                      tmp
+                      / 'audio/narracion.wav'
+                  )
+
+                  ruta_formato = (
+                      tmp
+                      / 'videos/formato_nebular.json'
+                  )
+
+                  ruta_informe = (
+                      tmp
+                      / 'videos/ritmo_dn377.json'
+                  )
+
+                  # ==================================
+                  # CREAR AUDIO DE 30 SEGUNDOS
+                  # ==================================
+
+                  crear_wav(
+                      ruta_wav,
+                      30
+                  )
+
+                  verificar(
+                      'Lee WAV simulado de 30 segundos',
+
+                      abs(
+                          modulo.leer_duracion_wav(
+                              ruta_wav
+                          ) - 30
+                      ) < 0.01
+                  )
+
+                  # ==================================
+                  # AUDIO DEMASIADO CORTO
+                  # ==================================
+
+                  crear_wav(
+                      tmp / 'audio/corto.wav',
+                      3
+                  )
+
+                  try:
+
+                      modulo.leer_duracion_wav(
+                          tmp / 'audio/corto.wav'
+                      )
+
+                  except ValueError:
+
+                      corto_rechazado = True
+
+                  else:
+
+                      corto_rechazado = False
+
+                  verificar(
+                      'Rechaza narracion fuera de rango',
+                      corto_rechazado
+                  )
+
+                  # ==================================
+                  # MOTOR DE MONTAJE SIMULADO
+                  # ==================================
+
+                  llamadas = []
+
+                  simulado = types.ModuleType(
+                      'generar_video_nebular'
+                  )
+
+                  simulado.TIEMPO_ESCENA = 4.3
+
+                  def montaje_simulado():
+
+                      llamadas.append(
+                          simulado.TIEMPO_ESCENA
+                      )
+
+                      ruta_formato.parent.mkdir(
+                          parents=True,
+                          exist_ok=True
+                      )
+
+                      ruta_formato.write_text(
+                          json.dumps({
+                              'formato': 'cientifico',
+
+                              'escenas': [
+                                  {'inicio': i}
+                                  for i in range(9)
+                              ],
+                          }),
+                          encoding='utf-8'
+                      )
+
+                  simulado.main = montaje_simulado
+
+                  # ==================================
+                  # EJECUTAR ADAPTADOR EN AISLAMIENTO
+                  # ==================================
+
+                  with mock.patch.dict(
+                      sys.modules,
+                      {
+                          'generar_video_nebular': simulado
+                      }
+                  ), mock.patch.object(
+                      modulo,
+                      'AUDIO',
+                      ruta_wav
+                  ), mock.patch.object(
+                      modulo,
+                      'FORMATO',
+                      ruta_formato
+                  ), mock.patch.object(
+                      modulo,
+                      'INFORME',
+                      ruta_informe
+                  ), mock.patch.object(
+                      sys,
+                      'argv',
+                      [
+                          'dn377',
+                          '--canal',
+                          'dato_nebular'
+                      ]
+                  ), mock.patch.dict(
+                      os.environ,
+                      {
+                          'CANAL': 'dato_nebular'
+                      }
+                  ), contextlib.redirect_stdout(
+                      io.StringIO()
+                  ):
+
+                      modulo.main()
+
+                  # ==================================
+                  # COMPROBAR RITMO APLICADO
+                  # ==================================
+
+                  verificar(
+                      'Motor simulado recibe intervalo ajustado 3.6s',
+
+                      llamadas == [3.6]
+                  )
+
+                  verificar(
+                      'Intervalo original restaurado tras montaje',
+
+                      simulado.TIEMPO_ESCENA == 4.3
+                  )
+
+                  verificar(
+                      'Informe JSON generado',
+
+                      ruta_informe.is_file()
+                  )
+
+                  dato = json.loads(
+                      ruta_informe.read_text(
+                          encoding='utf-8'
+                      )
+                  )
+
+                  verificar(
+                      'Informe identifica Dato Nebular',
+
+                      dato.get('canal')
+                      == 'dato_nebular'
+                  )
+
+                  verificar(
+                      'Informe marca formato cientifico',
+
+                      dato.get(
+                          'aplicado_al_formato_cientifico'
+                      ) is True
+                  )
+
+                  verificar(
+                      'Informe conserva intervalo y escenas simuladas',
+
+                      dato.get(
+                          'intervalo_propuesto_s'
+                      ) == 3.6
+
+                      and dato.get(
+                          'escenas_en_informe_del_motor'
+                      ) == 9
+                  )
+
+                  verificar(
+                      'No modifica narracion ni guion segun informe',
+
+                      dato.get(
+                          'narracion_modificada'
+                      ) is False
+
+                      and dato.get(
+                          'guion_modificado'
+                      ) is False
+                  )
+
+                  # ==================================
+                  # SIMULAR ERROR DE MONTAJE
+                  # ==================================
+
+                  def fallo_simulado():
+
+                      raise RuntimeError(
+                          'fallo de montaje simulado'
+                      )
+
+                  simulado.main = fallo_simulado
+
+                  ruta_informe.unlink()
+
+                  with mock.patch.dict(
+                      sys.modules,
+                      {
+                          'generar_video_nebular': simulado
+                      }
+                  ), mock.patch.object(
+                      modulo,
+                      'AUDIO',
+                      ruta_wav
+                  ), mock.patch.object(
+                      modulo,
+                      'FORMATO',
+                      ruta_formato
+                  ), mock.patch.object(
+                      modulo,
+                      'INFORME',
+                      ruta_informe
+                  ), mock.patch.object(
+                      sys,
+                      'argv',
+                      [
+                          'dn377',
+                          '--canal',
+                          'dato_nebular'
+                      ]
+                  ), mock.patch.dict(
+                      os.environ,
+                      {
+                          'CANAL': 'dato_nebular'
+                      }
+                  ), contextlib.redirect_stdout(
+                      io.StringIO()
+                  ):
+
+                      try:
+
+                          modulo.main()
+
+                      except RuntimeError:
+
+                          fallo_detectado = True
+
+                      else:
+
+                          fallo_detectado = False
+
+                  verificar(
+                      'El fallo del motor no queda oculto',
+                      fallo_detectado
+                  )
+
+                  verificar(
+                      'Restaura el intervalo tambien tras un fallo',
+
+                      simulado.TIEMPO_ESCENA == 4.3
+                  )
+
+                  verificar(
+                      'No fabrica informe de montaje fallido',
+
+                      not ruta_informe.exists()
+                  )
+
+              # ==================================
+              # PROTEGER ALERTA BINARIA
+              # ==================================
+
+              with mock.patch.dict(
+                  os.environ,
+                  {
+                      'CANAL': 'alerta_binaria'
+                  }
+              ), mock.patch.object(
+                  sys,
+                  'argv',
+                  [
+                      'dn377',
+                      '--canal',
+                      'dato_nebular',
+                      '--autoprueba'
+                  ]
+              ):
+
+                  try:
+
+                      modulo.main()
+
+                  except RuntimeError:
+
+                      rechazado = True
+
+                  else:
+
+                      rechazado = False
+
+              verificar(
+                  'Rechaza ejecucion para Alerta Binaria',
+                  rechazado
+              )
+
+              # ==================================
+              # RESULTADO CORRECTO
+              # ==================================
+
+              informe['estado'] = (
+                  'verificacion_segura_superada'
+              )
+
+          except Exception as exc:
+
+              informe['error'] = str(
+                  exc
+              )
+
+              traceback.print_exc()
+
+              raise
+
+          finally:
+
+              destino.write_text(
+                  json.dumps(
+                      informe,
+                      ensure_ascii=False,
+                      indent=2
+                  ) + '\n',
+                  encoding='utf-8'
+              )
+
+              print(
+                  'Estado:',
+                  informe['estado'],
+
+                  '| Pruebas superadas:',
+                  len(
+                      informe['comprobaciones']
+                  ),
+                  flush=True
+              )
+
+          PY
+
+      # ======================================
+      # RESUMEN EN GITHUB ACTIONS
+      # ======================================
+
+      - name: Mostrar resumen DN-37.7
+        if: always()
+        shell: bash
+        run: |
+          echo '## Dato Nebular — Verificacion DN-37.7' >> "$GITHUB_STEP_SUMMARY"
+
+          echo 'Solo simulaciones: sin IA, clips, videos ni publicaciones.' >> "$GITHUB_STEP_SUMMARY"
+
+          if [ -f informes_dn377/diagnostico_dn377.json ]; then
+
+            echo '```json' >> "$GITHUB_STEP_SUMMARY"
+
+            cat informes_dn377/diagnostico_dn377.json >> "$GITHUB_STEP_SUMMARY"
+
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+          fi
+
+      # ======================================
+      # GUARDAR DIAGNOSTICO
+      # ======================================
+
+      - name: Guardar diagnostico DN-37.7
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dato-nebular-verificacion-dn377
+          path: informes_dn377/diagnostico_dn377.json
+          if-no-files-found: warn
+          retention-days: 7

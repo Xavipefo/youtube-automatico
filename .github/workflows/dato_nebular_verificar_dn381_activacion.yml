@@ -1,0 +1,329 @@
+name: Dato Nebular - Verificar activacion DN38.1 sin publicar
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dato-nebular-verificar-activacion-dn381
+  cancel-in-progress: false
+
+jobs:
+  verificar-activacion:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Descargar repositorio sin credenciales
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar lector YAML
+        run: python -m pip install --disable-pip-version-check 'PyYAML>=6,<7'
+
+      - name: DN-38.1.5 - Verificar activacion sin generar videos
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import ast
+          import contextlib
+          import importlib.util
+          import io
+          import json
+          import os
+          import sys
+          import traceback
+          import types
+          from datetime import datetime, timezone
+          from pathlib import Path
+          from unittest import mock
+          import yaml
+
+          raiz = Path.cwd()
+          salida = raiz / 'informes_dn381' / 'diagnostico_dn381_activacion.json'
+          salida.parent.mkdir(parents=True, exist_ok=True)
+          informe = {
+              'fase': 'DN-38.1.5',
+              'canal': 'dato_nebular',
+              'fecha_utc': datetime.now(timezone.utc).isoformat(),
+              'estado': 'fallido',
+              'comprobaciones': [],
+              'dn381_activado_en_publicacion': None,
+              'pruebas_con_recursos_simulados': True,
+              'consultas_externas': 0,
+              'videos_generados': 0,
+              'publicaciones_realizadas': 0,
+              'modelos_ia_ejecutados': 0,
+          }
+
+          def comprobar(nombre, condicion):
+              if not condicion:
+                  raise AssertionError(nombre)
+              informe['comprobaciones'].append(nombre)
+              print('OK:', nombre, flush=True)
+
+          def importar(nombre, archivo):
+              espec = importlib.util.spec_from_file_location(nombre, archivo)
+              modulo = importlib.util.module_from_spec(espec)
+              sys.modules[nombre] = modulo
+              espec.loader.exec_module(modulo)
+              return modulo
+
+          try:
+              # 1. Comprobar archivos reales del repositorio.
+              archivos = (
+                  'filtrar_visuales_nebular_dn381.py',
+                  'insertar_clips_nebular_dn376.py',
+                  'priorizar_visuales_nebular_dn376.py',
+                  'insertar_clips_nebular.py',
+                  'insertar_clips_nebular_base.py',
+                  'generar_video_nebular_dn377.py',
+              )
+              for nombre in archivos:
+                  archivo = raiz / nombre
+                  comprobar('Existe ' + nombre, archivo.is_file())
+                  ast.parse(archivo.read_text(encoding='utf-8'))
+              comprobar('Sintaxis valida de los seis modulos', True)
+
+              # 2. Analizar la configuracion REAL de publicacion.
+              ruta_wf = raiz / '.github/workflows/dato_nebular_publicar.yml'
+              comprobar('Workflow principal presente', ruta_wf.is_file())
+              wf = yaml.load(ruta_wf.read_text(encoding='utf-8'), Loader=yaml.BaseLoader)
+              comprobar('Workflow YAML valido', isinstance(wf, dict))
+              comprobar('Solo canal Dato Nebular en este job',
+                        wf['jobs']['generar-video']['env'].get('CANAL') == 'dato_nebular')
+
+              pasos = wf['jobs']['generar-video']['steps']
+              nombres = [paso.get('name', '') for paso in pasos]
+              comprobar('Se conservan los 33 pasos de publicacion', len(pasos) == 33)
+              nombre_clips = 'Insertar clips cientificos en Short'
+              comprobar('Existe un unico paso de seleccion de clips', nombres.count(nombre_clips) == 1)
+              clips = pasos[nombres.index(nombre_clips)]
+              comprobar('DN-38.1 activado solamente para insertar clips',
+                        clips.get('env', {}).get('DN381_VISUALES') == '1')
+              informe['dn381_activado_en_publicacion'] = True
+              comprobar('Se conserva la clave de Pexels en el paso',
+                        'PEXELS_API_KEY' in clips.get('env', {}))
+              comprobar('Se utiliza el adaptador DN-37.6/DN-38.1',
+                        'python insertar_clips_nebular_dn376.py --tipo short'
+                        in clips.get('run', ''))
+              comprobar('DN-38.1 no se activa globalmente',
+                        'DN381_VISUALES' not in wf.get('env', {})
+                        and 'DN381_VISUALES' not in wf['jobs']['generar-video'].get('env', {}))
+              comprobar('Otros pasos no heredan DN-38.1',
+                        all('DN381_VISUALES' not in p.get('env', {})
+                            for p in pasos if p is not clips))
+
+              preflight = pasos[nombres.index(
+                  'DN-36.3 - Validar configuracion antes de preparar IA'
+              )].get('run', '')
+              comprobar('Filtro incluido en verificacion previa',
+                        "'filtrar_visuales_nebular_dn381.py'" in preflight)
+              comprobar('Ambos adaptadores conservados en verificacion previa',
+                        all(nombre in preflight for nombre in (
+                            'insertar_clips_nebular_dn376.py',
+                            'generar_video_nebular_dn377.py',
+                        )))
+
+              calendario = {s.get('cron') for s in wf.get('on', {}).get('schedule', [])}
+              comprobar('Se conservan los seis horarios semanales',
+                        calendario == {'23 6 * * 1,3,5,6', '23 11 * * 3,5'})
+              comprobar('Se conserva montaje DN-37.7',
+                        'python generar_video_nebular_dn377.py --canal dato_nebular'
+                        in pasos[nombres.index('Generar Short con comparacion visual A/B')].get('run', ''))
+              comprobar('Se conserva publicacion original',
+                        'python publicar_redes.py' in pasos[nombres.index(
+                            'Publicar en YouTube e Instagram')].get('run', ''))
+
+              # 3. Probar el adaptador real con un motor simulado, sin red.
+              filtro = importar('filtrar_visuales_nebular_dn381', raiz / archivos[0])
+              importar('priorizar_visuales_nebular_dn376', raiz / archivos[2])
+              puente = importar('puente_dn381_activacion', raiz / archivos[1])
+              comprobar('Se puede importar el filtro cientifico', callable(filtro.instalar_filtro))
+              comprobar('Se puede importar el puente visual', callable(puente.main))
+
+              def simular(activar, fallo_filtro=False):
+                  registro = {}
+                  trazas = []
+                  pulm = {'origen': 'commons', 'titulo': 'Human lung and alveoli'}
+                  adn = {'origen': 'commons', 'titulo': 'DNA replication in human cells'}
+                  mitocondria = {'origen': 'commons', 'titulo': 'Mitochondria inside human cell'}
+                  volcan = {'origen': 'commons', 'titulo': 'Volcano eruption'}
+
+                  def commons(consulta, pistas, tipo):
+                      trazas.append(('commons', consulta, tipo))
+                      if 'volcano' in consulta:
+                          return [volcan]
+                      if 'cell microscopy' in consulta:
+                          return [adn, mitocondria]
+                      return [adn, pulm]
+
+                  def pexels(consulta):
+                      trazas.append(('pexels', consulta))
+                      return [{'origen': 'pexels', 'titulo': consulta}]
+
+                  base = types.SimpleNamespace(
+                      CATEGORIAS=(
+                          ('celula', 'cell microscopy', ('cell',)),
+                          ('volcan', 'volcano eruption', ('volcano',)),
+                      ),
+                      contiene_concepto=filtro.contiene,
+                      buscar_commons=commons,
+                      buscar_pexels=pexels,
+                  )
+
+                  def concepto(texto):
+                      return next((c for c in base.CATEGORIAS
+                                   if base.contiene_concepto(texto, c[0])), None)
+
+                  def esquema(texto):
+                      return ('microbio', (), 'MICROSCOPIA', 'ilustracion') \
+                          if filtro.contiene(texto, 'celula') else None
+
+                  base.concepto = concepto
+                  base.esquema = esquema
+
+                  def main_base():
+                      registro['dn376'] = bool(getattr(base, '_dn376_instalado', False))
+                      registro['dn381'] = bool(getattr(base, '_dn381_instalado', False))
+                      registro['categorias'] = [c[0] for c in base.CATEGORIAS]
+                      registro['concepto'] = base.concepto(
+                          'El oxigeno llega a los pulmones y las celulas lo usan'
+                      )
+                      registro['pulmones'] = base.buscar_pexels('human lungs respiratory anatomy')
+                      registro['celulas'] = base.buscar_commons(
+                          'cell microscopy', ('cell',), 'bitmap'
+                      )
+                      registro['volcan'] = base.buscar_pexels('volcano eruption')
+                      registro['esquema'] = base.esquema('Las celulas usan oxigeno')
+
+                  base.main = main_base
+                  motor = types.ModuleType('insertar_clips_nebular')
+                  motor.base = base
+
+                  def main_motor():
+                      # Simula activar_extension() antes de base.main().
+                      base.CATEGORIAS += (('saturno', 'saturn planet', ('saturn',)),)
+                      base.main()
+
+                  motor.main = main_motor
+                  with contextlib.ExitStack() as stack:
+                      stack.enter_context(mock.patch.dict(sys.modules, {
+                          'insertar_clips_nebular': motor,
+                      }))
+                      stack.enter_context(mock.patch.dict(os.environ, {
+                          'CANAL': 'dato_nebular',
+                          'DN381_VISUALES': '1' if activar else '0',
+                      }))
+                      stack.enter_context(mock.patch.object(sys, 'argv', [
+                          'adaptador', '--tipo', 'short'
+                      ]))
+                      if fallo_filtro:
+                          stack.enter_context(mock.patch.object(
+                              filtro, 'instalar_filtro',
+                              side_effect=RuntimeError('fallo simulado')
+                          ))
+                      puente.main()
+
+                  registro['restaurado'] = base.main is main_base
+                  registro['trazas'] = trazas
+                  return registro
+
+              encendido = simular(True)
+              comprobar('Modo activo instala DN-37.6 y DN-38.1',
+                        encendido['dn376'] and encendido['dn381'])
+              comprobar('Las categorias respiratorias se registran',
+                        {'pulmon', 'alveolo'} <= set(encendido['categorias']))
+              comprobar('Pulmon tiene prioridad sobre celula',
+                        encendido['concepto'] is not None
+                        and encendido['concepto'][0] == 'pulmon')
+              comprobar('Imagen de pulmon conservada y ADN descartada',
+                        len(encendido['pulmones']) == 1
+                        and 'lung' in encendido['pulmones'][0]['titulo'].lower())
+              comprobar('ADN descartado en consulta de celulas',
+                        len(encendido['celulas']) == 1
+                        and 'Mitochondria' in encendido['celulas'][0]['titulo'])
+              comprobar('La microscopia generica se omite', encendido['esquema'] is None)
+              comprobar('Volcan conserva Commons antes de Pexels',
+                        [x['origen'] for x in encendido['volcan']] == ['commons', 'pexels'])
+              comprobar('No se duplica consulta Commons sobre pulmones',
+                        sum(x[:2] == ('commons', 'human lungs respiratory anatomy')
+                            for x in encendido['trazas']) == 1)
+              comprobar('El adaptador restaura base.main', encendido['restaurado'])
+
+              apagado = simular(False)
+              comprobar('Modo apagado conserva DN-37.6',
+                        apagado['dn376'] and not apagado['dn381'])
+              comprobar('Modo apagado conserva imagenes sin filtrar',
+                        len(apagado['celulas']) == 2)
+              comprobar('Modo apagado restaura base.main', apagado['restaurado'])
+
+              recuperado = simular(True, fallo_filtro=True)
+              comprobar('Fallo DN-38.1 conserva DN-37.6',
+                        recuperado['dn376'] and not recuperado['dn381'])
+              comprobar('Fallo DN-38.1 restaura busqueda anterior',
+                        len(recuperado['pulmones']) == 2)
+              comprobar('Fallo DN-38.1 restaura base.main', recuperado['restaurado'])
+
+              with mock.patch.dict(os.environ, {'CANAL': 'alerta_binaria'}), \
+                   mock.patch.object(sys, 'argv', ['adaptador', '--tipo', 'short']):
+                  try:
+                      puente.main()
+                  except RuntimeError:
+                      rechazado = True
+                  else:
+                      rechazado = False
+              comprobar('Alerta Binaria bloqueada', rechazado)
+
+              with mock.patch.object(sys, 'argv', ['adaptador', '--tipo', 'largo']), \
+                   contextlib.redirect_stderr(io.StringIO()):
+                  try:
+                      puente.main()
+                  except SystemExit as error:
+                      rechazado = error.code != 0
+                  else:
+                      rechazado = False
+              comprobar('Documentales bloqueados', rechazado)
+
+              informe['estado'] = 'verificacion_segura_superada'
+
+          except Exception as error:
+              informe['error'] = str(error)
+              traceback.print_exc()
+              raise
+          finally:
+              salida.write_text(json.dumps(informe, ensure_ascii=False, indent=2) + '\n',
+                                encoding='utf-8')
+              print('Estado:', informe['estado'],
+                    '| Superadas:', len(informe['comprobaciones']), flush=True)
+          PY
+
+      - name: Resumen DN-38.1.5
+        if: always()
+        shell: bash
+        run: |
+          echo '## DN-38.1.5 - Verificacion de activacion' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Solo simulaciones: sin IA, videos ni publicaciones.' >> "$GITHUB_STEP_SUMMARY"
+          if [ -f informes_dn381/diagnostico_dn381_activacion.json ]; then
+            echo '```json' >> "$GITHUB_STEP_SUMMARY"
+            cat informes_dn381/diagnostico_dn381_activacion.json >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Guardar diagnostico DN-38.1.5
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dato-nebular-verificacion-activacion-dn381
+          path: informes_dn381/diagnostico_dn381_activacion.json
+          if-no-files-found: warn
+          retention-days: 7

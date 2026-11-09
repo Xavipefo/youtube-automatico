@@ -152,6 +152,7 @@ jobs:
               'insertar_clips_nebular_base.py',
               'priorizar_visuales_nebular_dn376.py',
               'insertar_clips_nebular_dn376.py',
+              'filtrar_visuales_nebular_dn381.py',
               'auditar_visuales_nebular.py',
               'comprobar_calidad_short.py',
               'publicar_redes.py',
@@ -499,12 +500,13 @@ jobs:
           python generar_video_nebular_dn377.py --canal dato_nebular
 
       # ======================================
-      # DN-37.6 - SELECCION DE CLIPS
+      # DN-37.6 Y DN-38.1 - SELECCION VISUAL
       # ======================================
 
       - name: Insertar clips cientificos en Short
         env:
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          DN381_VISUALES: "1"
         run: |
           python insertar_clips_nebular_dn376.py --tipo short
 

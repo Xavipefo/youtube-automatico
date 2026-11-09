@@ -1,0 +1,1036 @@
+name: Dato Nebular - Verificar DN38.1 sin publicar
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dato-nebular-verificar-dn381
+  cancel-in-progress: false
+
+jobs:
+  verificar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+
+      # ==========================================
+      # PREPARAR ENTORNO
+      # ==========================================
+
+      - name: Descargar repositorio sin credenciales
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Configurar Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar lector YAML
+        run: python -m pip install --disable-pip-version-check 'PyYAML>=6,<7'
+
+      # ==========================================
+      # VERIFICACION DN-38.1
+      # ==========================================
+
+      - name: DN-38.1 - Simular y verificar ambas configuraciones
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          python - <<'PYCODE'
+          import ast
+          import importlib.util
+          import json
+          import os
+          import subprocess
+          import sys
+          import traceback
+          import types
+
+          from datetime import datetime, timezone
+          from pathlib import Path
+          from unittest import mock
+
+          import yaml
+
+          root = Path.cwd()
+
+          dest = (
+              root
+              / 'informes_dn381'
+              / 'diagnostico_dn381.json'
+          )
+
+          dest.parent.mkdir(
+              parents=True,
+              exist_ok=True
+          )
+
+          report = {
+              'fase': 'DN-38.1.3',
+              'canal': 'dato_nebular',
+              'fecha_utc': datetime.now(
+                  timezone.utc
+              ).isoformat(),
+              'estado': 'fallido',
+              'comprobaciones': [],
+              'modo_real_en_publicacion': 'desactivado',
+              'pruebas_simuladas': True,
+              'consultas_imagenes_reales': 0,
+              'modelos_ejecutados': 0,
+              'videos_generados': 0,
+              'publicaciones_realizadas': 0,
+          }
+
+          # ==========================================
+          # REGISTRAR COMPROBACIONES
+          # ==========================================
+
+          def ok(name, condition):
+
+              if not condition:
+                  raise AssertionError(name)
+
+              report['comprobaciones'].append(name)
+
+              print(
+                  'OK:',
+                  name,
+                  flush=True
+              )
+
+          # ==========================================
+          # IMPORTAR MODULOS SIN EJECUTARLOS
+          # ==========================================
+
+          def cargar(nombre, path):
+
+              spec = importlib.util.spec_from_file_location(
+                  nombre,
+                  path
+              )
+
+              mod = importlib.util.module_from_spec(
+                  spec
+              )
+
+              sys.modules[spec.name] = mod
+
+              spec.loader.exec_module(mod)
+
+              return mod
+
+          try:
+
+              # ======================================
+              # VERIFICAR ARCHIVOS
+              # ======================================
+
+              nombres = (
+                  'filtrar_visuales_nebular_dn381.py',
+                  'insertar_clips_nebular_dn376.py',
+                  'priorizar_visuales_nebular_dn376.py',
+                  'insertar_clips_nebular.py',
+                  'insertar_clips_nebular_base.py',
+              )
+
+              for nombre in nombres:
+
+                  ruta = root / nombre
+
+                  ok(
+                      'Existe ' + nombre,
+                      ruta.is_file()
+                  )
+
+                  ast.parse(
+                      ruta.read_text(
+                          encoding='utf-8'
+                      )
+                  )
+
+              ok(
+                  'Sintaxis Python de los cinco modulos',
+                  True
+              )
+
+              # ======================================
+              # VERIFICAR WORKFLOW PRINCIPAL
+              # ======================================
+
+              wf = (
+                  root
+                  / '.github/workflows/dato_nebular_publicar.yml'
+              )
+
+              ok(
+                  'Existe workflow Dato Nebular',
+                  wf.is_file()
+              )
+
+              data = yaml.load(
+                  wf.read_text(
+                      encoding='utf-8'
+                  ),
+                  Loader=yaml.BaseLoader
+              )
+
+              ok(
+                  'Workflow YAML valido',
+                  isinstance(data, dict)
+              )
+
+              steps = data[
+                  'jobs'
+              ]['generar-video']['steps']
+
+              clips = [
+                  s
+                  for s in steps
+                  if s.get('name')
+                  == 'Insertar clips cientificos en Short'
+              ]
+
+              ok(
+                  'Paso de insercion unico',
+                  len(clips) == 1
+              )
+
+              ok(
+                  'Se conserva el puente DN-37.6',
+
+                  'python insertar_clips_nebular_dn376.py --tipo short'
+                  in clips[0].get('run', '')
+              )
+
+              # ======================================
+              # COMPROBAR QUE DN-38.1 SIGUE APAGADO
+              # ======================================
+
+              ok(
+                  'DN-38.1 no esta activado en el workflow',
+
+                  'DN381_VISUALES'
+                  not in json.dumps(data)
+              )
+
+              # ======================================
+              # VERIFICAR CALENDARIO
+              # ======================================
+
+              ok(
+                  'Calendario de produccion conservado',
+
+                  {
+                      x.get('cron')
+
+                      for x in data['on'].get(
+                          'schedule',
+                          []
+                      )
+                  }
+
+                  == {
+                      '23 6 * * 1,3,5,6',
+                      '23 11 * * 3,5'
+                  }
+              )
+
+              # ======================================
+              # CARGAR LOS NUEVOS MODULOS
+              # ======================================
+
+              filt = cargar(
+                  'filtrar_visuales_nebular_dn381',
+                  root / nombres[0]
+              )
+
+              bridge = cargar(
+                  'puente_dn381_verificador',
+                  root / nombres[1]
+              )
+
+              prioridad = cargar(
+                  'priorizar_visuales_nebular_dn376',
+                  root / nombres[2]
+              )
+
+              ok(
+                  'Funciones del filtro importables',
+
+                  all(
+                      callable(
+                          getattr(filt, x, None)
+                      )
+
+                      for x in (
+                          'titulo_compatible',
+                          'filtrar_candidatos',
+                          'instalar_filtro',
+                          'autoprueba'
+                      )
+                  )
+              )
+
+              ok(
+                  'Funcion del adaptador importable',
+                  callable(bridge.main)
+              )
+
+              ok(
+                  'Prioridad Commons importable',
+                  callable(prioridad.instalar_prioridad)
+              )
+
+              # ======================================
+              # AUTOPRUEBA DEL FILTRO
+              # ======================================
+
+              run = subprocess.run(
+                  [
+                      sys.executable,
+                      str(root / nombres[0])
+                  ],
+                  capture_output=True,
+                  text=True,
+                  timeout=15
+              )
+
+              ok(
+                  'Autoprueba DN-38.1 independiente',
+                  run.returncode == 0
+              )
+
+              # ======================================
+              # PROBAR RELEVANCIA CIENTIFICA
+              # ======================================
+
+              ok(
+                  'Rechaza imagen ADN sobre respiracion',
+
+                  not filt.titulo_compatible(
+                      {
+                          'origen': 'commons_foto',
+                          'titulo': 'DNA replication in human cells'
+                      },
+                      'human lungs respiratory anatomy'
+                  )
+              )
+
+              ok(
+                  'Acepta pulmones sobre respiracion',
+
+                  filt.titulo_compatible(
+                      {
+                          'origen': 'commons_foto',
+                          'titulo': 'Human lung respiratory anatomy'
+                      },
+                      'human lungs respiratory anatomy'
+                  )
+              )
+
+              ok(
+                  'Rechaza imagen de Saturno sobre respiracion',
+
+                  not filt.titulo_compatible(
+                      {
+                          'origen': 'commons_foto',
+                          'titulo': 'Saturn rings'
+                      },
+                      'human lungs respiratory anatomy'
+                  )
+              )
+
+              ok(
+                  'Rechaza patologias en respiracion general',
+
+                  not filt.titulo_compatible(
+                      {
+                          'origen': 'commons_foto',
+                          'titulo': 'Lung cancer radiograph'
+                      },
+                      'human lungs respiratory anatomy'
+                  )
+              )
+
+              ok(
+                  'Conserva imagen ADN si tema es ADN',
+
+                  filt.titulo_compatible(
+                      {
+                          'origen': 'commons_foto',
+                          'titulo': 'DNA replication in human cells'
+                      },
+                      'DNA replication'
+                  )
+              )
+
+              ok(
+                  'Sin titulo Commons se descarta',
+
+                  not filt.titulo_compatible(
+                      {
+                          'origen': 'commons_foto',
+                          'titulo': ''
+                      },
+                      'human lungs respiratory anatomy'
+                  )
+              )
+
+              # ======================================
+              # NO CONFUNDIR PEXELS CON VALIDACION VISUAL
+              # ======================================
+
+              ok(
+                  'Pexels conserva su tratamiento anterior',
+
+                  filt.titulo_compatible(
+                      {
+                          'origen': 'pexels',
+                          'titulo': 'human lungs respiratory anatomy'
+                      },
+                      'human lungs respiratory anatomy'
+                  )
+              )
+
+              # ======================================
+              # CONSERVAR ORDEN Y METADATOS
+              # ======================================
+
+              candidatos = [
+                  {
+                      'origen': 'commons',
+                      'titulo': 'Saturn rings'
+                  },
+                  {
+                      'origen': 'commons',
+                      'titulo': 'Human lungs'
+                  }
+              ]
+
+              filtrados = filt.filtrar_candidatos(
+                  candidatos,
+                  'human lungs respiratory anatomy'
+              )
+
+              ok(
+                  'Conserva orden y metadatos',
+
+                  [
+                      x['titulo']
+                      for x in filtrados
+                  ] == ['Human lungs']
+              )
+
+              # ======================================
+              # SIMULAR MOTOR VISUAL
+              # ======================================
+
+              def simular(
+                  modo,
+                  fallo_filtro=False,
+                  fallo_prioridad=False
+              ):
+
+                  trazas = []
+
+                  pulm = {
+                      'origen': 'commons',
+                      'titulo': 'Human lung respiratory anatomy'
+                  }
+
+                  adn = {
+                      'origen': 'commons',
+                      'titulo': 'DNA replication in human cells'
+                  }
+
+                  cel = {
+                      'origen': 'commons',
+                      'titulo': 'Mitochondria inside a human cell'
+                  }
+
+                  volcan = {
+                      'origen': 'commons',
+                      'titulo': 'Volcano eruption footage'
+                  }
+
+                  # ==================================
+                  # BUSQUEDAS SIMULADAS
+                  # ==================================
+
+                  def commons(q, p, tipo):
+
+                      trazas.append(
+                          ('commons', q, tipo)
+                      )
+
+                      if 'cell microscopy' in q:
+                          return [adn, cel]
+
+                      if 'volcano' in q:
+                          return [volcan]
+
+                      return [adn, pulm]
+
+                  def pexels(q):
+
+                      trazas.append(
+                          ('pexels', q)
+                      )
+
+                      return [
+                          {
+                              'origen': 'pexels',
+                              'titulo': q
+                          }
+                      ]
+
+                  # ==================================
+                  # MOTOR ORIGINAL SIMULADO
+                  # ==================================
+
+                  b = types.SimpleNamespace(
+
+                      CATEGORIAS=(
+                          (
+                              'celula',
+                              'cell microscopy',
+                              ('cell',)
+                          ),
+                          (
+                              'volcan',
+                              'volcano eruption',
+                              ('volcano',)
+                          )
+                      ),
+
+                      contiene_concepto=filt.contiene,
+
+                      buscar_commons=commons,
+
+                      buscar_pexels=pexels
+                  )
+
+                  def concepto(frase):
+
+                      return next(
+                          (
+                              c
+                              for c in b.CATEGORIAS
+                              if b.contiene_concepto(
+                                  frase,
+                                  c[0]
+                              )
+                          ),
+                          None
+                      )
+
+                  def esquema(frase):
+
+                      if filt.contiene(
+                          frase,
+                          'celula'
+                      ):
+
+                          return (
+                              'microbio',
+                              (),
+                              'MICROSCOPIA',
+                              'explicacion'
+                          )
+
+                      return None
+
+                  b.concepto = concepto
+                  b.esquema = esquema
+
+                  outcome = {}
+
+                  # ==================================
+                  # SIMULAR MAIN SIN GENERAR VIDEO
+                  # ==================================
+
+                  def fake_base_main():
+
+                      outcome['instalada_376'] = bool(
+                          getattr(
+                              b,
+                              '_dn376_instalado',
+                              False
+                          )
+                      )
+
+                      outcome['instalada_381'] = bool(
+                          getattr(
+                              b,
+                              '_dn381_instalado',
+                              False
+                          )
+                      )
+
+                      outcome['categorias'] = tuple(
+                          c[0]
+                          for c in b.CATEGORIAS
+                      )
+
+                      outcome['concepto'] = b.concepto(
+                          'El oxígeno llega a los pulmones '
+                          'y las células lo usan'
+                      )
+
+                      outcome['pulmon'] = b.buscar_pexels(
+                          'human lungs respiratory anatomy'
+                      )
+
+                      outcome['celulas'] = b.buscar_commons(
+                          'cell microscopy',
+                          ('cell',),
+                          'bitmap'
+                      )
+
+                      outcome['volcan'] = b.buscar_pexels(
+                          'volcano eruption'
+                      )
+
+                      outcome['esquema'] = b.esquema(
+                          'Las células usan oxígeno'
+                      )
+
+                  b.main = fake_base_main
+
+                  # ==================================
+                  # SIMULAR EXTENSION DEL MOTOR
+                  # ==================================
+
+                  m = types.ModuleType(
+                      'insertar_clips_nebular'
+                  )
+
+                  m.base = b
+
+                  def fake_motor_main():
+
+                      b.CATEGORIAS = (
+                          tuple(b.CATEGORIAS)
+                          + (
+                              (
+                                  'saturno',
+                                  'saturn planet',
+                                  ('saturn',)
+                              ),
+                          )
+                      )
+
+                      b.main()
+
+                  m.main = fake_motor_main
+
+                  # ==================================
+                  # PREPARAR ENTORNO AISLADO
+                  # ==================================
+
+                  patches = [
+
+                      mock.patch.dict(
+                          sys.modules,
+                          {
+                              'insertar_clips_nebular': m
+                          }
+                      ),
+
+                      mock.patch.dict(
+                          os.environ,
+                          {
+                              'CANAL': 'dato_nebular',
+                              'DN381_VISUALES': modo
+                          }
+                      ),
+
+                      mock.patch.object(
+                          sys,
+                          'argv',
+                          [
+                              'adapter',
+                              '--tipo',
+                              'short'
+                          ]
+                      )
+                  ]
+
+                  if fallo_filtro:
+
+                      patches.append(
+                          mock.patch.object(
+                              filt,
+                              'instalar_filtro',
+                              side_effect=RuntimeError(
+                                  'fallo simulado'
+                              )
+                          )
+                      )
+
+                  if fallo_prioridad:
+
+                      patches.append(
+                          mock.patch.object(
+                              prioridad,
+                              'instalar_prioridad',
+                              side_effect=RuntimeError(
+                                  'fallo simulado'
+                              )
+                          )
+                      )
+
+                  # ==================================
+                  # EJECUTAR ADAPTADOR SIMULADO
+                  # ==================================
+
+                  with (
+                      patches[0],
+                      patches[1],
+                      patches[2]
+                  ):
+
+                      if len(patches) > 3:
+
+                          with patches[3]:
+                              bridge.main()
+
+                      else:
+
+                          bridge.main()
+
+                  outcome['base_main_restaurado'] = (
+                      b.main is fake_base_main
+                  )
+
+                  outcome['trazas'] = trazas
+
+                  return outcome
+
+              # ======================================
+              # PRUEBA CON DN-38.1 DESACTIVADO
+              # ======================================
+
+              off = simular('0')
+
+              ok(
+                  'Modo apagado mantiene DN-37.6',
+
+                  off['instalada_376']
+                  and not off['instalada_381']
+              )
+
+              ok(
+                  'Modo apagado mantiene categorias anteriores',
+
+                  off['pulmon'] == []
+              )
+
+              ok(
+                  'Modo apagado no filtra imagen ADN',
+
+                  len(off['celulas']) == 2
+              )
+
+              ok(
+                  'Modo apagado mantiene esquema anterior',
+
+                  off['esquema'] is not None
+              )
+
+              ok(
+                  'Modo apagado restaura main original',
+
+                  off['base_main_restaurado']
+              )
+
+              # ======================================
+              # PRUEBA CON DN-38.1 ACTIVADO
+              # ======================================
+
+              on = simular('1')
+
+              ok(
+                  'Modo activo instala DN-37.6 y DN-38.1',
+
+                  on['instalada_376']
+                  and on['instalada_381']
+              )
+
+              ok(
+                  'Se registra categoria pulmon',
+
+                  'pulmon' in on['categorias']
+              )
+
+              ok(
+                  'Se registra categoria alveolo',
+
+                  'alveolo' in on['categorias']
+              )
+
+              ok(
+                  'Prevalece concepto pulmon sobre celula',
+
+                  on['concepto'][0] == 'pulmon'
+              )
+
+              ok(
+                  'Filtro conserva imagen pulmon',
+
+                  len(on['pulmon']) == 1
+
+                  and 'lung' in on['pulmon'][0][
+                      'titulo'
+                  ].lower()
+              )
+
+              ok(
+                  'Filtro descarta ADN en busqueda celular',
+
+                  len(on['celulas']) == 1
+
+                  and 'Mitochondria'
+                  in on['celulas'][0]['titulo']
+              )
+
+              ok(
+                  'Suprime esquema de microscopia inapropiado',
+
+                  on['esquema'] is None
+              )
+
+              ok(
+                  'Prioridad volcan Commons antes de Pexels',
+
+                  [
+                      x['origen']
+                      for x in on['volcan']
+                  ] == [
+                      'commons',
+                      'pexels'
+                  ]
+              )
+
+              ok(
+                  'No se duplica consulta Commons en pulmon',
+
+                  len(
+                      [
+                          x
+                          for x in on['trazas']
+
+                          if x[0] == 'commons'
+
+                          and x[1]
+                          == 'human lungs respiratory anatomy'
+                      ]
+                  ) == 1
+              )
+
+              ok(
+                  'Modo activo restaura main original',
+
+                  on['base_main_restaurado']
+              )
+
+              # ======================================
+              # FALLO SIMULADO DEL FILTRO DN-38.1
+              # ======================================
+
+              fallback = simular(
+                  '1',
+                  fallo_filtro=True
+              )
+
+              ok(
+                  'Fallo DN-38.1 conserva DN-37.6',
+
+                  fallback['instalada_376']
+
+                  and not fallback['instalada_381']
+              )
+
+              ok(
+                  'Fallo DN-38.1 devuelve candidatos sin filtro',
+
+                  len(
+                      fallback['pulmon']
+                  ) == 2
+              )
+
+              ok(
+                  'Fallo DN-38.1 restaura main',
+
+                  fallback['base_main_restaurado']
+              )
+
+              # ======================================
+              # FALLO SIMULADO DE DN-37.6
+              # ======================================
+
+              fallback_prioridad = simular(
+                  '1',
+                  fallo_prioridad=True
+              )
+
+              ok(
+                  'Fallo DN-37.6 recupera busqueda original',
+
+                  not fallback_prioridad['instalada_376']
+
+                  and not fallback_prioridad['instalada_381']
+              )
+
+              ok(
+                  'Fallo DN-37.6 restaura main',
+
+                  fallback_prioridad['base_main_restaurado']
+              )
+
+              # ======================================
+              # PROTEGER DOCUMENTALES
+              # ======================================
+
+              with mock.patch.object(
+                  sys,
+                  'argv',
+                  [
+                      'adapter',
+                      '--tipo',
+                      'largo'
+                  ]
+              ):
+
+                  try:
+                      bridge.main()
+
+                  except SystemExit:
+                      largo_protegido = True
+
+                  else:
+                      largo_protegido = False
+
+              ok(
+                  'El adaptador rechaza documentales',
+                  largo_protegido
+              )
+
+              # ======================================
+              # PROTEGER ALERTA BINARIA
+              # ======================================
+
+              with (
+                  mock.patch.dict(
+                      os.environ,
+                      {
+                          'CANAL': 'alerta_binaria'
+                      }
+                  ),
+
+                  mock.patch.object(
+                      sys,
+                      'argv',
+                      [
+                          'adapter',
+                          '--tipo',
+                          'short'
+                      ]
+                  )
+              ):
+
+                  try:
+                      bridge.main()
+
+                  except RuntimeError:
+                      canal_protegido = True
+
+                  else:
+                      canal_protegido = False
+
+              ok(
+                  'El adaptador rechaza Alerta Binaria',
+                  canal_protegido
+              )
+
+              # ======================================
+              # RESULTADO FINAL
+              # ======================================
+
+              report['estado'] = (
+                  'verificacion_segura_superada'
+              )
+
+          except Exception as exc:
+
+              report['error'] = str(
+                  exc
+              )
+
+              traceback.print_exc()
+
+              raise
+
+          finally:
+
+              dest.write_text(
+                  json.dumps(
+                      report,
+                      ensure_ascii=False,
+                      indent=2
+                  ) + '\n',
+                  encoding='utf-8'
+              )
+
+              print(
+                  'DN-38.1:',
+                  report['estado'],
+                  'comprobaciones:',
+                  len(
+                      report['comprobaciones']
+                  ),
+                  flush=True
+              )
+
+          PYCODE
+
+      # ==========================================
+      # RESUMEN
+      # ==========================================
+
+      - name: Resumen DN-38.1
+        if: always()
+        shell: bash
+        run: |
+          echo '## Verificacion DN-38.1 - Dato Nebular' >> "$GITHUB_STEP_SUMMARY"
+          echo 'Sin IA, sin descarga de clips, sin videos, sin publicaciones.' >> "$GITHUB_STEP_SUMMARY"
+
+          if [ -f informes_dn381/diagnostico_dn381.json ]; then
+
+            echo '```json' >> "$GITHUB_STEP_SUMMARY"
+
+            cat informes_dn381/diagnostico_dn381.json >> "$GITHUB_STEP_SUMMARY"
+
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+
+          fi
+
+      # ==========================================
+      # GUARDAR RESULTADO
+      # ==========================================
+
+      - name: Guardar diagnostico DN-38.1
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dato-nebular-verificacion-dn381
+          path: informes_dn381/diagnostico_dn381.json
+          if-no-files-found: warn
+          retention-days: 7

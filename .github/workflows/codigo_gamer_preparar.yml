@@ -35,7 +35,7 @@ jobs:
 
       - name: Preparar contenido para revision humana
         env:
-          TEMA: \${{ inputs.tema }}
+          TEMA: ${{ inputs.tema }}
         run: |
           if [ -n "$TEMA" ]; then
             python canales/codigo_gamer/preparar_contenido.py --tema "$TEMA"

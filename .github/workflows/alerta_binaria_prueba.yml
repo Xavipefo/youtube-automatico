@@ -64,19 +64,42 @@ jobs:
       # 4. INSTALAR HERRAMIENTAS
       # ======================================
 
-      - name: Instalar herramientas
+      - name: Preparar herramientas solo si faltan
+        shell: bash
         run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            cmake g++ git curl ffmpeg fonts-dejavu-core
+          set -euo pipefail
+          faltantes=()
+          for herramienta in cmake g++ git curl; do
+            command -v "$herramienta" >/dev/null 2>&1 || faltantes+=("$herramienta")
+          done
+          if ! command -v ffmpeg >/dev/null 2>&1 || ! command -v ffprobe >/dev/null 2>&1; then
+            faltantes+=(ffmpeg)
+          fi
+          if [ ! -f /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf ]; then
+            faltantes+=(fonts-dejavu-core)
+          fi
+          if [ "${#faltantes[@]}" -gt 0 ]; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends "${faltantes[@]}"
+          else
+            echo "Herramientas disponibles: se omite apt-get."
+          fi
+          for herramienta in cmake g++ git curl ffmpeg ffprobe; do
+            command -v "$herramienta" >/dev/null 2>&1
+          done
+          test -f /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
 
-      # ======================================
-      # 5. INSTALAR LIBRERIAS PYTHON
-      # ======================================
+      - name: Recuperar cache pip Alerta Binaria
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: pip-alerta-ubuntu2404-py311-v1
 
       - name: Instalar librerias
         run: |
           python -m pip install \
+            --disable-pip-version-check \
+            --prefer-binary \
             piper-tts \
             pillow \
             requests
@@ -85,55 +108,44 @@ jobs:
       # 6. RECUPERAR LLAMA.CPP
       # ======================================
 
-      - name: Recuperar llama.cpp de cache
-        id: cache_llama
+      - name: Recuperar binarios ligeros de llama.cpp
+        id: cache_llama_ligera
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: llama.cpp/build/bin
+          key: llama-ubuntu-24-04-cli-bin-v2
+
+      - name: Recuperar cache antigua de llama.cpp si hace falta
+        if: steps.cache_llama_ligera.outputs.cache-hit != 'true'
         uses: actions/cache/restore@v4
         continue-on-error: true
         with:
           path: llama.cpp
           key: llama-ubuntu-24-04-cli-v1
 
-      # ======================================
-      # 7. COMPILAR SOLO SI HACE FALTA
-      # ======================================
-
-      - name: Preparar llama.cpp
+      - name: Preparar IA local y verificar binario
+        shell: bash
         run: |
-          if [ -x llama.cpp/build/bin/llama-cli ]; then
-            echo "llama.cpp restaurado de cache; no es necesario compilar."
+          set -euo pipefail
+          if [ -x llama.cpp/build/bin/llama-cli ] && llama.cpp/build/bin/llama-cli --help >/dev/null 2>&1; then
+            echo "llama.cpp recuperado de cache; compilacion omitida."
           else
-            echo "No hay compilacion utilizable; preparando llama.cpp..."
-
+            echo "Compilando llama.cpp..."
             rm -rf llama.cpp
-
-            git clone --depth 1 \
-              https://github.com/ggml-org/llama.cpp llama.cpp
-
-            cmake -S llama.cpp -B llama.cpp/build \
-              -DCMAKE_BUILD_TYPE=Release \
-              -DGGML_NATIVE=OFF
-
-            cmake --build llama.cpp/build \
-              --target llama-cli -j 2
+            git clone --depth 1 https://github.com/ggml-org/llama.cpp llama.cpp
+            cmake -S llama.cpp -B llama.cpp/build -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF
+            cmake --build llama.cpp/build --target llama-cli -j 2
           fi
-
           test -x llama.cpp/build/bin/llama-cli
 
-      # ======================================
-      # 8. GUARDAR LLAMA.CPP
-      # ======================================
-
-      - name: Guardar llama.cpp en cache
-        if: steps.cache_llama.outputs.cache-hit != 'true'
+      - name: Guardar cache ligera de llama.cpp
+        if: steps.cache_llama_ligera.outputs.cache-hit != 'true'
         uses: actions/cache/save@v4
         continue-on-error: true
         with:
-          path: llama.cpp
-          key: llama-ubuntu-24-04-cli-v1
-
-      # ======================================
-      # 9. RECUPERAR QWEN3
-      # ======================================
+          path: llama.cpp/build/bin
+          key: llama-ubuntu-24-04-cli-bin-v2
 
       - name: Recuperar Qwen3 de cache
         id: cache_qwen

@@ -23,6 +23,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps
+from seleccion_visual_nebular import (
+    CacheConsultas, consulta_contextual, ordenar_candidatos,
+)
 
 
 RAIZ = Path(__file__).resolve().parent
@@ -2397,6 +2400,7 @@ def main():
 
     usados = set()
     insertados = []
+    banco_visual = CacheConsultas()
 
     # ======================================
     # PREPARAR TODOS LOS RECURSOS
@@ -2424,30 +2428,61 @@ def main():
             # ==================================
 
             if clase == "animacion":
-
                 candidatos = [None]
-
             else:
-
                 if clase == "clip":
-
-                    candidatos = buscar_pexels(
-                        ventana["consulta"]
+                    candidatos = banco_visual.obtener(
+                        ("pexels", ventana["consulta"]),
+                        buscar_pexels, ventana["consulta"]
                     )
-
                 else:
-
                     candidatos = []
 
-                candidatos += buscar_commons(
-                    ventana["consulta"],
-                    ventana["pistas"],
-                    (
-                        "video"
-                        if clase == "clip"
-                        else "bitmap"
-                    )
+                tipo_commons = (
+                    "video" if clase == "clip" else "bitmap"
                 )
+                clave_commons = (
+                    "commons", ventana["consulta"],
+                    tuple(ventana["pistas"]), tipo_commons
+                )
+                candidatos += banco_visual.obtener(
+                    clave_commons, buscar_commons,
+                    ventana["consulta"], ventana["pistas"],
+                    tipo_commons
+                )
+                candidatos = ordenar_candidatos(
+                    candidatos,
+                    ventana["frase_narrada"],
+                    ventana["consulta"],
+                    usados
+                )
+
+                # Sólo una búsqueda extra cuando no hay foto relevante.
+                # Nunca se descarga una imagen sin licencia verificada.
+                if not candidatos and clase == "fotografia":
+                    extra = consulta_contextual(
+                        ventana["frase_narrada"],
+                        ventana["consulta"]
+                    )
+                    if extra:
+                        consulta_extra, pistas_extra = extra
+                        nuevos = banco_visual.obtener(
+                            ("commons", consulta_extra,
+                             tuple(pistas_extra), "bitmap"),
+                            buscar_commons,
+                            consulta_extra, pistas_extra, "bitmap"
+                        )
+                        candidatos = ordenar_candidatos(
+                            nuevos,
+                            ventana["frase_narrada"],
+                            consulta_extra,
+                            usados
+                        )
+                        if candidatos:
+                            informe["avisos"].append(
+                                "DN-39: búsqueda contextual para "
+                                + ventana["frase_narrada"][:70]
+                            )
 
             elegido = None
 
@@ -2819,6 +2854,16 @@ def main():
                 ] = len(
                     informe["animaciones"]
                 )
+
+    informe["seleccion_visual"] = {
+        "sistema": "DN-39",
+        "consultas_repetidas_evitadas": banco_visual.consultas_evitadas,
+        "recursos_confirmados": (
+            informe["clips_incorporados"]
+            + informe["fotos_incorporadas"]
+        ),
+        "nota": "Coincidencia por metadatos, no inspeccion semantica de la imagen",
+    }
 
     # ======================================
     # GUARDAR INFORME

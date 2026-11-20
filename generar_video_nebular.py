@@ -1860,6 +1860,10 @@ def montar_cientifico(
             if foto is not None
             else "tarjeta"
         )
+        escena["ilustracion_local_especifica"] = (
+            foto is None
+            and escena["clave"] in ("camello", "termica")
+        )
 
     # ======================================
     # FONDO GENERAL

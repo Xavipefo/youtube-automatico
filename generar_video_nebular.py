@@ -22,6 +22,7 @@ import sys
 import unicodedata
 import urllib.parse
 import urllib.request
+from commons_restricciones_dn42 import abrir as abrir_commons, AGENTE as AGENTE_COMMONS
 import wave
 
 from array import array
@@ -58,7 +59,7 @@ TIEMPO_ESCENA = 4.3
 
 AGENTE = os.environ.get(
     "COMMONS_USER_AGENT",
-    "DatoNebular/25.0 (divulgacion cientifica; Wikimedia Commons)"
+    AGENTE_COMMONS
 )
 
 
@@ -515,7 +516,7 @@ def descargar(
         }
     )
 
-    with urllib.request.urlopen(
+    with abrir_commons(
         peticion,
         timeout=14
     ) as respuesta:
@@ -576,7 +577,7 @@ def buscar_foto(
             }
         )
 
-        with urllib.request.urlopen(
+        with abrir_commons(
             peticion,
             timeout=12
         ) as respuesta:

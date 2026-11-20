@@ -148,6 +148,7 @@ jobs:
               'generar_voz.py',
               'generar_video_nebular.py',
               'generar_video_nebular_dn377.py',
+              'normalizar_short_final_dn44.py',
               'insertar_clips_nebular.py',
               'insertar_clips_nebular_base.py',
               'priorizar_visuales_nebular_dn376.py',
@@ -517,6 +518,13 @@ jobs:
       - name: Fase 18 - Auditar montaje visual del Short
         run: |
           python auditar_visuales_nebular.py --tipo short
+
+      # ======================================
+      # DN-44: EXPORTAR SOLO TRAS MEZCLAR Y AUDITAR
+      # ======================================
+      - name: DN-44 - Exportacion final 720x1280
+        run: |
+          python normalizar_short_final_dn44.py --canal dato_nebular
 
       # ======================================
       # CONTROL DE CALIDAD

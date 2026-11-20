@@ -26,6 +26,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
+from seleccion_visual_nebular import CacheConsultas, consultas_documental, ordenar_candidatos
 
 from generar_presentacion_larga import (
     capitulos_youtube,
@@ -420,13 +421,20 @@ def consultas_capitulo(tema):
         or len(busquedas) != 7
     ):
 
-        print(
-            "AVISO: sin consultas por capitulo; "
-            "se usara solo arte conceptual.",
-            flush=True
-        )
-
-        return [""] * 7
+        consultas = consultas_documental(tema, [])
+        if any(consultas):
+            print(
+                "DN-39: consultas contextuales basadas en "
+                "el banco visual del tema y sus capitulos.",
+                flush=True
+            )
+        else:
+            print(
+                "AVISO: sin fuentes visuales tematicas; "
+                "se usara arte conceptual.",
+                flush=True
+            )
+        return consultas
 
     return [
         q.strip()[:110]
@@ -904,6 +912,7 @@ def descargar_fotos(
     titulos_vistos = set()
 
     descartadas = 0
+    cache_consultas = CacheConsultas()
 
     # Solamente capitulos del 1 al 7.
     # No reutilizar fotografias de otros
@@ -922,7 +931,23 @@ def descargar_fotos(
 
         try:
 
-            candidatos = buscar_commons(
+            candidatos = cache_consultas.obtener(
+                ("commons_largo", consulta),
+                buscar_commons,
+                consulta
+            )
+
+            # Comparamos también con el título del capítulo.
+            capitulos = tema.get("capitulos", [])
+            narracion = (
+                str(capitulos[seccion - 1])
+                if isinstance(capitulos, list)
+                and len(capitulos) >= seccion
+                else str(tema.get("tema", ""))
+            )
+            candidatos = ordenar_candidatos(
+                ({**c, "origen": "commons_foto"} for c in candidatos),
+                narracion,
                 consulta
             )
 
@@ -1031,6 +1056,8 @@ def descargar_fotos(
 
             break
 
+        # Un único descanso por capítulo; las consultas repetidas
+        # se responden con memoria durante el mismo documental.
         time.sleep(0.3)
 
     return fotos, descartadas

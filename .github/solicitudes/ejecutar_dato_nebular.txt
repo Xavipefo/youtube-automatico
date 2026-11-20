@@ -1,0 +1,3 @@
+Petición autorizada: ejecutar Dato Nebular Automático en main.
+Propósito: comprobar DN-43 con un Short privado.
+Fecha: 2026-11-21.

@@ -207,7 +207,7 @@ def consultas_documental(tema, consultas_previas):
             contexto = terminos(capitulo + " " + titulo_general)
             indice = max(range(len(alternativas)), key=lambda k: (
                 len(contexto & terminos(alternativas[k])) * 5,
-                -(k - i) % len(alternativas),
+                -((k - i) % len(alternativas)),
             ))
             consulta = alternativas[indice]
             if especifica and len(contexto & terminos(consulta)) == 0:

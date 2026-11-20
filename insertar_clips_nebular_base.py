@@ -1713,9 +1713,9 @@ def planificar(
         ]
 
         limites = {
-            "clip": 2,
+            "clip": 3,
             "animacion": 1,
-            "fotografia": 2
+            "fotografia": 3
         }
 
     else:
@@ -1818,7 +1818,7 @@ def planificar(
                     "clip",
                     categoria,
                     (
-                        3.6
+                        2.9
                         if tipo == "short"
                         else 4.5
                     )
@@ -1828,7 +1828,7 @@ def planificar(
                     "fotografia",
                     categoria,
                     (
-                        3.4
+                        2.9
                         if tipo == "short"
                         else 4.5
                     )
@@ -1838,7 +1838,7 @@ def planificar(
                     "animacion",
                     definicion,
                     (
-                        3.1
+                        2.8
                         if tipo == "short"
                         else 4.4
                     )

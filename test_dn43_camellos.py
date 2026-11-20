@@ -6,6 +6,7 @@ import generar_video_nebular as motor
 import insertar_clips_nebular_base as clips
 import generar_portadas_neon_nebular as portadas
 import generar_guion_local as guiones
+from comprobar_calidad_short import requisitos_visuales_dn43
 from ilustraciones_camellos_dn43 import dibujar_camello
 from rigor_cientifico_dn42 import errores_especificos
 from seleccion_visual_nebular import consulta_contextual
@@ -50,6 +51,14 @@ class CorreccionesCamello(unittest.TestCase):
         escenas=motor.plan_de_escenas(TEMA, GUION_ADECUADO, 22.0)
         self.assertTrue(escenas)
         self.assertTrue(all(e["clave"] == "camello" for e in escenas))
+
+    def test_bloqueo_cualquier_formato_generico(self):
+        self.assertTrue(requisitos_visuales_dn43("clasico", 0, 0, 0))
+        self.assertTrue(requisitos_visuales_dn43("clasico_respaldo", 0, 0, 0))
+        self.assertTrue(requisitos_visuales_dn43("cientifico", 0, 0, 0))
+        self.assertEqual(requisitos_visuales_dn43("cientifico", 0, 0, 4), [])
+        self.assertEqual(requisitos_visuales_dn43("cientifico", 0, 2, 0), [])
+        self.assertEqual(requisitos_visuales_dn43("cientifico", 1, 0, 0), [])
 
     def test_tres_esquemas_distintos(self):
         dibujos=[dibujar_camello(i) for i in range(3)]

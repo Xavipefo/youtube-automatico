@@ -15,7 +15,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageEnhance, ImageFont, ImageOps
 
-from seleccion_visual_nebular import normalizar, terminos
+from seleccion_visual_nebular import normalizar, terminos, consulta_contextual
 
 BASE = Path(__file__).resolve().parent
 WORK = BASE / "videos_largos" / "trabajo"
@@ -91,7 +91,14 @@ def elegir_fuente_largo(tema, visual):
         for x in visual.get("escenas", [])
         if isinstance(x, dict) and x.get("origen") == "commons"
     }
-    claves = terminos(tema.get("tema", "") + " " + tema.get("enfoque", ""))
+    contexto = tema.get("tema", "") + " " + tema.get("enfoque", "")
+    claves = terminos(contexto)
+    # Añadir términos científicos internacionales (p. ej. agujero negro
+    # -> black hole) conservando la selección previa de Commons.
+    traduccion = consulta_contextual(contexto)
+    if traduccion:
+        claves.update(terminos(traduccion[0]))
+        claves.update(terminos(" ".join(traduccion[1])))
     puntuadas = []
     for f in visual.get("fotografias", []):
         if not isinstance(f, dict):

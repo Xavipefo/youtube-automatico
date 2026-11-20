@@ -11,6 +11,14 @@ import unicodedata
 # Concepto español, consulta en inglés, términos visibles en metadatos.
 # Las búsquedas no implican que un resultado sea científicamente válido.
 CONCEPTOS = (
+    ("camellos", "camel desert animal",
+     ("camel", "dromedary", "bactrian")),
+    ("camello", "camel desert animal",
+     ("camel", "dromedary", "bactrian")),
+    ("dromedarios", "dromedary camel",
+     ("camel", "dromedary")),
+    ("dromedario", "dromedary camel",
+     ("camel", "dromedary")),
     ("radiacion termica", "infrared thermography",
      ("infrared", "thermal", "thermography")),
     ("radiacion infrarroja", "infrared radiation",

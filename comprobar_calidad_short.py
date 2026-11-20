@@ -484,6 +484,22 @@ def leer_creditos(texto, errores):
     return resultados
 
 
+def requisitos_visuales_dn43(formato, externos, animaciones, esquemas):
+    """Bloquea contenido sin imágenes relevantes en ambos formatos."""
+    if int(externos) > 0:
+        return []
+    if formato != "cientifico":
+        return [
+            "DN-43: no publicar montaje clásico sin material científico externo"
+        ]
+    if int(animaciones) + int(esquemas) == 0:
+        return [
+            "DN-43: no hay recursos externos ni esquemas locales "
+            "temáticos comprobados; no publicar"
+        ]
+    return []
+
+
 # =====================================================
 # VERIFICAR CADA CRÉDITO
 # =====================================================
@@ -1142,25 +1158,28 @@ def principal():
                     x.get("clave") not in ("general", "", None)
                     for x in escenas if isinstance(x, dict)
                 )
+                esquemas_especificos = sum(
+                    bool(x.get("ilustracion_local_especifica"))
+                    for x in escenas if isinstance(x, dict)
+                )
                 datos["revision_visual_dn42"] = {
                     "escenas_especificas": concretos,
                     "externos": externos,
                     "animaciones": locales,
+                    "esquemas_especificos": esquemas_especificos,
                     "avisos_red": len([
                         x for x in c.get("avisos", [])
                         if "429" in x or "Wikimedia" in x
                     ]),
                 }
-                if v.get("formato") == "cientifico" and externos == 0:
+                if externos == 0:
                     avisos.append(
-                        "DN-42: no se utilizaron fotos o clips científicos "
-                        "externos; revisar el resultado visual"
+                        "DN-43: no se utilizaron fotos o clips científicos "
+                        "externos; revisar las ilustraciones locales"
                     )
-                    if concretos == 0 and locales == 0:
-                        errores.append(
-                            "DN-42: cero recursos externos y todas las "
-                            "escenas son tarjetas genéricas; no publicar"
-                        )
+                errores.extend(requisitos_visuales_dn43(
+                    v.get("formato"), externos, locales, esquemas_especificos
+                ))
                 if datos["revision_visual_dn42"]["avisos_red"]:
                     avisos.append(
                         "DN-42: Wikimedia limitó las descargas; "

@@ -22,7 +22,7 @@ jobs:
 
     env:
       CANAL: dato_nebular
-      FORMATO_NEBULAR: alterno
+      FORMATO_NEBULAR: cientifico
 
     steps:
 

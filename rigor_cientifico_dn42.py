@@ -28,15 +28,42 @@ def instrucciones_tema(tema):
             "Evita explicar la emisión como simples moléculas que "
             "vibran y propagan 'luz invisible'."
         )
+    if "camello" in t or "dromedario" in t:
+        return (
+            "RIGOR DN-43 CAMELLOS: Los camellos pueden sudar, pero "
+            "conservan agua permitiendo oscilaciones de la temperatura "
+            "corporal y retrasando la sudoración intensa. "
+            "Sus riñones producen poca orina muy concentrada; "
+            "sus fosas nasales recuperan parte de la humedad exhalada. "
+            "La joroba almacena grasa, no agua. "
+            "NO digas que nunca sudan ni que pierden cero agua, "
+            "ni que su sudor se forma en capas, ni uses expresiones "
+            "incorrectas como 'alto nivel de sangre osmótica'. "
+            "Utiliza frases accesibles y evita cifras sin una fuente."
+        )
     return ""
 
 
 def errores_especificos(tema, guion):
     t = normalizar(tema)
-    if not ("radiacion termica" in t or "radiacion infrarroja" in t):
-        return []
     g = normalizar(guion)
     errores = []
+    if "camello" in t or "dromedario" in t:
+        if re.search(r"(?:no|nunca) (?:pierden agua por (?:la )?)?sud(?:an|oracion)", g):
+            errores.append(
+                "Los camellos sí pueden sudar: no se debe afirmar que nunca "
+                "sudan o que no pierden agua por sudoración"
+            )
+        if re.search(r"sudor.{0,35}(?:en capas|se forman capas)", g):
+            errores.append("No hay fundamento para el sudor formado en capas")
+        if re.search(r"(?:alto nivel de sangre osmotica|sangre osmotica)", g):
+            errores.append("La expresión 'sangre osmótica' no es una explicación científica")
+        if re.search(r"piel gruesa reduce la evaporacion", g):
+            errores.append("Atribuir esta función a la piel gruesa es una simplificación no respaldada")
+        return errores
+    if not ("radiacion termica" in t or "radiacion infrarroja" in t):
+        return []
+
     if re.search(
         r"\b(?:calor|radiacion).{0,110}\b"
         r"(?:suelo|paredes|pared).{0,120}\b"

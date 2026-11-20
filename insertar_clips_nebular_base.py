@@ -24,7 +24,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 from seleccion_visual_nebular import (
-    CacheConsultas, consulta_contextual, ordenar_candidatos,
+    CacheConsultas, consulta_contextual, ordenar_candidatos, terminos,
 )
 
 
@@ -2457,32 +2457,39 @@ def main():
                     usados
                 )
 
-                # Sólo una búsqueda extra cuando no hay foto relevante.
-                # Nunca se descarga una imagen sin licencia verificada.
-                if not candidatos and clase == "fotografia":
+                # Una consulta específica sólo cuando la imagen base
+                # no demuestra ni por título el concepto de la escena.
+                # Se cachea por consulta dentro de esta misma ejecución.
+                if clase == "fotografia":
                     extra = consulta_contextual(
-                        ventana["frase_narrada"],
-                        ventana["consulta"]
+                        ventana["frase_narrada"], ventana["consulta"]
                     )
                     if extra:
                         consulta_extra, pistas_extra = extra
-                        nuevos = banco_visual.obtener(
-                            ("commons", consulta_extra,
-                             tuple(pistas_extra), "bitmap"),
-                            buscar_commons,
-                            consulta_extra, pistas_extra, "bitmap"
+                        palabras_extra = terminos(consulta_extra)
+                        cubierto = any(
+                            terminos(c.get("titulo", "")) & palabras_extra
+                            for c in candidatos
+                            if str(c.get("origen", "")).startswith("commons")
                         )
-                        candidatos = ordenar_candidatos(
-                            nuevos,
-                            ventana["frase_narrada"],
-                            consulta_extra,
-                            usados
-                        )
-                        if candidatos:
-                            informe["avisos"].append(
-                                "DN-39: búsqueda contextual para "
-                                + ventana["frase_narrada"][:70]
+                        if not cubierto:
+                            nuevos = banco_visual.obtener(
+                                ("commons", consulta_extra,
+                                 tuple(pistas_extra), "bitmap"),
+                                buscar_commons,
+                                consulta_extra, pistas_extra, "bitmap"
                             )
+                            candidatos = ordenar_candidatos(
+                                nuevos + candidatos,
+                                ventana["frase_narrada"],
+                                consulta_extra,
+                                usados
+                            )
+                            if nuevos:
+                                informe["avisos"].append(
+                                    "DN-39: consulta temática para "
+                                    + ventana["frase_narrada"][:70]
+                                )
 
             elegido = None
 

@@ -31,6 +31,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 from ilustraciones_termicas_dn42 import tarjeta_termica
+from ilustraciones_camellos_dn43 import dibujar_camello
 
 
 # ==========================================================
@@ -69,6 +70,12 @@ AGENTE = os.environ.get(
 # ==========================================================
 
 TEMAS_VISUALES = [
+    (
+        "camello",
+        ("camello", "camellos", "dromedario", "dromedarios"),
+        "camel desert animal",
+        ("camel", "dromedary", "bactrian")
+    ),
     (
         "termica",
         ("radiacion termica", "radiacion infrarroja",
@@ -905,6 +912,8 @@ def tarjeta(
 
     if clave == "termica":
         return tarjeta_termica(indice, frase, W, 590)
+    if clave == "camello":
+        return dibujar_camello(indice, W, 590)
 
     if (
         clave == "metodo"

@@ -1,0 +1,52 @@
+name: "Dato Nebular y Alerta Binaria - Validar retención DN/AB-41"
+
+on:
+  pull_request:
+    paths:
+      - "generar_guion_local.py"
+      - "generar_guion_alerta_resistente.py"
+      - "generar_video_nebular_dn377.py"
+      - "insertar_clips_nebular_base.py"
+      - "insertar_visuales_alerta.py"
+      - "portadas_neon_alerta_ab41.py"
+      - "test_retencion_dn_ab41.py"
+      - ".github/workflows/alerta_binaria_publicar.yml"
+      - ".github/workflows/validar_retencion_dn_ab41.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: "validar-dnab41-pr"
+  cancel-in-progress: true
+
+jobs:
+  validar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Instalar Pillow solamente
+        run: python -m pip install --disable-pip-version-check "Pillow==11.3.0"
+      - name: Compilar todos los scripts modificados
+        run: |
+          python -m py_compile \
+            generar_guion_local.py \
+            generar_guion_alerta_resistente.py \
+            generar_video_nebular_dn377.py \
+            insertar_clips_nebular_base.py \
+            insertar_visuales_alerta.py \
+            portadas_neon_alerta_ab41.py \
+            test_retencion_dn_ab41.py
+      - name: Probar ganchos, límites y miniaturas sintéticas
+        run: python -m unittest -v test_retencion_dn_ab41
+      - name: Autoprueba oficial del ritmo DN
+        run: python generar_video_nebular_dn377.py --canal dato_nebular --autoprueba

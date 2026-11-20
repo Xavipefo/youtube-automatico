@@ -14,6 +14,8 @@ on:
       - "comprobar_calidad_short.py"
       - "seleccion_visual_nebular.py"
       - "test_dn42_correcciones.py"
+      - "test_dn43_camellos.py"
+      - "ilustraciones_camellos_dn43.py"
       - ".github/workflows/validar_dn42.yml"
   workflow_dispatch:
 
@@ -44,6 +46,7 @@ jobs:
           python -m py_compile \
             commons_restricciones_dn42.py \
             ilustraciones_termicas_dn42.py \
+            ilustraciones_camellos_dn43.py \
             rigor_cientifico_dn42.py \
             generar_video_nebular.py \
             generar_guion_local.py \
@@ -52,8 +55,11 @@ jobs:
             generar_portadas_neon_nebular.py \
             comprobar_calidad_short.py \
             seleccion_visual_nebular.py \
-            test_dn42_correcciones.py
+            test_dn42_correcciones.py \
+            test_dn43_camellos.py
       - name: Probar rigor científico, Wikimedia 429 y visuales
         run: python -m unittest -v test_dn42_correcciones
+      - name: Verificar DN-43 camellos, miniaturas y bloqueos
+        run: python -m unittest -v test_dn43_camellos
       - name: Mantener compatibilidad con pruebas previas
         run: python -m unittest -v test_seleccion_visual_nebular test_portadas_neon_nebular test_retencion_dn_ab41

@@ -50,15 +50,15 @@ def elegir_intervalo(duracion):
         )
 
     if duracion <= 20:
-        return 3.2
+        return 2.65
 
     if duracion <= 40:
-        return 3.6
+        return 2.95
 
     if duracion <= 65:
-        return 3.9
+        return 3.25
 
-    return 4.1
+    return 3.55
 
 
 # ==========================================
@@ -107,10 +107,10 @@ def leer_duracion_wav(ruta):
 def autoprueba():
 
     ejemplos = (
-        (18, 3.2),
-        (30, 3.6),
-        (55, 3.9),
-        (90, 4.1),
+        (18, 2.65),
+        (30, 2.95),
+        (55, 3.25),
+        (90, 3.55),
     )
 
     for duracion, esperado in ejemplos:

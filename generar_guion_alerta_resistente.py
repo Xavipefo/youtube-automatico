@@ -183,7 +183,16 @@ def crear_prompt_mejorado(
         "palabras con guiones bajos. "
         "No inventes señales de fraude. "
         "El color, la negrita o el aspecto "
-        "de un enlace no prueban que sea peligroso."
+        "de un enlace no prueban que sea peligroso. "
+        "AB-41 RETENCIÓN: la PRIMERA frase debe mostrar "
+        "la situación exacta de riesgo o señal verificable, "
+        "sin saludo ni explicación genérica. "
+        "En las frases siguientes explica qué indicio "
+        "debe comprobar el espectador y ofrece medidas "
+        "proporcionales, concretas y seguras. "
+        "No adelantes conclusiones no respaldadas. "
+        "Respeta SIEMPRE las 7 frases y 80–95 palabras "
+        "que exige el generador."
     )
 
     # ========================================

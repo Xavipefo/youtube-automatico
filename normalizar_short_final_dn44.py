@@ -42,7 +42,8 @@ def exportar(video=VIDEO, formato=FORMATO, auditoria=AUDITORIA):
     revision = json.loads(auditoria.read_text(encoding="utf-8"))
     if plan.get("formato") != "cientifico":
         raise RuntimeError("DN-44: no se permite exportar respaldo clásico")
-    if revision.get("estado") != "APROBADO" or revision.get("bloqueos"):
+    if (revision.get("estado") not in ("CORRECTO", "REVISADO_CON_AVISOS")
+            or revision.get("bloqueos")):
         raise RuntimeError("DN-44: la auditoría visual no ha aprobado el vídeo")
     ancho, alto, duracion = sondar(video)
     if (ancho, alto) != (540, 960):

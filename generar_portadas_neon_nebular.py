@@ -16,7 +16,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageEnhance, ImageFont, ImageOps
 
 from seleccion_visual_nebular import normalizar, terminos, consulta_contextual
-from ilustraciones_termicas_dn42 import tarjeta_termica, consulta_contextual
+from ilustraciones_termicas_dn42 import tarjeta_termica
 
 BASE = Path(__file__).resolve().parent
 WORK = BASE / "videos_largos" / "trabajo"

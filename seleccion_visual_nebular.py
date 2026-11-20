@@ -11,6 +11,12 @@ import unicodedata
 # Concepto español, consulta en inglés, términos visibles en metadatos.
 # Las búsquedas no implican que un resultado sea científicamente válido.
 CONCEPTOS = (
+    ("isotopos", "helium isotope nucleus",
+     ("isotope", "helium", "nucleus")),
+    ("isotopo", "helium isotope nucleus",
+     ("isotope", "helium", "nucleus")),
+    ("helio-3", "helium 3 isotope nucleus",
+     ("helium", "isotope", "nucleus")),
     ("camellos", "camel desert animal",
      ("camel", "dromedary", "bactrian")),
     ("camello", "camel desert animal",

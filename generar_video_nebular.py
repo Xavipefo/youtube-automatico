@@ -30,6 +30,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
+from ilustraciones_termicas_dn42 import tarjeta_termica
 
 
 # ==========================================================
@@ -68,6 +69,14 @@ AGENTE = os.environ.get(
 # ==========================================================
 
 TEMAS_VISUALES = [
+    (
+        "termica",
+        ("radiacion termica", "radiacion infrarroja",
+         "camara termica", "camara infrarroja", "infrarrojo",
+         "infrarroja", "ondas infrarrojas"),
+        "infrared thermal imaging",
+        ("infrared", "thermal", "thermography")
+    ),
     (
         "agujero_negro",
         ("agujero negro", "agujeros negros"),
@@ -893,6 +902,9 @@ def tarjeta(
         outline="#27677f",
         width=2
     )
+
+    if clave == "termica":
+        return tarjeta_termica(indice, frase, W, 590)
 
     if (
         clave == "metodo"

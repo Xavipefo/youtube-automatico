@@ -10,7 +10,6 @@ import argparse
 import json
 import math
 import os
-import subprocess
 import sys
 import wave
 
@@ -444,31 +443,9 @@ def main():
             valor_anterior
         )
 
-    # ======================================
-    # DN-42: EXPORTAR EN 720x1280
-    # ======================================
-    # El dibujo original permanece a 540x960: esta normalización
-    # mejora compatibilidad, NO crea nuevos detalles nativos.
-    # Solo en modo científico; vídeos largos no afectados.
-    datos_visual = json.loads(FORMATO.read_text(encoding="utf-8"))
-    if datos_visual.get("formato") == "cientifico":
-        entrada = motor.VIDEO
-        temporal = entrada.with_name("short_dn42_720.tmp.mp4")
-        try:
-            subprocess.run([
-                "ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error",
-                "-y", "-i", str(entrada),
-                "-vf", "scale=720:1280:flags=lanczos,setsar=1",
-                "-c:v", "libx264", "-preset", "veryfast", "-crf", "21",
-                "-pix_fmt", "yuv420p", "-c:a", "copy",
-                "-movflags", "+faststart", str(temporal),
-            ], check=True, timeout=90)
-            if not temporal.is_file() or temporal.stat().st_size < 20000:
-                raise RuntimeError("DN-42: exportación 720x1280 vacía")
-            os.replace(temporal, entrada)
-            print("DN-42: MP4 normalizado a 720x1280 (escalado).", flush=True)
-        finally:
-            temporal.unlink(missing_ok=True)
+    # DN-44: dejar el MP4 interno a 540x960 hasta que se inserten
+    # imágenes y termine la auditoría visual; se exporta después.
+    print("DN-44: montaje interno conservado para inserción visual.", flush=True)
 
     # ======================================
     # GUARDAR INFORME

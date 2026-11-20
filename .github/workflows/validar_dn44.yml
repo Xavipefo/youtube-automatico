@@ -1,0 +1,50 @@
+name: "Dato Nebular - Validar integración DN-44"
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/dato_nebular_publicar.yml"
+      - ".github/workflows/validar_dn44.yml"
+      - "generar_video_nebular_dn377.py"
+      - "generar_video_nebular.py"
+      - "generar_portadas_neon_nebular.py"
+      - "insertar_clips_nebular_base.py"
+      - "normalizar_short_final_dn44.py"
+      - "ilustraciones_isotopos_dn44.py"
+      - "rigor_cientifico_dn42.py"
+      - "test_dn44_integracion.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 9
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Instalar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Instalar Pillow
+        run: python -m pip install --disable-pip-version-check "Pillow==11.3.0"
+      - name: Verificar sintaxis Python
+        run: |
+          python -m py_compile \
+            generar_video_nebular_dn377.py \
+            normalizar_short_final_dn44.py \
+            ilustraciones_isotopos_dn44.py \
+            rigor_cientifico_dn42.py \
+            generar_video_nebular.py \
+            insertar_clips_nebular_base.py \
+            generar_portadas_neon_nebular.py \
+            test_dn44_integracion.py
+      - name: Probar exportación de MP4 e isótopos
+        run: python -m unittest -v test_dn44_integracion
+      - name: Pruebas previas DN-39 DN-40 DN-42 DN-43
+        run: python -m unittest -v test_seleccion_visual_nebular test_portadas_neon_nebular test_dn42_correcciones test_dn43_camellos

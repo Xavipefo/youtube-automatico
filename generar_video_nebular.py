@@ -32,6 +32,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 from ilustraciones_termicas_dn42 import tarjeta_termica
 from ilustraciones_camellos_dn43 import dibujar_camello
+from ilustraciones_isotopos_dn44 import dibujar_isotopos
 
 
 # ==========================================================
@@ -70,6 +71,12 @@ AGENTE = os.environ.get(
 # ==========================================================
 
 TEMAS_VISUALES = [
+    (
+        "isotopos",
+        ("isotopo", "isotopos", "helio-3", "helio-4"),
+        "helium isotope nucleus",
+        ("isotope", "helium", "nucleus")
+    ),
     (
         "camello",
         ("camello", "camellos", "dromedario", "dromedarios"),
@@ -914,6 +921,8 @@ def tarjeta(
         return tarjeta_termica(indice, frase, W, 590)
     if clave == "camello":
         return dibujar_camello(indice, W, 590)
+    if clave == "isotopos":
+        return dibujar_isotopos(indice, W, 590)
 
     if (
         clave == "metodo"
@@ -1862,7 +1871,7 @@ def montar_cientifico(
         )
         escena["ilustracion_local_especifica"] = (
             foto is None
-            and escena["clave"] in ("camello", "termica")
+            and escena["clave"] in ("camello", "termica", "isotopos")
         )
 
     # ======================================

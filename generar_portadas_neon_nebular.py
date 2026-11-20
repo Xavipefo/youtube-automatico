@@ -18,6 +18,7 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFont, ImageOps
 from seleccion_visual_nebular import normalizar, terminos, consulta_contextual
 from ilustraciones_termicas_dn42 import tarjeta_termica
 from ilustraciones_camellos_dn43 import dibujar_camello
+from ilustraciones_isotopos_dn44 import dibujar_isotopos
 
 BASE = Path(__file__).resolve().parent
 WORK = BASE / "videos_largos" / "trabajo"
@@ -148,6 +149,7 @@ def elegir_fuente_short():
 def _tema_estilo(texto):
     t = normalizar(texto)
     for grupo, palabras in (
+        ("isotopos", ("isotopo", "isotopos", "helio-3", "helio-4")),
         ("camello", ("camello", "camellos", "dromedario", "dromedarios")),
         ("termica", ("radiacion termica", "infrarroja", "infrarrojo",
                      "camara termica", "termografia")),
@@ -166,11 +168,13 @@ def fondo_original(tamano, tema, variante, paleta):
     img = Image.new("RGB", (w, h), tinta)
     d = ImageDraw.Draw(img)
     tipo = _tema_estilo(tema)
-    if tipo in ("termica", "camello"):
+    if tipo in ("termica", "camello", "isotopos"):
         esquema = (
             tarjeta_termica(variante)
             if tipo == "termica"
             else dibujar_camello(variante)
+            if tipo == "camello"
+            else dibujar_isotopos(variante)
         )
         if w > h:
             visible = esquema.resize((int(w*.48), int(h*.80)), Image.Resampling.LANCZOS)

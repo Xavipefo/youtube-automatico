@@ -28,6 +28,18 @@ def instrucciones_tema(tema):
             "Evita explicar la emisión como simples moléculas que "
             "vibran y propagan 'luz invisible'."
         )
+    if "isotopo" in t:
+        return (
+            "RIGOR DN-44 ISÓTOPOS: Explica que los isótopos de un elemento "
+            "tienen el MISMO número de protones y distinto número de "
+            "neutrones. El helio-3 tiene 2 protones y 1 neutrón; "
+            "el helio-4 tiene 2 protones y 2 neutrones. "
+            "No afirmes efectos sobre densidad del agua o dinámica "
+            "de planetas sin una fuente identificable y verificable. "
+            "Prohíbe afirmaciones sobre 'agua con helio-3' como si fuera "
+            "un isótopo del agua. Distingue número másico de masa exacta "
+            "y evita hechos espectaculares no verificados."
+        )
     if "camello" in t or "dromedario" in t:
         return (
             "RIGOR DN-43 CAMELLOS: Los camellos pueden sudar, pero "
@@ -48,6 +60,18 @@ def errores_especificos(tema, guion):
     t = normalizar(tema)
     g = normalizar(guion)
     errores = []
+    if "isotopo" in t:
+        if re.search(r"agua.{0,60}helio[ -]3|helio[ -]3.{0,70}agua", g):
+            errores.append(
+                "No se puede afirmar un efecto sobre el agua mezclada "
+                "con helio-3 como propiedad general de los isótopos"
+            )
+        if re.search(r"interior de los planetas frios|dinamica de los fluidos", g):
+            errores.append(
+                "Afirmación planetaria especializada no verificada en "
+                "un guion introductorio sobre isótopos"
+            )
+        return errores
     if "camello" in t or "dromedario" in t:
         if re.search(r"(?:no|nunca) (?:pierden agua por (?:la )?)?sud(?:an|oracion)", g):
             errores.append(

@@ -16,6 +16,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageEnhance, ImageFont, ImageOps
 
 from seleccion_visual_nebular import normalizar, terminos, consulta_contextual
+from ilustraciones_termicas_dn42 import tarjeta_termica
 
 BASE = Path(__file__).resolve().parent
 WORK = BASE / "videos_largos" / "trabajo"
@@ -146,6 +147,8 @@ def elegir_fuente_short():
 def _tema_estilo(texto):
     t = normalizar(texto)
     for grupo, palabras in (
+        ("termica", ("radiacion termica", "infrarroja", "infrarrojo",
+                     "camara termica", "termografia")),
         ("espacio", ("agujero negro", "galaxia", "estrella", "planeta", "telescopio", "universo")),
         ("vida", ("adn", "cerebro", "neurona", "celula", "memoria", "microbio")),
         ("oceano", ("oceano", "marino", "pez", "agua", "orca", "medusa")),
@@ -161,6 +164,15 @@ def fondo_original(tamano, tema, variante, paleta):
     img = Image.new("RGB", (w, h), tinta)
     d = ImageDraw.Draw(img)
     tipo = _tema_estilo(tema)
+    if tipo == "termica":
+        esquema = tarjeta_termica(variante)
+        if w > h:
+            visible = esquema.resize((int(w*.48), int(h*.80)), Image.Resampling.LANCZOS)
+            img.paste(visible, (w-visible.width-35, (h-visible.height)//2))
+        else:
+            visible = esquema.resize((w-100, int(h*.59)), Image.Resampling.LANCZOS)
+            img.paste(visible, (50, 200))
+        return img
     # Arte geométrico explícitamente original, no representa fotografía real.
     cx, cy = int(w * (.64 if w > h else .5)), int(h * (.52 if w > h else .39))
     r = int(min(w, h) * (.29 if w > h else .32))

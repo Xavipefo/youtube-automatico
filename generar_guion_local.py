@@ -14,6 +14,7 @@ import json
 import os
 import random
 import re
+from rigor_cientifico_dn42 import instrucciones_tema, errores_especificos
 import subprocess
 import unicodedata
 from pathlib import Path
@@ -347,7 +348,8 @@ def crear_prompt(
             "y termina con una conclusión breve. "
             "Conserva el tono científico, sin cifras "
             "inventadas ni afirmaciones no verificables. "
-            "No copies instrucciones del prompt."
+            "No copies instrucciones del prompt. "
+            + instrucciones_tema(tema)
         )
 
     anclas = anclas_tema_alerta(tema)
@@ -736,6 +738,14 @@ def validar_guion(
             raise ValueError(
                 "Cifra o atribución no verificada: "
                 + patron
+            )
+
+    if canal == "dato_nebular":
+        errores_ciencia = errores_especificos(tema, guion)
+        if errores_ciencia:
+            raise ValueError(
+                "DN-42: precisión científica insuficiente: "
+                + "; ".join(errores_ciencia)
             )
 
     return True

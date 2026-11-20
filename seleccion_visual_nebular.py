@@ -11,6 +11,16 @@ import unicodedata
 # Concepto español, consulta en inglés, términos visibles en metadatos.
 # Las búsquedas no implican que un resultado sea científicamente válido.
 CONCEPTOS = (
+    ("radiacion termica", "infrared thermography",
+     ("infrared", "thermal", "thermography")),
+    ("radiacion infrarroja", "infrared radiation",
+     ("infrared", "radiation", "thermal")),
+    ("camara infrarroja", "infrared thermography camera",
+     ("infrared", "thermal", "camera")),
+    ("infrarrojas", "infrared thermography",
+     ("infrared", "thermal")),
+    ("infrarroja", "infrared thermography",
+     ("infrared", "thermal")),
     ("agujeros negros", "black hole", ("black", "hole", "m87", "eht")),
     ("agujero negro", "black hole", ("black", "hole", "m87", "eht")),
     ("horizonte de sucesos", "event horizon black hole", ("horizon", "black", "hole")),

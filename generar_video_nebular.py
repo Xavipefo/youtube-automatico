@@ -22,6 +22,7 @@ import sys
 import unicodedata
 import urllib.parse
 import urllib.request
+from commons_restricciones_dn42 import abrir as abrir_commons, AGENTE as AGENTE_COMMONS
 import wave
 
 from array import array
@@ -29,6 +30,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
+from ilustraciones_termicas_dn42 import tarjeta_termica
 
 
 # ==========================================================
@@ -58,7 +60,7 @@ TIEMPO_ESCENA = 4.3
 
 AGENTE = os.environ.get(
     "COMMONS_USER_AGENT",
-    "DatoNebular/25.0 (divulgacion cientifica; Wikimedia Commons)"
+    AGENTE_COMMONS
 )
 
 
@@ -67,6 +69,14 @@ AGENTE = os.environ.get(
 # ==========================================================
 
 TEMAS_VISUALES = [
+    (
+        "termica",
+        ("radiacion termica", "radiacion infrarroja",
+         "camara termica", "camara infrarroja", "infrarrojo",
+         "infrarroja", "ondas infrarrojas"),
+        "infrared thermal imaging",
+        ("infrared", "thermal", "thermography")
+    ),
     (
         "agujero_negro",
         ("agujero negro", "agujeros negros"),
@@ -515,7 +525,7 @@ def descargar(
         }
     )
 
-    with urllib.request.urlopen(
+    with abrir_commons(
         peticion,
         timeout=14
     ) as respuesta:
@@ -576,7 +586,7 @@ def buscar_foto(
             }
         )
 
-        with urllib.request.urlopen(
+        with abrir_commons(
             peticion,
             timeout=12
         ) as respuesta:
@@ -892,6 +902,9 @@ def tarjeta(
         outline="#27677f",
         width=2
     )
+
+    if clave == "termica":
+        return tarjeta_termica(indice, frase, W, 590)
 
     if (
         clave == "metodo"

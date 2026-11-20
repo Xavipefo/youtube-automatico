@@ -18,6 +18,7 @@ import tempfile
 import unicodedata
 import urllib.parse
 import urllib.request
+from commons_restricciones_dn42 import abrir as abrir_commons, AGENTE as AGENTE_COMMONS
 
 from datetime import datetime, timezone
 from pathlib import Path
@@ -32,7 +33,7 @@ RAIZ = Path(__file__).resolve().parent
 
 AGENTE = os.getenv(
     "COMMONS_USER_AGENT",
-    "DatoNebular/26.0 (divulgacion cientifica; Wikimedia Commons)"
+    AGENTE_COMMONS
 )
 
 MAX_DESC = 4800
@@ -44,6 +45,21 @@ MAX_DESCARGA = 24_000_000
 # ==========================================================
 
 CATEGORIAS = (
+    (
+        "radiacion termica",
+        "infrared thermography",
+        ("infrared", "thermal", "thermography")
+    ),
+    (
+        "infrarroja",
+        "infrared thermography",
+        ("infrared", "thermal", "thermography")
+    ),
+    (
+        "camara infrarroja",
+        "infrared camera thermography",
+        ("infrared", "thermal", "camera")
+    ),
     (
         "agujero negro",
         "black hole astronomy",
@@ -202,6 +218,13 @@ CATEGORIAS = (
 # ==========================================================
 
 ESQUEMAS = (
+    (
+        "termica",
+        ("radiacion termica", "infrarrojo", "infrarroja",
+         "camara termica", "camara infrarroja"),
+        "RADIACIÓN TÉRMICA",
+        "Esquema electromagnético"
+    ),
     (
         "adn",
         ("adn", "doble helice", "genetica"),
@@ -688,7 +711,7 @@ def metadatos_http(url, headers=None):
         headers=cabeceras
     )
 
-    with urllib.request.urlopen(
+    with abrir_commons(
         peticion,
         timeout=14
     ) as respuesta:
@@ -1136,7 +1159,7 @@ def descargar_seguro(asset, ruta):
         }
     )
 
-    with urllib.request.urlopen(
+    with abrir_commons(
         peticion,
         timeout=30
     ) as respuesta:

@@ -46,6 +46,21 @@ MAX_DESCARGA = 24_000_000
 
 CATEGORIAS = (
     (
+        "camello",
+        "camel animal desert",
+        ("camel", "dromedary", "bactrian")
+    ),
+    (
+        "camellos",
+        "camel animal desert",
+        ("camel", "dromedary", "bactrian")
+    ),
+    (
+        "dromedario",
+        "dromedary camel",
+        ("dromedary", "camel")
+    ),
+    (
         "radiacion termica",
         "infrared thermography",
         ("infrared", "thermal", "thermography")

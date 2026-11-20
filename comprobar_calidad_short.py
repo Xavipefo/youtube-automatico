@@ -484,6 +484,22 @@ def leer_creditos(texto, errores):
     return resultados
 
 
+def requisitos_visuales_dn43(formato, externos, animaciones, esquemas):
+    """Bloquea contenido sin imágenes relevantes en ambos formatos."""
+    if int(externos) > 0:
+        return []
+    if formato != "cientifico":
+        return [
+            "DN-43: no publicar montaje clásico sin material científico externo"
+        ]
+    if int(animaciones) + int(esquemas) == 0:
+        return [
+            "DN-43: no hay recursos externos ni esquemas locales "
+            "temáticos comprobados; no publicar"
+        ]
+    return []
+
+
 # =====================================================
 # VERIFICAR CADA CRÉDITO
 # =====================================================
@@ -1161,16 +1177,9 @@ def principal():
                         "DN-43: no se utilizaron fotos o clips científicos "
                         "externos; revisar las ilustraciones locales"
                     )
-                    if v.get("formato") != "cientifico":
-                        errores.append(
-                            "DN-43: no publicar montaje clásico sin material "
-                            "científico externo"
-                        )
-                    elif esquemas_especificos + locales == 0:
-                        errores.append(
-                            "DN-43: no hay recursos externos ni esquemas "
-                            "locales temáticos comprobados; no publicar"
-                        )
+                errores.extend(requisitos_visuales_dn43(
+                    v.get("formato"), externos, locales, esquemas_especificos
+                ))
                 if datos["revision_visual_dn42"]["avisos_red"]:
                     avisos.append(
                         "DN-42: Wikimedia limitó las descargas; "

@@ -1,0 +1,41 @@
+name: "Dato Nebular - Validar selector visual DN-39"
+
+on:
+  pull_request:
+    paths:
+      - "seleccion_visual_nebular.py"
+      - "test_seleccion_visual_nebular.py"
+      - "generar_imagenes_largas.py"
+      - "insertar_clips_nebular_base.py"
+      - ".github/workflows/validar_visuales_nebular.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validar-dn39-pr
+  cancel-in-progress: true
+
+jobs:
+  validar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compilar scripts sin instalar IA ni FFmpeg
+        run: |
+          python -m py_compile \
+            seleccion_visual_nebular.py \
+            test_seleccion_visual_nebular.py \
+            generar_imagenes_largas.py \
+            insertar_clips_nebular_base.py
+      - name: Probar relevancia, consultas y caché
+        run: python -m unittest -v test_seleccion_visual_nebular

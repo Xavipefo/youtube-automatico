@@ -383,6 +383,19 @@ jobs:
           python auditar_visuales_nebular.py --tipo largo
 
       # ======================================
+      # DN-40 - PORTADAS CIENTIFICAS DE ALTO IMPACTO
+      # ======================================
+      - name: DN-40 - Miniaturas neon A B C con respaldo seguro
+        shell: bash
+        run: |
+          if python generar_portadas_neon_nebular.py --tipo largo; then
+            echo "DN-40: nuevas miniaturas generadas."
+          else
+            echo "::warning::DN-40: se conservan las tres miniaturas anteriores."
+            echo "- DN-40: respaldamos las miniaturas originales tras un fallo." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # ======================================
       # REVISION EDITORIAL
       # ======================================
 

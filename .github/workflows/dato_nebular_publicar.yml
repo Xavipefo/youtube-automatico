@@ -528,6 +528,19 @@ jobs:
             --canal dato_nebular
 
       # ======================================
+      # DN-40 - TRES PORTADAS NEON PARA SHORTS
+      # ======================================
+      - name: DN-40 - Miniaturas neon A B C con respaldo seguro
+        shell: bash
+        run: |
+          if python generar_portadas_neon_nebular.py --tipo short; then
+            echo "DN-40: tres miniaturas y comparativa generadas."
+          else
+            echo "::warning::DN-40: se conserva la miniatura original."
+            echo "- DN-40: las variantes no se pudieron generar; miniatura anterior conservada." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # ======================================
       # GUARDAR GUION
       # ======================================
 
@@ -573,6 +586,11 @@ jobs:
             videos/short.mp4
             videos/creditos.txt
             videos/miniatura.jpg
+            videos/miniatura_alternativa_2.jpg
+            videos/miniatura_alternativa_3.jpg
+            videos/comparativa_portadas_dn40.jpg
+            videos/informe_portadas_dn40.json
+            videos/portada_fuente_dn40.jpg
             videos/formato_nebular.json
             videos/ritmo_dn377.json
             videos/informe_clips_nebular.json

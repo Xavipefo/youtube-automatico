@@ -2814,6 +2814,54 @@ def main():
                     )
 
                 # ==================================
+                # DN-40 - FOTO VERIFICADA PARA MINIATURAS
+                # ==================================
+                # Solo se conserva una foto que efectivamente
+                # quedo incorporada al MP4 y cuyos creditos
+                # acabamos de incluir en la descripcion.
+                if args.tipo == "short":
+                    fotografias = [
+                        x for x in insertados
+                        if x["clase"] == "fotografia"
+                        and x.get("fuente")
+                        and x.get("archivo_local")
+                    ]
+                    fotografias.sort(
+                        key=lambda x: -int(x.get("puntuacion_visual", 0))
+                    )
+                    for candidata in fotografias:
+                        indice_foto = Path(
+                            candidata["archivo_local"]
+                        ).stem.removeprefix("recurso_")
+                        if not indice_foto.isdecimal():
+                            continue
+                        foto = temporal / f"foto_{indice_foto}.jpg"
+                        if not foto.is_file():
+                            continue
+                        try:
+                            temporal_foto = (
+                                carpeta / "portada_fuente_dn40.tmp"
+                            )
+                            temporal_foto.write_bytes(foto.read_bytes())
+                            os.replace(
+                                temporal_foto,
+                                carpeta / "portada_fuente_dn40.jpg"
+                            )
+                            informe["imagen_portada_dn40"] = {
+                                "titulo": candidata.get("titulo", ""),
+                                "fuente": candidata["fuente"],
+                                "licencia": candidata.get("licencia", ""),
+                                "autor": candidata.get("autor", ""),
+                                "frase": candidata.get("frase_narrada", ""),
+                            }
+                            break
+                        except OSError as error:
+                            informe["avisos"].append(
+                                "DN-40: foto de portada no exportada: "
+                                + str(error)[:100]
+                            )
+
+                # ==================================
                 # REGISTRAR RESULTADOS
                 # ==================================
 

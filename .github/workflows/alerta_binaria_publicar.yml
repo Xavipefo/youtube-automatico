@@ -127,11 +127,28 @@ jobs:
       # INSTALAR DEPENDENCIAS
       # ======================================
 
-      - name: Instalar herramientas
+      - name: AB-41 - Instalar herramientas solo si faltan
+        shell: bash
         run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            cmake g++ git curl ffmpeg fonts-dejavu-core
+          set -euo pipefail
+          faltantes=()
+          for herramienta in cmake g++ git curl ffmpeg ffprobe; do
+            if ! command -v "$herramienta" >/dev/null 2>&1; then
+              if [ "$herramienta" = ffprobe ]; then
+                herramienta=ffmpeg
+              fi
+              faltantes+=("$herramienta")
+            fi
+          done
+          if [ ! -f /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf ]; then
+            faltantes+=(fonts-dejavu-core)
+          fi
+          if [ "${#faltantes[@]}" -gt 0 ]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends "${faltantes[@]}"
+          else
+            echo "Herramientas completas: sin apt-get."
+          fi
 
       - name: Instalar librerias Python
         run: |
@@ -382,6 +399,13 @@ jobs:
             --canal alerta_binaria
 
       # ======================================
+      # AB-41: TRES MINIATURAS A/B/C SIN MODELOS EXTRA
+      # ======================================
+      - name: AB-41 - Generar tres miniaturas y comparativa
+        run: |
+          python portadas_neon_alerta_ab41.py --canal alerta_binaria
+
+      # ======================================
       # GENERAR DESCRIPCION
       # ======================================
 
@@ -494,6 +518,10 @@ jobs:
           test -s guiones/guion.txt
           test -s guiones/titulo.txt
           test -s videos/miniatura.jpg
+          test -s videos/miniatura_alternativa_2.jpg
+          test -s videos/miniatura_alternativa_3.jpg
+          test -s videos/comparativa_portadas_ab41.jpg
+          test -s videos/informe_portadas_ab41.json
           test -s videos/informe_miniatura_alerta.json
           test -s videos/auditoria_presentacion_alerta.json
           test -s videos/revision_alerta.html
@@ -516,6 +544,10 @@ jobs:
           path: |
             videos/short.mp4
             videos/miniatura.jpg
+            videos/miniatura_alternativa_2.jpg
+            videos/miniatura_alternativa_3.jpg
+            videos/comparativa_portadas_ab41.jpg
+            videos/informe_portadas_ab41.json
             videos/informe_miniatura_alerta.json
             videos/auditoria_presentacion_alerta.json
             videos/revision_alerta.html

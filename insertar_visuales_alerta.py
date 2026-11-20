@@ -50,7 +50,7 @@ POS_Y = 70
 
 FPS_TARJETA = 12
 
-MAX_ESCENAS = 3
+MAX_ESCENAS = 4
 
 
 # =====================================================
@@ -782,7 +782,7 @@ def planificar(guion, tema, duracion):
             ):
 
                 instante = max(
-                    2.8,
+                    2.65,
                     inicio + max(
                         0.2,
                         (final - inicio) * 0.16
@@ -790,7 +790,7 @@ def planificar(guion, tema, duracion):
                 )
 
                 dur_escena = min(
-                    3.5,
+                    2.85,
                     duracion - instante - 0.35
                 )
 
@@ -859,7 +859,7 @@ def planificar(guion, tema, duracion):
             abs(
                 candidato["inicio"]
                 - otra["inicio"]
-            ) < 4.3
+            ) < 3.35
 
             for otra in elegidos
         ):

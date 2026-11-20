@@ -335,10 +335,19 @@ def crear_prompt(
 
         return (
             instrucciones
-            + "\n\nIMPORTANTE: Empieza directamente "
-            "con la primera frase que escuchará "
-            "el espectador. No copies instrucciones "
-            "del prompt."
+            + "\n\nDN-41 RETENCIÓN: Empieza directamente "
+            "con un dato verificable, concreto y sorprendente "
+            "sobre el tema exacto. La primera frase debe "
+            "aportar información o plantear una pregunta "
+            "específica que responderás inmediatamente. "
+            "No uses saludos, introducciones del canal, "
+            "frases de relleno ni llamadas a suscribirse. "
+            "Presenta el fenómeno antes del contexto; "
+            "desarrolla la explicación de forma progresiva "
+            "y termina con una conclusión breve. "
+            "Conserva el tono científico, sin cifras "
+            "inventadas ni afirmaciones no verificables. "
+            "No copies instrucciones del prompt."
         )
 
     anclas = anclas_tema_alerta(tema)

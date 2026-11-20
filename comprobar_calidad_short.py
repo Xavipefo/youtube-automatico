@@ -1123,6 +1123,51 @@ def principal():
             )
 
         # ==================================
+        # DN-42: FALLO VISUAL SILENCIOSO
+        # ==================================
+        if args.canal == "dato_nebular":
+            informe_montaje = VIDEOS / "formato_nebular.json"
+            informe_recursos = VIDEOS / "informe_clips_nebular.json"
+            if informe_montaje.is_file() and informe_recursos.is_file():
+                v = json.loads(informe_montaje.read_text(encoding="utf-8"))
+                c = json.loads(informe_recursos.read_text(encoding="utf-8"))
+                escenas = v.get("escenas", [])
+                externos = (
+                    int(v.get("imagenes_externas") or 0)
+                    + int(c.get("fotos_incorporadas") or 0)
+                    + int(c.get("clips_incorporados") or 0)
+                )
+                locales = int(c.get("animaciones_incorporadas") or 0)
+                concretos = sum(
+                    x.get("clave") not in ("general", "", None)
+                    for x in escenas if isinstance(x, dict)
+                )
+                datos["revision_visual_dn42"] = {
+                    "escenas_especificas": concretos,
+                    "externos": externos,
+                    "animaciones": locales,
+                    "avisos_red": len([
+                        x for x in c.get("avisos", [])
+                        if "429" in x or "Wikimedia" in x
+                    ]),
+                }
+                if v.get("formato") == "cientifico" and externos == 0:
+                    avisos.append(
+                        "DN-42: no se utilizaron fotos o clips científicos "
+                        "externos; revisar el resultado visual"
+                    )
+                    if concretos == 0 and locales == 0:
+                        errores.append(
+                            "DN-42: cero recursos externos y todas las "
+                            "escenas son tarjetas genéricas; no publicar"
+                        )
+                if datos["revision_visual_dn42"]["avisos_red"]:
+                    avisos.append(
+                        "DN-42: Wikimedia limitó las descargas; "
+                        "se usó respaldo local"
+                    )
+
+        # ==================================
         # AUDIO
         # ==================================
 

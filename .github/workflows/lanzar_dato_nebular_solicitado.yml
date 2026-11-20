@@ -1,0 +1,31 @@
+name: "DN - Lanzar generacion bajo peticion"
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/solicitudes/ejecutar_dato_nebular.txt"
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: dn-lanzador-solicitado
+  cancel-in-progress: false
+
+jobs:
+  lanzar:
+    if: startsWith(github.event.head_commit.message, 'DN43: solicitar ejecucion privada')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Ejecutar Dato Nebular Automatico desde main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh workflow run dato_nebular_publicar.yml --ref main
+          echo "Solicitud workflow_dispatch enviada a Dato Nebular Automatico."

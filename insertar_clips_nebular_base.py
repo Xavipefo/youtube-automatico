@@ -46,6 +46,21 @@ MAX_DESCARGA = 24_000_000
 
 CATEGORIAS = (
     (
+        "radiacion termica",
+        "infrared thermography",
+        ("infrared", "thermal", "thermography")
+    ),
+    (
+        "infrarroja",
+        "infrared thermography",
+        ("infrared", "thermal", "thermography")
+    ),
+    (
+        "camara infrarroja",
+        "infrared camera thermography",
+        ("infrared", "thermal", "camera")
+    ),
+    (
         "agujero negro",
         "black hole astronomy",
         ("black hole", "m87")
@@ -203,6 +218,13 @@ CATEGORIAS = (
 # ==========================================================
 
 ESQUEMAS = (
+    (
+        "termica",
+        ("radiacion termica", "infrarrojo", "infrarroja",
+         "camara termica", "camara infrarroja"),
+        "RADIACIÓN TÉRMICA",
+        "Esquema electromagnético"
+    ),
     (
         "adn",
         ("adn", "doble helice", "genetica"),

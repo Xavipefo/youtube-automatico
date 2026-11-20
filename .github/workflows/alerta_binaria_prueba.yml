@@ -64,11 +64,28 @@ jobs:
       # 4. INSTALAR HERRAMIENTAS
       # ======================================
 
-      - name: Instalar herramientas
+      - name: AB-41 - Instalar herramientas solo si faltan
+        shell: bash
         run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            cmake g++ git curl ffmpeg fonts-dejavu-core
+          set -euo pipefail
+          faltantes=()
+          for herramienta in cmake g++ git curl ffmpeg ffprobe; do
+            if ! command -v "$herramienta" >/dev/null 2>&1; then
+              if [ "$herramienta" = ffprobe ]; then
+                herramienta=ffmpeg
+              fi
+              faltantes+=("$herramienta")
+            fi
+          done
+          if [ ! -f /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf ]; then
+            faltantes+=(fonts-dejavu-core)
+          fi
+          if [ "${#faltantes[@]}" -gt 0 ]; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends "${faltantes[@]}"
+          else
+            echo "Herramientas completas: sin apt-get."
+          fi
 
       # ======================================
       # 5. INSTALAR LIBRERIAS PYTHON

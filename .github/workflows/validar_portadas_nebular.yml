@@ -1,0 +1,45 @@
+name: "Dato Nebular - Validar portadas DN-40"
+
+on:
+  pull_request:
+    paths:
+      - "generar_portadas_neon_nebular.py"
+      - "test_portadas_neon_nebular.py"
+      - "insertar_clips_nebular_base.py"
+      - ".github/workflows/dato_nebular_publicar.yml"
+      - ".github/workflows/dato_nebular_documentales.yml"
+      - ".github/workflows/validar_portadas_nebular.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dn40-portadas-validacion
+  cancel-in-progress: true
+
+jobs:
+  validar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: .github/workflows/validar_portadas_nebular.yml
+      - name: Instalar Pillow solamente
+        run: python -m pip install --disable-pip-version-check "Pillow==11.3.0"
+      - name: Compilar el código
+        run: |
+          python -m py_compile \
+            generar_portadas_neon_nebular.py \
+            test_portadas_neon_nebular.py \
+            insertar_clips_nebular_base.py
+      - name: Probar portadas A B C con fotos y sin fotos
+        run: python -m unittest -v test_portadas_neon_nebular

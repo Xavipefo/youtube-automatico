@@ -46,6 +46,16 @@ MAX_DESCARGA = 24_000_000
 
 CATEGORIAS = (
     (
+        "isotopos",
+        "helium isotope nucleus",
+        ("isotope", "helium", "nucleus")
+    ),
+    (
+        "isotopo",
+        "helium isotope nucleus",
+        ("isotope", "helium", "nucleus")
+    ),
+    (
         "camello",
         "camel animal desert",
         ("camel", "dromedary", "bactrian")
@@ -233,6 +243,12 @@ CATEGORIAS = (
 # ==========================================================
 
 ESQUEMAS = (
+    (
+        "isotopos",
+        ("isotopos", "isotopo", "helio-3", "helio-4"),
+        "ISÓTOPOS",
+        "Núcleo atómico · esquema"
+    ),
     (
         "termica",
         ("radiacion termica", "infrarrojo", "infrarroja",

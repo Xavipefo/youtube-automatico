@@ -27,6 +27,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 from seleccion_visual_nebular import (
     CacheConsultas, consulta_contextual, ordenar_candidatos, terminos,
 )
+from ilustraciones_isotopos_dn44 import dibujar_isotopos
 
 
 RAIZ = Path(__file__).resolve().parent
@@ -403,6 +404,11 @@ def fuente_diagrama(tamano):
 # ==========================================================
 
 def dibujar_diagrama(tipo, progreso, ancho, alto):
+
+    if tipo == "isotopos":
+        # Representación original de núcleos (2p+1n frente a 2p+2n).
+        # Cada fotograma muestra un diagrama científico preciso.
+        return dibujar_isotopos(int(max(0, min(.999, progreso)) * 3), ancho, alto)
 
     imagen = Image.new(
         "RGB",

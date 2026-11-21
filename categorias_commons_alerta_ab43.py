@@ -220,7 +220,18 @@ def buscar_curadas(categoria,usados,max_fotos=5,
                bool(x.get("imageinfo")))
               for x in paginas[:4]
           ],flush=True)
-    for pagina in paginas:
+    for pos,pagina in enumerate(paginas):
+        if pos<3:
+            info=next(iter(pagina.get("imageinfo",[])),{})
+            meta_debug=info.get("extmetadata",{}) or {}
+            print("AB-44: diagnóstico Commons",str(pagina.get("title",""))[:55],
+                  "mime",info.get("mime"),
+                  "desc",urllib.parse.urlsplit(info.get("descriptionurl","")).hostname,
+                  "thumb",urllib.parse.urlsplit(info.get("thumburl","")).hostname,
+                  "source",urllib.parse.urlsplit(info.get("url","")).hostname,
+                  "license",(meta_debug.get("LicenseShortName") or {}).get("value"),
+                  "artist",bool(meta_debug.get("Artist")),
+                  flush=True)
         if len(salida)>=max_fotos or estado_commons()["bloqueado"]:
             break
         meta=_metadatos(pagina,usados)

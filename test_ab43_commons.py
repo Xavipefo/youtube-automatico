@@ -104,6 +104,28 @@ class WikimediaGratis(unittest.TestCase):
         self.assertEqual(len(usados),4)
         self.assertTrue(all(i.size==(820,1000) for i,m in imgs))
 
+    def test_filtro_rechaza_fotos_de_cocinas_y_conferencias(self):
+        ejemplos_rechazados=(
+            "File:Breakfast Nook - North Vancouver.jpg",
+            "File:Albert-László Barabási giving a presentation.jpg",
+            "File:Text message MSU shooting.jpg",
+            "File:Aroundly app influencer, guida turistica.jpg",
+        )
+        for titulo in ejemplos_rechazados:
+            self.assertFalse(
+                categorias.titulo_pertinente("sms_banco",titulo),titulo
+            )
+        ejemplos_admitidos=(
+            "File:Woman with smartphone.jpg",
+            "File:Person holding mobile phone 2020.jpg",
+            "File:Smartphone in hands.jpg",
+            "File:SMS displayed on phone.jpg",
+        )
+        for titulo in ejemplos_admitidos:
+            self.assertTrue(
+                categorias.titulo_pertinente("sms_banco",titulo),titulo
+            )
+
     def test_categoria_completa_banco_si_busqueda_no_basta(self):
         def solo_una(consulta,pistas,usados):
             if usados:

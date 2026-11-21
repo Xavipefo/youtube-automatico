@@ -65,6 +65,11 @@ def comprobar(carpeta=VIDEOS,raiz=ROOT):
         if proveedor=="pexels" and tipo!="pexels":
             raise ValueError("AB-43: licencia Pexels incoherente")
         if proveedor=="commons":
+            from categorias_commons_alerta_ab43 import titulo_pertinente
+            if not titulo_pertinente(f.get("categoria",""),f.get("titulo","")):
+                raise ValueError(
+                    "AB-44: archivo Commons sin dispositivo temático en el título"
+                )
             if tipo not in ("dominio_publico","atribucion"):
                 raise ValueError("AB-43: licencia Wikimedia no autorizada")
             if (tipo=="atribucion" and

@@ -1,6 +1,5 @@
-Solicitud autorizada por el usuario: Short privado de Dato Nebular DN-45.2.
-tema_prueba=Cómo funcionan los espectroscopios
-Preflight de 6 fotos auténticas superado: GitHub Actions #44903936005.
-Objetivo: generar MP4 de fotografías a pantalla completa, subtítulos y revisión de miniaturas.
-Fecha: 2026-11-21.
-Solicitud única: DN45.2-espectroscopios-01.
+Solicitud autorizada por el usuario: validación real de generación privada DN-46.
+tema_prueba=Cómo se estudian las orcas
+Objetivo: comprobar el generador actualizado, tres o más fotografías temáticas verificadas, títulos y montaje final.
+No publicar en abierto. Rama main. Fecha: 2026-11-21.
+Petición única: VALIDACION-DN46-ORCAS-20261121-01.

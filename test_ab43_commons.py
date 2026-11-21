@@ -170,9 +170,10 @@ class WikimediaGratis(unittest.TestCase):
             )
         self.assertEqual(len(fotos),4)
         self.assertEqual(len(usados),4)
-        self.assertTrue(all("phone" in meta["titulo"].lower()
-                            or "smart" in meta["titulo"].lower()
-                            for _,meta in fotos))
+        self.assertTrue(all(
+            categorias.titulo_pertinente("sms_banco",meta["titulo"])
+            for _,meta in fotos
+        ))
 
     def test_categoria_completa_banco_si_busqueda_no_basta(self):
         def solo_una(consulta,pistas,usados):

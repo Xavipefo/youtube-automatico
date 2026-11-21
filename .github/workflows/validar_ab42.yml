@@ -15,6 +15,9 @@ on:
       - "test_registro_ab42.py"
       - "canales/alerta_binaria/experimento_ab42.json"
       - "test_ab42_montaje.py"
+      - "analizar_experimento_ab46.py"
+      - "test_ab46_analitica.py"
+      - "canales/alerta_binaria/prompt.txt"
       - ".github/workflows/alerta_binaria_publicar.yml"
       - ".github/workflows/lanzar_alerta_binaria_solicitado.yml"
       - ".github/workflows/validar_ab42.yml"
@@ -61,6 +64,8 @@ jobs:
             registrar_experimento_ab42.py \
             test_registro_ab42.py \
             test_ab42_montaje.py
+      - name: AB-46 - Analizar A/B sin datos privados ni sesgos de exclusión
+        run: python -m unittest -v test_ab46_analitica
       - name: Ejecución real de los dos montajes con fotos sintéticas
         run: python -m unittest -v test_ab42_montaje
       - name: Verificar Commons gratis, licencias y minijuego

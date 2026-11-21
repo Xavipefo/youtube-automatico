@@ -1,5 +1,5 @@
-Solicitud autorizada expresamente por usuario: ejecutar Dato Nebular Automático con DN-45.
-Objetivo: probar Short PRIVADO con fotografías temáticas a pantalla completa, créditos y QA obligatorio.
-Rama: main.
+Solicitud autorizada por el usuario: generar prueba privada DN-45.1.
+tema_prueba=Cómo funcionan los espectroscopios
+Objetivo: comprobar material fotográfico real para el tema que falló en la ejecución #44902295986.
 Fecha: 2026-11-21.
-Solicitud única: DN45-fotografias-20261121-01.
+Solicitud única: DN45.1-espectroscopios-01.

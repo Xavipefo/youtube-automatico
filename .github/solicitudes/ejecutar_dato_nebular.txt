@@ -1,4 +1,5 @@
-Solicitud autorizada por el usuario: ejecutar Dato Nebular Automático desde main.
-Objetivo: probar correcciones DN-44 (mezcla de visuales, auditoría previa y exportación final 720x1280).
+Solicitud autorizada expresamente por usuario: ejecutar Dato Nebular Automático con DN-45.
+Objetivo: probar Short PRIVADO con fotografías temáticas a pantalla completa, créditos y QA obligatorio.
+Rama: main.
 Fecha: 2026-11-21.
-Intento único: DN44-20261121-01.
+Solicitud única: DN45-fotografias-20261121-01.

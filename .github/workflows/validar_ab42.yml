@@ -5,6 +5,10 @@ on:
     paths:
       - "experimento_minijuego_ab42.py"
       - "imagenes_tematicas_alerta_ab42.py"
+      - "imagenes_commons_alerta_ab43.py"
+      - "categorias_commons_alerta_ab43.py"
+      - "preflight_commons_alerta_ab43.py"
+      - "test_ab43_commons.py"
       - "montar_fotografico_alerta_ab42.py"
       - "comprobar_montaje_ab42.py"
       - "registrar_experimento_ab42.py"
@@ -47,6 +51,10 @@ jobs:
           python -m py_compile \
             experimento_minijuego_ab42.py \
             imagenes_tematicas_alerta_ab42.py \
+            imagenes_commons_alerta_ab43.py \
+            categorias_commons_alerta_ab43.py \
+            preflight_commons_alerta_ab43.py \
+            test_ab43_commons.py \
             montar_fotografico_alerta_ab42.py \
             comprobar_montaje_ab42.py \
             registrar_experimento_ab42.py \
@@ -54,6 +62,8 @@ jobs:
             test_ab42_montaje.py
       - name: Ejecución real de los dos montajes con fotos sintéticas
         run: python -m unittest -v test_ab42_montaje
+      - name: Verificar Commons gratis, licencias y minijuego
+        run: python -m unittest -v test_ab43_commons
       - name: Registro duradero y privacidad YouTube
         run: python -m unittest -v test_registro_ab42
       - name: Compatibilidad con pruebas anteriores

@@ -223,10 +223,13 @@ def descargar(imagen_url):
 def seleccionar(tema,key=None,search=None,download=None,minimo=MIN_FOTOS):
     if key is None:
         key=os.environ.get("PEXELS_API_KEY","").strip()
+    # AB-43: Pexels no es obligatorio. GitHub no dispone de esa clave;
+    # Commons ofrece fotografías reales gratuitas y metadatos auditables.
+    # Si el usuario instala Pexels en el futuro, sigue siendo preferido.
     if not key and search is None:
-        raise RuntimeError(
-            "AB-42: falta PEXELS_API_KEY; no se usarán tarjetas genéricas"
-        )
+        from imagenes_commons_alerta_ab43 import obtener
+        return obtener(tema,tema_categoria(tema),minimo=minimo)
+    usar_pexels_real = search is None
     search=search or buscar_pexels
     download=download or descargar
     categoria,plan=consultas(tema)
@@ -270,6 +273,18 @@ def seleccionar(tema,key=None,search=None,download=None,minimo=MIN_FOTOS):
                 "proveedor":"pexels","categoria":categoria,
             })
     if len(elegidos)<minimo:
+        if usar_pexels_real:
+            # No mezclar fuentes incompletas: Commons debe entregar su
+            # propio banco completo y créditos verificables.
+            from imagenes_commons_alerta_ab43 import obtener
+            try:
+                return obtener(tema,categoria,minimo=minimo)
+            except RuntimeError as commons_error:
+                raise RuntimeError(
+                    f"AB-43: Pexels aportó {len(elegidos)} fotografías; "
+                    "Commons tampoco pudo completar un banco seguro: "
+                    + str(commons_error)
+                ) from commons_error
         raise RuntimeError(
             f"AB-42: {len(elegidos)} de {minimo} fotografías verificadas "
             f"para '{categoria}'; detener sin generar vídeo genérico. "

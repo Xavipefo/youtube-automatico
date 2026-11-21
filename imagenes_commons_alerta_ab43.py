@@ -1,0 +1,263 @@
+#!/usr/bin/env python3
+"""AB-43: banco gratuito de fotografías verificadas en Wikimedia Commons.
+
+Se usa cuando no existe PEXELS_API_KEY o Pexels devuelve resultados
+insuficientes. Solo admite licencias revisadas por el buscador original de
+Dato Nebular. Las fotografías ilustran dispositivos y prácticas, NUNCA
+constituyen evidencia de delitos o capturas reales de mensajes fraudulentos.
+
+Máximo 18 consultas por vídeo, espaciadas por Commons DN-42; respeta HTTP
+429/503 sin reintentos que eludan restricciones.
+"""
+import hashlib
+from urllib.parse import urlsplit
+
+from PIL import Image
+
+from commons_restricciones_dn42 import estado as estado_commons
+
+MIN_FOTOS=4
+MAX_FOTOS=7
+MAX_INTENTOS=18
+
+# Buscar un dispositivo/situación comprobable en el nombre del archivo.
+# Se excluyen términos vagos como "hacker aesthetic" o "cybercrime" sin
+# objetos reales que la fotografía pueda representar.
+BUSQUEDAS={
+    "sms_banco": (
+        ("smartphone", ("smartphone",)),
+        ("mobile phone", ("mobile phone","mobilephone","smartphone")),
+        ("cell phone", ("cell phone","cellphone","mobile phone")),
+        ("SMS", ("sms",)),
+        ("text messaging", ("text", "messaging","smartphone")),
+        ("phone display", ("phone","smartphone")),
+        ("mobile banking", ("banking","smartphone")),
+    ),
+    "sms": (
+        ("smartphone", ("smartphone",)),
+        ("mobile phone", ("mobile phone","mobilephone","smartphone")),
+        ("SMS", ("sms",)),
+        ("text messaging", ("text","messaging")),
+        ("cell phone", ("cell phone","cellphone","mobile phone")),
+    ),
+    "qr": (
+        ("QR code", ("qr code","qrcode")),
+        ("QR code smartphone", ("qr code","qrcode","smartphone")),
+        ("barcode scanner", ("barcode","scanner")),
+        ("phone camera QR code", ("qr code","qrcode")),
+    ),
+    "correo": (
+        ("email", ("email","e-mail")),
+        ("electronic mail", ("electronic mail","email")),
+        ("computer keyboard", ("keyboard","computer")),
+        ("laptop", ("laptop",)),
+        ("mail inbox", ("mail","inbox")),
+    ),
+    "claves": (
+        ("password", ("password",)),
+        ("computer login", ("login","computer")),
+        ("laptop", ("laptop",)),
+        ("computer keyboard", ("keyboard","computer")),
+        ("authentication", ("authentication",)),
+    ),
+    "wifi": (
+        ("wireless router", ("router","wireless")),
+        ("Wi-Fi router", ("router","wifi","wi-fi")),
+        ("wireless access point", ("access point","wireless")),
+        ("laptop", ("laptop",)),
+        ("wireless network", ("wireless","network")),
+    ),
+    "tiendas": (
+        ("online shopping", ("shopping","online")),
+        ("payment card", ("payment","card")),
+        ("credit card", ("credit card","creditcard")),
+        ("laptop", ("laptop",)),
+        ("smartphone", ("smartphone",)),
+    ),
+    "llamadas": (
+        ("smartphone", ("smartphone",)),
+        ("mobile phone", ("mobile phone","cell phone")),
+        ("telephone", ("telephone",)),
+        ("cell phone", ("cell phone","cellphone")),
+        ("phone call", ("phone","call")),
+    ),
+    "redes": (
+        ("social media", ("social media","social network")),
+        ("smartphone", ("smartphone",)),
+        ("laptop", ("laptop",)),
+        ("mobile phone", ("mobile phone","cell phone")),
+    ),
+    "privacidad": (
+        ("smartphone", ("smartphone",)),
+        ("computer keyboard", ("keyboard","computer")),
+        ("laptop", ("laptop",)),
+        ("padlock", ("padlock",)),
+        ("mobile phone", ("mobile phone","cell phone")),
+    ),
+    "enlaces": (
+        ("web browser", ("browser","web browser")),
+        ("computer keyboard", ("keyboard","computer")),
+        ("laptop", ("laptop",)),
+        ("smartphone", ("smartphone",)),
+    ),
+    "malware": (
+        ("computer keyboard", ("keyboard","computer")),
+        ("laptop", ("laptop",)),
+        ("computer motherboard", ("computer","motherboard")),
+        ("antivirus software", ("antivirus",)),
+        ("computer security", ("computer","security")),
+    ),
+    "copias": (
+        ("hard disk", ("hard disk","hard drive")),
+        ("external hard drive", ("hard drive","hard disk")),
+        ("USB flash drive", ("usb","flash drive")),
+        ("solid state drive", ("solid state","ssd")),
+        ("computer storage", ("storage","computer")),
+    ),
+    "empleo": (
+        ("laptop", ("laptop",)),
+        ("job interview", ("interview","job")),
+        ("curriculum vitae", ("curriculum vitae","resume")),
+        ("smartphone", ("smartphone",)),
+    ),
+    "embarque": (
+        ("boarding pass", ("boarding pass","boardingpass")),
+        ("passport", ("passport",)),
+        ("airport terminal", ("airport",)),
+        ("airline ticket", ("ticket","airline")),
+    ),
+    "chats": (
+        ("smartphone", ("smartphone",)),
+        ("mobile phone", ("mobile phone","cellphone")),
+        ("text messaging", ("messaging","text")),
+        ("SMS", ("sms",)),
+    ),
+}
+
+
+def _host(url):
+    p=urlsplit(str(url))
+    return p.scheme=="https" and p.hostname=="commons.wikimedia.org" \
+        and not p.username and not p.password
+
+
+def obtener(tema,categoria,buscar=None,minimo=MIN_FOTOS):
+    if categoria not in BUSQUEDAS:
+        raise RuntimeError("AB-43: no hay categoría visual segura: "+categoria)
+    if buscar is None:
+        from generar_video_nebular import buscar_foto
+        buscar=buscar_foto
+    usados=set()
+    elegidos=[]
+    aciertos=[]
+    avisos=[]
+    intentos=0
+
+    def intento(consulta,pistas):
+        nonlocal intentos
+        if intentos>=MAX_INTENTOS or len(elegidos)>=MAX_FOTOS:
+            return False
+        if estado_commons()["bloqueado"]:
+            avisos.append("Wikimedia limitó las solicitudes; se respeta HTTP 429")
+            return False
+        intentos+=1
+        try:
+            hallazgo=buscar(consulta,pistas,usados)
+        except (OSError,ValueError,TimeoutError) as e:
+            avisos.append(str(e)[:120])
+            return False
+        if not hallazgo:
+            avisos.append("Sin fotografía de Commons para "+consulta)
+            return False
+        foto,meta=hallazgo
+        fuente=str(meta.get("fuente",""))
+        licencia=str(meta.get("licencia",""))
+        autor=str(meta.get("autor",""))
+        titulo=str(meta.get("titulo",""))
+        if (fuente in usados or not _host(fuente) or not licencia or
+                not autor or not titulo):
+            avisos.append("Metadatos rechazados para "+consulta)
+            return False
+        # El buscador base ya ha filtrado título, dominio y tipo de licencia.
+        # La llamada inyectada se revisa también aquí.
+        from comprobar_calidad_alerta import licencia_tipo
+        tipo=licencia_tipo(licencia)
+        if tipo not in ("atribucion","dominio_publico"):
+            # Reconocer únicamente familias autorizadas por el auditor.
+            # Esto evita aceptar una licencia inventada en una prueba.
+            avisos.append("Licencia Wikimedia no reconocida: "+licencia[:60])
+            return False
+        if tipo=="atribucion" and not str(meta.get("licencia_url","")).startswith("https://"):
+            avisos.append("Falta URL de licencia de atribución")
+            return False
+        if not isinstance(foto,Image.Image) or min(foto.size)<380:
+            avisos.append("Fotografía de resolución insuficiente")
+            return False
+        usados.add(fuente)
+        identificador=int.from_bytes(
+            hashlib.sha256(fuente.encode("utf-8")).digest()[:8],"big"
+        )
+        elegidos.append({
+            "id":identificador,
+            "imagen":foto.convert("RGB"),
+            "titulo":titulo,"autor":autor,
+            "fuente":fuente,
+            "consulta":consulta,
+            "licencia":licencia,
+            "licencia_url":str(meta.get("licencia_url","")),
+            "proveedor":"commons",
+            "categoria":categoria,
+        })
+        return True
+
+    for consulta,pistas in BUSQUEDAS[categoria]:
+        if len(elegidos)>=MAX_FOTOS or estado_commons()["bloqueado"]:
+            break
+        if intento(consulta,pistas):
+            aciertos.append((consulta,pistas))
+    if len(elegidos)<minimo and aciertos and not estado_commons()["bloqueado"]:
+        # Un mismo término ("smartphone") devuelve muchas fotografías:
+        # solicitar la siguiente en vez de gastar consultas en temas vagos.
+        for consulta,pistas in aciertos:
+            for _ in range(4):
+                if len(elegidos)>=minimo or intentos>=MAX_INTENTOS:
+                    break
+                if not intento(consulta,pistas):
+                    break
+            if len(elegidos)>=minimo:
+                break
+    if len(elegidos)<minimo and not estado_commons()["bloqueado"]:
+        # AB-43.1: categoría de objetos visuales, no búsqueda semántica
+        # vaga. Usa metadatos de la licencia de cada fichero, mantiene
+        # fuentes únicas y evita la fotografía repetida.
+        from categorias_commons_alerta_ab43 import obtener_desde_categorias
+        nuevos=obtener_desde_categorias(
+            categoria,usados,min(MAX_FOTOS-len(elegidos),MAX_FOTOS)
+        )
+        for imagen,meta in nuevos:
+            if len(elegidos)>=MAX_FOTOS:
+                break
+            fuente=meta["fuente"]
+            identificador=int.from_bytes(
+                hashlib.sha256(fuente.encode("utf-8")).digest()[:8],"big"
+            )
+            elegidos.append({
+                "id":identificador,
+                "imagen":imagen.convert("RGB"),
+                "titulo":meta["titulo"],
+                "autor":meta["autor"],
+                "fuente":fuente,
+                "consulta":"Category:"+meta["categoria_commons"],
+                "licencia":meta["licencia"],
+                "licencia_url":meta.get("licencia_url",""),
+                "proveedor":"commons","categoria":categoria,
+            })
+    if len(elegidos)<minimo:
+        raise RuntimeError(
+            f"AB-43: solo {len(elegidos)} de {minimo} fotografías Commons "
+            f"válidas para {categoria}; la generación se detiene sin "
+            "tarjetas genéricas. "+("; ".join(avisos[-3:]))
+        )
+    print("AB-43: Wikimedia Commons",len(elegidos),
+          "fotografías verificadas en",intentos,"consultas.",flush=True)
+    return elegidos,avisos

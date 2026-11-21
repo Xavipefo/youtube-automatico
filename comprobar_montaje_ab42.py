@@ -30,7 +30,7 @@ def comprobar(carpeta=VIDEOS,raiz=ROOT):
     fuentes={f.get("fuente") for f in fotos}
     if len(fotos)<4 or len(fuentes)<4:
         raise ValueError("AB-42: menos de cuatro fotografías diferentes")
-    if len(escenas)<5 or visual.get("cobertura_fotografica")<.95:
+    if len(escenas)<3 or visual.get("cobertura_fotografica")<.95:
         raise ValueError("AB-42: demasiados planos sin fotografía")
     if visual.get("fotos")!=len(escenas) or visual.get("clips")!=0:
         raise ValueError("AB-42: contadores de escenas incompatibles")

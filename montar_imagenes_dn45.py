@@ -36,15 +36,15 @@ FAMILIAS = (
     (("orca", "orcas", "orcinus orca", "ballena asesina", "ballenas asesinas"), (
         # Fotografías de naturaleza: Wikimedia cataloga al animal también
         # como «killer whale» y «Orcinus orca», no «Orca microscope».
-        ("Orcinus orca", ("orca", "orcinus", "killer whale")),
-        ("killer whale", ("killer whale", "orca", "orcinus")),
-        ("orca whale", ("orca", "killer whale", "orcinus")),
-        ("Orcinus orca photo", ("orca", "orcinus", "killer whale")),
-        ("killer whale pod", ("killer whale", "orca", "orcinus")),
-        ("orca dorsal fin", ("orca", "orcinus", "killer whale")),
-        ("Orcinus orca wild", ("orca", "orcinus", "killer whale")),
-        ("killer whale ocean", ("killer whale", "orca", "orcinus")),
-        ("orca marine mammal", ("orca", "orcinus", "killer whale")),
+        ("Orca breaching", ("orca", "killer whale", "orcinus")),
+        ("OCNMS Orca breaching", ("orca", "killer whale")),
+        ("Orcinus orca NOAA", ("orca", "orcinus", "killer whale")),
+        ("NOAA killer whale", ("orca", "killer whale", "orcinus")),
+        ("killer whale dorsal fin", ("orca", "killer whale", "orcinus")),
+        ("killer whale pod Alaska", ("orca", "killer whale", "orcinus")),
+        ("Orca sea wildlife photograph", ("orca", "killer whale", "orcinus")),
+        ("Orcinus orca photograph", ("orca", "orcinus", "killer whale")),
+        ("killer whale breaching photograph", ("killer whale", "orca")),
     )),
     (("espectroscopio", "espectroscopios", "espectrometro",
       "espectrometros", "espectroscopia"), (
@@ -188,6 +188,15 @@ def validar_titulo(tema, titulo, pistas):
     )
     if any(_contiene(nombre, x) for x in descartes):
         return False
+    if any(_contiene(tema, x) for x in ("orca", "orcas", "orcinus orca")):
+        # Wikimedia incluye láminas biológicas, diagramas y fotos
+        # históricas que no sirven como imágenes fotográficas del animal.
+        no_foto=("fmib", "old tom", "whaler", "whaling", "echolocation",
+                 "illustration", "diagram", "drawing", "anatomy",
+                 "historic", "historical", "sketch", "engraving",
+                 "painting", "orca atra", "museum", "postcard")
+        if any(_contiene(nombre, x) for x in no_foto):
+            return False
     # Defensa explícita contra el falso positivo del workflow DN-44.
     if any(_contiene(tema, x) for x in
            ("huracan","huracanes","ciclon tropical","tifon")):

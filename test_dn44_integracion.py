@@ -67,7 +67,14 @@ class CienciaDN44(unittest.TestCase):
     def test_workflow_audita_antes_de_escalar(self):
         yml = (Path(__file__).resolve().parent / ".github/workflows/"
                "dato_nebular_publicar.yml").read_text(encoding="utf-8")
-        pos_visual = yml.index("python insertar_clips_nebular_dn376.py")
+        # DN-45 sustituyó la inserción de clips por una verificación
+        # de imágenes a pantalla completa; ambos deben preceder auditoría.
+        paso_visual = (
+            "python validar_imagenes_dn45.py"
+            if "python validar_imagenes_dn45.py" in yml
+            else "python insertar_clips_nebular_dn376.py"
+        )
+        pos_visual = yml.index(paso_visual)
         pos_audit = yml.index("python auditar_visuales_nebular.py --tipo short")
         pos_export = yml.index("python normalizar_short_final_dn44.py")
         pos_calidad = yml.index("python comprobar_calidad_short.py")

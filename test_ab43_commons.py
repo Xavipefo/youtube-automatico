@@ -3,6 +3,7 @@
 Todos los recursos de estas pruebas son sintéticos; no se contacta a Commons
 ni se afirma haber recibido fotos reales hasta el preflight de GitHub.
 """
+import io
 import json
 import os
 import tempfile
@@ -13,6 +14,7 @@ from unittest.mock import patch
 from PIL import Image
 
 import imagenes_commons_alerta_ab43 as commons
+import categorias_commons_alerta_ab43 as categorias
 import imagenes_tematicas_alerta_ab42 as selector
 import comprobar_montaje_ab42 as qa
 from comprobar_calidad_alerta import parsear_creditos
@@ -60,9 +62,67 @@ class WikimediaGratis(unittest.TestCase):
             im,meta=simular(consulta,pistas,usados)
             meta["licencia"]="CC BY-SA 4.0"
             return im,meta
-        with patch.object(commons,"estado_commons",return_value={"bloqueado":False}):
+        with (
+            patch.object(commons,"estado_commons",return_value={"bloqueado":False}),
+            patch.object(categorias,"obtener_desde_categorias",return_value=[]),
+        ):
             with self.assertRaisesRegex(RuntimeError,"solo 0 de 4"):
                 commons.obtener(TEMA,"sms_banco",buscar=fake_licencia)
+
+    def test_categoria_wikimedia_descarga_fotos_reales_simuladas(self):
+        datos={"query":{"pages":[]}}
+        for i in range(1,6):
+            datos["query"]["pages"].append({
+                "title":f"File:Person using mobile phone {i}.jpg",
+                "imageinfo":[{
+                    "mime":"image/jpeg",
+                    "descriptionurl":f"https://commons.wikimedia.org/wiki/File:Phone_{i}.jpg",
+                    "thumburl":f"https://upload.wikimedia.org/wikipedia/commons/thumb/phone_{i}.jpg",
+                    "extmetadata":{
+                        "LicenseShortName":{"value":"CC BY 4.0"},
+                        "Artist":{"value":"Author"},
+                        "LicenseUrl":{"value":"https://creativecommons.org/licenses/by/4.0/"},
+                    },
+                }]
+            })
+        class Respuesta:
+            def __enter__(self):return self
+            def __exit__(self,*args):return False
+            def read(self,num):return json.dumps(datos).encode()
+        imagen=Image.new("RGB",(820,1000),(30,90,125))
+        buf=io.BytesIO()
+        imagen.save(buf,"JPEG")
+        def bajar(url):
+            return buf.getvalue()
+        usados=set()
+        with patch.object(categorias,"estado_commons",return_value={"bloqueado":False}):
+            imgs=categorias.buscar_categoria(
+                "Mobile phones",usados,max_fotos=4,
+                abrir=lambda req,timeout: Respuesta(),descargar=bajar
+            )
+        self.assertEqual(len(imgs),4)
+        self.assertEqual(len(usados),4)
+        self.assertTrue(all(i.size==(820,1000) for i,m in imgs))
+
+    def test_categoria_completa_banco_si_busqueda_no_basta(self):
+        def solo_una(consulta,pistas,usados):
+            if usados:
+                return None
+            return simular(consulta,pistas,usados)
+        extras=[]
+        for i in range(2,6):
+            im,meta=simular("smartphone",("smartphone",),set(
+                f"https://commons.wikimedia.org/wiki/File:Smartphone_{k}.jpg"
+                for k in range(1,i)
+            ))
+            extras.append((im,{**meta,"categoria_commons":"Mobile phones"}))
+        with (
+            patch.object(commons,"estado_commons",return_value={"bloqueado":False}),
+            patch.object(categorias,"obtener_desde_categorias",return_value=extras),
+        ):
+            fotos,_=commons.obtener(TEMA,"sms_banco",buscar=solo_una)
+        self.assertGreaterEqual(len(fotos),4)
+        self.assertEqual(len({x["fuente"] for x in fotos}),len(fotos))
 
     def test_creditos_wikimedia_y_comprobador_licencias(self):
         with patch.object(commons,"estado_commons",return_value={"bloqueado":False}):

@@ -1,0 +1,41 @@
+name: "Dato Nebular - Probar fotografías reales DN-45.2"
+
+on:
+  pull_request:
+    paths:
+      - "montar_imagenes_dn45.py"
+      - "test_dn45_imagenes.py"
+      - "verificar_fotos_wikimedia_dn45.py"
+      - ".github/workflows/verificar_fotos_wikimedia_dn45.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  imagenes_reales:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Instalar Pillow
+        run: python -m pip install --disable-pip-version-check "Pillow==11.3.0"
+      - name: Buscar 3 fotografías auténticas de espectroscopios
+        run: |
+          python verificar_fotos_wikimedia_dn45.py \
+            --tema "Cómo funcionan los espectroscopios"
+      - name: Conservar imágenes y fuentes para revisión
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dn45-verificacion-fotos-espectroscopios
+          path: videos/prueba_banco_dn45/
+          if-no-files-found: warn
+          retention-days: 7

@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""AB-42: calidad específica del montaje fotográfico y ensayo A/B.
+
+Se añade a AB-8. No reemplaza la auditoría editorial existente.
+"""
+import argparse
+import json
+from pathlib import Path
+
+ROOT=Path(__file__).resolve().parent
+VIDEOS=ROOT/"videos"
+
+
+def comprobar(carpeta=VIDEOS,raiz=ROOT):
+    carpeta,raiz=Path(carpeta),Path(raiz)
+    exp=json.loads((carpeta/"experimento_ab42.json").read_text(encoding="utf-8"))
+    visual=json.loads((carpeta/"informe_visuales_alerta.json").read_text(encoding="utf-8"))
+    pres=json.loads((carpeta/"informe_presentacion_alerta.json").read_text(encoding="utf-8"))
+    if exp.get("version")!="AB-42" or visual.get("fase")!="AB-42":
+        raise ValueError("AB-42: falta configuración audiovisual")
+    if not isinstance(exp.get("minijuego"),bool):
+        raise ValueError("AB-42: minijuego no es booleano")
+    variante="con_minijuego" if exp["minijuego"] else "sin_minijuego"
+    if exp.get("variante")!=variante or visual.get("variante_minijuego")!=variante:
+        raise ValueError("AB-42: inconsistencia en formato de minijuego")
+    if pres.get("variante_minijuego")!=variante:
+        raise ValueError("AB-42: falta grupo en el informe de subtítulos")
+    fotos=visual.get("fotos_banco",[])
+    escenas=visual.get("escenas",[])
+    fuentes={f.get("fuente") for f in fotos}
+    if len(fotos)<4 or len(fuentes)<4:
+        raise ValueError("AB-42: menos de cuatro fotografías diferentes")
+    if len(escenas)<3 or visual.get("cobertura_fotografica")<.95:
+        raise ValueError("AB-42: demasiados planos sin fotografía")
+    if visual.get("fotos")!=len(escenas) or visual.get("clips")!=0:
+        raise ValueError("AB-42: contadores de escenas incompatibles")
+    if abs(float(exp.get("duracion_s",0))-sum(float(x["duracion"]) for x in escenas))>0.4:
+        raise ValueError("AB-42: duración de planos no sincronizada")
+    usadas=set()
+    for i,e in enumerate(escenas):
+        if e.get("tipo")!="foto" or e.get("fuente") not in fuentes:
+            raise ValueError(f"AB-42: plano {i+1} sin fotografía válida")
+        if not 0<float(e.get("duracion",0))<=2.70:
+            raise ValueError("AB-42: cambio de imagen lento o inválido")
+        ruta=(raiz/e.get("archivo","")).resolve()
+        if not ruta.is_relative_to(raiz.resolve()):
+            raise ValueError("AB-42: ruta de imagen sale del repositorio")
+        if not ruta.is_file() or ruta.stat().st_size<3000:
+            raise ValueError("AB-42: fotografía inexistente")
+        if i and e["fuente"]==escenas[i-1]["fuente"]:
+            raise ValueError("AB-42: dos planos consecutivos repetidos")
+        usadas.add(e["fuente"])
+    if len(usadas)<3:
+        raise ValueError("AB-42: excesiva repetición de fotografías")
+    if visual.get("tema")!=exp.get("tema"):
+        raise ValueError("AB-42: tema distinto entre informes")
+    for f in fotos:
+        if f.get("licencia")!="Pexels License" or not f.get("autor"):
+            raise ValueError("AB-42: fotografía sin licencia o autor")
+    if not (carpeta/"short.mp4").is_file():
+        raise ValueError("AB-42: MP4 ausente")
+    for name in ("miniatura.jpg","miniatura_alternativa_2.jpg",
+                 "miniatura_alternativa_3.jpg","comparativa_portadas_ab41.jpg"):
+        if not (carpeta/name).is_file():
+            raise ValueError("AB-42: miniatura ausente "+name)
+    return {
+        "canal":"alerta_binaria","version":"AB-42",
+        "estado":"apto_para_subida_privada",
+        "grupo":exp["grupo"],"variante":variante,
+        "fotos_diferentes":len(fuentes),"planos":len(escenas),
+        "cobertura_fotografica":visual["cobertura_fotografica"],
+        "minijuego":exp["minijuego"],
+        "revision_humana_pendiente":True
+    }
+
+
+def main():
+    p=argparse.ArgumentParser()
+    p.add_argument("--canal",choices=("alerta_binaria",),required=True)
+    p.parse_args()
+    informe=comprobar()
+    (VIDEOS/"calidad_ab42.json").write_text(
+        json.dumps(informe,ensure_ascii=False,indent=2)+"\n",
+        encoding="utf-8"
+    )
+    print("AB-42: nueva auditoría fotográfica superada",
+          json.dumps(informe,ensure_ascii=False))
+
+
+if __name__=="__main__":
+    main()

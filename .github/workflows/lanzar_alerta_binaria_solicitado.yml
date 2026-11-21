@@ -1,0 +1,33 @@
+name: "AB-42 - Lanzar prueba privada bajo petición"
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/solicitudes/ejecutar_alerta_binaria.txt"
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: ab42-lanzar-prueba-solicitada
+  cancel-in-progress: false
+
+jobs:
+  lanzar:
+    if: contains(github.event.head_commit.message, 'solicitar ejecucion privada')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Ejecutar Alerta Binaria en privado (B sin minijuego)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh workflow run alerta_binaria_publicar.yml --ref main \
+            -f modo_minijuego=alterno \
+            -f tema_prueba="Cómo identificar un SMS falso de tu banco"
+          echo "AB-42: prueba privada solicitada."

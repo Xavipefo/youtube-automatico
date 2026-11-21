@@ -1,0 +1,278 @@
+#!/usr/bin/env python3
+"""AB-42: fotografías Pexels relacionadas con riesgos digitales.
+
+Fuentes y licencia: https://www.pexels.com/license/
+Los resultados son fotografías ILUSTRATIVAS (no pruebas del fraude).
+No se fabrican capturas de bancos ni se usa material de personas para
+atribuirles delitos. Sin fotografías relevantes no se crea Short.
+"""
+import io
+import json
+import os
+import re
+import unicodedata
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+from PIL import Image, ImageOps
+
+MIN_FOTOS=4
+MAX_FOTOS=7
+MAX_BUSQUEDAS=8
+LICENCIA="Pexels License"
+URL_LICENCIA="https://www.pexels.com/license/"
+
+# Consultas específicas y evidencias visuales comprobables en alt.
+# Una foto muestra un dispositivo o situación; NO valida el mensaje narrado.
+PERFILES={
+    "sms_banco": (
+        ("person reading text message smartphone",("phone","mobile","smartphone","message")),
+        ("online banking mobile phone",("bank","phone","mobile")),
+        ("smartphone notification close up",("phone","notification","smartphone")),
+        ("person holding cellphone close up",("phone","mobile","cell")),
+        ("digital banking laptop smartphone",("phone","laptop","bank")),
+    ),
+    "sms": (
+        ("person text messaging smartphone",("phone","message","mobile")),
+        ("smartphone message close up",("phone","smartphone","message")),
+        ("phone screen texting",("phone","mobile","texting")),
+        ("smartphone notification person",("phone","smartphone")),
+        ("person checking mobile phone",("phone","mobile")),
+    ),
+    "qr": (
+        ("qr code smartphone scanning",("qr","code","phone","smartphone")),
+        ("mobile phone scanning qr code",("qr","phone","mobile")),
+        ("qr code payment phone",("qr","phone","code")),
+        ("phone camera scanning barcode",("camera","barcode","phone")),
+        ("qr code table restaurant",("qr","code")),
+    ),
+    "correo": (
+        ("person checking email laptop",("email","laptop","computer")),
+        ("email inbox computer screen",("email","computer","laptop")),
+        ("laptop email writing desk",("email","laptop","computer")),
+        ("person reading email on laptop",("email","laptop","computer")),
+        ("computer keyboard email notification",("computer","keyboard","email")),
+    ),
+    "claves": (
+        ("password login laptop",("password","login","laptop","computer")),
+        ("password smartphone login",("password","phone","mobile","login")),
+        ("computer security login",("security","computer","login")),
+        ("person typing laptop keyboard",("laptop","keyboard","typing")),
+        ("digital lock computer security",("lock","computer","security")),
+    ),
+    "wifi": (
+        ("wireless wifi router close up",("wifi","router","wireless")),
+        ("person using laptop cafe wifi",("laptop","cafe","computer")),
+        ("wifi router internet connection",("wifi","router","wireless")),
+        ("person using laptop public cafe",("laptop","cafe","computer")),
+        ("wireless network router home",("router","wifi","network")),
+    ),
+    "tiendas": (
+        ("person shopping online laptop",("shopping","laptop","computer")),
+        ("online payment smartphone",("payment","phone","mobile")),
+        ("credit card online shopping",("card","shopping","payment")),
+        ("shopping website laptop",("shopping","laptop","computer")),
+        ("person browsing online store phone",("shopping","phone","mobile")),
+    ),
+    "llamadas": (
+        ("person answering phone call",("phone","call","mobile")),
+        ("person talking smartphone",("phone","mobile","call")),
+        ("person receiving call cellphone",("phone","call","cell")),
+        ("person using smartphone headset",("phone","smartphone")),
+        ("hand holding mobile phone",("phone","mobile")),
+    ),
+    "redes": (
+        ("person using social media smartphone",("social","phone","smartphone")),
+        ("social network phone screen",("social","phone","smartphone")),
+        ("person scrolling mobile phone",("phone","mobile")),
+        ("smartphone social media apps",("phone","social","apps")),
+        ("person using smartphone laptop",("phone","laptop","smartphone")),
+    ),
+    "privacidad": (
+        ("person privacy smartphone",("privacy","phone","smartphone")),
+        ("person using laptop security",("laptop","computer","security")),
+        ("smartphone lock screen",("phone","lock","smartphone")),
+        ("person checking phone settings",("phone","mobile")),
+        ("computer privacy data security",("computer","privacy","security")),
+    ),
+    "enlaces": (
+        ("person browsing website laptop",("website","laptop","computer")),
+        ("person using internet smartphone",("phone","internet","mobile")),
+        ("web browser computer screen",("computer","browser","laptop")),
+        ("person clicking link laptop",("laptop","computer","link")),
+        ("person typing laptop keyboard",("keyboard","computer","laptop")),
+    ),
+    "malware": (
+        ("computer cybersecurity malware",("computer","security","cyber")),
+        ("laptop cyber security",("laptop","security","cyber")),
+        ("hacker computer keyboard dark",("computer","keyboard","laptop")),
+        ("computer protection antivirus",("computer","security","protection")),
+        ("laptop lock security",("laptop","security","computer")),
+    ),
+    "copias": (
+        ("external hard drive computer",("drive","computer","hard")),
+        ("cloud backup laptop",("cloud","computer","laptop")),
+        ("person backing up laptop",("laptop","computer","drive")),
+        ("usb drive laptop",("usb","laptop","drive")),
+        ("data storage hard drives",("drive","hard","storage")),
+    ),
+    "empleo": (
+        ("person job interview laptop",("job","interview","laptop")),
+        ("person job searching computer",("job","computer","laptop")),
+        ("person writing resume laptop",("resume","laptop","computer")),
+        ("working from home laptop",("laptop","computer","working")),
+        ("person phone job interview",("phone","interview","job")),
+    ),
+    "embarque": (
+        ("boarding pass airplane ticket phone",("boarding","ticket","passport","phone")),
+        ("boarding pass passport travel",("boarding","passport","ticket")),
+        ("boarding pass mobile phone airport",("boarding","phone","airport")),
+        ("airline boarding pass ticket",("boarding","ticket","airline")),
+        ("passport airport boarding pass",("passport","boarding","airport")),
+    ),
+    "chats": (
+        ("person messaging smartphone chat",("phone","message","chat","mobile")),
+        ("phone texting chat screen",("phone","texting","message")),
+        ("person using whatsapp smartphone",("phone","smartphone","chat")),
+        ("person typing on phone",("phone","smartphone","mobile")),
+        ("people messaging on smartphones",("phone","smartphone","mobile")),
+    ),
+}
+
+ALIAS={
+    "sms_banco":"sms_banco","llamada_claves":"llamadas",
+    "llamada_voz":"llamadas","llamada_banco":"llamadas",
+    "movil_robado":"privacidad","empleo_whatsapp":"chats",
+    "chats_whatsapp":"chats","llamadas":"llamadas",
+    "qr":"qr","copias":"copias","paqueteria":"sms",
+    "tiendas":"tiendas","empleo":"empleo","sms":"sms",
+    "correo":"correo","chats":"chats","wifi":"wifi",
+    "malware":"malware","contrasenas":"claves","redes":"redes",
+    "enlace":"enlaces","privacidad":"privacidad","embarque":"embarque",
+}
+
+def normal(texto):
+    v=unicodedata.normalize("NFKD",str(texto).lower())
+    return " ".join(re.findall("[a-z0-9]+","".join(
+        c for c in v if not unicodedata.combining(c))))
+
+def tema_categoria(tema):
+    from generar_presentacion import ab_clasificar
+    t=normal(tema)
+    if "tarjeta de embarque" in t or "pase de embarque" in t:
+        return "embarque"
+    if re.search(r"\b(?:suplantacion|fraude del ceo|estafa telefonica)\b",t):
+        return "llamadas" if "telefono" in t or "llamada" in t else "privacidad"
+    if re.search(r"\b(?:sesion|cuenta|datos personales|privacidad|permiso)\b",t):
+        return "privacidad"
+    if re.search(r"\b(?:nube|cloud|disco duro|usb|copia de seguridad)\b",t):
+        return "copias"
+    if re.search(r"\b(?:sms|notificacion de mensaje|mensajeria)\b",t):
+        return "sms_banco" if re.search(r"\b(?:banco|bancario|cuenta bancaria)\b",t) else "sms"
+    if re.search(r"\b(?:correo|email|phishing|adjunto)\b",t):
+        return "correo"
+    if re.search(r"\b(?:apps|aplicacion|software|extension)\b",t):
+        return "privacidad"
+    categoria=ab_clasificar(tema)
+    return ALIAS.get(categoria)
+
+def consultas(tema):
+    categoria=tema_categoria(tema)
+    if not categoria or categoria not in PERFILES:
+        raise RuntimeError(
+            "AB-42: tema sin familia visual segura: "+str(tema)[:100]
+        )
+    return categoria,list(PERFILES[categoria])
+
+def _https_host(url, hosts):
+    p=urllib.parse.urlsplit(str(url))
+    return (p.scheme=="https" and p.hostname in hosts
+            and not p.username and not p.password)
+
+def buscar_pexels(consulta,key,per_page=12):
+    params=urllib.parse.urlencode({
+        "query":consulta,"per_page":per_page,"orientation":"portrait"
+    })
+    url="https://api.pexels.com/v1/search?"+params
+    req=urllib.request.Request(
+        url,headers={"Authorization":key,"Accept":"application/json",
+                     "User-Agent":"AlertaBinaria/42.0 (https://github.com/Xavipefo/youtube-automatico)"}
+    )
+    with urllib.request.urlopen(req,timeout=15) as response:
+        payload=response.read(1_500_000)
+    return json.loads(payload).get("photos",[])
+
+def descargar(imagen_url):
+    if not _https_host(imagen_url,{"images.pexels.com"}):
+        raise ValueError("URL de imagen no pertenece a Pexels")
+    req=urllib.request.Request(
+        imagen_url,headers={"User-Agent":"AlertaBinaria/42.0"}
+    )
+    with urllib.request.urlopen(req,timeout=22) as response:
+        datos=response.read(9_000_001)
+    if len(datos)>9_000_000:
+        raise ValueError("Fotografía demasiado grande")
+    with Image.open(io.BytesIO(datos)) as im:
+        im.load()
+        if min(im.size)<500:
+            raise ValueError("Fotografía de baja resolución")
+        return ImageOps.exif_transpose(im).convert("RGB")
+
+def seleccionar(tema,key=None,search=None,download=None,minimo=MIN_FOTOS):
+    if key is None:
+        key=os.environ.get("PEXELS_API_KEY","").strip()
+    if not key and search is None:
+        raise RuntimeError(
+            "AB-42: falta PEXELS_API_KEY; no se usarán tarjetas genéricas"
+        )
+    search=search or buscar_pexels
+    download=download or descargar
+    categoria,plan=consultas(tema)
+    elegidos=[]
+    ids=set()
+    errores=[]
+    for consulta,pistas in plan[:MAX_BUSQUEDAS]:
+        if len(elegidos)>=MAX_FOTOS:
+            break
+        try:
+            resultados=search(consulta,key)
+        except (OSError,ValueError,urllib.error.HTTPError) as e:
+            errores.append("Pexels: "+str(e)[:120])
+            continue
+        for item in resultados:
+            if len(elegidos)>=MAX_FOTOS:break
+            try:
+                ident=int(item["id"])
+                alt=str(item.get("alt") or "")
+                url=str(item.get("url") or "")
+                autor=str(item.get("photographer") or "")
+                img_url=str(item.get("src",{}).get("large2x")
+                            or item.get("src",{}).get("large") or "")
+                if ident in ids or not autor or not _https_host(
+                    url,{"www.pexels.com","pexels.com"}
+                ):
+                    continue
+                # La descripción también debe presentar algún objeto de
+                # la familia temática (teléfono, banco, ordenador, etc.).
+                if not any(normal(p) in normal(alt).split() for p in pistas):
+                    continue
+                img=download(img_url)
+            except (KeyError,TypeError,ValueError,OSError) as e:
+                errores.append(str(e)[:90])
+                continue
+            ids.add(ident)
+            elegidos.append({
+                "id":ident,"imagen":img,"titulo":alt,
+                "autor":autor,"fuente":url,"consulta":consulta,
+                "licencia":LICENCIA,"licencia_url":URL_LICENCIA,
+                "proveedor":"pexels","categoria":categoria,
+            })
+    if len(elegidos)<minimo:
+        raise RuntimeError(
+            f"AB-42: {len(elegidos)} de {minimo} fotografías verificadas "
+            f"para '{categoria}'; detener sin generar vídeo genérico. "
+            +" | ".join(errores[-3:])
+        )
+    return elegidos,errores

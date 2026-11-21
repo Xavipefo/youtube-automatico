@@ -2,6 +2,21 @@ name: Alerta Binaria - Generar y subir privado
 
 on:
   workflow_dispatch:
+    inputs:
+      modo_minijuego:
+        description: "Prueba AB-42: alterno, con o sin minijuego"
+        type: choice
+        required: true
+        default: alterno
+        options:
+          - alterno
+          - con
+          - sin
+      tema_prueba:
+        description: "Tema de prueba exacto del catálogo (opcional)"
+        type: string
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -76,6 +91,11 @@ jobs:
               "generar_revision_alerta.py",
               "resumen_github_alerta.py",
               "generar_guion_alerta_resistente.py",
+              "experimento_minijuego_ab42.py",
+              "imagenes_tematicas_alerta_ab42.py",
+              "montar_fotografico_alerta_ab42.py",
+              "comprobar_montaje_ab42.py",
+              "registrar_experimento_ab42.py",
           ]:
               if not Path(nuevo).is_file():
                   raise RuntimeError(
@@ -95,7 +115,23 @@ jobs:
             insertar_visuales_alerta.py \
             mejorar_short_alerta.py \
             comprobar_calidad_alerta.py \
-            revisar_guion_alerta.py
+            revisar_guion_alerta.py \
+            experimento_minijuego_ab42.py \
+            imagenes_tematicas_alerta_ab42.py \
+            montar_fotografico_alerta_ab42.py \
+            comprobar_montaje_ab42.py \
+            registrar_experimento_ab42.py
+
+      # ======================================
+      # AB-42: GRUPOS EQUILIBRADOS CON/SIN MINIJUEGO
+      # ======================================
+      - name: AB-42 - Elegir variante y registrar cohorte
+        env:
+          AB42_MODO_SOLICITADO: ${{ inputs.modo_minijuego || 'alterno' }}
+        run: |
+          python experimento_minijuego_ab42.py \
+            --modo "$AB42_MODO_SOLICITADO" \
+            --github-env "$GITHUB_ENV"
 
       # ======================================
       # AB-35: VERIFICAR COMPATIBILIDAD
@@ -244,6 +280,8 @@ jobs:
       # ======================================
 
       - name: AB-35 - Generar guion resistente
+        env:
+          AB_TEMA_PRUEBA: ${{ inputs.tema_prueba || '' }}
         run: |
           python generar_guion_alerta_resistente.py \
             --canal alerta_binaria
@@ -465,28 +503,16 @@ jobs:
       # MONTAR SHORT
       # ======================================
 
-      - name: Generar video con minijuego
-        run: |
-          python generar_video.py
-
-      # ======================================
-      # AB-9: RECURSOS VISUALES
-      # ======================================
-
-      - name: AB-9 - Clips fotografias y animaciones
+      - name: AB-42 - Montar fotografias con o sin minijuego
         env:
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
         run: |
-          python insertar_visuales_alerta.py \
+          python montar_fotografico_alerta_ab42.py \
             --canal alerta_binaria
 
-      # ======================================
-      # AB-4: GANCHO Y SUBTITULOS
-      # ======================================
-
-      - name: AB-4 - Mejorar gancho y subtitulos
+      - name: AB-42 - Validar composicion fotografica y experimento
         run: |
-          python mejorar_short_alerta.py \
+          python comprobar_montaje_ab42.py \
             --canal alerta_binaria
 
       # ======================================
@@ -529,6 +555,9 @@ jobs:
           test -s guiones/informe_editorial_alerta.json
           test -s videos/informe_visuales_alerta.json
           test -s videos/informe_presentacion_alerta.json
+          test -s videos/experimento_ab42.json
+          test -s videos/calidad_ab42.json
+          test -s videos/fotos_alerta_ab42/foto_01.jpg
           test -s videos/control_calidad_alerta.json
           test -s videos/contacto_calidad_alerta.jpg
 
@@ -554,6 +583,9 @@ jobs:
             videos/creditos.txt
             videos/informe_visuales_alerta.json
             videos/informe_presentacion_alerta.json
+            videos/experimento_ab42.json
+            videos/calidad_ab42.json
+            videos/fotos_alerta_ab42/
             videos/control_calidad_alerta.json
             videos/contacto_calidad_alerta.jpg
             audio/narracion.wav
@@ -649,6 +681,15 @@ jobs:
               )
 
           # ======================================
+          # AB-42: FOTO Y FORMATO OBLIGATORIOS
+          # ======================================
+          visual = json.loads(
+              Path("videos/calidad_ab42.json").read_text(encoding="utf-8")
+          )
+          if visual.get("estado") != "apto_para_subida_privada":
+              raise SystemExit("AB-42: falta autorización técnica de fotografías")
+
+          # ======================================
           # VERIFICAR AUDITORIA PRESENTACION
           # ======================================
 
@@ -723,6 +764,18 @@ jobs:
           fi
 
       # ======================================
+      # AB-42: REGISTRO DURADERO DE LA COMPARACIÓN
+      # ======================================
+      - name: AB-42 - Registrar vídeo privado y grupo de prueba
+        if: steps.publicar.outcome == 'success'
+        run: |
+          if [ -s guiones/youtube_resultado.json ]; then
+            python registrar_experimento_ab42.py
+          else
+            echo "No hay resultado de YouTube privado para registrar."
+          fi
+
+      # ======================================
       # GUARDAR HISTORIAL
       # ======================================
 
@@ -735,7 +788,8 @@ jobs:
             "41898282+github-actions[bot]@users.noreply.github.com"
 
           git add \
-            canales/alerta_binaria/historial_temas.json
+            canales/alerta_binaria/historial_temas.json \
+            canales/alerta_binaria/experimento_ab42.json
 
           if git diff --cached --quiet; then
             echo "No hay cambios en el historial."
@@ -764,6 +818,7 @@ jobs:
         run: |
           echo "Subida privada completada."
           echo "Canal: Alerta Binaria"
+          echo "AB-42: $AB42_VARIANTE"
           echo "YouTube: PRIVADO verificado"
           echo "Instagram: omitido (integracion pausada)"
 

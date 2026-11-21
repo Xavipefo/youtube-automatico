@@ -1,0 +1,60 @@
+name: "Alerta Binaria - Validar AB-42 visual y minijuego"
+
+on:
+  pull_request:
+    paths:
+      - "experimento_minijuego_ab42.py"
+      - "imagenes_tematicas_alerta_ab42.py"
+      - "montar_fotografico_alerta_ab42.py"
+      - "comprobar_montaje_ab42.py"
+      - "registrar_experimento_ab42.py"
+      - "test_registro_ab42.py"
+      - "canales/alerta_binaria/experimento_ab42.json"
+      - "test_ab42_montaje.py"
+      - ".github/workflows/alerta_binaria_publicar.yml"
+      - ".github/workflows/validar_ab42.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Instalar Pillow
+        run: python -m pip install --disable-pip-version-check "Pillow==11.3.0"
+      - name: Asegurar FFmpeg
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null 2>&1 || ! command -v ffprobe >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version | head -n 1
+      - name: Compilar scripts
+        run: |
+          python -m py_compile \
+            experimento_minijuego_ab42.py \
+            imagenes_tematicas_alerta_ab42.py \
+            montar_fotografico_alerta_ab42.py \
+            comprobar_montaje_ab42.py \
+            registrar_experimento_ab42.py \
+            test_registro_ab42.py \
+            test_ab42_montaje.py
+      - name: Ejecución real de los dos montajes con fotos sintéticas
+        run: python -m unittest -v test_ab42_montaje
+      - name: Registro duradero y privacidad YouTube
+        run: python -m unittest -v test_registro_ab42
+      - name: Compatibilidad con pruebas anteriores
+        run: python -m unittest -v test_retencion_dn_ab41

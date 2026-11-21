@@ -47,12 +47,12 @@ CATEGORIAS={
 # insignificante que aparezca al fondo. Verificar además el nombre.
 PALABRAS_VISUALES={
     "sms_banco": ("smartphone","phone","mobile","iphone","cellphone",
-                  "cell phone","telephone","sms","text message",
+                  "cell phone","telephone","telefono","sms","text message",
                   "texting","handset","messaging"),
     "sms": ("smartphone","phone","mobile","iphone","cellphone",
-             "cell phone","telephone","sms","text message","texting"),
+             "cell phone","telephone","telefono","sms","text message","texting"),
     "chats": ("smartphone","phone","mobile","iphone","cellphone",
-               "cell phone","telephone","sms","text message","texting"),
+               "cell phone","telephone","telefono","sms","text message","texting"),
     "llamadas": ("smartphone","phone","mobile","telephone","cellphone",
                   "cell phone","iphone","calling"),
     "privacidad": ("smartphone","phone","laptop","computer","padlock",
@@ -176,10 +176,77 @@ def buscar_categoria(nombre,usados,max_fotos=4,abrir=abrir_commons,
     return items
 
 
+# Ficheros identificados por su propio título, con la licencia
+# comprobada en cada descarga (nunca se presupone una licencia).
+CURADAS_TELEFONO=(
+    "File:Man using smartphone.jpg",
+    "File:Smart phone device.jpg",
+    "File:Woman on a mobile phone (37225642100).jpg",
+    "File:Organizer with smartphone.jpg",
+    "File:Editing on a phone.jpg",
+    "File:Keypad mobile phone.jpg",
+    "File:Wikipedia mobile on Android.jpg",
+    "File:Persona con telefono.jpg",
+    "File:A man using a cell phone to take a photo.jpg",
+)
+
+
+def buscar_curadas(categoria,usados,max_fotos=5,
+                   abrir=abrir_commons,descargar=None):
+    """Banco de imágenes de teléfonos sujeto a validación de metadatos."""
+    if categoria not in {
+        "sms_banco","sms","chats","llamadas","redes","privacidad"
+    } or max_fotos<=0:
+        return []
+    if descargar is None:
+        from generar_video_nebular import descargar
+    params=urllib.parse.urlencode({
+        "action":"query","titles":"|".join(CURADAS_TELEFONO),
+        "prop":"imageinfo","iiprop":"url|mime|extmetadata",
+        "iiurlwidth":1000,"format":"json","formatversion":2,
+    })
+    req=urllib.request.Request(
+        "https://commons.wikimedia.org/w/api.php?"+params,
+        headers={"User-Agent":AGENTE,"Accept":"application/json"}
+    )
+    with abrir(req,timeout=18) as response:
+        data=json.loads(response.read(2_500_000))
+    salida=[]
+    for pagina in data.get("query",{}).get("pages",[]):
+        if len(salida)>=max_fotos or estado_commons()["bloqueado"]:
+            break
+        meta=_metadatos(pagina,usados)
+        if not meta or not titulo_pertinente(categoria,meta["titulo"]):
+            continue
+        try:
+            with Image.open(io.BytesIO(descargar(meta["url"]))) as im:
+                im.load()
+                im=ImageOps.exif_transpose(im)
+                if min(im.size)<400 or im.width*im.height>20_000_000:
+                    continue
+                foto=im.convert("RGB")
+        except (OSError,ValueError,TimeoutError):
+            continue
+        usados.add(meta["fuente"])
+        salida.append((foto,{
+            **{k:v for k,v in meta.items() if k!="url"},
+            "categoria_commons":"ficheros_curados",
+        }))
+    return salida
+
+
 def obtener_desde_categorias(categoria,usados,limite,metodo=buscar_categoria):
     if categoria not in CATEGORIAS:
         return []
     fotos=[]
+    if categoria in {"sms_banco","sms","chats","llamadas","redes","privacidad"}:
+        try:
+            fotos.extend(buscar_curadas(categoria,usados,max_fotos=limite))
+        except (OSError,TimeoutError,ValueError) as error:
+            print("AB-44: banco curado no disponible:",
+                  str(error)[:90],flush=True)
+    if len(fotos)>=limite:
+        return fotos
     for nombre in CATEGORIAS[categoria]:
         if len(fotos)>=limite or estado_commons()["bloqueado"]:
             break

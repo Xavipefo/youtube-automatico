@@ -1736,6 +1736,10 @@ def montar_cientifico(
     duracion
 ):
 
+    if os.getenv("DN45_IMAGE_FIRST", "0") == "1":
+        from montar_imagenes_dn45 import montar as montar_dn45
+        return montar_dn45(tema, guion, duracion)
+
     plan = plan_de_escenas(
         tema,
         guion,
@@ -2434,6 +2438,13 @@ def main():
             )
 
         except Exception as error:
+
+            if os.getenv("DN45_IMAGE_FIRST", "0") == "1":
+                # Jamás entregar tarjetas en lugar de fotografías.
+                raise RuntimeError(
+                    "DN-45: banco fotográfico insuficiente o render fallido; "
+                    "se bloquea la publicación privada"
+                ) from error
 
             print(
                 "Aviso: montaje científico falló; "

@@ -6,6 +6,7 @@ on:
       - "experimento_minijuego_ab42.py"
       - "imagenes_tematicas_alerta_ab42.py"
       - "imagenes_commons_alerta_ab43.py"
+      - "categorias_commons_alerta_ab43.py"
       - "preflight_commons_alerta_ab43.py"
       - "test_ab43_commons.py"
       - "montar_fotografico_alerta_ab42.py"
@@ -51,6 +52,7 @@ jobs:
             experimento_minijuego_ab42.py \
             imagenes_tematicas_alerta_ab42.py \
             imagenes_commons_alerta_ab43.py \
+            categorias_commons_alerta_ab43.py \
             preflight_commons_alerta_ab43.py \
             test_ab43_commons.py \
             montar_fotografico_alerta_ab42.py \

@@ -7,7 +7,18 @@ on:
       - "test_dn45_imagenes.py"
       - "verificar_fotos_wikimedia_dn45.py"
       - ".github/workflows/verificar_fotos_wikimedia_dn45.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/solicitudes/verificar_fotos_dn47.txt"
   workflow_dispatch:
+    inputs:
+      tema:
+        description: "Tema científico exacto; si está vacío, se usan espectroscopios"
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -27,15 +38,23 @@ jobs:
           python-version: "3.11"
       - name: Instalar Pillow
         run: python -m pip install --disable-pip-version-check "Pillow==11.3.0"
-      - name: Buscar 3 fotografías auténticas de espectroscopios
+      - name: Buscar 3 fotografías auténticas del tema
+        env:
+          TEMA_PREVIO: ${{ inputs.tema || '' }}
         run: |
-          python verificar_fotos_wikimedia_dn45.py \
-            --tema "Cómo funcionan los espectroscopios"
+          tema="$TEMA_PREVIO"
+          if [ -f ".github/solicitudes/verificar_fotos_dn47.txt" ] && [ "${{ github.event_name }}" = "push" ]; then
+            tema="$(sed -n 's/^tema=//p' .github/solicitudes/verificar_fotos_dn47.txt | head -n 1)"
+          fi
+          if [ -z "$tema" ]; then
+            tema="Cómo funcionan los espectroscopios"
+          fi
+          python verificar_fotos_wikimedia_dn45.py --tema "$tema"
       - name: Conservar imágenes y fuentes para revisión
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: dn45-verificacion-fotos-espectroscopios
+          name: dn47-verificacion-fotos-reales
           path: videos/prueba_banco_dn45/
           if-no-files-found: warn
           retention-days: 7

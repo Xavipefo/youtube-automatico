@@ -1,4 +1,4 @@
-Solicitud de comprobación visual real tras filtro DN-48 (no voz, no YouTube).
+Solicitud de comprobación visual real tras filtro DN-49 de títulos de Commons (sin voz, sin YouTube).
 tema=Cómo se estudian las orcas
-Objetivo: buscar 3 FOTOGRAFÍAS auténticas y rechazar láminas históricas o diagramas.
-Fecha 2026-11-21. Solicitud única DN48-PREFLIGHT-ORCAS-02.
+Objetivo: confirmar 3 fotografías reales del animal Orcinus orca con licencia acreditada, excluyendo ilustraciones y falsas orcas.
+Fecha: 2026-11-21. Solicitud única DN49-PREFLIGHT-ORCAS-03.

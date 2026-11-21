@@ -275,13 +275,24 @@ def producir():
         f["imagen"].save(ruta,"JPEG",quality=86,optimize=True)
         f["archivo"]=str(ruta.relative_to(ROOT))
     plan,subtitulos=montar(tema,guion,duracion,con_juego,fotos)
-    # Créditos formateados conforme al parser original de AB-8.
-    creditos="\n".join(
-        f"Pexels — {f['autor']}: {f['fuente']}" for f in fotos
-    )+"\n"
+    # Créditos Wikimedia en formato original AB-8, sin ocultar autor,
+    # licencia y fuente. PD y CC BY permitidas; nada de CC BY-SA.
+    bloques=[]
+    for f in fotos:
+        if f.get("proveedor")=="commons":
+            bloques.append(
+                "Archivo: "+f["titulo"]+"\n"
+                "Autor: "+f["autor"]+"\n"
+                "Licencia: "+f["licencia"]+"\n"
+                "Licencia URL: "+f.get("licencia_url","")+"\n"
+                "Fuente: "+f["fuente"]
+            )
+        else:
+            bloques.append(f"Pexels — {f['autor']}: {f['fuente']}")
+    creditos="\n\n".join(bloques)+"\n"
     (VIDEOS/"creditos.txt").write_text(creditos,encoding="utf-8")
     desc=descripcion.read_text(encoding="utf-8").strip()
-    desc+="\n\nFotografías ilustrativas (Pexels):\n"+creditos
+    desc+="\n\nFotografías ilustrativas (ver autor, licencia y fuente):\n"+creditos
     if len(desc)>5000:
         raise RuntimeError("AB-42: descripción excede límite de YouTube")
     descripcion.write_text(desc+"\n",encoding="utf-8")

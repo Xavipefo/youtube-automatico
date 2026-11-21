@@ -1255,6 +1255,47 @@ def relacion_tema(tema, narracion):
 
 
 # =====================================================
+# AB-47 - IMPEDIR GUIONES FUERA DEL PROCEDIMIENTO
+# =====================================================
+
+def errores_permisos_aplicaciones(tema, narracion):
+    """Exigir pasos reales cuando el tema es revisar permisos del móvil."""
+    t = normalizar(tema)
+    if not ("permis" in t and "aplicacion" in t and
+            ("movil" in t or "telefono" in t)):
+        return []
+    texto = normalizar(narracion)
+    errores = []
+    if not re.search(r"\\b(?:ajustes|configuracion|configurar|opciones)\\b", texto):
+        errores.append(
+            "AB-47: un tutorial de permisos debe indicar cómo abrir Ajustes o Configuración."
+        )
+    if not re.search(
+        r"\\b(?:permisos?|accesos?)\\b", texto
+    ) or not re.search(
+        r"\\b(?:camara|microfono|ubicacion|contactos|fotos|notificaciones)\\b",
+        texto
+    ):
+        errores.append(
+            "AB-47: falta un permiso concreto (cámara, micrófono, ubicación, etc.)."
+        )
+    if not re.search(
+        r"\\b(?:revisar|revisa|comprueba|comprobar|cambia|desactiva|deniega|"
+        r"revoca|limita|retira)\\b", texto
+    ):
+        errores.append(
+            "AB-47: falta una acción concreta para comprobar o limitar permisos."
+        )
+    if ("sms" in texto or "enlace" in texto) and not (
+        "ajustes" in texto or "configuracion" in texto
+    ):
+        errores.append(
+            "AB-47: el guion se desvía hacia SMS/enlaces, no explica los permisos."
+        )
+    return errores
+
+
+# =====================================================
 # AB-34.1 — REVISIÓN EDITORIAL
 # =====================================================
 
@@ -1302,6 +1343,8 @@ def revisar(tema, guion):
         tema,
         cuerpo
     )
+
+    errores.extend(errores_permisos_aplicaciones(tema, cuerpo))
 
     # ======================================
     # VALIDAR TEMA Y NARRACIÓN

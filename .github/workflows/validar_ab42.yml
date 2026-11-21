@@ -7,6 +7,9 @@ on:
       - "imagenes_tematicas_alerta_ab42.py"
       - "montar_fotografico_alerta_ab42.py"
       - "comprobar_montaje_ab42.py"
+      - "registrar_experimento_ab42.py"
+      - "test_registro_ab42.py"
+      - "canales/alerta_binaria/experimento_ab42.json"
       - "test_ab42_montaje.py"
       - ".github/workflows/alerta_binaria_publicar.yml"
       - ".github/workflows/validar_ab42.yml"
@@ -46,8 +49,12 @@ jobs:
             imagenes_tematicas_alerta_ab42.py \
             montar_fotografico_alerta_ab42.py \
             comprobar_montaje_ab42.py \
+            registrar_experimento_ab42.py \
+            test_registro_ab42.py \
             test_ab42_montaje.py
       - name: Ejecución real de los dos montajes con fotos sintéticas
         run: python -m unittest -v test_ab42_montaje
+      - name: Registro duradero y privacidad YouTube
+        run: python -m unittest -v test_registro_ab42
       - name: Compatibilidad con pruebas anteriores
         run: python -m unittest -v test_retencion_dn_ab41

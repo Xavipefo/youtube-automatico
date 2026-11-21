@@ -226,6 +226,32 @@ def obtener(tema,categoria,buscar=None,minimo=MIN_FOTOS):
                     break
             if len(elegidos)>=minimo:
                 break
+    if len(elegidos)<minimo and not estado_commons()["bloqueado"]:
+        # AB-43.1: categoría de objetos visuales, no búsqueda semántica
+        # vaga. Usa metadatos de la licencia de cada fichero, mantiene
+        # fuentes únicas y evita la fotografía repetida.
+        from categorias_commons_alerta_ab43 import obtener_desde_categorias
+        nuevos=obtener_desde_categorias(
+            categoria,usados,min(MAX_FOTOS-len(elegidos),MAX_FOTOS)
+        )
+        for imagen,meta in nuevos:
+            if len(elegidos)>=MAX_FOTOS:
+                break
+            fuente=meta["fuente"]
+            identificador=int.from_bytes(
+                hashlib.sha256(fuente.encode("utf-8")).digest()[:8],"big"
+            )
+            elegidos.append({
+                "id":identificador,
+                "imagen":imagen.convert("RGB"),
+                "titulo":meta["titulo"],
+                "autor":meta["autor"],
+                "fuente":fuente,
+                "consulta":"Category:"+meta["categoria_commons"],
+                "licencia":meta["licencia"],
+                "licencia_url":meta.get("licencia_url",""),
+                "proveedor":"commons","categoria":categoria,
+            })
     if len(elegidos)<minimo:
         raise RuntimeError(
             f"AB-43: solo {len(elegidos)} de {minimo} fotografías Commons "

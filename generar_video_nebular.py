@@ -573,18 +573,28 @@ def buscar_foto(
     fuentes_usadas
 ):
 
-    parametros = urllib.parse.urlencode({
+    # DN-49: para fotografías ya verificadas de Commons, consultar el
+    # título de archivo EXACTO. Evita que una búsqueda genérica devuelva
+    # ballenas de otra especie o diagramas irrelevantes.
+    consulta_exacta = str(consulta).startswith("File:")
+    opciones = {
         "action": "query",
-        "generator": "search",
-        "gsrnamespace": 6,
-        "gsrsearch": "filetype:bitmap " + consulta,
-        "gsrlimit": 18,
         "prop": "imageinfo",
         "iiprop": "url|mime|extmetadata",
         "iiurlwidth": 900,
         "format": "json",
         "formatversion": 2
-    })
+    }
+    if consulta_exacta:
+        opciones["titles"] = str(consulta)
+    else:
+        opciones.update({
+            "generator": "search",
+            "gsrnamespace": 6,
+            "gsrsearch": "filetype:bitmap " + consulta,
+            "gsrlimit": 18,
+        })
+    parametros = urllib.parse.urlencode(opciones)
 
     url = (
         "https://commons.wikimedia.org/w/api.php?"

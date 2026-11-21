@@ -36,6 +36,12 @@ FAMILIAS = (
     (("orca", "orcas", "orcinus orca", "ballena asesina", "ballenas asesinas"), (
         # Fotografías de naturaleza: Wikimedia cataloga al animal también
         # como «killer whale» y «Orcinus orca», no «Orca microscope».
+        # Archivos fotografiados y revisados: verificar igualmente autor y
+        # licencia del archivo en cada descarga; no usar assets embebidos.
+        ("File:OCNMS Orca breaching (50040737978).jpg", ("orca", "killer whale")),
+        ("File:Orcinus orca NOAA Photo Library.jpg", ("orca", "orcinus")),
+        ("File:Orca porpoising.jpg", ("orca", "killer whale")),
+        ("File:Orcinus orca NOAA.jpg", ("orca", "orcinus")),
         ("Orca breaching", ("orca", "killer whale", "orcinus")),
         ("OCNMS Orca breaching", ("orca", "killer whale")),
         ("Orcinus orca NOAA", ("orca", "orcinus", "killer whale")),
@@ -194,7 +200,8 @@ def validar_titulo(tema, titulo, pistas):
         no_foto=("fmib", "old tom", "whaler", "whaling", "echolocation",
                  "illustration", "diagram", "drawing", "anatomy",
                  "historic", "historical", "sketch", "engraving",
-                 "painting", "orca atra", "museum", "postcard")
+                 "painting", "orca atra", "museum", "postcard",
+                 "false killer whale", "pseudorca", "orca falsa")
         if any(_contiene(nombre, x) for x in no_foto):
             return False
     # Defensa explícita contra el falso positivo del workflow DN-44.

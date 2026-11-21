@@ -26,7 +26,7 @@ class RelevanciaFotograficaDN48(unittest.TestCase):
 
     def test_prioriza_fotografias_de_campo_y_no_microcopios(self):
         q=plan_busquedas(TEMA)
-        self.assertEqual(q[0][0],"Orca breaching")
+        self.assertIn("Orca breaching", q[0][0])
         self.assertTrue(any("NOAA" in texto for texto,_ in q))
         self.assertFalse(any("microscope" in texto for texto,_ in q))
 

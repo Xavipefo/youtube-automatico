@@ -1266,22 +1266,22 @@ def errores_permisos_aplicaciones(tema, narracion):
         return []
     texto = normalizar(narracion)
     errores = []
-    if not re.search(r"\\b(?:ajustes|configuracion|configurar|opciones)\\b", texto):
+    if not re.search(r"\b(?:ajustes|configuracion|configurar|opciones)\b", texto):
         errores.append(
             "AB-47: un tutorial de permisos debe indicar cómo abrir Ajustes o Configuración."
         )
     if not re.search(
-        r"\\b(?:permisos?|accesos?)\\b", texto
+        r"\b(?:permisos?|accesos?)\b", texto
     ) or not re.search(
-        r"\\b(?:camara|microfono|ubicacion|contactos|fotos|notificaciones)\\b",
+        r"\b(?:camara|microfono|ubicacion|contactos|fotos|notificaciones)\b",
         texto
     ):
         errores.append(
             "AB-47: falta un permiso concreto (cámara, micrófono, ubicación, etc.)."
         )
     if not re.search(
-        r"\\b(?:revisar|revisa|comprueba|comprobar|cambia|desactiva|deniega|"
-        r"revoca|limita|retira)\\b", texto
+        r"\b(?:revisar|revisa|comprueba|comprobar|cambia|desactiva|deniega|"
+        r"revoca|limita|retira)\b", texto
     ):
         errores.append(
             "AB-47: falta una acción concreta para comprobar o limitar permisos."

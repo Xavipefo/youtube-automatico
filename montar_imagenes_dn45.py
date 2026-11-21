@@ -203,7 +203,6 @@ def buscar_banco(tema, guion, buscar=None, minimo=MIN_FOTOS):
             incidencias.append("Título o fuente no pertinente: "+titulo[:95])
             continue
         if (not atribucion.get("licencia") or
-                not atribucion.get("licencia_url") or
                 not atribucion.get("autor")):
             incidencias.append("Metadatos incompletos: "+titulo[:70])
             continue
@@ -439,7 +438,8 @@ def montar(tema,guion,duracion):
         "escenas_totales":len(plan),"cobertura_visual":1.0,
         "plano_max_segundos":round(max(x["duracion"] for x in recursos),3),
         "fotos":[{**{k:v for k,v in f["atribucion"].items()},
-                   "archivo":str(f["ruta"].relative_to(RAIZ))}
+                   "archivo":str(f["ruta"].relative_to(RAIZ)),
+                   "pistas":f["pistas"]}
                  for f in fotos],
         "plan":recursos,
         "avisos":incidencias,

@@ -74,8 +74,11 @@ class SeleccionDN45(unittest.TestCase):
 
     def test_rechaza_cero_y_dos_fotos(self):
         with patch.object(visual,"estado_commons",return_value={"bloqueado":False}):
-            with self.assertRaisesRegex(RuntimeError,"no hay consultas"):
-                visual.buscar_banco("Un fenómeno desconocido xyz","",buscar=lambda *x:None)
+            with patch("consultas_generales_dn45.consultas_genericas",
+                       return_value=[]):
+                with self.assertRaisesRegex(RuntimeError,"no hay consultas"):
+                    visual.buscar_banco("Un fenómeno desconocido xyz","",
+                                       buscar=lambda *x:None)
             count=[0]
             def solo_dos(consulta,pistas,usados):
                 count[0]+=1

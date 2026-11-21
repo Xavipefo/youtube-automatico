@@ -15,6 +15,10 @@ on:
       - "test_registro_ab42.py"
       - "canales/alerta_binaria/experimento_ab42.json"
       - "test_ab42_montaje.py"
+      - "revisar_guion_alerta.py"
+      - "generar_guion_alerta_resistente.py"
+      - "test_ab47_relevancia.py"
+      - "canales/alerta_binaria/prompt.txt"
       - "analizar_experimento_ab46.py"
       - "test_ab46_analitica.py"
       - "canales/alerta_binaria/prompt.txt"
@@ -64,6 +68,8 @@ jobs:
             registrar_experimento_ab42.py \
             test_registro_ab42.py \
             test_ab42_montaje.py
+      - name: AB-47 - Rechazar guiones y fotos fuera del tema
+        run: python -m unittest -v test_ab47_relevancia
       - name: AB-46 - Analizar A/B sin datos privados ni sesgos de exclusión
         run: python -m unittest -v test_ab46_analitica
       - name: Ejecución real de los dos montajes con fotos sintéticas

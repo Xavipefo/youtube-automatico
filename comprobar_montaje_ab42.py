@@ -11,6 +11,37 @@ ROOT=Path(__file__).resolve().parent
 VIDEOS=ROOT/"videos"
 
 
+
+def relevancia_permisos(tema, fotos):
+    """AB-47: un tutorial de Ajustes no se ilustra solo con móviles genéricos."""
+    import re
+    import unicodedata
+
+    def n(valor):
+        t = unicodedata.normalize("NFKD", str(valor).casefold())
+        return " ".join(re.findall(r"[a-z0-9]+", "".join(
+            c for c in t if not unicodedata.combining(c)
+        )))
+    t = n(tema)
+    if not ("permis" in t and "aplicacion" in t and "movil" in t):
+        return
+    titulos = [n(f.get("titulo", "")) for f in fotos]
+    if any(
+        re.search(r"\b(?:laptop|keypad|feature phone|computer keyboard)\b", titulo)
+        for titulo in titulos
+    ):
+        raise ValueError("AB-47: hay fotografías de portátiles o teléfonos no aptos")
+    if not any(
+        re.search(r"\b(?:settings|permissions|privacy settings|app settings|ajustes|permisos)\b", titulo)
+        for titulo in titulos
+    ):
+        raise ValueError(
+            "AB-47: un tutorial de permisos necesita al menos una imagen "
+            "de ajustes/permisos, no solo fotografías de personas con móviles"
+        )
+
+
+
 def comprobar(carpeta=VIDEOS,raiz=ROOT):
     carpeta,raiz=Path(carpeta),Path(raiz)
     exp=json.loads((carpeta/"experimento_ab42.json").read_text(encoding="utf-8"))
@@ -27,6 +58,7 @@ def comprobar(carpeta=VIDEOS,raiz=ROOT):
         raise ValueError("AB-42: falta grupo en el informe de subtítulos")
     fotos=visual.get("fotos_banco",[])
     escenas=visual.get("escenas",[])
+    relevancia_permisos(exp.get("tema",""),fotos)
     fuentes={f.get("fuente") for f in fotos}
     if len(fotos)<4 or len(fuentes)<4:
         raise ValueError("AB-42: menos de cuatro fotografías diferentes")

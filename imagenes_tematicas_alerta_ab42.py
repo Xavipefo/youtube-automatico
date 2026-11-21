@@ -91,11 +91,11 @@ PERFILES={
         ("person using smartphone laptop",("phone","laptop","smartphone")),
     ),
     "privacidad": (
-        ("person privacy smartphone",("privacy","phone","smartphone")),
-        ("person using laptop security",("laptop","computer","security")),
-        ("smartphone lock screen",("phone","lock","smartphone")),
-        ("person checking phone settings",("phone","mobile")),
-        ("computer privacy data security",("computer","privacy","security")),
+        ("person checking smartphone app settings",("smartphone","phone","settings")),
+        ("smartphone app permissions screen",("smartphone","permission","settings")),
+        ("person using smartphone privacy settings",("smartphone","privacy","settings")),
+        ("android phone permissions settings",("phone","permissions","settings")),
+        ("modern smartphone application settings",("smartphone","apps","settings")),
     ),
     "enlaces": (
         ("person browsing website laptop",("website","laptop","computer")),

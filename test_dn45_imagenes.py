@@ -112,8 +112,6 @@ class RenderCompletoDN45(unittest.TestCase):
                 wav.setsampwidth(2)
                 wav.setframerate(12000)
                 wav.writeframes(bytes(12000*2*4))
-            for j in range(8):
-                pass
             plan=[
                 {"inicio":i*.5,"frase":"Los huracanes muestran nubes "
                  "en espiral desde el espacio",
@@ -129,7 +127,8 @@ class RenderCompletoDN45(unittest.TestCase):
                 motor.VIDEO,motor.CREDITOS,motor.DESCRIPCION,
                 motor.AUDIO,motor.TIEMPO_ESCENA
             )
-            with (patch.object(visual,"VIDEOS",videos),
+            with (patch.object(visual,"RAIZ",t),
+                  patch.object(visual,"VIDEOS",videos),
                   patch.object(visual,"BANCO",banco),
                   patch.object(visual,"INFORME",videos/"informe_imagenes_dn45.json"),
                   patch.object(visual,"estado_commons",return_value={"bloqueado":False}),

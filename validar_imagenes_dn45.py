@@ -56,8 +56,8 @@ def comprobar(informe=VIDEO/"informe_imagenes_dn45.json",
             # El buscador ya verifica el título, pero repetir en QA impide
             # que un informe adulterado pase silenciosamente.
             raise RuntimeError(f"DN-45: título fuera de tema en plano {i+1}")
-        ruta=RAIZ / str(p.get("archivo",""))
-        if (not ruta.is_relative_to(RAIZ) or
+        ruta=(RAIZ / str(p.get("archivo",""))).resolve()
+        if (not ruta.is_relative_to(RAIZ.resolve()) or
                 not ruta.is_file() or ruta.stat().st_size < 5000):
             raise RuntimeError(f"DN-45: imagen {i+1} inexistente o demasiado pequeña")
     for f in fotos:

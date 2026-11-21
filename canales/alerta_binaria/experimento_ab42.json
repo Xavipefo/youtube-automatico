@@ -2,5 +2,28 @@
   "version": "AB-42",
   "objetivo_publicaciones": 14,
   "notas": "Subidas privadas; comparar tras hacer públicas las publicaciones con mismo tiempo de exposición. Variante A con minijuego, B sin minijuego.",
-  "registros": []
+  "registros": [
+    {
+      "fecha_creacion_utc": "2026-11-21T13:59:21.196324+00:00",
+      "youtube_id": "Lv7xL8qh9WU",
+      "url": "https://www.youtube.com/watch?v=Lv7xL8qh9WU",
+      "tema": "Cómo identificar un SMS falso de tu banco",
+      "titulo": "Cómo identificar un SMS falso de tu banco",
+      "grupo": "B",
+      "variante": "sin_minijuego",
+      "modo_elegido": "alterno",
+      "asignacion": "alternancia_por_publicaciones",
+      "segundos": 29.942,
+      "fotos_diferentes": 7,
+      "fotogramas_escenas": 12,
+      "privacidad": "private",
+      "run_id": "44911345955",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
+    }
+  ]
 }

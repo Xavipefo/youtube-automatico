@@ -214,7 +214,12 @@ def buscar_curadas(categoria,usados,max_fotos=5,
     salida=[]
     descartes={"metadatos":0,"titulo":0,"descarga":0}
     paginas=data.get("query",{}).get("pages",[])
-    print("AB-44: Wikimedia ficheros devueltos:",len(paginas),flush=True)
+    print("AB-44: Wikimedia ficheros devueltos:",len(paginas),
+          "ejemplos:",[
+              (x.get("title","")[:45],x.get("missing",False),
+               bool(x.get("imageinfo")))
+              for x in paginas[:4]
+          ],flush=True)
     for pagina in paginas:
         if len(salida)>=max_fotos or estado_commons()["bloqueado"]:
             break

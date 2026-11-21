@@ -75,8 +75,14 @@ def wikipedia_en(tema):
             data=json.loads(response.read(500_000))
     except (OSError,TimeoutError,ValueError,json.JSONDecodeError):
         return None
+    def raiz(token):
+        if len(token)>=6 and token.endswith("es"):
+            return token[:-2]
+        if len(token)>=5 and token.endswith("s"):
+            return token[:-1]
+        return token
     candidatas=[]
-    consulta=set(n(termino).split())
+    consulta={raiz(x) for x in n(termino).split()}
     for pagina in data.get("query",{}).get("pages",[]):
         es=n(pagina.get("title",""))
         en=next((
@@ -87,7 +93,7 @@ def wikipedia_en(tema):
         # Evitar títulos interwiki no relacionados o páginas de personas.
         en=" ".join(re.findall(r"[A-Za-z0-9\-]+",en))[:65]
         if not en or len(en)<3:continue
-        coincidencia=len(consulta & set(es.split()))
+        coincidencia=len(consulta & {raiz(x) for x in es.split()})
         if coincidencia<1:continue
         candidatas.append((coincidencia,len(es),en))
     if not candidatas:

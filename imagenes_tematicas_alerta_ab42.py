@@ -223,10 +223,12 @@ def descargar(imagen_url):
 def seleccionar(tema,key=None,search=None,download=None,minimo=MIN_FOTOS):
     if key is None:
         key=os.environ.get("PEXELS_API_KEY","").strip()
-    if not key and search is None:
-        raise RuntimeError(
-            "AB-42: falta PEXELS_API_KEY; no se usarán tarjetas genéricas"
-        )
+    uso_real = search is None
+    if not key and uso_real:
+        from commons_fotos_alerta_ab421 import buscar as commons_buscar
+        print("AB-42.1: Pexels sin clave; usar Commons con licencias",
+              flush=True)
+        return commons_buscar(tema,minimo=minimo)
     search=search or buscar_pexels
     download=download or descargar
     categoria,plan=consultas(tema)
@@ -270,6 +272,10 @@ def seleccionar(tema,key=None,search=None,download=None,minimo=MIN_FOTOS):
                 "proveedor":"pexels","categoria":categoria,
             })
     if len(elegidos)<minimo:
+        if uso_real:
+            from commons_fotos_alerta_ab421 import buscar as commons_buscar
+            print("AB-42.1: Pexels insuficiente; buscar Commons",flush=True)
+            return commons_buscar(tema,minimo=minimo)
         raise RuntimeError(
             f"AB-42: {len(elegidos)} de {minimo} fotografías verificadas "
             f"para '{categoria}'; detener sin generar vídeo genérico. "

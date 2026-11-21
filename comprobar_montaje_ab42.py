@@ -54,9 +54,22 @@ def comprobar(carpeta=VIDEOS,raiz=ROOT):
         raise ValueError("AB-42: excesiva repetición de fotografías")
     if visual.get("tema")!=exp.get("tema"):
         raise ValueError("AB-42: tema distinto entre informes")
+    from comprobar_calidad_alerta import licencia_tipo, url_origen_correcta
     for f in fotos:
-        if f.get("licencia")!="Pexels License" or not f.get("autor"):
-            raise ValueError("AB-42: fotografía sin licencia o autor")
+        proveedor=f.get("proveedor")
+        tipo=licencia_tipo(f.get("licencia",""))
+        if (proveedor not in ("pexels","commons") or
+                not url_origen_correcta(f.get("fuente",""),proveedor) or
+                not f.get("autor") or not tipo):
+            raise ValueError("AB-43: foto sin fuente, autor o licencia válida")
+        if proveedor=="pexels" and tipo!="pexels":
+            raise ValueError("AB-43: licencia Pexels incoherente")
+        if proveedor=="commons":
+            if tipo not in ("dominio_publico","atribucion"):
+                raise ValueError("AB-43: licencia Wikimedia no autorizada")
+            if (tipo=="atribucion" and
+                    not str(f.get("licencia_url","")).startswith("https://")):
+                raise ValueError("AB-43: falta URL de licencia de Commons")
     if not (carpeta/"short.mp4").is_file():
         raise ValueError("AB-42: MP4 ausente")
     for name in ("miniatura.jpg","miniatura_alternativa_2.jpg",

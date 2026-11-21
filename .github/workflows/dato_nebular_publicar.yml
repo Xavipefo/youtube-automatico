@@ -2,6 +2,12 @@ name: Dato Nebular Automatico
 
 on:
   workflow_dispatch:
+    inputs:
+      tema_prueba:
+        description: "Tema de prueba exacto del catálogo (opcional)"
+        required: false
+        type: string
+        default: ""
   schedule:
     - cron: '23 6 * * 1,3,5,6'
       timezone: 'Europe/Madrid'
@@ -373,6 +379,8 @@ jobs:
       # ======================================
 
       - name: Generar guion con IA
+        env:
+          DN_TEMA_PRUEBA: ${{ inputs.tema_prueba || '' }}
         run: |
           python generar_guion_local.py \
             --canal dato_nebular

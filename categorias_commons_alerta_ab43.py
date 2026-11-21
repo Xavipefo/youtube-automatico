@@ -98,6 +98,27 @@ MALOS_TITULOS=(
 )
 
 
+def descargar_wikimedia(url,limite=9_000_000):
+    """Descarga miniaturas desde los dos CDN oficiales verificando redirects."""
+    urlpart=urllib.parse.urlsplit(str(url))
+    permitidos={"upload.wikimedia.org","thumb.wikimedia.org"}
+    if (urlpart.scheme!="https" or urlpart.hostname not in permitidos
+            or urlpart.username or urlpart.password):
+        raise ValueError("La fotografía debe proceder del CDN oficial de Commons")
+    peticion=urllib.request.Request(
+        url,headers={"User-Agent":AGENTE,"Accept":"image/jpeg,image/png"}
+    )
+    with abrir_commons(peticion,timeout=17) as respuesta:
+        destino=urllib.parse.urlsplit(respuesta.geturl())
+        if (destino.scheme!="https" or destino.hostname not in permitidos
+                or destino.username or destino.password):
+            raise ValueError("Redirección fotográfica fuera de Wikimedia")
+        datos=respuesta.read(limite+1)
+    if len(datos)>limite:
+        raise ValueError("Imagen demasiado grande para el montaje")
+    return datos
+
+
 def _metadatos(pagina,usados):
     from generar_video_nebular import limpiar_html
     from comprobar_calidad_alerta import licencia_tipo
@@ -118,7 +139,9 @@ def _metadatos(pagina,usados):
         return None
     url=str(info.get("thumburl") or info.get("url") or "")
     p=urllib.parse.urlsplit(url)
-    if p.scheme!="https" or p.hostname!="upload.wikimedia.org":
+    if (p.scheme!="https" or
+            p.hostname not in ("upload.wikimedia.org","thumb.wikimedia.org") or
+            p.username or p.password):
         return None
     meta=info.get("extmetadata",{}) or {}
     def campo(x):
@@ -142,7 +165,7 @@ def buscar_categoria(nombre,usados,max_fotos=4,abrir=abrir_commons,
     if max_fotos<1 or max_fotos>7:
         raise ValueError("Número de fotografías fuera de rango")
     if descargar is None:
-        from generar_video_nebular import descargar
+        descargar=descargar_wikimedia
     url="https://commons.wikimedia.org/w/api.php?"+urllib.parse.urlencode({
         "action":"query","generator":"categorymembers",
         "gcmtitle":"Category:"+nombre,"gcmtype":"file",
@@ -199,7 +222,7 @@ def buscar_curadas(categoria,usados,max_fotos=5,
     } or max_fotos<=0:
         return []
     if descargar is None:
-        from generar_video_nebular import descargar
+        descargar=descargar_wikimedia
     params=urllib.parse.urlencode({
         "action":"query","titles":"|".join(CURADAS_TELEFONO),
         "prop":"imageinfo","iiprop":"url|mime|extmetadata",

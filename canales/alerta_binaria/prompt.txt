@@ -18,6 +18,9 @@ Escribe exactamente 7 frases completas, de unas 12 a 14 palabras cada una. El re
 RIGOR:
 No inventes datos, estadísticas, funciones de plataformas, incidentes ni amenazas. Distingue una señal sospechosa de una prueba de fraude. No prometas seguridad absoluta. No recomiendes compartir códigos, contraseñas ni datos sensibles con desconocidos. No afirmes que un logotipo, HTTPS o el idioma demuestran autenticidad. Da consejos preventivos, nunca instrucciones para cometer delitos.
 
+CRITERIO VISUAL Y DEMOSTRACIONES:
+Incluye una o dos señales observables específicas del riesgo que puedan mostrarse con imágenes pertinentes, por ejemplo el remitente de un SMS, el destino visible de un enlace o un QR colocado sobre otro. Solo elige ejemplos que correspondan al tema exacto. Si una señal no demuestra por sí sola que existe una estafa, explícalo con prudencia. No inventes capturas, conversaciones reales, direcciones web, números de teléfono ni códigos activos; el montaje utilizará material autorizado o demostraciones ficticias claramente identificadas. No sacrifiques la precisión ni las siete frases para forzar referencias visuales.
+
 ESTILO:
 Usa frases fluidas, claras y diferentes entre sí. Trata al espectador de tú. Evita relleno, definiciones de diccionario, alarmismo, repeticiones, saludos y preguntas artificiales. El tema principal debe entenderse sin leer el título.
 

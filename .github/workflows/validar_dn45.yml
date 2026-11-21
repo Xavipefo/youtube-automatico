@@ -15,6 +15,7 @@ on:
       - "validar_imagenes_dn45.py"
       - "test_dn45_imagenes.py"
       - "test_dn46_titulos.py"
+      - "test_dn47_orcas.py"
       - "optimizar_titulos_nebular_dn373.py"
   workflow_dispatch:
 
@@ -53,6 +54,8 @@ jobs:
             consultas_generales_dn45.py test_consultas_generales_dn45.py \
             generar_guion_local.py \
             generar_video_nebular.py test_dn45_imagenes.py
+      - name: DN-47 - Comprobar búsquedas zoológicas
+        run: python -m unittest -v test_dn47_orcas
       - name: DN-46 - Verificar títulos y concordancia editorial
         run: python -m unittest -v test_dn46_titulos
       - name: Probar imágenes, metadatos, FFmpeg y controles

@@ -33,6 +33,19 @@ MAX_PLANO = 3.60
 # Asociar conceptos al sujeto, no a palabras superficiales del guion.
 # NINGUNA consulta "ocean underwater" tiene cabida en un vídeo de huracanes.
 FAMILIAS = (
+    (("orca", "orcas", "orcinus orca", "ballena asesina", "ballenas asesinas"), (
+        # Fotografías de naturaleza: Wikimedia cataloga al animal también
+        # como «killer whale» y «Orcinus orca», no «Orca microscope».
+        ("Orcinus orca", ("orca", "orcinus", "killer whale")),
+        ("killer whale", ("killer whale", "orca", "orcinus")),
+        ("orca whale", ("orca", "killer whale", "orcinus")),
+        ("Orcinus orca photo", ("orca", "orcinus", "killer whale")),
+        ("killer whale pod", ("killer whale", "orca", "orcinus")),
+        ("orca dorsal fin", ("orca", "orcinus", "killer whale")),
+        ("Orcinus orca wild", ("orca", "orcinus", "killer whale")),
+        ("killer whale ocean", ("killer whale", "orca", "orcinus")),
+        ("orca marine mammal", ("orca", "orcinus", "killer whale")),
+    )),
     (("espectroscopio", "espectroscopios", "espectrometro",
       "espectrometros", "espectroscopia"), (
         # Wikimedia Commons no suele indexar frases largas y descriptivas.

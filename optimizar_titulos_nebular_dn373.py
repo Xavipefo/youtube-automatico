@@ -99,6 +99,31 @@ def conceptos(texto):
 
 
 # ==========================================
+# DN-46 - CONCORDANCIA DE TITULOS
+# ==========================================
+
+def reparar_concordancia(texto):
+    """Corrige solo concordancias evidentes, sin inventar hechos científicos."""
+    inicio = "¿" if texto.startswith("¿") else ""
+    cuerpo = texto[1:] if inicio else texto
+    reglas = (
+        (r"^Cómo funciona(?=\s+(?:los|las)\b)", "Cómo funcionan"),
+        (r"^Cómo funcionan(?=\s+(?:el|la)\b)", "Cómo funciona"),
+        (r"^Cómo se estudia(?=\s+(?:los|las)\b)", "Cómo se estudian"),
+        (r"^Cómo se estudian(?=\s+(?:el|la)\b)", "Cómo se estudia"),
+        (r"^Cómo se forma(?=\s+(?:los|las)\b)", "Cómo se forman"),
+        (r"^Cómo se forman(?=\s+(?:el|la)\b)", "Cómo se forma"),
+        (r"^Qué tiene de sorprendente(?=\s+(?:los|las)\b)",
+         "Qué tienen de sorprendente"),
+        (r"^Qué tienen de sorprendente(?=\s+(?:el|la)\b)",
+         "Qué tiene de sorprendente"),
+    )
+    for patron, reemplazo in reglas:
+        cuerpo = re.sub(patron, reemplazo, cuerpo, count=1, flags=re.I)
+    return inicio + cuerpo
+
+
+# ==========================================
 # TITULO DE RESPALDO
 # ==========================================
 
@@ -112,6 +137,7 @@ def respaldar_tema(tema):
     if not texto:
         return ""
 
+    texto = reparar_concordancia(texto)
     comienzo = normalizar(texto).split(" ", 1)[0]
 
     if comienzo in {
@@ -166,6 +192,9 @@ def evaluar(titulo, tema, guion):
         return None, "interrogación mal colocada"
 
     normal = normalizar(titulo)
+
+    if reparar_concordancia(titulo) != titulo:
+        return None, "concordancia gramatical incorrecta"
 
     if any(x in normal for x in ENGANOS):
         return None, "fórmula engañosa"

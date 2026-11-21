@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - ".github/workflows/dato_nebular_publicar.yml"
+      - ".github/workflows/lanzar_dato_nebular_solicitado.yml"
+      - "generar_guion_local.py"
       - ".github/workflows/validar_dn45.yml"
       - "generar_video_nebular.py"
       - "montar_imagenes_dn45.py"
@@ -46,6 +48,7 @@ jobs:
           python -m py_compile \
             montar_imagenes_dn45.py validar_imagenes_dn45.py \
             consultas_generales_dn45.py test_consultas_generales_dn45.py \
+            generar_guion_local.py \
             generar_video_nebular.py test_dn45_imagenes.py
       - name: Probar imágenes, metadatos, FFmpeg y controles
         run: python -m unittest -v test_dn45_imagenes

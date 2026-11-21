@@ -1,5 +1,5 @@
-Solicitud autorizada por el usuario: validación real de generación privada DN-46.
+Solicitud autorizada por el usuario: segunda generación real privada de Dato Nebular DN-49.
 tema_prueba=Cómo se estudian las orcas
-Objetivo: comprobar el generador actualizado, tres o más fotografías temáticas verificadas, títulos y montaje final.
-No publicar en abierto. Rama main. Fecha: 2026-11-21.
-Petición única: VALIDACION-DN46-ORCAS-20261121-01.
+Preflight de 3 fotografías auténticas y correctas del animal superado: Actions 44947799319.
+Objetivo: MP4 con fotos pertinentes, subtítulos, miniaturas y control técnico; solo PRIVADO.
+Rama main. Fecha: 2026-11-21. Petición única VALIDACION-DN49-ORCAS-20261121-02.

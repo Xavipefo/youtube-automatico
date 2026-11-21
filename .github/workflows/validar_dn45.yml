@@ -7,6 +7,8 @@ on:
       - ".github/workflows/validar_dn45.yml"
       - "generar_video_nebular.py"
       - "montar_imagenes_dn45.py"
+      - "consultas_generales_dn45.py"
+      - "test_consultas_generales_dn45.py"
       - "validar_imagenes_dn45.py"
       - "test_dn45_imagenes.py"
   workflow_dispatch:
@@ -43,8 +45,11 @@ jobs:
         run: |
           python -m py_compile \
             montar_imagenes_dn45.py validar_imagenes_dn45.py \
+            consultas_generales_dn45.py test_consultas_generales_dn45.py \
             generar_video_nebular.py test_dn45_imagenes.py
       - name: Probar imágenes, metadatos, FFmpeg y controles
         run: python -m unittest -v test_dn45_imagenes
+      - name: Temas no catalogados y traducción científica sin red
+        run: python -m unittest -v test_consultas_generales_dn45
       - name: Compatibilidad visual previa
         run: python -m unittest -v test_dn44_integracion test_dn43_camellos test_dn42_correcciones test_portadas_neon_nebular

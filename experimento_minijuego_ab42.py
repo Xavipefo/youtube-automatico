@@ -54,6 +54,7 @@ def preparar(historial=HISTORY,destino=REPORT,solicitud="alterno",
         registro=json.loads(REGISTRY.read_text(encoding="utf-8"))
         confirmados=sum(
             x.get("asignacion")=="alternancia_por_publicaciones"
+            and not x.get("excluido_por_control_visual",False)
             for x in registro.get("registros",[])
         )
         datos=["registro"]*(BASELINE+confirmados)

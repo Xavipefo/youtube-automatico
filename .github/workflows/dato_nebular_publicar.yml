@@ -150,6 +150,7 @@ jobs:
               'generar_video_nebular.py',
               'generar_video_nebular_dn377.py',
               'montar_imagenes_dn45.py',
+              'consultas_generales_dn45.py',
               'validar_imagenes_dn45.py',
               'normalizar_short_final_dn44.py',
               'insertar_clips_nebular.py',

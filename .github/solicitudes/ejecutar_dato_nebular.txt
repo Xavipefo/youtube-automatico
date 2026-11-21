@@ -1,5 +1,4 @@
-Petición autorizada: ejecutar Dato Nebular Automático en main.
-Propósito: comprobar DN-43 con un Short privado.
+Solicitud autorizada por el usuario: ejecutar Dato Nebular Automático desde main.
+Objetivo: probar correcciones DN-44 (mezcla de visuales, auditoría previa y exportación final 720x1280).
 Fecha: 2026-11-21.
-
-Solicitud reintentada tras corregir el lanzador YAML: DN43.
+Intento único: DN44-20261121-01.

@@ -1,0 +1,470 @@
+#!/usr/bin/env python3
+"""DN-45: Shorts científicos construidos sobre FOTOGRAFÍAS relevantes.
+
+A diferencia del montaje científico anterior, la imagen ocupa todo el
+encuadre desde el fotograma 0. Los subtítulos y la marca son superposiciones.
+Sin imagen comprobable no hay Short: nunca se sustituyen por tarjetas.
+
+Las fotografías se obtienen mediante el verificador existente de Wikimedia
+Commons, que exige archivo, título, licencia y origen verificables y respeta
+HTTP 429. Una fotografía no prueba por sí sola una afirmación científica.
+"""
+import hashlib
+import json
+import math
+import os
+import re
+import subprocess
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps
+
+from commons_restricciones_dn42 import estado as estado_commons
+
+RAIZ = Path(__file__).resolve().parent
+VIDEOS = RAIZ / "videos"
+BANCO = VIDEOS / "imagenes_dn45"
+INFORME = VIDEOS / "informe_imagenes_dn45.json"
+MIN_FOTOS = 3
+MAX_FOTOS = 6
+MAX_CONSULTAS = 9
+MAX_PLANO = 3.60
+
+# Asociar conceptos al sujeto, no a palabras superficiales del guion.
+# NINGUNA consulta "ocean underwater" tiene cabida en un vídeo de huracanes.
+FAMILIAS = (
+    (("huracan", "huracanes", "ciclon tropical", "ciclones tropicales",
+      "tifon", "tifones"), (
+        ("hurricane satellite", ("hurricane", "cyclone", "typhoon")),
+        ("tropical cyclone satellite", ("cyclone", "hurricane", "typhoon")),
+        ("hurricane eye", ("hurricane", "cyclone")),
+        ("hurricane clouds space", ("hurricane", "cyclone")),
+        ("atlantic hurricane NASA", ("hurricane", "cyclone")),
+        ("tropical storm satellite", ("tropical storm", "cyclone", "hurricane")),
+        ("hurricane landfall", ("hurricane", "cyclone")),
+        ("hurricane NOAA", ("hurricane", "cyclone")),
+        ("cyclone earth satellite", ("cyclone", "hurricane")),
+    )),
+    (("tornado", "tornados", "tornades"), (
+        ("tornado storm", ("tornado",)),
+        ("tornado funnel cloud", ("tornado",)),
+        ("supercell tornado", ("tornado", "supercell")),
+        ("tornado landscape", ("tornado",)),
+        ("tornado weather", ("tornado",)),
+        ("tornado photograph", ("tornado",)),
+    )),
+    (("volcan", "volcanes", "erupcion"), (
+        ("volcano eruption", ("volcano", "eruption")),
+        ("volcanic lava", ("volcanic", "volcano", "lava")),
+        ("volcano aerial", ("volcano", "volcanic")),
+        ("volcano ash plume", ("volcano", "volcanic")),
+        ("active volcano crater", ("volcano", "volcanic")),
+        ("volcano landscape", ("volcano", "volcanic")),
+    )),
+    (("camello", "camellos", "dromedario", "dromedarios"), (
+        ("camel desert", ("camel", "dromedary", "bactrian")),
+        ("bactrian camel", ("camel", "bactrian")),
+        ("dromedary camel", ("camel", "dromedary")),
+        ("camel Sahara", ("camel", "dromedary")),
+        ("camel herd", ("camel",)),
+        ("camel portrait", ("camel",)),
+    )),
+    (("pinguino", "pinguinos"), (
+        ("penguin Antarctic", ("penguin",)),
+        ("penguin colony", ("penguin",)),
+        ("penguin chick", ("penguin",)),
+        ("penguin ice", ("penguin",)),
+        ("penguin diving", ("penguin",)),
+        ("penguin Antarctica", ("penguin",)),
+    )),
+    (("isotopo", "isotopos"), (
+        ("isotope chemistry laboratory", ("isotope",)),
+        ("isotope laboratory", ("isotope",)),
+        ("mass spectrometer isotope", ("spectrometer", "isotope")),
+        ("helium isotope nucleus", ("isotope", "helium")),
+        ("isotope scientific equipment", ("isotope",)),
+        ("isotope spectrometry", ("isotope",)),
+    )),
+    (("radiacion termica", "radiacion infrarroja", "camara termica",
+      "infrarrojo", "termografia"), (
+        ("infrared thermography", ("infrared", "thermal", "thermography")),
+        ("thermal imaging camera", ("thermal", "infrared", "thermography")),
+        ("infrared heat camera", ("infrared", "thermal")),
+        ("thermal infrared human", ("infrared", "thermal")),
+        ("thermography building", ("thermography", "thermal")),
+        ("infrared thermal image", ("infrared", "thermal")),
+    )),
+    (("terremoto", "terremotos", "sismo", "seismo"), (
+        ("earthquake damage", ("earthquake", "seismic")),
+        ("earthquake fault", ("earthquake", "seismic")),
+        ("earthquake ground crack", ("earthquake", "seismic")),
+        ("seismograph earthquake", ("earthquake", "seismograph")),
+        ("earthquake earthquake fault", ("earthquake", "seismic")),
+        ("earthquake epicenter", ("earthquake", "seismic")),
+    )),
+)
+
+
+def _normal(texto):
+    import unicodedata
+    v=unicodedata.normalize("NFKD",str(texto).casefold())
+    return " ".join(re.findall(r"[a-z0-9]+", "".join(
+        c for c in v if not unicodedata.combining(c)
+    )))
+
+
+def _contiene(texto,frase):
+    return " "+_normal(frase)+" " in " "+_normal(texto)+" "
+
+
+def plan_busquedas(tema, guion=""):
+    """Selecciona un campo semántico por el tema, no por una frase incidental."""
+    for vocabulario, consultas in FAMILIAS:
+        if any(_contiene(tema, palabra) for palabra in vocabulario):
+            return list(consultas)
+    # Para ciencias no catalogadas, aprovechar clases verificadas existentes,
+    # manteniendo TODO el vocabulario positivo de ese concepto.
+    from generar_video_nebular import elegir_concepto
+    seleccionado=elegir_concepto(tema)
+    if not seleccionado:
+        return []
+    _, _, termino, pistas = seleccionado
+    pistas=tuple(pistas)
+    base=[
+        (termino, pistas),
+        (termino+" photograph", pistas),
+        (termino+" science", pistas),
+        (termino+" research", pistas),
+        (termino+" close up", pistas),
+        (termino+" image", pistas),
+        (termino+" NASA", pistas),
+        (termino+" illustration", pistas),
+    ]
+    return base[:MAX_CONSULTAS]
+
+
+def validar_titulo(tema, titulo, pistas):
+    """Rechazo por denominación de fuente, NO visión por computadora."""
+    nombre = _normal(titulo)
+    if not any(_contiene(nombre, pista) for pista in pistas):
+        return False
+    descartes=(
+        "oceangate", "titan submarine", "titanic submarine", "video game",
+        "simulation game", "fan art", "poster", "logo", "album cover",
+        "football", "advertisement", "movie poster",
+    )
+    if any(_contiene(nombre, x) for x in descartes):
+        return False
+    # Defensa explícita contra el falso positivo del workflow DN-44.
+    if any(_contiene(tema, x) for x in
+           ("huracan","huracanes","ciclon tropical","tifon")):
+        if not any(_contiene(nombre,k) for k in
+                   ("hurricane","cyclone","typhoon","tropical storm")):
+            return False
+    return True
+
+
+def buscar_banco(tema, guion, buscar=None, minimo=MIN_FOTOS):
+    """Recupera recursos descargados y con metadatos; máximo 9 solicitudes.
+
+    Debe conseguir como mínimo 3 fotografías DIFERENTES. Si no es posible
+    fallará sin producir MP4 genérico ni subir nada a YouTube.
+    """
+    if buscar is None:
+        from generar_video_nebular import buscar_foto as buscar
+    consultas=plan_busquedas(tema,guion)
+    if not consultas:
+        raise RuntimeError(
+            "DN-45: no hay consultas específicas verificables para el "
+            "tema; se bloquea el vídeo en lugar de usar tarjetas genéricas"
+        )
+    usados=set()
+    fotos=[]
+    incidencias=[]
+    for consulta,pistas in consultas[:MAX_CONSULTAS]:
+        if len(fotos)>=MAX_FOTOS:
+            break
+        if estado_commons()["bloqueado"]:
+            incidencias.append("Commons limita la ejecución; no se elude HTTP 429")
+            break
+        try:
+            hallazgo=buscar(consulta,pistas,usados)
+        except (OSError,TimeoutError,ValueError) as e:
+            incidencias.append(str(e)[:150])
+            continue
+        if not hallazgo:
+            incidencias.append("Sin imagen: "+consulta)
+            continue
+        imagen,atribucion=hallazgo
+        fuente=str(atribucion.get("fuente",""))
+        titulo=str(atribucion.get("titulo",""))
+        if (fuente in usados or not fuente.startswith("https://commons.wikimedia.org/")
+                or not validar_titulo(tema,titulo,pistas)):
+            incidencias.append("Título o fuente no pertinente: "+titulo[:95])
+            continue
+        if (not atribucion.get("licencia") or
+                not atribucion.get("autor")):
+            incidencias.append("Metadatos incompletos: "+titulo[:70])
+            continue
+        if not isinstance(imagen,Image.Image) or min(imagen.size)<280:
+            incidencias.append("Imagen pequeña/no válida: "+titulo[:70])
+            continue
+        usados.add(fuente)
+        fotos.append({
+            "imagen":imagen.convert("RGB"),
+            "atribucion":{**atribucion,"consulta":consulta},
+            "consulta":consulta,
+            "pistas":list(pistas),
+        })
+    if len(fotos)<minimo:
+        raise RuntimeError(
+            f"DN-45: solo {len(fotos)} de {minimo} fotografías verificadas "
+            f"del tema; NO se genera ni publica un vídeo de tarjetas. "
+            "Razones: "+("; ".join(incidencias[-5:]) or "sin resultados")
+        )
+    return fotos,incidencias
+
+
+def asignar_fotos(plan, fotos):
+    """Balancea variedad y coincidencia entre frase y títulos temáticos."""
+    usados=[0]*len(fotos)
+    seleccion=[]
+    anterior=-1
+    for i,escena in enumerate(plan):
+        # El tema se ha verificado previamente; las escenas complejas pueden
+        # necesitar revisión editorial, que no suplimos con una foto genérica.
+        palabras=set(_normal(escena.get("frase","")).split())
+        opciones=[]
+        for j,foto in enumerate(fotos):
+            metadatos=_normal(
+                foto["atribucion"]["titulo"]+" "+foto["consulta"]
+            )
+            coincidencia=sum(1 for p in palabras if len(p)>=5 and p in metadatos.split())
+            penalizacion=100 if j==anterior else 0
+            puntuacion=coincidencia*3 - usados[j]*5 - penalizacion
+            opciones.append((puntuacion,-usados[j],-((j-i)%len(fotos)),j))
+        indice=max(opciones)[-1]
+        seleccion.append(indice)
+        usados[indice]+=1
+        anterior=indice
+    return seleccion
+
+
+def _font(size):
+    for nombre in (
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf",
+    ):
+        try: return ImageFont.truetype(nombre,size)
+        except OSError: pass
+    return ImageFont.load_default()
+
+
+def _texto_lineas(draw,texto,font,ancho):
+    lineas=[]
+    actual=""
+    for palabra in str(texto).split():
+        v=(actual+" "+palabra).strip()
+        if actual and draw.textbbox((0,0),v,font=font)[2]>ancho:
+            lineas.append(actual)
+            actual=palabra
+        else: actual=v
+    if actual:lineas.append(actual)
+    return lineas
+
+
+def _marco_foto(foto,frame_variante,w=540,h=960):
+    # Fotografía a pantalla completa; zoom suave de 1.00 a 1.08.
+    # Mantiene una foto vertical nítida o recorta la horizontal.
+    ampliacion=1.02+(frame_variante%9)*.007
+    src=ImageOps.fit(foto,(
+        int(w*ampliacion),int(h*ampliacion)
+    ),method=Image.Resampling.LANCZOS,
+       centering=(.48 if frame_variante%2 else .52,.48))
+    sx=max(0,(src.width-w)//2)
+    sy=max(0,(src.height-h)//2)
+    return src.crop((sx,sy,sx+w,sy+h)).convert("RGB")
+
+
+def _render_frame(base,titulo,subtitulo,progreso,w=540,h=960):
+    imagen=base.copy().convert("RGBA")
+    overlay=Image.new("RGBA",(w,h),(0,0,0,0))
+    d=ImageDraw.Draw(overlay)
+    # Superposición oscura ligera inferior, sin tarjetas ni fondo abstracto.
+    for y in range(h):
+        alpha=(min(218,int(25+196*((y/h-.44)/.56)**1.8))
+               if y>h*.44 else max(10,int(40*(1-y/(h*.44)))))
+        d.line((0,y,w,y),fill=(3,9,20,max(0,alpha)))
+    d.rounded_rectangle((20,25,218,65),radius=14,
+                        fill=(4,22,38,211),outline=(42,235,226,255),width=2)
+    d.text((34,34),"DATO NEBULAR",font=_font(18),fill="white")
+    # Etiqueta corta arriba; la fotografía sigue siendo protagonista.
+    etiqueta=" ".join(str(titulo).upper().split()[:6])[:55]
+    d.text((25,99),etiqueta,font=_font(21),fill=(246,251,255,240),
+           stroke_width=2,stroke_fill=(3,13,20,180))
+    texto=str(subtitulo).strip()
+    for size in (35,32,29,26,23):
+        font=_font(size)
+        lineas=_texto_lineas(d,texto,font,w-65)
+        if len(lineas)<=4:
+            break
+    y=max(int(h*.69),int(h*.84)-len(lineas)*int(size*1.28))
+    for linea in lineas[:4]:
+        d.text((w//2,y),linea,font=font,fill="white",anchor="mt",
+               stroke_width=3,stroke_fill=(0,8,18,255))
+        y+=int(size*1.3)
+    d.rounded_rectangle((25,h-31,w-25,h-23),radius=4,
+                        fill=(34,72,95,170))
+    d.rounded_rectangle((25,h-31,25+max(1,int((w-50)*progreso)),h-23),
+                        radius=4,fill=(84,229,235,255))
+    return Image.alpha_composite(imagen,overlay).convert("RGB")
+
+
+def montar(tema,guion,duracion):
+    """Genera MP4 interno 540x960, informes, créditos y portada temática."""
+    import generar_video_nebular as motor
+    if os.getenv("CANAL","dato_nebular")!="dato_nebular":
+        raise RuntimeError("DN-45 solo Dato Nebular")
+    VIDEOS.mkdir(parents=True,exist_ok=True)
+    BANCO.mkdir(parents=True,exist_ok=True)
+    plan=motor.plan_de_escenas(tema,guion,duracion)
+    if not plan:
+        raise RuntimeError("DN-45: plan visual vacío")
+    if motor.TIEMPO_ESCENA>MAX_PLANO:
+        raise RuntimeError("DN-45: plano demasiado largo")
+    fotos,incidencias=buscar_banco(tema,guion)
+    # Proteger los créditos antes de generar el MP4; si no caben, no publicar.
+    motor.insertar_creditos([f["atribucion"] for f in fotos])
+    for j,foto in enumerate(fotos):
+        ruta=BANCO/f"imagen_{j:02}.jpg"
+        foto["imagen"].save(ruta,"JPEG",quality=87,optimize=True)
+        foto["ruta"]=ruta
+    # Portada temática elegida del banco de fotos verificadas.
+    (VIDEOS/"portada_fuente_dn40.jpg").write_bytes(
+        fotos[0]["ruta"].read_bytes()
+    )
+    indices=asignar_fotos(plan,fotos)
+    subtitles,info_sub=motor.subtitulos_fase25(guion,duracion,motor.AUDIO)
+    if not subtitles:
+        raise RuntimeError("DN-45: no hay subtítulos")
+    contadores={}
+    for i,escena in enumerate(plan):
+        k=indices[i]
+        f=fotos[k]
+        escena.update({
+            "tipo":"fotografia",
+            "imagen_dn45":str(f["ruta"].relative_to(RAIZ)),
+            "foto_fuente":f["atribucion"]["fuente"],
+            "foto_titulo":f["atribucion"]["titulo"],
+            "ilustracion_local_especifica":False,
+        })
+        contadores[k]=contadores.get(k,0)+1
+    total_frames=math.ceil(duracion*motor.FPS)
+    if total_frames<20:
+        raise RuntimeError("DN-45: vídeo demasiado corto")
+    # Cachear 9 variantes por fotografía; no volver a descargar ni
+    # sintetizar voz cuando cambia el encuadre.
+    cache={}
+    for k in set(indices):
+        cache[k]=[
+            _marco_foto(fotos[k]["imagen"],v,motor.W,motor.H)
+            for v in range(9)
+        ]
+    destino=motor.VIDEO
+    cmd=[
+        "ffmpeg","-nostdin","-y","-hide_banner","-loglevel","error",
+        "-f","rawvideo","-pix_fmt","rgb24",
+        "-s",f"{motor.W}x{motor.H}","-r",str(motor.FPS),"-i","-",
+        "-i",str(motor.AUDIO),"-map","0:v:0","-map","1:a:0",
+        "-c:v","libx264","-preset","veryfast","-crf","23",
+        "-pix_fmt","yuv420p","-c:a","aac","-b:a","128k",
+        "-t",f"{duracion:.3f}","-movflags","+faststart",str(destino),
+    ]
+    proc=subprocess.Popen(cmd,stdin=subprocess.PIPE,stderr=subprocess.PIPE)
+    try:
+        si=0
+        for n in range(total_frames):
+            t=n/motor.FPS
+            indice=min(len(plan)-1,int(t/motor.TIEMPO_ESCENA))
+            escena=plan[indice]
+            k=indices[indice]
+            fase=max(0.,min(.999,(t-escena["inicio"])/motor.TIEMPO_ESCENA))
+            variante=min(8,int(fase*9))
+            while si+1<len(subtitles) and t>=subtitles[si][1]:
+                si+=1
+            frame=_render_frame(cache[k][variante],tema,
+                                subtitles[si][2],t/max(.001,duracion),
+                                motor.W,motor.H)
+            proc.stdin.write(frame.tobytes())
+        proc.stdin.close()
+        stderr=proc.stderr.read().decode("utf-8","replace")
+        codigo=proc.wait(timeout=100)
+        if codigo:
+            raise RuntimeError("DN-45: FFmpeg: "+stderr[-800:])
+    except Exception:
+        if proc.poll() is None:proc.kill()
+        proc.wait()
+        destino.unlink(missing_ok=True)
+        raise
+    finally:
+        if proc.stdin and not proc.stdin.closed: proc.stdin.close()
+        if proc.stderr:proc.stderr.close()
+    if not destino.is_file() or destino.stat().st_size<30000:
+        raise RuntimeError("DN-45: MP4 de imágenes vacío")
+    recursos=[]
+    for i,escena in enumerate(plan):
+        f=fotos[indices[i]]
+        meta=f["atribucion"]
+        inicio=float(escena["inicio"])
+        longitud=min(duracion-inicio,motor.TIEMPO_ESCENA)
+        recursos.append({
+            "inicio":round(inicio,3),
+            "duracion":round(longitud,3),
+            "origen":"commons_foto",
+            "titulo":meta["titulo"],
+            "fuente":meta["fuente"],
+            "licencia":meta["licencia"],
+            "licencia_url":meta["licencia_url"],
+            "autor":meta["autor"],
+            "consulta":f["consulta"],
+            "requiere_atribucion":True,
+            "archivo":str(f["ruta"].relative_to(RAIZ)),
+        })
+    reporte={
+        "canal":"dato_nebular","fase":"DN-45",
+        "formato":"short","modo":"imagen_primero",
+        "tema":tema,"duracion":round(duracion,3),
+        "imagenes_unicas":len(fotos),"escenas_con_foto":len(plan),
+        "escenas_totales":len(plan),"cobertura_visual":1.0,
+        "plano_max_segundos":round(max(x["duracion"] for x in recursos),3),
+        "fotos":[{**{k:v for k,v in f["atribucion"].items()},
+                   "archivo":str(f["ruta"].relative_to(RAIZ)),
+                   "pistas":f["pistas"]}
+                 for f in fotos],
+        "plan":recursos,
+        "avisos":incidencias,
+        "limitacion":"Título, licencia y palabras clave no certifican la imagen. Revisar manualmente.",
+    }
+    INFORME.write_text(json.dumps(reporte,ensure_ascii=False,indent=2)+"\n",
+                       encoding="utf-8")
+    (VIDEOS/"informe_clips_nebular.json").write_text(
+        json.dumps({
+            "canal":"dato_nebular","formato":"short","modo":"DN-45",
+            "clips_planificados":0,"fotos_planificadas":len(plan),
+            "esquemas_planificados":0,
+            "clips_incorporados":0,"fotos_incorporadas":len(plan),
+            "animaciones_incorporadas":0,
+            "clips":[],"fotografias":recursos,"animaciones":[],
+            "avisos":incidencias,
+            "imagen_portada_dn40":{
+                "fuente":fotos[0]["atribucion"]["fuente"],
+                "titulo":fotos[0]["atribucion"]["titulo"],
+                "licencia":fotos[0]["atribucion"]["licencia"],
+            },
+            "precision_sincronizacion":"aproximada_piper",
+            "tiempos_audio_precisos":False,
+        },ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    print("DN-45: montaje fotográfico",len(fotos),"imágenes distintas;",
+          len(plan),"planos; cobertura 100%;",
+          "sin tarjetas genéricas",flush=True)
+    return plan,len(fotos),info_sub

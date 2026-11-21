@@ -23,6 +23,7 @@ jobs:
     env:
       CANAL: dato_nebular
       FORMATO_NEBULAR: cientifico
+      DN45_IMAGE_FIRST: "1"
 
     steps:
 
@@ -148,6 +149,8 @@ jobs:
               'generar_voz.py',
               'generar_video_nebular.py',
               'generar_video_nebular_dn377.py',
+              'montar_imagenes_dn45.py',
+              'validar_imagenes_dn45.py',
               'normalizar_short_final_dn44.py',
               'insertar_clips_nebular.py',
               'insertar_clips_nebular_base.py',
@@ -496,20 +499,16 @@ jobs:
       # DN-37.7 - RITMO VISUAL ADAPTATIVO
       # ======================================
 
-      - name: Generar Short con comparacion visual A/B
+      - name: DN-45 - Montar Short con imagenes reales a pantalla completa
         run: |
           python generar_video_nebular_dn377.py --canal dato_nebular
 
       # ======================================
-      # DN-37.6 Y DN-38.1 - SELECCION VISUAL
+      # DN-45: CONTROL FOTOGRAFICO ESTRICTO
       # ======================================
-
-      - name: Insertar clips cientificos en Short
-        env:
-          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
-          DN381_VISUALES: "1"
+      - name: DN-45 - Exigir fotos tematicas, variedad y atribucion
         run: |
-          python insertar_clips_nebular_dn376.py --tipo short
+          python validar_imagenes_dn45.py --canal dato_nebular
 
       # ======================================
       # AUDITORIA VISUAL
@@ -602,6 +601,9 @@ jobs:
             videos/formato_nebular.json
             videos/ritmo_dn377.json
             videos/informe_clips_nebular.json
+            videos/informe_imagenes_dn45.json
+            videos/imagenes_dn45/
+            videos/portada_fuente_dn40.jpg
             videos/auditoria_visual_fase18.json
             videos/revision_visual_fase18.txt
             videos/contacto_visual_fase18.jpg

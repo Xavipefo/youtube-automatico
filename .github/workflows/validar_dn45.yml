@@ -1,0 +1,50 @@
+name: "Dato Nebular - Validar montaje fotográfico DN-45"
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/dato_nebular_publicar.yml"
+      - ".github/workflows/validar_dn45.yml"
+      - "generar_video_nebular.py"
+      - "montar_imagenes_dn45.py"
+      - "validar_imagenes_dn45.py"
+      - "test_dn45_imagenes.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Obtener proyecto
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Instalar Pillow
+        run: python -m pip install --disable-pip-version-check "Pillow==11.3.0"
+      - name: Asegurar FFmpeg para el MP4 de prueba
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null 2>&1 || ! command -v ffprobe >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version | head -n 1
+          ffprobe -version | head -n 1
+      - name: Sintaxis
+        run: |
+          python -m py_compile \
+            montar_imagenes_dn45.py validar_imagenes_dn45.py \
+            generar_video_nebular.py test_dn45_imagenes.py
+      - name: Probar imágenes, metadatos, FFmpeg y controles
+        run: python -m unittest -v test_dn45_imagenes
+      - name: Compatibilidad visual previa
+        run: python -m unittest -v test_dn44_integracion test_dn43_camellos test_dn42_correcciones test_portadas_neon_nebular

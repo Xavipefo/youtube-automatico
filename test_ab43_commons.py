@@ -126,6 +126,54 @@ class WikimediaGratis(unittest.TestCase):
                 categorias.titulo_pertinente("sms_banco",titulo),titulo
             )
 
+    def test_ficheros_curados_exigen_licencia_y_titulo(self):
+        datos={"query":{"pages":[]}}
+        for i,nombre in enumerate((
+            "File:Man using smartphone.jpg",
+            "File:Smart phone device.jpg",
+            "File:Organizer with smartphone.jpg",
+            "File:Wikipedia mobile on Android.jpg",
+        )):
+            datos["query"]["pages"].append({
+                "title":nombre,
+                "imageinfo":[{
+                    "mime":"image/jpeg",
+                    "descriptionurl":(
+                        "https://commons.wikimedia.org/wiki/File:Phone_"+str(i)+".jpg"
+                    ),
+                    "thumburl":(
+                        "https://upload.wikimedia.org/wikipedia/commons/"
+                        "thumb/phone_"+str(i)+".jpg"
+                    ),
+                    "extmetadata":{
+                        "LicenseShortName":{"value":"CC BY 4.0"},
+                        "Artist":{"value":"Autor de prueba"},
+                        "LicenseUrl":{"value":
+                            "https://creativecommons.org/licenses/by/4.0/"},
+                    },
+                }]
+            })
+        class Resultado:
+            def __enter__(self): return self
+            def __exit__(self,*args): return False
+            def read(self,n): return json.dumps(datos).encode()
+        img=Image.new("RGB",(900,1000),(45,80,100))
+        buf=io.BytesIO()
+        img.save(buf,"JPEG")
+        usados=set()
+        with patch.object(categorias,"estado_commons",
+                          return_value={"bloqueado":False}):
+            fotos=categorias.buscar_curadas(
+                "sms_banco",usados,max_fotos=4,
+                abrir=lambda req,timeout:Resultado(),
+                descargar=lambda url:buf.getvalue(),
+            )
+        self.assertEqual(len(fotos),4)
+        self.assertEqual(len(usados),4)
+        self.assertTrue(all("phone" in meta["titulo"].lower()
+                            or "smart" in meta["titulo"].lower()
+                            for _,meta in fotos))
+
     def test_categoria_completa_banco_si_busqueda_no_basta(self):
         def solo_una(consulta,pistas,usados):
             if usados:

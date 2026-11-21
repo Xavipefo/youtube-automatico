@@ -1785,6 +1785,14 @@ def seleccionar_tema(
 ):
 
     if canal == "alerta_binaria":
+        tema_manual = os.environ.get("AB_TEMA_PRUEBA", "").strip()
+        if tema_manual:
+            if tema_manual not in temas:
+                raise ValueError(
+                    "AB-42: tema de prueba fuera del catálogo oficial"
+                )
+            print("AB-42: tema de prueba confirmado en catálogo.",flush=True)
+            return tema_manual
 
         return seleccionar_tema_alerta(
             temas,

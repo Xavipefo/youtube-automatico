@@ -1,4 +1,4 @@
-Solicitud de comprobación visual real sin Qwen ni YouTube.
+Solicitud de comprobación visual real tras filtro DN-48 (no voz, no YouTube).
 tema=Cómo se estudian las orcas
-Objetivo: comprobar 3 fotografías autenticadas de orcas y sus licencias antes de repetir el MP4 privado.
-Fecha: 2026-11-21. Solicitud única DN47-PREFLIGHT-ORCAS-01.
+Objetivo: buscar 3 FOTOGRAFÍAS auténticas y rechazar láminas históricas o diagramas.
+Fecha 2026-11-21. Solicitud única DN48-PREFLIGHT-ORCAS-02.

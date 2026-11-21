@@ -18,10 +18,16 @@ from commons_restricciones_dn42 import estado as estado_commons
 from commons_restricciones_dn42 import AGENTE
 
 CATEGORIAS={
-    "sms_banco": ("Mobile phones", "People with smartphones", "Smartphones"),
-    "sms": ("Mobile phones","People with smartphones"),
-    "chats": ("Mobile phones","People with smartphones"),
-    "llamadas": ("People with mobile telephones","Mobile phones"),
+    "sms_banco": (
+        "Smartphone in hands", "People holding smartphones",
+        "People with smartphones", "Mobile phones"
+    ),
+    "sms": ("Smartphone in hands","People holding smartphones",
+            "People with smartphones","Mobile phones"),
+    "chats": ("Smartphone in hands","People holding smartphones",
+              "People with smartphones"),
+    "llamadas": ("People calling with smartphones","People with mobile telephones",
+                 "Mobile phones"),
     "privacidad": ("Mobile phones","Laptop computers"),
     "redes": ("People with smartphones","Mobile phones"),
     "qr": ("QR codes","QR code scanners"),
@@ -36,12 +42,81 @@ CATEGORIAS={
     "embarque": ("Boarding passes","Passports"),
 }
 
+# La pertenencia a una categoría de Commons es insuficiente:
+# una cocina o una conferencia pueden estar categorizadas por un teléfono
+# insignificante que aparezca al fondo. Verificar además el nombre.
+PALABRAS_VISUALES={
+    "sms_banco": ("smartphone","phone","mobile","iphone","cellphone",
+                  "cell phone","telephone","telefono","sms","text message",
+                  "texting","handset","messaging"),
+    "sms": ("smartphone","phone","mobile","iphone","cellphone",
+             "cell phone","telephone","telefono","sms","text message","texting"),
+    "chats": ("smartphone","phone","mobile","iphone","cellphone",
+               "cell phone","telephone","telefono","sms","text message","texting"),
+    "llamadas": ("smartphone","phone","mobile","telephone","cellphone",
+                  "cell phone","iphone","calling"),
+    "privacidad": ("smartphone","phone","laptop","computer","padlock",
+                   "keyboard","privacy"),
+    "redes": ("smartphone","phone","mobile","laptop","computer",
+               "social media"),
+    "qr": ("qr code","qrcode","barcode","scanner"),
+    "correo": ("email","e-mail","laptop","computer","keyboard"),
+    "claves": ("password","keyboard","laptop","computer","login"),
+    "wifi": ("router","wi-fi","wifi","wireless","access point"),
+    "tiendas": ("shopping","payment","credit card","laptop",
+                "computer","smartphone"),
+    "enlaces": ("browser","internet","computer","laptop","keyboard"),
+    "malware": ("computer","laptop","keyboard","antivirus"),
+    "copias": ("disk","hard drive","usb","storage","ssd"),
+    "empleo": ("laptop","computer","smartphone","phone","interview"),
+    "embarque": ("boarding pass","passport","ticket","airport"),
+}
+# No contextualizar incidentes reales como ejemplos ficticios de fraude.
+EXCLUIDOS_ADICIONALES=(
+    "shooting","murder","victim","war crime","bombing","terrorist",
+    "police report","political rally","president","politician",
+    "kitchen","nook","breakfast","conference","presentation",
+    "market share","album cover","misinformation",
+)
+
+
+def titulo_pertinente(categoria,titulo):
+    import unicodedata
+    t=unicodedata.normalize("NFKD",str(titulo).casefold())
+    t="".join(c for c in t if not unicodedata.combining(c))
+    if any(x in t for x in MALOS_TITULOS + EXCLUIDOS_ADICIONALES):
+        return False
+    opciones=PALABRAS_VISUALES.get(categoria,())
+    return any(opcion in t for opcion in opciones)
+
+
 # La categoría acredita el tipo de objeto, no una prueba de fraude.
 MALOS_TITULOS=(
     "logo","poster","cartoon","drawing","diagram","screenshot",
     "advert","wallpaper","icon","illustration","vector","photomontage",
     "meme","infographic","movie","game","cover art",
 )
+
+
+def descargar_wikimedia(url,limite=9_000_000):
+    """Descarga miniaturas desde los dos CDN oficiales verificando redirects."""
+    urlpart=urllib.parse.urlsplit(str(url))
+    permitidos={"upload.wikimedia.org","thumb.wikimedia.org"}
+    if (urlpart.scheme!="https" or urlpart.hostname not in permitidos
+            or urlpart.username or urlpart.password):
+        raise ValueError("La fotografía debe proceder del CDN oficial de Commons")
+    peticion=urllib.request.Request(
+        url,headers={"User-Agent":AGENTE,"Accept":"image/jpeg,image/png"}
+    )
+    with abrir_commons(peticion,timeout=17) as respuesta:
+        destino=urllib.parse.urlsplit(respuesta.geturl())
+        if (destino.scheme!="https" or destino.hostname not in permitidos
+                or destino.username or destino.password):
+            raise ValueError("Redirección fotográfica fuera de Wikimedia")
+        datos=respuesta.read(limite+1)
+    if len(datos)>limite:
+        raise ValueError("Imagen demasiado grande para el montaje")
+    return datos
 
 
 def _metadatos(pagina,usados):
@@ -64,7 +139,9 @@ def _metadatos(pagina,usados):
         return None
     url=str(info.get("thumburl") or info.get("url") or "")
     p=urllib.parse.urlsplit(url)
-    if p.scheme!="https" or p.hostname!="upload.wikimedia.org":
+    if (p.scheme!="https" or
+            p.hostname not in ("upload.wikimedia.org","thumb.wikimedia.org") or
+            p.username or p.password):
         return None
     meta=info.get("extmetadata",{}) or {}
     def campo(x):
@@ -84,11 +161,11 @@ def _metadatos(pagina,usados):
 
 
 def buscar_categoria(nombre,usados,max_fotos=4,abrir=abrir_commons,
-                     descargar=None):
+                     descargar=None,categoria="sms_banco"):
     if max_fotos<1 or max_fotos>7:
         raise ValueError("Número de fotografías fuera de rango")
     if descargar is None:
-        from generar_video_nebular import descargar
+        descargar=descargar_wikimedia
     url="https://commons.wikimedia.org/w/api.php?"+urllib.parse.urlencode({
         "action":"query","generator":"categorymembers",
         "gcmtitle":"Category:"+nombre,"gcmtype":"file",
@@ -106,7 +183,7 @@ def buscar_categoria(nombre,usados,max_fotos=4,abrir=abrir_commons,
         if len(items)>=max_fotos or estado_commons()["bloqueado"]:
             break
         meta=_metadatos(pagina,usados)
-        if not meta:
+        if not meta or not titulo_pertinente(categoria,meta["titulo"]):
             continue
         try:
             with Image.open(io.BytesIO(descargar(meta["url"]))) as imagen:
@@ -122,15 +199,109 @@ def buscar_categoria(nombre,usados,max_fotos=4,abrir=abrir_commons,
     return items
 
 
+# Ficheros identificados por su propio título, con la licencia
+# comprobada en cada descarga (nunca se presupone una licencia).
+CURADAS_TELEFONO=(
+    "File:Man using smartphone.jpg",
+    "File:Smart phone device.jpg",
+    "File:Woman on a mobile phone (37225642100).jpg",
+    "File:Organizer with smartphone.jpg",
+    "File:Editing on a phone.jpg",
+    "File:Keypad mobile phone.jpg",
+    "File:Wikipedia mobile on Android.jpg",
+    "File:Persona con telefono.jpg",
+    "File:A man using a cell phone to take a photo.jpg",
+)
+
+
+def buscar_curadas(categoria,usados,max_fotos=5,
+                   abrir=abrir_commons,descargar=None):
+    """Banco de imágenes de teléfonos sujeto a validación de metadatos."""
+    if categoria not in {
+        "sms_banco","sms","chats","llamadas","redes","privacidad"
+    } or max_fotos<=0:
+        return []
+    if descargar is None:
+        descargar=descargar_wikimedia
+    params=urllib.parse.urlencode({
+        "action":"query","titles":"|".join(CURADAS_TELEFONO),
+        "prop":"imageinfo","iiprop":"url|mime|extmetadata",
+        "iiurlwidth":1000,"format":"json","formatversion":2,
+    })
+    req=urllib.request.Request(
+        "https://commons.wikimedia.org/w/api.php?"+params,
+        headers={"User-Agent":AGENTE,"Accept":"application/json"}
+    )
+    with abrir(req,timeout=18) as response:
+        data=json.loads(response.read(2_500_000))
+    salida=[]
+    descartes={"metadatos":0,"titulo":0,"descarga":0}
+    paginas=data.get("query",{}).get("pages",[])
+    print("AB-44: Wikimedia ficheros devueltos:",len(paginas),
+          "ejemplos:",[
+              (x.get("title","")[:45],x.get("missing",False),
+               bool(x.get("imageinfo")))
+              for x in paginas[:4]
+          ],flush=True)
+    for pos,pagina in enumerate(paginas):
+        if pos<3:
+            info=next(iter(pagina.get("imageinfo",[])),{})
+            meta_debug=info.get("extmetadata",{}) or {}
+            print("AB-44: diagnóstico Commons",str(pagina.get("title",""))[:55],
+                  "mime",info.get("mime"),
+                  "desc",urllib.parse.urlsplit(info.get("descriptionurl","")).hostname,
+                  "thumb",urllib.parse.urlsplit(info.get("thumburl","")).hostname,
+                  "source",urllib.parse.urlsplit(info.get("url","")).hostname,
+                  "license",(meta_debug.get("LicenseShortName") or {}).get("value"),
+                  "artist",bool(meta_debug.get("Artist")),
+                  flush=True)
+        if len(salida)>=max_fotos or estado_commons()["bloqueado"]:
+            break
+        meta=_metadatos(pagina,usados)
+        if not meta:
+            descartes["metadatos"]+=1
+            continue
+        if not titulo_pertinente(categoria,meta["titulo"]):
+            descartes["titulo"]+=1
+            continue
+        try:
+            with Image.open(io.BytesIO(descargar(meta["url"]))) as im:
+                im.load()
+                im=ImageOps.exif_transpose(im)
+                if min(im.size)<400 or im.width*im.height>20_000_000:
+                    continue
+                foto=im.convert("RGB")
+        except (OSError,ValueError,TimeoutError):
+            descartes["descarga"]+=1
+            continue
+        usados.add(meta["fuente"])
+        salida.append((foto,{
+            **{k:v for k,v in meta.items() if k!="url"},
+            "categoria_commons":"ficheros_curados",
+        }))
+    print("AB-44: fotos curadas válidas",len(salida),
+          "descartes",descartes,flush=True)
+    return salida
+
+
 def obtener_desde_categorias(categoria,usados,limite,metodo=buscar_categoria):
     if categoria not in CATEGORIAS:
         return []
     fotos=[]
+    if categoria in {"sms_banco","sms","chats","llamadas","redes","privacidad"}:
+        try:
+            fotos.extend(buscar_curadas(categoria,usados,max_fotos=limite))
+        except (OSError,TimeoutError,ValueError) as error:
+            print("AB-44: banco curado no disponible:",
+                  str(error)[:90],flush=True)
+    if len(fotos)>=limite:
+        return fotos
     for nombre in CATEGORIAS[categoria]:
         if len(fotos)>=limite or estado_commons()["bloqueado"]:
             break
         try:
-            archivos=metodo(nombre,usados,max_fotos=limite-len(fotos))
+            archivos=metodo(nombre,usados,max_fotos=limite-len(fotos),
+                            categoria=categoria)
             for imagen,meta in archivos:
                 fotos.append((imagen,{**meta,"categoria_commons":nombre}))
         except (OSError,TimeoutError,ValueError) as e:

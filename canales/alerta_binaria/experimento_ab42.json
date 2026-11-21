@@ -23,7 +23,9 @@
       "se_quedaron_pct_48h": null,
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
-      "suscriptores_48h": null
+      "suscriptores_48h": null,
+      "excluido_por_control_visual": true,
+      "motivo_exclusion": "Fotografías irrelevantes detectadas en la revisión visual; mantener privado y no incluir en A/B"
     }
   ]
 }

@@ -170,6 +170,13 @@ def obtener(tema,categoria,buscar=None,minimo=MIN_FOTOS):
             avisos.append("Sin fotografía de Commons para "+consulta)
             return False
         foto,meta=hallazgo
+        from categorias_commons_alerta_ab43 import titulo_pertinente
+        if not titulo_pertinente(categoria,meta.get("titulo","")):
+            avisos.append(
+                "Fotografía descartada por contexto irrelevante: "
+                + str(meta.get("titulo",""))[:65]
+            )
+            return False
         fuente=str(meta.get("fuente",""))
         licencia=str(meta.get("licencia",""))
         autor=str(meta.get("autor",""))

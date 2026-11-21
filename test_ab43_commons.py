@@ -104,6 +104,107 @@ class WikimediaGratis(unittest.TestCase):
         self.assertEqual(len(usados),4)
         self.assertTrue(all(i.size==(820,1000) for i,m in imgs))
 
+    def test_filtro_rechaza_fotos_de_cocinas_y_conferencias(self):
+        ejemplos_rechazados=(
+            "File:Breakfast Nook - North Vancouver.jpg",
+            "File:Albert-László Barabási giving a presentation.jpg",
+            "File:Text message MSU shooting.jpg",
+            "File:Aroundly app influencer, guida turistica.jpg",
+        )
+        for titulo in ejemplos_rechazados:
+            self.assertFalse(
+                categorias.titulo_pertinente("sms_banco",titulo),titulo
+            )
+        ejemplos_admitidos=(
+            "File:Woman with smartphone.jpg",
+            "File:Person holding mobile phone 2020.jpg",
+            "File:Smartphone in hands.jpg",
+            "File:SMS displayed on phone.jpg",
+        )
+        for titulo in ejemplos_admitidos:
+            self.assertTrue(
+                categorias.titulo_pertinente("sms_banco",titulo),titulo
+            )
+
+    def test_cdn_thumbnail_oficial_y_redireccion_segura(self):
+        self.assertIsNotNone(categorias._metadatos({
+            "title":"File:Man using smartphone.jpg",
+            "imageinfo":[{
+                "mime":"image/jpeg",
+                "descriptionurl":"https://commons.wikimedia.org/wiki/File:Smartphone.jpg",
+                "thumburl":"https://thumb.wikimedia.org/x/phone.jpg",
+                "extmetadata":{
+                    "LicenseShortName":{"value":"CC BY 4.0"},
+                    "Artist":{"value":"Fotógrafo"},
+                    "LicenseUrl":{"value":"https://creativecommons.org/licenses/by/4.0/"},
+                }
+            }]
+        },set()))
+        with self.assertRaisesRegex(ValueError,"CDN oficial"):
+            categorias.descargar_wikimedia(
+                "https://thumb.wikimedia.org.evil.test/phone.jpg"
+            )
+        class Respuesta:
+            def __enter__(self): return self
+            def __exit__(self,*args): return False
+            def geturl(self): return "https://evil.invalid/foto.jpg"
+            def read(self,n): return b"dummy"
+        with patch.object(categorias,"abrir_commons",
+                          return_value=Respuesta()):
+            with self.assertRaisesRegex(ValueError,"Redirección"):
+                categorias.descargar_wikimedia(
+                    "https://thumb.wikimedia.org/phone.jpg"
+                )
+
+    def test_ficheros_curados_exigen_licencia_y_titulo(self):
+        datos={"query":{"pages":[]}}
+        for i,nombre in enumerate((
+            "File:Man using smartphone.jpg",
+            "File:Smart phone device.jpg",
+            "File:Organizer with smartphone.jpg",
+            "File:Wikipedia mobile on Android.jpg",
+        )):
+            datos["query"]["pages"].append({
+                "title":nombre,
+                "imageinfo":[{
+                    "mime":"image/jpeg",
+                    "descriptionurl":(
+                        "https://commons.wikimedia.org/wiki/File:Phone_"+str(i)+".jpg"
+                    ),
+                    "thumburl":(
+                        "https://upload.wikimedia.org/wikipedia/commons/"
+                        "thumb/phone_"+str(i)+".jpg"
+                    ),
+                    "extmetadata":{
+                        "LicenseShortName":{"value":"CC BY 4.0"},
+                        "Artist":{"value":"Autor de prueba"},
+                        "LicenseUrl":{"value":
+                            "https://creativecommons.org/licenses/by/4.0/"},
+                    },
+                }]
+            })
+        class Resultado:
+            def __enter__(self): return self
+            def __exit__(self,*args): return False
+            def read(self,n): return json.dumps(datos).encode()
+        img=Image.new("RGB",(900,1000),(45,80,100))
+        buf=io.BytesIO()
+        img.save(buf,"JPEG")
+        usados=set()
+        with patch.object(categorias,"estado_commons",
+                          return_value={"bloqueado":False}):
+            fotos=categorias.buscar_curadas(
+                "sms_banco",usados,max_fotos=4,
+                abrir=lambda req,timeout:Resultado(),
+                descargar=lambda url:buf.getvalue(),
+            )
+        self.assertEqual(len(fotos),4)
+        self.assertEqual(len(usados),4)
+        self.assertTrue(all(
+            categorias.titulo_pertinente("sms_banco",meta["titulo"])
+            for _,meta in fotos
+        ))
+
     def test_categoria_completa_banco_si_busqueda_no_basta(self):
         def solo_una(consulta,pistas,usados):
             if usados:

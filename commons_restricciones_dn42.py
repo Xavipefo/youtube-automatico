@@ -17,7 +17,8 @@ AGENTE = os.getenv(
 _INTERVALO = max(1.0, float(os.getenv("DN_COMMONS_INTERVAL", "1.25")))
 _Siguiente = 0.0
 _Bloqueado = 0.0
-_REQUERIDOS = {"commons.wikimedia.org", "upload.wikimedia.org"}
+_REQUERIDOS = {"commons.wikimedia.org", "upload.wikimedia.org",
+               "thumb.wikimedia.org"}
 
 
 class CommonsEnfriamiento(OSError):

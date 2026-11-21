@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - ".github/workflows/dato_nebular_publicar.yml"
+      - ".github/workflows/dato_nebular_prueba.yml"
       - ".github/workflows/lanzar_dato_nebular_solicitado.yml"
       - "generar_guion_local.py"
       - ".github/workflows/validar_dn45.yml"

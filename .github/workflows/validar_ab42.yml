@@ -16,6 +16,7 @@ on:
       - "canales/alerta_binaria/experimento_ab42.json"
       - "test_ab42_montaje.py"
       - ".github/workflows/alerta_binaria_publicar.yml"
+      - ".github/workflows/lanzar_alerta_binaria_solicitado.yml"
       - ".github/workflows/validar_ab42.yml"
   workflow_dispatch:
 
@@ -64,6 +65,20 @@ jobs:
         run: python -m unittest -v test_ab42_montaje
       - name: Verificar Commons gratis, licencias y minijuego
         run: python -m unittest -v test_ab43_commons
+      - name: Validar lanzador A/B por solicitud
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          ruta = Path(".github/workflows/lanzar_alerta_binaria_solicitado.yml")
+          texto = ruta.read_text(encoding="utf-8")
+          assert "modo_minijuego=//p" in texto
+          assert "tema_prueba=//p" in texto
+          assert 'alterno|con|sin)' in texto
+          assert '-f modo_minijuego="$modo"' in texto
+          assert '-f tema_prueba="$tema"' in texto
+          assert "Cómo identificar un SMS falso de tu banco" not in texto
+          print("AB-45: lanzador parametrizado correcto")
+          PY
       - name: Registro duradero y privacidad YouTube
         run: python -m unittest -v test_registro_ab42
       - name: Compatibilidad con pruebas anteriores

@@ -1,5 +1,6 @@
-Solicitud autorizada por el usuario: generar prueba privada DN-45.1.
+Solicitud autorizada por el usuario: Short privado de Dato Nebular DN-45.2.
 tema_prueba=Cómo funcionan los espectroscopios
-Objetivo: comprobar material fotográfico real para el tema que falló en la ejecución #44902295986.
+Preflight de 6 fotos auténticas superado: GitHub Actions #44903936005.
+Objetivo: generar MP4 de fotografías a pantalla completa, subtítulos y revisión de miniaturas.
 Fecha: 2026-11-21.
-Solicitud única: DN45.1-espectroscopios-01.
+Solicitud única: DN45.2-espectroscopios-01.

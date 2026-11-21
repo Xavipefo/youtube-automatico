@@ -20,6 +20,7 @@ import imagenes_tematicas_alerta_ab42 as banco
 import montar_fotografico_alerta_ab42 as motor
 import comprobar_montaje_ab42 as control
 import comprobar_calidad_alerta as calidad
+import generar_guion_local as generador
 from generar_presentacion import ab_clasificar
 
 
@@ -63,6 +64,16 @@ class ExperimentoAB42(unittest.TestCase):
         )["variante"],"con_minijuego")
         self.assertEqual(experimento.asignar([],"sin")["variante"],"sin_minijuego")
         self.assertEqual(experimento.asignar([],"con")["variante"],"con_minijuego")
+
+    def test_tema_manual_es_del_catalogo(self):
+        with patch.dict(os.environ,{"AB_TEMA_PRUEBA":TEMA}):
+            self.assertEqual(
+                generador.seleccionar_tema([TEMA,"otro tema"],[],"alerta_binaria"),
+                TEMA
+            )
+        with patch.dict(os.environ,{"AB_TEMA_PRUEBA":"Tema inventado"}):
+            with self.assertRaisesRegex(ValueError,"catálogo"):
+                generador.seleccionar_tema([TEMA],[],"alerta_binaria")
 
     def test_banco_selecciona_tema_sin_fotos_de_otros_riesgos(self):
         self.assertEqual(banco.tema_categoria(TEMA),"sms_banco")

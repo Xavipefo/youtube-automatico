@@ -126,6 +126,36 @@ class WikimediaGratis(unittest.TestCase):
                 categorias.titulo_pertinente("sms_banco",titulo),titulo
             )
 
+    def test_cdn_thumbnail_oficial_y_redireccion_segura(self):
+        self.assertIsNotNone(categorias._metadatos({
+            "title":"File:Man using smartphone.jpg",
+            "imageinfo":[{
+                "mime":"image/jpeg",
+                "descriptionurl":"https://commons.wikimedia.org/wiki/File:Smartphone.jpg",
+                "thumburl":"https://thumb.wikimedia.org/x/phone.jpg",
+                "extmetadata":{
+                    "LicenseShortName":{"value":"CC BY 4.0"},
+                    "Artist":{"value":"Fotógrafo"},
+                    "LicenseUrl":{"value":"https://creativecommons.org/licenses/by/4.0/"},
+                }
+            }]
+        },set()))
+        with self.assertRaisesRegex(ValueError,"CDN oficial"):
+            categorias.descargar_wikimedia(
+                "https://thumb.wikimedia.org.evil.test/phone.jpg"
+            )
+        class Respuesta:
+            def __enter__(self): return self
+            def __exit__(self,*args): return False
+            def geturl(self): return "https://evil.invalid/foto.jpg"
+            def read(self,n): return b"dummy"
+        with patch.object(categorias,"abrir_commons",
+                          return_value=Respuesta()):
+            with self.assertRaisesRegex(ValueError,"Redirección"):
+                categorias.descargar_wikimedia(
+                    "https://thumb.wikimedia.org/phone.jpg"
+                )
+
     def test_ficheros_curados_exigen_licencia_y_titulo(self):
         datos={"query":{"pages":[]}}
         for i,nombre in enumerate((

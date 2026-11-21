@@ -90,6 +90,7 @@ jobs:
               "imagenes_tematicas_alerta_ab42.py",
               "montar_fotografico_alerta_ab42.py",
               "comprobar_montaje_ab42.py",
+              "registrar_experimento_ab42.py",
           ]:
               if not Path(nuevo).is_file():
                   raise RuntimeError(
@@ -113,7 +114,8 @@ jobs:
             experimento_minijuego_ab42.py \
             imagenes_tematicas_alerta_ab42.py \
             montar_fotografico_alerta_ab42.py \
-            comprobar_montaje_ab42.py
+            comprobar_montaje_ab42.py \
+            registrar_experimento_ab42.py
 
       # ======================================
       # AB-42: GRUPOS EQUILIBRADOS CON/SIN MINIJUEGO
@@ -755,6 +757,18 @@ jobs:
           fi
 
       # ======================================
+      # AB-42: REGISTRO DURADERO DE LA COMPARACIÓN
+      # ======================================
+      - name: AB-42 - Registrar vídeo privado y grupo de prueba
+        if: steps.publicar.outcome == 'success'
+        run: |
+          if [ -s guiones/youtube_resultado.json ]; then
+            python registrar_experimento_ab42.py
+          else
+            echo "No hay resultado de YouTube privado para registrar."
+          fi
+
+      # ======================================
       # GUARDAR HISTORIAL
       # ======================================
 
@@ -767,7 +781,8 @@ jobs:
             "41898282+github-actions[bot]@users.noreply.github.com"
 
           git add \
-            canales/alerta_binaria/historial_temas.json
+            canales/alerta_binaria/historial_temas.json \
+            canales/alerta_binaria/experimento_ab42.json
 
           if git diff --cached --quiet; then
             echo "No hay cambios en el historial."
@@ -796,6 +811,7 @@ jobs:
         run: |
           echo "Subida privada completada."
           echo "Canal: Alerta Binaria"
+          echo "AB-42: $AB42_VARIANTE"
           echo "YouTube: PRIVADO verificado"
           echo "Instagram: omitido (integracion pausada)"
 

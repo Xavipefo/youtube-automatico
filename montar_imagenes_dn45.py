@@ -33,6 +33,18 @@ MAX_PLANO = 3.60
 # Asociar conceptos al sujeto, no a palabras superficiales del guion.
 # NINGUNA consulta "ocean underwater" tiene cabida en un vídeo de huracanes.
 FAMILIAS = (
+    (("espectroscopio", "espectroscopios", "espectrometro",
+      "espectrometros", "espectroscopia"), (
+        ("spectroscope scientific instrument", ("spectroscope", "spectrometer")),
+        ("spectroscope prism optics", ("spectroscope", "spectrometer")),
+        ("spectroscope laboratory", ("spectroscope", "spectrometer")),
+        ("optical spectrometer laboratory", ("spectrometer", "spectroscope")),
+        ("spectrograph scientific", ("spectrograph", "spectroscope")),
+        ("spectroscope instrument photo", ("spectroscope", "spectrometer")),
+        ("handheld spectroscope", ("spectroscope",)),
+        ("spectrometer telescope", ("spectrometer", "spectrograph")),
+        ("spectroscopy laboratory instrument", ("spectroscopy", "spectrometer")),
+    )),
     (("huracan", "huracanes", "ciclon tropical", "ciclones tropicales",
       "tifon", "tifones"), (
         ("hurricane satellite", ("hurricane", "cyclone", "typhoon")),
@@ -127,7 +139,12 @@ def plan_busquedas(tema, guion=""):
     from generar_video_nebular import elegir_concepto
     seleccionado=elegir_concepto(tema)
     if not seleccionado:
-        return []
+        # Extiende la cobertura de los 507 temas sin inventar términos
+        # ni añadir inferencia local de IA: consulta el enlace en inglés de
+        # un artículo español relacionado. En caso de ambigüedad o falta
+        # de datos, el vídeo se detiene de manera segura.
+        from consultas_generales_dn45 import consultas_genericas
+        return consultas_genericas(tema)[:MAX_CONSULTAS]
     _, _, termino, pistas = seleccionado
     pistas=tuple(pistas)
     base=[

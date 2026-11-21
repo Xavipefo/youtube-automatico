@@ -21,11 +21,22 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     steps:
+      - name: Obtener solicitud
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - name: Ejecutar Dato Nebular Automatico desde main
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          gh workflow run dato_nebular_publicar.yml --ref main
+          ruta=".github/solicitudes/ejecutar_dato_nebular.txt"
+          prueba="$(sed -n 's/^tema_prueba=//p' "$ruta" | head -n 1)"
+          if [ -n "$prueba" ]; then
+            gh workflow run dato_nebular_publicar.yml --ref main -f tema_prueba="$prueba"
+            echo "DN-45.1: tema manual autorizado en el catálogo."
+          else
+            gh workflow run dato_nebular_publicar.yml --ref main
+          fi
           echo "Solicitud workflow_dispatch enviada a Dato Nebular Automatico."

@@ -1791,6 +1791,17 @@ def seleccionar_tema(
             historial
         )
 
+    # DN-45.1: elegir un tema exacto para una prueba manual, sin
+    # alterar los horarios ni el selector de las generaciones normales.
+    tema_prueba = os.environ.get("DN_TEMA_PRUEBA", "").strip()
+    if tema_prueba:
+        if tema_prueba not in temas:
+            raise ValueError(
+                "DN-45.1: el tema de prueba debe existir en el catálogo"
+            )
+        print("DN-45.1: tema manual de prueba verificado.", flush=True)
+        return tema_prueba
+
     # Dato Nebular conserva su selector.
 
     from priorizar_temas_nebular import elegir_tema

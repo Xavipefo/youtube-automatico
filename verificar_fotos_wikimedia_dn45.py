@@ -20,14 +20,20 @@ def main():
     carpeta=Path(a.carpeta)
     carpeta.mkdir(parents=True,exist_ok=True)
     fotos,avisos=buscar_banco(a.tema,"",minimo=MIN_FOTOS)
-    panel=Image.new("RGB",(3*300,460),(10,21,32))
+    panel=Image.new(
+        "RGB",(3*300,460*((len(fotos)+2)//3)),(10,21,32)
+    )
     dib=ImageDraw.Draw(panel)
     informe=[]
     for i,foto in enumerate(fotos):
         ruta=carpeta/f"foto_{i+1:02}.jpg"
         foto["imagen"].save(ruta,"JPEG",quality=88,optimize=True)
-        panel.paste(ImageOps.fit(foto["imagen"],(300,400)),(300*(i%3),0))
-        dib.text((300*(i%3)+8,413),
+        fila=i//3
+        panel.paste(
+            ImageOps.fit(foto["imagen"],(300,400)),
+            (300*(i%3),460*fila)
+        )
+        dib.text((300*(i%3)+8,460*fila+413),
                  f"Foto {i+1}: {foto['atribucion']['titulo'][:28]}",
                  fill=(245,245,245))
         informe.append({

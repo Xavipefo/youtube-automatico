@@ -212,11 +212,18 @@ def buscar_curadas(categoria,usados,max_fotos=5,
     with abrir(req,timeout=18) as response:
         data=json.loads(response.read(2_500_000))
     salida=[]
-    for pagina in data.get("query",{}).get("pages",[]):
+    descartes={"metadatos":0,"titulo":0,"descarga":0}
+    paginas=data.get("query",{}).get("pages",[])
+    print("AB-44: Wikimedia ficheros devueltos:",len(paginas),flush=True)
+    for pagina in paginas:
         if len(salida)>=max_fotos or estado_commons()["bloqueado"]:
             break
         meta=_metadatos(pagina,usados)
-        if not meta or not titulo_pertinente(categoria,meta["titulo"]):
+        if not meta:
+            descartes["metadatos"]+=1
+            continue
+        if not titulo_pertinente(categoria,meta["titulo"]):
+            descartes["titulo"]+=1
             continue
         try:
             with Image.open(io.BytesIO(descargar(meta["url"]))) as im:
@@ -226,12 +233,15 @@ def buscar_curadas(categoria,usados,max_fotos=5,
                     continue
                 foto=im.convert("RGB")
         except (OSError,ValueError,TimeoutError):
+            descartes["descarga"]+=1
             continue
         usados.add(meta["fuente"])
         salida.append((foto,{
             **{k:v for k,v in meta.items() if k!="url"},
             "categoria_commons":"ficheros_curados",
         }))
+    print("AB-44: fotos curadas válidas",len(salida),
+          "descartes",descartes,flush=True)
     return salida
 
 

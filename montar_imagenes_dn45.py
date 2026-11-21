@@ -35,15 +35,18 @@ MAX_PLANO = 3.60
 FAMILIAS = (
     (("espectroscopio", "espectroscopios", "espectrometro",
       "espectrometros", "espectroscopia"), (
+        # Wikimedia Commons no suele indexar frases largas y descriptivas.
+        # Empezar por el nombre exacto del instrumento recupera más ficheros
+        # y permite solicitar la siguiente fotografía sin repetir la primera.
+        ("spectroscope", ("spectroscope",)),
+        ("spectrometer", ("spectrometer",)),
+        ("spectrograph", ("spectrograph",)),
+        ("spectroscopy", ("spectroscopy", "spectroscope", "spectrometer")),
         ("spectroscope scientific instrument", ("spectroscope", "spectrometer")),
-        ("spectroscope prism optics", ("spectroscope", "spectrometer")),
+        ("optical spectrometer", ("spectrometer", "spectroscope")),
+        ("spectroscope prism", ("spectroscope",)),
         ("spectroscope laboratory", ("spectroscope", "spectrometer")),
-        ("optical spectrometer laboratory", ("spectrometer", "spectroscope")),
-        ("spectrograph scientific", ("spectrograph", "spectroscope")),
-        ("spectroscope instrument photo", ("spectroscope", "spectrometer")),
-        ("handheld spectroscope", ("spectroscope",)),
-        ("spectrometer telescope", ("spectrometer", "spectrograph")),
-        ("spectroscopy laboratory instrument", ("spectroscopy", "spectrometer")),
+        ("spectrometer laboratory", ("spectrometer", "spectroscope")),
     )),
     (("huracan", "huracanes", "ciclon tropical", "ciclones tropicales",
       "tifon", "tifones"), (
@@ -182,10 +185,12 @@ def validar_titulo(tema, titulo, pistas):
 
 
 def buscar_banco(tema, guion, buscar=None, minimo=MIN_FOTOS):
-    """Recupera recursos descargados y con metadatos; máximo 9 solicitudes.
+    """Acopia 3–6 imágenes de Commons, reusando consultas fructíferas.
 
-    Debe conseguir como mínimo 3 fotografías DIFERENTES. Si no es posible
-    fallará sin producir MP4 genérico ni subir nada a YouTube.
+    Primero busca una vez por variante temática. Si encuentra 1–2 fotos,
+    vuelve a las consultas exitosas con un conjunto de fuentes usadas:
+    el proveedor devuelve la SIGUIENTE fotografía distinta del mismo tema.
+    Máximo 15 solicitudes, separación y HTTP 429 a cargo del módulo DN-42.
     """
     if buscar is None:
         from generar_video_nebular import buscar_foto as buscar
@@ -198,34 +203,43 @@ def buscar_banco(tema, guion, buscar=None, minimo=MIN_FOTOS):
     usados=set()
     fotos=[]
     incidencias=[]
-    for consulta,pistas in consultas[:MAX_CONSULTAS]:
-        if len(fotos)>=MAX_FOTOS:
-            break
+    exito=[]
+    llamadas=0
+    max_llamadas=15
+
+    def intentar(consulta,pistas):
+        nonlocal llamadas
+        if len(fotos)>=MAX_FOTOS or llamadas>=max_llamadas:
+            return False
         if estado_commons()["bloqueado"]:
-            incidencias.append("Commons limita la ejecución; no se elude HTTP 429")
-            break
+            incidencias.append(
+                "Commons limitó la ejecución; se respetan sus restricciones"
+            )
+            return False
+        llamadas+=1
         try:
             hallazgo=buscar(consulta,pistas,usados)
         except (OSError,TimeoutError,ValueError) as e:
             incidencias.append(str(e)[:150])
-            continue
+            return False
         if not hallazgo:
             incidencias.append("Sin imagen: "+consulta)
-            continue
+            return False
         imagen,atribucion=hallazgo
         fuente=str(atribucion.get("fuente",""))
         titulo=str(atribucion.get("titulo",""))
-        if (fuente in usados or not fuente.startswith("https://commons.wikimedia.org/")
-                or not validar_titulo(tema,titulo,pistas)):
+        if (fuente in usados or
+                not fuente.startswith("https://commons.wikimedia.org/") or
+                not validar_titulo(tema,titulo,pistas)):
             incidencias.append("Título o fuente no pertinente: "+titulo[:95])
-            continue
+            return False
         if (not atribucion.get("licencia") or
                 not atribucion.get("autor")):
             incidencias.append("Metadatos incompletos: "+titulo[:70])
-            continue
+            return False
         if not isinstance(imagen,Image.Image) or min(imagen.size)<280:
             incidencias.append("Imagen pequeña/no válida: "+titulo[:70])
-            continue
+            return False
         usados.add(fuente)
         fotos.append({
             "imagen":imagen.convert("RGB"),
@@ -233,12 +247,34 @@ def buscar_banco(tema, guion, buscar=None, minimo=MIN_FOTOS):
             "consulta":consulta,
             "pistas":list(pistas),
         })
+        return True
+
+    for consulta,pistas in consultas[:MAX_CONSULTAS]:
+        if len(fotos)>=MAX_FOTOS or estado_commons()["bloqueado"]:
+            break
+        if intentar(consulta,pistas):
+            exito.append((consulta,pistas))
+    # Si una consulta encontró una foto válida, suele haber otras
+    # en la misma búsqueda. Probar como máximo dos fotografías extra
+    # por consulta con las URLs ya seleccionadas en "usados".
+    if len(fotos)<minimo and exito and not estado_commons()["bloqueado"]:
+        for consulta,pistas in exito:
+            if len(fotos)>=minimo or llamadas>=max_llamadas:
+                break
+            for _ in range(2):
+                if len(fotos)>=minimo or llamadas>=max_llamadas:
+                    break
+                if not intentar(consulta,pistas):
+                    break
     if len(fotos)<minimo:
         raise RuntimeError(
             f"DN-45: solo {len(fotos)} de {minimo} fotografías verificadas "
-            f"del tema; NO se genera ni publica un vídeo de tarjetas. "
+            f"del tema tras {llamadas} consultas; "
+            "NO se genera ni publica un vídeo de tarjetas. "
             "Razones: "+("; ".join(incidencias[-5:]) or "sin resultados")
         )
+    print("DN-45.2: banco",len(fotos),"fotos temáticas;",
+          llamadas,"consultas a Commons",flush=True)
     return fotos,incidencias
 
 

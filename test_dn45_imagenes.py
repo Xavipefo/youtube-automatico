@@ -72,6 +72,39 @@ class SeleccionDN45(unittest.TestCase):
         self.assertTrue(all(indices[i]!=indices[i+1]
                             for i in range(len(indices)-1)))
 
+    def test_recupera_tercera_imagen_de_consulta_ya_verificada(self):
+        """Dos consultas exitosas pueden aportar tres archivos distintos."""
+        historial={}
+        def buscar(consulta,pistas,usados):
+            historial[consulta]=historial.get(consulta,0)+1
+            # Primera vuelta: 2 fotos. Segunda vuelta: otra imagen del
+            # espectroscopio, sin devolver una fuente ya utilizada.
+            j=1 if consulta=="spectroscope" else 2
+            if consulta=="spectroscope" and historial[consulta]>1:
+                j=3
+            imagen,meta=foto_ficticia(j,consulta)
+            meta["titulo"]=f"File:Spectroscope instrument {j}.jpg"
+            return imagen,meta
+        plan=[
+            ("spectroscope",("spectroscope",)),
+            ("spectrometer",("spectrometer","spectroscope")),
+        ]
+        with (patch.object(visual,"plan_busquedas",return_value=plan),
+              patch.object(visual,"estado_commons",
+                           return_value={"bloqueado":False})):
+            fotos,_=visual.buscar_banco(
+                "Cómo funcionan los espectroscopios","",buscar=buscar
+            )
+        self.assertEqual(len(fotos),3)
+        self.assertEqual(len({f["atribucion"]["fuente"] for f in fotos}),3)
+        self.assertGreater(historial["spectroscope"],1)
+
+    def test_perfil_espectroscopios_empieza_por_consultas_cortas(self):
+        plan=visual.plan_busquedas("Cómo funcionan los espectroscopios")
+        self.assertEqual([x[0] for x in plan[:3]],
+                         ["spectroscope","spectrometer","spectrograph"])
+        self.assertTrue(all(x[1] for x in plan))
+
     def test_rechaza_cero_y_dos_fotos(self):
         with patch.object(visual,"estado_commons",return_value={"bloqueado":False}):
             with patch("consultas_generales_dn45.consultas_genericas",

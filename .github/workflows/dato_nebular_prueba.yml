@@ -171,6 +171,20 @@ jobs:
           python generar_presentacion.py \
             --canal dato_nebular
 
+      - name: DN-46 - Aplicar revisión de títulos también en prueba privada
+        run: |
+          respaldo="$(mktemp -d)"
+          cp guiones/titulo.txt "$respaldo/titulo.txt"
+          cp guiones/informe_presentacion.json "$respaldo/informe_presentacion.json"
+          if python optimizar_titulos_nebular_dn373.py --canal dato_nebular; then
+            echo "DN-46: título revisado para vídeo privado."
+          else
+            cp "$respaldo/titulo.txt" guiones/titulo.txt
+            cp "$respaldo/informe_presentacion.json" guiones/informe_presentacion.json
+            echo "DN-46: no se pudo revisar el título; se conserva el original." >&2
+          fi
+          rm -rf "$respaldo"
+
       # ======================================
       # 13. GENERAR DESCRIPCION
       # ======================================

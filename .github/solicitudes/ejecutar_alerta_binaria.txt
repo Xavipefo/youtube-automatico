@@ -1,5 +1,6 @@
-Solicitud autorizada por el usuario: generar primer Short privado AB-42 para comparar minijuego.
+Solicitud autorizada por usuario: probar Alerta Binaria con fotografías reales AB-43.
 Tema de prueba: Cómo identificar un SMS falso de tu banco.
 Modo: alterno, primera variante B sin minijuego.
+Fuente: Wikimedia Commons, preflight 7 fotos válidas en GitHub Actions #44911189718.
 Fecha: 2026-11-21.
-Petición única: AB42-SMS-BANCO-20261121-01.
+Petición única: AB43-SMS-BANCO-01.

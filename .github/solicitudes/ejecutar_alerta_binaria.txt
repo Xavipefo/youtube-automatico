@@ -1,7 +1,6 @@
-Solicitud autorizada para experimento visual AB-45 con variantes A/B.
+Solicitud autorizada por el usuario: validación real de generación privada AB-46.
 modo_minijuego=alterno
-tema_prueba=Cómo detectar un código QR fraudulento
-Objetivo: validar variante A CON minijuego; hay una prueba válida B sin minijuego y otra B excluida por imágenes erróneas.
-Rama: main; privacidad: private. No publicar en abierto.
-Fecha: 2026-11-21.
-Petición única: AB45-QR-A-01.
+tema_prueba=Cómo revisar permisos de aplicaciones en el móvil
+Objetivo: comprobar guion práctico, imágenes de smartphones, vídeo real y reporte A/B.
+No publicar en abierto. Rama main. Fecha: 2026-11-21.
+Petición única: VALIDACION-AB46-PERMISOS-20261121-01.

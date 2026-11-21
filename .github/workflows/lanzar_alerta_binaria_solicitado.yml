@@ -21,13 +21,30 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     steps:
-      - name: Ejecutar Alerta Binaria en privado (B sin minijuego)
+      - name: Obtener solicitud
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Ejecutar variante A/B en privado desde main
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          gh workflow run alerta_binaria_publicar.yml --ref main \
-            -f modo_minijuego=alterno \
-            -f tema_prueba="Cómo identificar un SMS falso de tu banco"
-          echo "AB-42: prueba privada solicitada."
+          archivo=".github/solicitudes/ejecutar_alerta_binaria.txt"
+          modo="$(sed -n 's/^modo_minijuego=//p' "$archivo" | head -n 1)"
+          tema="$(sed -n 's/^tema_prueba=//p' "$archivo" | head -n 1)"
+          case "$modo" in
+            alterno|con|sin) ;;
+            "") modo="alterno" ;;
+            *) echo "Modo de minijuego no permitido" >&2; exit 1 ;;
+          esac
+          if [ -n "$tema" ]; then
+            gh workflow run alerta_binaria_publicar.yml --ref main \
+              -f modo_minijuego="$modo" -f tema_prueba="$tema"
+          else
+            gh workflow run alerta_binaria_publicar.yml --ref main \
+              -f modo_minijuego="$modo"
+          fi
+          echo "AB-45: generación privada solicitada con modo $modo."

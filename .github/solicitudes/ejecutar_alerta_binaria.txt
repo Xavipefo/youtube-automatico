@@ -1,6 +1,7 @@
-Solicitud autorizada por usuario: segunda prueba privada de Alerta Binaria con fotografías depuradas AB-44.
-Tema de prueba: Cómo identificar un SMS falso de tu banco.
-Modo: alterno; la primera variante B se ha excluido por irrelevancia visual y será reemplazada.
-Fuente: Wikimedia Commons, 7 fotos de smartphones verificadas en el preflight #44912849683.
+Solicitud autorizada para experimento visual AB-45 con variantes A/B.
+modo_minijuego=alterno
+tema_prueba=Cómo detectar un código QR fraudulento
+Objetivo: validar variante A CON minijuego; hay una prueba válida B sin minijuego y otra B excluida por imágenes erróneas.
+Rama: main; privacidad: private. No publicar en abierto.
 Fecha: 2026-11-21.
-Petición única: AB44-SMS-BANCO-01.
+Petición única: AB45-QR-A-01.

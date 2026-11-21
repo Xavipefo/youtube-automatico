@@ -170,7 +170,7 @@ def tema_categoria(tema):
     if re.search(r"\b(?:nube|cloud|disco duro|usb|copia de seguridad)\b",t):
         return "copias"
     if re.search(r"\b(?:sms|notificacion de mensaje|mensajeria)\b",t):
-        return "sms"
+        return "sms_banco" if re.search(r"\b(?:banco|bancario|cuenta bancaria)\b",t) else "sms"
     if re.search(r"\b(?:correo|email|phishing|adjunto)\b",t):
         return "correo"
     if re.search(r"\b(?:apps|aplicacion|software|extension)\b",t):

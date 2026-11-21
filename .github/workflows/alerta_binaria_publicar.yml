@@ -12,6 +12,11 @@ on:
           - alterno
           - con
           - sin
+      tema_prueba:
+        description: "Tema de prueba exacto del catálogo (opcional)"
+        type: string
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -275,6 +280,8 @@ jobs:
       # ======================================
 
       - name: AB-35 - Generar guion resistente
+        env:
+          AB_TEMA_PRUEBA: ${{ inputs.tema_prueba || '' }}
         run: |
           python generar_guion_alerta_resistente.py \
             --canal alerta_binaria

@@ -70,6 +70,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-11-21T20:27:36.922800+00:00",
+      "youtube_id": "DyuJxvO66sY",
+      "url": "https://www.youtube.com/watch?v=DyuJxvO66sY",
+      "tema": "Cómo revisar permisos de aplicaciones en el móvil",
+      "titulo": "Cómo revisar permisos de aplicaciones en el móvil",
+      "grupo": "B",
+      "variante": "sin_minijuego",
+      "modo_elegido": "alterno",
+      "asignacion": "alternancia_por_publicaciones",
+      "segundos": 27.179,
+      "fotos_diferentes": 7,
+      "fotogramas_escenas": 11,
+      "privacidad": "private",
+      "run_id": "44946092506",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

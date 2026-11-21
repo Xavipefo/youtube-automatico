@@ -13,6 +13,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parent
 HISTORY=ROOT/"canales/alerta_binaria/historial_temas.json"
 REPORT=ROOT/"videos/experimento_ab42.json"
+REGISTRY=ROOT/"canales/alerta_binaria/experimento_ab42.json"
 BASELINE=28
 TAMANO_MUESTRA=14
 
@@ -47,6 +48,15 @@ def asignar(historial,solicitud="alterno"):
 def preparar(historial=HISTORY,destino=REPORT,solicitud="alterno",
              github_env=None):
     datos=json.loads(Path(historial).read_text(encoding="utf-8"))
+    # El grupo se asigna por VÍDEOS PRIVADOS CONFIRMADOS, no por
+    # intentos fallidos ni por temas no publicados.
+    if REGISTRY.is_file():
+        registro=json.loads(REGISTRY.read_text(encoding="utf-8"))
+        confirmados=sum(
+            x.get("asignacion")=="alternancia_por_publicaciones"
+            for x in registro.get("registros",[])
+        )
+        datos=["registro"]*(BASELINE+confirmados)
     resultado=asignar(datos,solicitud)
     resultado["generado_utc"]=datetime.now(timezone.utc).isoformat()
     destino=Path(destino)

@@ -776,6 +776,25 @@ jobs:
           fi
 
       # ======================================
+      # AB-46: AUDITORIA DESCRIPTIVA DE COHORTES
+      # ======================================
+
+      - name: AB-46 - Analizar cohortes A/B sin inventar resultados
+        if: steps.publicar.outcome == 'success'
+        run: |
+          python analizar_experimento_ab46.py \
+            --salida videos/resumen_experimento_ab46.json
+
+      - name: AB-46 - Conservar informe de experimento
+        if: steps.publicar.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: alerta-binaria-analitica-ab46
+          path: videos/resumen_experimento_ab46.json
+          retention-days: 7
+          if-no-files-found: error
+
+      # ======================================
       # GUARDAR HISTORIAL
       # ======================================
 

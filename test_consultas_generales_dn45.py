@@ -1,11 +1,13 @@
 """DN-45.1: pruebas de cobertura del catálogo sin solicitudes de red."""
 import io
 import json
+import os
 import unittest
 from unittest.mock import patch
 
 import consultas_generales_dn45 as wiki
 import montar_imagenes_dn45 as visual
+import generar_guion_local as guiones
 
 
 class Respuesta:
@@ -69,6 +71,18 @@ class BusquedasExtensibles(unittest.TestCase):
         self.assertTrue(any("spectroscope" in q for q,p in plan))
         self.assertTrue(all("spectro" in " ".join(p) for q,p in plan))
         self.assertFalse(any("underwater" in q for q,p in plan))
+
+    def test_selector_manual_solo_acepta_temas_del_catalogo(self):
+        titulo="Cómo funcionan los espectroscopios"
+        with patch.dict(os.environ,{"DN_TEMA_PRUEBA":titulo}):
+            self.assertEqual(
+                guiones.seleccionar_tema([titulo,"Cómo se forma la lluvia"],
+                                        [],"dato_nebular"),
+                titulo
+            )
+        with patch.dict(os.environ,{"DN_TEMA_PRUEBA":"tema inventado"}):
+            with self.assertRaisesRegex(ValueError,"catálogo"):
+                guiones.seleccionar_tema([titulo],[],"dato_nebular")
 
     def test_instrumento_desconocido_usa_enlace_inglés(self):
         with patch.object(wiki,"consultas_genericas",

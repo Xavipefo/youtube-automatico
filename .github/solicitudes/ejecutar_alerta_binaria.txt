@@ -1,6 +1,6 @@
-Solicitud autorizada por usuario: probar Alerta Binaria con fotografías reales AB-43.
+Solicitud autorizada por usuario: segunda prueba privada de Alerta Binaria con fotografías depuradas AB-44.
 Tema de prueba: Cómo identificar un SMS falso de tu banco.
-Modo: alterno, primera variante B sin minijuego.
-Fuente: Wikimedia Commons, preflight 7 fotos válidas en GitHub Actions #44911189718.
+Modo: alterno; la primera variante B se ha excluido por irrelevancia visual y será reemplazada.
+Fuente: Wikimedia Commons, 7 fotos de smartphones verificadas en el preflight #44912849683.
 Fecha: 2026-11-21.
-Petición única: AB43-SMS-BANCO-01.
+Petición única: AB44-SMS-BANCO-01.

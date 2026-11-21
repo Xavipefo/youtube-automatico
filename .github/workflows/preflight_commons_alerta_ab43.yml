@@ -1,0 +1,49 @@
+name: "Alerta Binaria - Verificar fotografías Commons AB-43 (sin modelos)"
+
+on:
+  pull_request:
+    paths:
+      - "imagenes_commons_alerta_ab43.py"
+      - "imagenes_tematicas_alerta_ab42.py"
+      - "comprobar_montaje_ab42.py"
+      - "montar_fotografico_alerta_ab42.py"
+      - "preflight_commons_alerta_ab43.py"
+      - "test_ab43_commons.py"
+      - ".github/workflows/preflight_commons_alerta_ab43.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verificar_fotos:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Instalar Pillow
+        run: python -m pip install --disable-pip-version-check "Pillow==11.3.0"
+      - name: Comprobar código y licencias sin red
+        run: |
+          python -m py_compile imagenes_commons_alerta_ab43.py \
+            imagenes_tematicas_alerta_ab42.py preflight_commons_alerta_ab43.py
+          python -m unittest -v test_ab43_commons
+      - name: Buscar 4 imágenes reales de un SMS bancario
+        run: |
+          python preflight_commons_alerta_ab43.py \
+            --tema "Cómo identificar un SMS falso de tu banco"
+      - name: Guardar fotos y fuentes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ab43-fotos-reales-sms-banco
+          path: videos/preflight_ab43/
+          if-no-files-found: warn
+          retention-days: 7

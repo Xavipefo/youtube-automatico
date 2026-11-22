@@ -15,6 +15,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps
+from planos_alerta_ab62 import elegir_plano
 
 BASE = Path(__file__).resolve().parent
 CATALOGO = BASE / "canales/alerta_binaria/temas_largos.json"
@@ -197,6 +198,9 @@ def renderizar(tema, fotos, audio, duraciones):
     lista=TRABAJO/"fotogramas.ffconcat"
     archivos=[]
     sec=0
+    usos={}
+    recientes=[]
+    coincidencias_titulo=0
     creditos=[]
     for foto in fotos:
         if any(not foto.get(k) for k in ("imagen","titulo","fuente","autor","licencia")):
@@ -209,8 +213,13 @@ def renderizar(tema, fotos, audio, duraciones):
         n=max(3, math.ceil(segundos/6.7))
         frases=escenas(cap["texto"])
         for j in range(n):
-            foto=fotos[(k+j-1)%len(fotos)]
             extracto=frases[(j*len(frases))//n] if frases else cap["consejo"]
+            indice,coincide=elegir_plano(fotos,extracto,cap["titulo"]+" "+tema["tema"],usos,recientes)
+            foto=fotos[indice]
+            usos[indice]=usos.get(indice,0)+1
+            recientes.append(indice)
+            recientes=recientes[-2:]
+            coincidencias_titulo+=int(coincide)
             frame=fotograma(foto["imagen"],tema["tema"],cap["titulo"],
                             cap["consejo"],extracto,k,7,str(foto["autor"]))
             ruta=frames/f"fotograma_{sec:04}.jpg"
@@ -243,6 +252,13 @@ def renderizar(tema, fotos, audio, duraciones):
     duracion_mp4=float(info.get("format",{}).get("duration",0))
     if (video.get("width"),video.get("height"))!=(W,H) or not voz or abs(duracion_mp4-duracion_total)>2.5:
         raise RuntimeError("Control audiovisual: resolución, audio o duración incorrectos")
+    (TRABAJO/"seleccion_visual_ab62.json").write_text(json.dumps({
+        "version":"AB-62","planos_totales":sec,
+        "fotografias_utilizadas":len(usos),
+        "coincidencias_textuales_en_titulo":coincidencias_titulo,
+        "metodo":"correspondencia_de_metadatos_y_antirrepeticion",
+        "nota":"Las coincidencias no prueban el contenido real de la fotografía; revisión humana pendiente"
+    },ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     return mp4,creditos,sec,duracion_mp4
 
 
@@ -327,6 +343,7 @@ def generar():
         "fotografias_distintas":len({x["fuente"] for x in fotos}),
         "duracion_segundos":round(duracion,2),"ancho":W,"alto":H,
         "licencias":creditos,"archivo_mp4":str(mp4),
+        "seleccion_visual_ab62":leer(TRABAJO/"seleccion_visual_ab62.json"),
         "fuentes":tema["fuentes"],"fecha":datetime.now(timezone.utc).isoformat()
     }
     (TRABAJO/"control_calidad.json").write_text(json.dumps(reporte,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")

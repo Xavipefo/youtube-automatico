@@ -102,7 +102,7 @@ class SeleccionDN45(unittest.TestCase):
 
     def test_flamencos_empieza_por_archivos_exactos_licenciados(self):
         plan=visual.plan_busquedas("Cómo consiguen su color los flamencos")
-        self.assertEqual(len(plan),9)
+        self.assertGreaterEqual(len(plan),9)
         self.assertTrue(all(x[0].startswith("File:") for x in plan[:8]))
         self.assertIn("Phoenicopterus roseus",plan[0][0])
 

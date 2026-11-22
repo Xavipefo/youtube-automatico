@@ -62,10 +62,19 @@ jobs:
 
       - name: Probar plan real de los cuatro botones sin despachar
         run: |
-          python lanzar_lotes_privados.py --canal dato_nebular --formato short --cantidad 2
-          python lanzar_lotes_privados.py --canal alerta_binaria --formato short --cantidad 2
-          python lanzar_lotes_privados.py --canal dato_nebular --formato largo --cantidad 2
-          python lanzar_lotes_privados.py --canal alerta_binaria --formato largo --cantidad 2
+          python - <<'PY'
+          from lanzar_lotes_privados import planificar, nombres_disponibles
+          for canal in ("dato_nebular", "alerta_binaria"):
+              for formato in ("short", "largo"):
+                  disponibles, _ = nombres_disponibles(canal, formato)
+                  if not disponibles:
+                      print(f"{canal}/{formato}: catálogo reservado o agotado; esperado")
+                      continue
+                  plan=planificar(canal, formato, min(2,len(disponibles)))
+                  assert plan["privacidad"]=="private"
+                  assert not plan["publicar_automaticamente"]
+                  print(canal,formato,plan["temas"])
+          PY
           python generar_documental_alerta.py --validar
 
       - name: Comprobar los cinco workflows de forma estructural

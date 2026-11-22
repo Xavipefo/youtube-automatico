@@ -111,6 +111,14 @@ jobs:
         run: |
           python generar_documental_alerta.py
 
+
+      - name: AB-56 - Auditoría del documental antes de YouTube
+        run: |
+          python auditoria_audiovisual.py \
+            --video videos_largos_alerta/trabajo/documental.mp4 \
+            --orientacion horizontal --minimo 180 --maximo 1200 \
+            --informe videos_largos_alerta/trabajo/auditoria_audiovisual.json
+
       - name: Guardar revisión de vídeo (sin exponer MP4 privado)
         uses: actions/upload-artifact@v4
         with:

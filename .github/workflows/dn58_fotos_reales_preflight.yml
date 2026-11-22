@@ -1,0 +1,64 @@
+name: "DN-58.1 - Preflight de fotografías auténticas de flamencos"
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/solicitudes/preflight_dn58_flamencos.txt"
+
+permissions:
+  contents: read
+
+jobs:
+  comprobar-tres-fotografias:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Obtener archivos de main
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Preparar Python y Pillow sin descargar modelos de IA
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar Pillow y dependencias ligeras
+        run: python -m pip install --disable-pip-version-check Pillow==11.3.0
+
+      - name: Descargar y verificar mínimo tres fotografías reales CC
+        env:
+          COMMONS_USER_AGENT: "DatoNebular-DN58-photos/1.0 (https://github.com/Xavipefo/youtube-automatico)"
+        run: |
+          set -euo pipefail
+          grep -qx 'confirmacion=SOLO_FOTOGRAFIAS' .github/solicitudes/preflight_dn58_flamencos.txt
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from montar_imagenes_dn45 import buscar_banco,plan_busquedas
+          tema="Cómo consiguen su color los flamencos"
+          plan=plan_busquedas(tema)
+          assert all(x[0].startswith("File:") for x in plan[:8])
+          print("Preflight DN58: buscando archivos exactos con Commons")
+          fotos,incidencias=buscar_banco(tema,"",minimo=3)
+          fuentes={x["atribucion"]["fuente"] for x in fotos}
+          if len(fuentes)<3:
+              raise RuntimeError("No se recuperaron 3 fotografías diferentes")
+          resumen={"tema":tema,"fotos":len(fotos),"fuentes":sorted(fuentes),
+                   "titulos":[x["atribucion"]["titulo"] for x in fotos],
+                   "licencias":[x["atribucion"]["licencia"] for x in fotos],
+                   "avisos":incidencias}
+          Path("preflight_dn58_resultado.json").write_text(
+              json.dumps(resumen,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          print(json.dumps(resumen,ensure_ascii=False))
+          PY
+
+      - name: Publicar solo metadatos del preflight
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dn58-fotografias-reales-preflight
+          path: preflight_dn58_resultado.json
+          if-no-files-found: ignore
+          retention-days: 14

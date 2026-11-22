@@ -34,6 +34,16 @@ MAX_PLANO = 3.60
 # NINGUNA consulta "ocean underwater" tiene cabida en un vídeo de huracanes.
 FAMILIAS = (
     (("flamencos", "ave flamenco", "aves flamenco", "phoenicopterus"), (
+        # DN-58.1: archivos EXACTOS CC BY 2.0/4.0 comprobados en Commons.
+        # No cambiar por búsquedas generales si no hay fotos suficientes.
+        ("File:Greater Flamingo aka (Phoenicopterus roseus).jpg", ("flamingo","phoenicopterus")),
+        ("File:Greater Flamingo (Phoenicopterus roseus) (8520157647).jpg", ("flamingo","phoenicopterus")),
+        ("File:Flamingo-comum (Phoenicopterus roseus) (48629429742).jpg", ("flamingo","phoenicopterus")),
+        ("File:Flamingo Phoenicopterus roseus (51405429271).jpg", ("flamingo","phoenicopterus")),
+        ("File:Phoenicopterus roseus 237172900.jpg", ("flamingo","phoenicopterus")),
+        ("File:Phoenicopterus roseus 232534951.jpg", ("flamingo","phoenicopterus")),
+        ("File:Phoenicopterus roseus (15797869468).jpg", ("flamingo","phoenicopterus")),
+        ("File:Phoenicopterus roseus 157953700.jpeg", ("flamingo","phoenicopterus")),
         # DN-58: especies reales de flamencos con fotos Commons; nada de
         # bailes, hoteles, juguetes o figuras decorativas.
         ("Phoenicopterus roseus", ("flamingo", "phoenicopterus")),

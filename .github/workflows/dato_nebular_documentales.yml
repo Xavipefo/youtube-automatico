@@ -2,6 +2,12 @@ name: Dato Nebular - Documentales privados
 
 on:
   workflow_dispatch:
+    inputs:
+      tema_id:
+        description: "ID de documental; vacío = uno nuevo del catálogo"
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -309,6 +315,8 @@ jobs:
           python verificar_documental_largo.py
 
       - name: Generar guion largo
+        env:
+          DN_TEMA_LARGO: ${{ inputs.tema_id || '' }}
         run: |
           python generar_guion_largo.py
 

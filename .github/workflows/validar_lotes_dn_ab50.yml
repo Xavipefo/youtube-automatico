@@ -1,0 +1,85 @@
+name: "DN/AB-50 - Validar lotes y documentales largos sin publicar"
+
+on:
+  pull_request:
+    paths:
+      - "lanzar_lotes_privados.py"
+      - "generar_documental_alerta.py"
+      - "subir_largo_alerta.py"
+      - "generar_guion_largo.py"
+      - "test_lotes_privados.py"
+      - "test_documentales_alerta_ab50.py"
+      - "canales/alerta_binaria/temas_largos.json"
+      - "canales/alerta_binaria/historial_largos.json"
+      - ".github/workflows/lote_*"
+      - ".github/workflows/alerta_binaria_largos.yml"
+      - ".github/workflows/dato_nebular_documentales.yml"
+      - ".github/workflows/validar_lotes_dn_ab50.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Obtener código
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Instalar biblioteca de imágenes y parser YAML
+        run: python -m pip install --disable-pip-version-check Pillow==11.3.0 PyYAML==6.0.2
+
+      - name: Comprobar sintaxis de los generadores
+        run: |
+          python -m py_compile \
+            lanzar_lotes_privados.py \
+            generar_documental_alerta.py \
+            subir_largo_alerta.py \
+            generar_guion_largo.py
+
+      - name: Probar catálogos, reservas, guiones y fotogramas
+        run: python -m unittest -v test_lotes_privados test_documentales_alerta_ab50
+
+      - name: Probar plan real de los cuatro botones sin despachar
+        run: |
+          python lanzar_lotes_privados.py --canal dato_nebular --formato short --cantidad 2
+          python lanzar_lotes_privados.py --canal alerta_binaria --formato short --cantidad 2
+          python lanzar_lotes_privados.py --canal dato_nebular --formato largo --cantidad 2
+          python lanzar_lotes_privados.py --canal alerta_binaria --formato largo --cantidad 2
+          python generar_documental_alerta.py --validar
+
+      - name: Comprobar los cinco workflows de forma estructural
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import yaml
+          archivos=[
+              "lote_shorts_dato_nebular.yml",
+              "lote_shorts_alerta_binaria.yml",
+              "lote_largos_dato_nebular.yml",
+              "lote_largos_alerta_binaria.yml",
+              "alerta_binaria_largos.yml",
+          ]
+          for archivo in archivos:
+              ruta=Path(".github/workflows")/archivo
+              datos=yaml.safe_load(ruta.read_text(encoding="utf-8"))
+              assert isinstance(datos,dict) and datos.get("jobs"), archivo
+              assert datos.get("permissions"), archivo
+              assert datos.get("concurrency",{}).get("cancel-in-progress") is False
+              if archivo.startswith("lote_"):
+                  assert "planificar-y-despachar" in datos["jobs"]
+                  inputs=(datos.get("on") or datos.get(True) or {}).get("workflow_dispatch",{}).get("inputs",{})
+                  assert "confirmacion" in inputs and inputs["confirmacion"]["default"]=="NO_EJECUTAR", archivo
+              else:
+                  assert "generar-documental" in datos["jobs"]
+              print("Validado:",archivo)
+          PY

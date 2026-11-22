@@ -1787,11 +1787,16 @@ def seleccionar_tema(
     if canal == "alerta_binaria":
         tema_manual = os.environ.get("AB_TEMA_PRUEBA", "").strip()
         if tema_manual:
-            if tema_manual not in temas:
+            # AB-50: el selector automático ya acepta la colección
+            # editorial AB-30.4; también debe aceptarla el lanzador
+            # de lotes para no rechazar títulos revisados manuales.
+            revisados = leer_lista(RUTA_TEMAS_REVISADOS_ALERTA)
+            permitidos = set(temas) | set(revisados)
+            if tema_manual not in permitidos:
                 raise ValueError(
-                    "AB-42: tema de prueba fuera del catálogo oficial"
+                    "AB-50: tema de prueba fuera de los dos catálogos autorizados"
                 )
-            print("AB-42: tema de prueba confirmado en catálogo.",flush=True)
+            print("AB-50: tema de prueba autorizado y revisado.",flush=True)
             return tema_manual
 
         return seleccionar_tema_alerta(

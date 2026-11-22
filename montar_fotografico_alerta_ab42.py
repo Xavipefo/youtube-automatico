@@ -113,6 +113,44 @@ def dibujar_esquema_permisos(dibujo,alto,progreso):
     return True
 
 
+
+def tema_remitente_correo(tema):
+    """AB-60: tema de correo donde la pantalla debe enseñar el remitente."""
+    import unicodedata
+    t=unicodedata.normalize("NFKD",str(tema).casefold())
+    t="".join(c for c in t if not unicodedata.combining(c))
+    return "correo" in t and any(
+        p in t for p in ("remitente","phishing","suplanta","sospechoso")
+    )
+
+
+def dibujar_esquema_remitente(dibujo,alto,progreso):
+    """Ejemplo de email ORIGINAL con dominio .invalid reservado, nunca real."""
+    if not .14 <= progreso <= .88:
+        return False
+    reducido=alto<=480
+    y0=75 if reducido else 137
+    y1=290 if reducido else 548
+    dibujo.rounded_rectangle((25,y0,W-25,y1),radius=18,
+        fill=(7,26,41,240),outline=(87,238,226,255),width=3)
+    dibujo.text((43,y0+11),"EJEMPLO ILUSTRATIVO",
+        font=_fuente(17 if reducido else 25),fill="#78F5E2")
+    contenido=(
+        ("DE:", "avisos@servicio.invalid"),
+        ("REVISA", "EL DOMINIO"),
+        ("VERIFICA", "POR OTRA VÍA"),
+    )
+    y=y0+(44 if reducido else 76)
+    paso=48 if reducido else 84
+    for clave,valor in contenido:
+        dibujo.text((43,y),clave,font=_fuente(17 if reducido else 24),
+                    fill="#78F5E2")
+        dibujo.text((43,y+(19 if reducido else 32)),valor,
+                    font=_fuente(19 if reducido else 29),fill="#FFFFFF")
+        y+=paso
+    return True
+
+
 def _render_capa(imagen,tema,frase,progreso,con_juego,juego=None,tiempo=0):
     alto=ALTURA_JUEGO if con_juego else H
     pantalla=Image.new("RGB",(W,H),"#061826")
@@ -129,6 +167,8 @@ def _render_capa(imagen,tema,frase,progreso,con_juego,juego=None,tiempo=0):
     d=ImageDraw.Draw(velo)
     if tema_de_permisos(tema):
         dibujar_esquema_permisos(d,alto,progreso)
+    if tema_remitente_correo(tema):
+        dibujar_esquema_remitente(d,alto,progreso)
     # Barra de canal y sombreado de subtítulos sobre fotografía.
     d.rounded_rectangle((17,14,218,54),radius=14,
                         fill=(4,15,30,220),outline=(30,226,233,255),width=2)
@@ -355,6 +395,7 @@ def producir():
         "recursos_externos_nuevos":len(fotos),
         "revision_humana_obligatoria":True,
         "esquema_permisos_original":tema_de_permisos(tema),
+        "esquema_remitente_original":tema_remitente_correo(tema),
     }
     (VIDEOS/"informe_visuales_alerta.json").write_text(
         json.dumps(informe,ensure_ascii=False,indent=2)+"\n",encoding="utf-8"

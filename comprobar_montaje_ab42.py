@@ -56,6 +56,13 @@ def comprobar(carpeta=VIDEOS,raiz=ROOT):
         raise ValueError("AB-42: inconsistencia en formato de minijuego")
     if pres.get("variante_minijuego")!=variante:
         raise ValueError("AB-42: falta grupo en el informe de subtítulos")
+    import unicodedata
+    asunto=unicodedata.normalize("NFKD",str(exp.get("tema","")).casefold())
+    asunto="".join(c for c in asunto if not unicodedata.combining(c))
+    if ("correo" in asunto and any(p in asunto for p in
+          ("remitente","phishing","suplanta","sospechoso"))
+          and visual.get("esquema_remitente_original") is not True):
+        raise ValueError("AB-60: faltan pantallas explicativas de remitente/dominio")
     fotos=visual.get("fotos_banco",[])
     escenas=visual.get("escenas",[])
     relevancia_permisos(exp.get("tema",""),fotos,

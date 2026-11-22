@@ -31,7 +31,7 @@ CATEGORIAS={
     "privacidad": ("Smartphones","Smartphone in hands", "People with smartphones"),
     "redes": ("People with smartphones","Mobile phones"),
     "qr": ("QR codes","QR code scanners"),
-    "correo": ("Laptop computers","Computer keyboards"),
+    "correo": ("Laptop computers","People using laptops","E-mail"),
     "claves": ("Computer keyboards","Laptop computers"),
     "wifi": ("Wireless routers","Wireless networking"),
     "tiendas": ("Credit cards","Laptop computers"),
@@ -101,6 +101,18 @@ def titulo_pertinente(categoria,titulo):
         if any(p in t for p in
                ("keypad","feature phone","rotary","cordless phone",
                 "telephone booth","telephone handset")):
+            return False
+    if categoria=="correo":
+        # AB-60: un teclado o una máquina de escribir no explica cómo
+        # comprobar el remitente de un correo electrónico.
+        prohibidos=("typewriter","flexowriter","keyboard front",
+                   "keyboard bottom","keyboard top","keyboards",
+                   "computer keyboard","vintage keyboard","old keyboard")
+        if any(p in t for p in prohibidos):
+            return False
+        if "keyboard" in t and not any(
+            p in t for p in ("laptop","notebook","email","mail","inbox")
+        ):
             return False
     if categoria=="privacidad":
         no_aptos=("laptop","notebook computer","keypad","feature phone",

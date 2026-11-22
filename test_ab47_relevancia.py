@@ -57,6 +57,26 @@ class CoherenciaAB47(unittest.TestCase):
         self.assertLess(i,j)
         self.assertLess(j,k)
 
+    def test_rechaza_teclados_antiguos_para_correo(self):
+        for nombre in (
+            "File:Flexowriter 2201 keyboard.jpg",
+            "File:Albert computer keyboard front.JPG",
+            "File:22 Keyboards old keyboard museum.jpg",
+        ):
+            self.assertFalse(titulo_pertinente("correo",nombre))
+        self.assertTrue(titulo_pertinente(
+            "correo","File:Person using laptop computer at desk.jpg"))
+
+    def test_esquema_remitente_incluye_domino_ficticio(self):
+        tema="Cómo identificar un remitente sospechoso en un correo"
+        foto=Image.new("RGB",(540,960),(25,92,131))
+        self.assertTrue(montaje.tema_remitente_correo(tema))
+        sin=montaje._render_capa(foto,tema,"Mira el remitente",.06,False)
+        con=montaje._render_capa(foto,tema,"Mira el remitente",.45,False)
+        self.assertNotEqual(sin.getpixel((80,200)),con.getpixel((80,200)))
+        self.assertFalse(montaje.tema_remitente_correo(
+            "Cómo funciona un correo electrónico"))
+
     def test_solo_fotos_aptas_en_categoria_privacidad(self):
         self.assertFalse(titulo_pertinente(
             "privacidad","File:Laptop privacy smartphone.jpg"

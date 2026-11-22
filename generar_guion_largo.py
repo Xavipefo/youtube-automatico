@@ -610,7 +610,17 @@ def elegir_tema():
             'No quedan temas nuevos de documentales.'
         )
 
-    tema = random.choice(disponibles)
+    solicitado = os.environ.get("DN_TEMA_LARGO", "").strip()
+    if solicitado:
+        coincidencias = [x for x in disponibles if x.get("id") == solicitado]
+        if len(coincidencias) != 1:
+            raise RuntimeError(
+                "El documental solicitado no existe, está reservado o ya fue generado: "
+                + solicitado
+            )
+        tema = coincidencias[0]
+    else:
+        tema = random.choice(disponibles)
 
     if (
         not isinstance(tema.get('tema'), str)

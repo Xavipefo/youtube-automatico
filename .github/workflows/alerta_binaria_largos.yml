@@ -129,8 +129,8 @@ jobs:
       - name: Subir solamente en PRIVADO tras verificar montaje
         env:
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
-          YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
-          YOUTUBE_CHANNEL_ID: ${{ secrets.YOUTUBE_CHANNEL_ID }}
+          YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN_ALERTA_BINARIA }}
+          YOUTUBE_CHANNEL_ID: ${{ secrets.YOUTUBE_CHANNEL_ID_ALERTA_BINARIA }}
         run: |
           python subir_largo_alerta.py
 

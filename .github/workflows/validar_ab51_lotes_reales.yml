@@ -1,0 +1,51 @@
+name: "AB-51 - Validar lotes reales en privado"
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/solicitudes/validar_ab51_lotes.txt"
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: ab51-lanzador-pruebas-reales
+  cancel-in-progress: false
+
+jobs:
+  solicitar-pruebas:
+    if: contains(github.event.head_commit.message, 'AB51: lanzar validacion privada')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - name: Leer solicitud autorizada
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Lanzar un Short y un documental por los NUEVOS workflows de lotes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          solicitud=".github/solicitudes/validar_ab51_lotes.txt"
+          grep -qx "autorizado=GENERAR_PRIVADO" "$solicitud"
+          grep -qx "short=Cómo comprobar los permisos de privacidad de una aplicación" "$solicitud"
+          grep -qx "largo=sms-bancarios" "$solicitud"
+
+          gh workflow run lote_shorts_alerta_binaria.yml --ref main \
+            -f cantidad=1 \
+            -f "temas=Cómo comprobar los permisos de privacidad de una aplicación" \
+            -f confirmacion=GENERAR_PRIVADO
+
+          gh workflow run lote_largos_alerta_binaria.yml --ref main \
+            -f cantidad=1 \
+            -f temas=sms-bancarios \
+            -f confirmacion=GENERAR_PRIVADO
+
+          echo "Solicitados dos lotes PRIVADOS de un vídeo cada uno. Ninguna publicación pública."

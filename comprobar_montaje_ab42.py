@@ -23,7 +23,7 @@ def relevancia_permisos(tema, fotos):
             c for c in t if not unicodedata.combining(c)
         )))
     t = n(tema)
-    if not ("permis" in t and "aplicacion" in t and "movil" in t):
+    if not ("permis" in t and "aplicacion" in t):
         return
     titulos = [n(f.get("titulo", "")) for f in fotos]
     if any(

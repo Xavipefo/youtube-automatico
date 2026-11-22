@@ -814,6 +814,9 @@ jobs:
             echo "No hay cambios en el historial."
           else
             git commit -m "Actualizar historial Alerta Binaria [skip ci]"
+            # Otras generaciones pueden actualizar main mientras este Short
+            # renderiza: incorporar sus commits antes de registrar el nuestro.
+            git pull --rebase origin "${{ github.event.repository.default_branch }}"
             git push origin HEAD:${{ github.event.repository.default_branch }}
           fi
 

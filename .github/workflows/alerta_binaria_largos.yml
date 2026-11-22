@@ -1,0 +1,168 @@
+name: "Alerta Binaria - Generar vídeo largo privado"
+
+on:
+  workflow_dispatch:
+    inputs:
+      tema_id:
+        description: "ID del documental; vacío = siguiente nuevo del catálogo"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: alerta-binaria-documentales-privados
+  cancel-in-progress: false
+
+jobs:
+  generar-documental:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      AB_TEMA_LARGO: ${{ inputs.tema_id || '' }}
+      CANAL: alerta_binaria
+    steps:
+      - name: Descargar código de main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: true
+
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Comprobar catálogo y evitar duplicados ANTES de gastar recursos
+        run: |
+          python - <<'PY'
+          import os
+          from generar_documental_alerta import elegir, leer, CATALOGO, HISTORIAL
+          tema=elegir(leer(CATALOGO),leer(HISTORIAL),os.environ.get("AB_TEMA_LARGO",""))
+          print("Documental privado seleccionado:",tema["id"])
+          PY
+
+      - name: Asegurar FFmpeg y tipografías
+        shell: bash
+        run: |
+          set -euo pipefail
+          faltan=()
+          if ! command -v ffmpeg >/dev/null 2>&1 || ! command -v ffprobe >/dev/null 2>&1; then
+            faltan+=(ffmpeg)
+          fi
+          if [ ! -f /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf ]; then
+            faltan+=(fonts-dejavu-core)
+          fi
+          if [ "${#faltan[@]}" -gt 0 ]; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends "${faltan[@]}"
+          fi
+          command -v ffmpeg
+          command -v ffprobe
+
+      - name: Instalar motor de voz y bibliotecas
+        run: |
+          python -m pip install --disable-pip-version-check --prefer-binary \
+            piper-tts pillow google-api-python-client google-auth-oauthlib google-auth-httplib2
+
+      - name: Recuperar voz Piper española
+        id: cache_piper
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: voz
+          key: piper-es-es-sharvard-medium-v1
+
+      - name: Preparar voz Piper si no está en caché
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p voz
+          if [ ! -s voz/es_ES-sharvard-medium.onnx ]; then
+            curl -fL --retry 3 --retry-delay 3 \
+              -o voz/es_ES-sharvard-medium.onnx \
+              https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx
+          fi
+          if [ ! -s voz/es_ES-sharvard-medium.onnx.json ]; then
+            curl -fL --retry 3 --retry-delay 3 \
+              -o voz/es_ES-sharvard-medium.onnx.json \
+              https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx.json
+          fi
+          test -s voz/es_ES-sharvard-medium.onnx
+          test -s voz/es_ES-sharvard-medium.onnx.json
+          command -v piper
+
+      - name: Guardar voz Piper en caché
+        if: steps.cache_piper.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: voz
+          key: piper-es-es-sharvard-medium-v1
+
+      - name: Generar documental horizontal con fotos y audio auténtico
+        env:
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+        run: |
+          python generar_documental_alerta.py
+
+      - name: Guardar revisión de vídeo (sin exponer MP4 privado)
+        uses: actions/upload-artifact@v4
+        with:
+          name: alerta-binaria-largo-revision
+          path: |
+            videos_largos_alerta/trabajo/control_calidad.json
+            videos_largos_alerta/trabajo/titulo.txt
+            videos_largos_alerta/trabajo/descripcion.txt
+            videos_largos_alerta/trabajo/miniatura.jpg
+            videos_largos_alerta/trabajo/miniatura_2.jpg
+            videos_largos_alerta/trabajo/miniatura_3.jpg
+            videos_largos_alerta/trabajo/frames/fotograma_0000.jpg
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Subir solamente en PRIVADO tras verificar montaje
+        env:
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
+          YOUTUBE_CHANNEL_ID: ${{ secrets.YOUTUBE_CHANNEL_ID }}
+        run: |
+          python subir_largo_alerta.py
+
+      - name: Guardar comprobante privado
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: alerta-binaria-largo-resultado
+          path: videos_largos_alerta/trabajo/youtube_largo_resultado.json
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Registrar documental y bloquear duplicados
+        shell: bash
+        run: |
+          set -euo pipefail
+          python subir_largo_alerta.py --registrar
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add canales/alerta_binaria/historial_largos.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Registrar documental privado Alerta Binaria [skip ci]"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
+
+      - name: Resumen privado
+        run: |
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          doc=json.loads(Path("videos_largos_alerta/trabajo/youtube_largo_resultado.json").read_text())
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as f:
+              f.write("## Alerta Binaria: documental largo PRIVADO\n\n")
+              f.write("Tema: "+doc["tema_id"]+"\n\n")
+              f.write("YouTube: "+doc["url"]+"\n\n")
+              f.write("Privacidad verificada: private\n")
+          PY

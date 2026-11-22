@@ -1,0 +1,86 @@
+name: "Dato Nebular - Generar lote de Shorts privados"
+
+on:
+  workflow_dispatch:
+    inputs:
+      cantidad:
+        description: "Cantidad de Shorts NUEVOS que se generarán en privado (máximo 6)"
+        required: true
+        type: choice
+        options:
+          - '1'
+          - '2'
+          - '3'
+          - '4'
+          - '5'
+          - '6'
+        default: '2'
+      temas:
+        description: "Opcional: títulos exactos separados por |; vacío = siguientes temas no usados"
+        required: false
+        type: string
+        default: ""
+      confirmacion:
+        description: "Debes elegir GENERAR_PRIVADO para iniciar el lote"
+        required: true
+        type: choice
+        options:
+          - NO_EJECUTAR
+          - GENERAR_PRIVADO
+        default: NO_EJECUTAR
+
+permissions:
+  actions: write
+  contents: write
+
+concurrency:
+  group: dn-ab-lotes-privados-solicitados
+  cancel-in-progress: false
+
+jobs:
+  planificar-y-despachar:
+    if: inputs.confirmacion == 'GENERAR_PRIVADO'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Obtener repositorio actualizado
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: true
+
+      - name: Guardar reserva de temas y bloquear duplicados
+        env:
+          TEMAS: ${{ inputs.temas }}
+          CANTIDAD: ${{ inputs.cantidad }}
+        run: |
+          set -euo pipefail
+          git pull --rebase origin main
+          python lanzar_lotes_privados.py --canal dato_nebular --formato short \
+            --cantidad "$CANTIDAD" --temas "$TEMAS" --preparar
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "canales/dato_nebular/reservas_lotes.json"
+          git commit -m "Reservar lote privado dato_nebular short [skip ci]"
+          git push origin HEAD:main
+
+      - name: Solicitar cada generación privada
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BATCH_CONFIRM: GENERAR_PRIVADO
+          CANTIDAD: ${{ inputs.cantidad }}
+        run: |
+          set -euo pipefail
+          python lanzar_lotes_privados.py --canal dato_nebular --formato short \
+            --cantidad "$CANTIDAD" --despachar
+          echo "Se solicitaron $CANTIDAD generaciones privadas. Revisa Actions para ver cada MP4."
+
+      - name: Conservar plan para identificar los trabajos
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: plan-dato_nebular-short-privado
+          path: lote_privado_plan.json
+          if-no-files-found: ignore
+          retention-days: 14

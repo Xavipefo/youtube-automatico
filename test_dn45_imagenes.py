@@ -72,6 +72,18 @@ class SeleccionDN45(unittest.TestCase):
         self.assertTrue(all(indices[i]!=indices[i+1]
                             for i in range(len(indices)-1)))
 
+    def test_intenta_cinco_fotos_sin_subir_minimo_obligatorio(self):
+        # Se busca más variedad para el editor, pero tres siguen siendo suficientes.
+        cuenta=[0]
+        def buscar(consulta,pistas,usados):
+            cuenta[0]+=1
+            return foto_ficticia(cuenta[0],consulta)
+        with patch.object(visual,"estado_commons",return_value={"bloqueado":False}):
+            fotos,_=visual.buscar_banco(TEMA,"",buscar=buscar)
+        self.assertGreaterEqual(len(fotos),5)
+        self.assertLessEqual(cuenta[0],15)
+        self.assertEqual(len({f["atribucion"]["fuente"] for f in fotos}),len(fotos))
+
     def test_recupera_tercera_imagen_de_consulta_ya_verificada(self):
         """Dos consultas exitosas pueden aportar tres archivos distintos."""
         historial={}

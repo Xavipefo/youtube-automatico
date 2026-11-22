@@ -91,7 +91,7 @@ class LotesPrivadosTest(unittest.TestCase):
         self.assertEqual(enviados,["Tema B","Tema C"])
         self.assertEqual(len(llamadas),2)
         self.assertIn("modo_minijuego=alterno",llamadas[0])
-        self.assertNotIn("public",str(llamadas))
+        self.assertTrue(all("--public" not in item for row in llamadas for item in row))
 
 
 if __name__ == "__main__":

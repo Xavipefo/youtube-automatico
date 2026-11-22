@@ -92,5 +92,149 @@
         "texto": "Antes de utilizar cualquier QR, repasa tres puntos. Primero, el contexto: ¿sabes quién lo ha colocado y qué servicio esperas? Segundo, el destino: ¿la dirección previa coincide con una web que reconoces? Tercero, la acción: ¿pide datos, pagos o instalaciones que no encajan con el trámite? Si alguno de esos puntos genera dudas, busca el servicio por una ruta independiente. Mantén actualizado el sistema y utiliza aplicaciones de confianza para leer códigos. Explicar esta comprobación a otras personas puede ayudarles a evitar errores por prisas. No existe un lector que convierta automáticamente un QR desconocido en seguro; la decisión informada sigue siendo fundamental."
       }
     ]
+  },
+  {
+    "id": "doble-factor",
+    "tema": "Verificación en dos pasos: cómo proteger tus cuentas sin caer en trampas",
+    "visual_tema": "Cómo proteger contraseñas de cuentas online",
+    "resumen": "Guía accesible para activar autenticación adicional, entender los códigos, conservar métodos de recuperación y actuar ante avisos inesperados.",
+    "fuentes": [
+      "https://www.cisa.gov/secure-our-world",
+      "https://www.cisa.gov/mfa",
+      "https://www.incibe.es/ciudadania"
+    ],
+    "capitulos": [
+      {
+        "titulo": "La contraseña ya no debería ser la única barrera",
+        "consejo": "Activa un segundo método de autenticación",
+        "texto": "Una contraseña fuerte sigue siendo importante, pero muchas cuentas permiten añadir una comprobación adicional. Esta medida se conoce como autenticación multifactor o verificación en dos pasos. Puede utilizar una aplicación, una llave de seguridad o un método biométrico, según el servicio. Su objetivo es dificultar que alguien entre aunque conozca tu contraseña. No significa que la cuenta sea imposible de comprometer. Conviene activarla primero en el correo principal, la cuenta bancaria y los servicios desde los que se recuperan otras contraseñas. Antes de configurarla, comprueba que estás dentro de la aplicación o el sitio web auténtico, no siguiendo un enlace inesperado."
+      },
+      {
+        "titulo": "Dónde encontrar la opción para activarla",
+        "consejo": "Busca Seguridad en la cuenta oficial",
+        "texto": "Para activar esta protección, abre tú mismo el servicio habitual y entra en las opciones de cuenta. La sección puede llamarse Seguridad, Inicio de sesión o Verificación en dos pasos; los nombres cambian según la plataforma y su versión. Sigue las instrucciones que aparezcan en la pantalla auténtica y revisa qué métodos admite. No todos los servicios ofrecen las mismas posibilidades, y puede ser necesario confirmar primero tu identidad. Evita compartir capturas que muestren claves, códigos de activación o códigos de recuperación. Una vez terminado, cierra la sesión de prueba e inicia sesión de nuevo para comprobar que el segundo paso funciona como esperabas."
+      },
+      {
+        "titulo": "Códigos, aplicaciones y llaves: diferencias",
+        "consejo": "Prefiere métodos resistentes al phishing cuando existan",
+        "texto": "Algunos servicios envían códigos por mensaje, otros los generan en una aplicación, y otros permiten usar una llave de seguridad o una credencial vinculada al dispositivo. Todos añaden protección, pero no son equivalentes. Un código escrito en una página fraudulenta también puede ser capturado; por eso un código temporal no demuestra que la web sea auténtica. Las opciones resistentes al phishing, como determinadas llaves o credenciales basadas en estándares modernos, pueden ofrecer protección adicional. Elige entre las alternativas que realmente soporte tu cuenta y que puedas gestionar con seguridad. La configuración concreta siempre debe verificarse en la documentación oficial del proveedor."
+      },
+      {
+        "titulo": "Qué hacer cuando llega una aprobación inesperada",
+        "consejo": "No apruebes accesos que no has iniciado",
+        "texto": "Si tu móvil muestra una solicitud para aprobar un inicio de sesión que no has pedido, no pulses Aceptar para hacerla desaparecer. Puede significar que alguien conoce una contraseña o está intentando engañarte, aunque también podría deberse a una confusión. Revisa la actividad reciente desde tu cuenta auténtica y cambia la clave si observas un acceso no autorizado. Algunos atacantes repiten solicitudes para provocar cansancio y obtener una aprobación por error. No compartas códigos con personas que llamen diciendo ser soporte técnico. Los servicios legítimos pueden enviarte avisos, pero la forma segura de comprobarlos es entrar por tu propia cuenta."
+      },
+      {
+        "titulo": "Guarda los métodos de recuperación",
+        "consejo": "Protege las claves de respaldo fuera del chat",
+        "texto": "La verificación adicional puede dificultar tu propio acceso si pierdes el dispositivo o cambias de móvil. Por eso, durante la configuración, comprueba si el servicio ofrece códigos de recuperación, una segunda llave o métodos alternativos. Guarda esa información en un lugar seguro, separado del teléfono que utilizas a diario y que no esté abierto a otras personas. No la envíes sin protección a un chat ni la publiques en una captura. Revisa periódicamente que los métodos registrados sigan siendo tuyos. Si cambias de número, dispositivo o cuenta de correo, actualiza los datos antes de perder acceso. Prepararse para un problema evita decisiones precipitadas."
+      },
+      {
+        "titulo": "Una cuenta comprometida requiere más que un código",
+        "consejo": "Revisa sesiones y dispositivos autorizados",
+        "texto": "Si sospechas que otra persona ha entrado, intenta recuperar la cuenta desde la página o aplicación oficial. Cambia la contraseña, consulta las sesiones activas y cierra las que no reconozcas cuando el servicio lo permita. Comprueba también los dispositivos y métodos de recuperación asociados, porque un intruso podría haber registrado uno propio. Activa una protección adicional segura si todavía no la usabas. Si afecta a información financiera, contacta con tu entidad por sus canales verificables. No prometas que un único ajuste resolverá todos los incidentes: la respuesta adecuada depende de qué datos fueron expuestos, qué accesos se produjeron y qué opciones ofrece cada servicio."
+      },
+      {
+        "titulo": "Un hábito sencillo para mantener la protección",
+        "consejo": "Revisa correo, banco y servicios principales",
+        "texto": "La rutina puede resumirse en cuatro acciones. Utiliza contraseñas largas y diferentes; activa autenticación adicional en las cuentas que la ofrecen; conserva un método seguro de recuperación; y no apruebes solicitudes que no hayas iniciado. Repite la comprobación después de cambiar de móvil o de recibir una alerta de acceso. Si un servicio admite llaves o credenciales resistentes al phishing, estudia esa opción con ayuda de su documentación oficial. Ningún método garantiza seguridad absoluta, pero esta combinación reduce oportunidades de acceso indebido. Comparte estos consejos sin enviar claves ni capturas personales. En Alerta Binaria buscamos hábitos comprobables, no promesas milagrosas."
+      }
+    ]
+  },
+  {
+    "id": "gestores-contrasenas",
+    "tema": "Gestores de contraseñas: cómo usarlos sin poner todas tus cuentas en riesgo",
+    "visual_tema": "Cómo proteger contraseñas con un gestor",
+    "resumen": "Aprende a crear claves únicas, configurar el gestor, proteger su acceso y reconocer sus límites.",
+    "fuentes": [
+      "https://www.cisa.gov/secure-our-world",
+      "https://www.incibe.es/ciudadania",
+      "https://www.cisa.gov/sites/default/files/2024-09/Secure-Our-World-4-Easy-Ways-Stay-Safe-Online-Tip-Sheet.pdf"
+    ],
+    "capitulos": [
+      {
+        "titulo": "Por qué reutilizar una contraseña es peligroso",
+        "consejo": "Una clave diferente para cada servicio",
+        "texto": "Repetir una contraseña parece cómodo, pero tiene un inconveniente: si un servicio sufre una filtración y la clave termina expuesta, alguien puede probarla en otras cuentas. El riesgo aumenta cuando la misma combinación protege el correo principal y los servicios financieros. Un gestor de contraseñas ayuda a crear claves largas y distintas sin obligarte a recordarlas todas. No hace falta inventar combinaciones difíciles de pronunciar para cada sitio. La prioridad es que una filtración no abra automáticamente la puerta a tus demás cuentas. Antes de instalar cualquier herramienta, consulta su documentación, su proveedor y las opciones de seguridad que ofrece."
+      },
+      {
+        "titulo": "Qué hace realmente un gestor",
+        "consejo": "Guarda y rellena claves solo en sitios auténticos",
+        "texto": "Un gestor de contraseñas es una aplicación que permite almacenar credenciales y, en muchos casos, generar nuevas contraseñas y rellenarlas. Puede ser una aplicación independiente, una función integrada en el sistema o una herramienta del navegador. No todos funcionan igual: algunos sincronizan los datos entre dispositivos y otros priorizan un archivo local. La comodidad no sustituye las decisiones de seguridad. Debes comprobar qué dominios corresponden a tus servicios y desconfiar de páginas que imitan sus nombres. Si el gestor no rellena una contraseña donde normalmente lo hace, no es una prueba definitiva de fraude, pero sí una ocasión para revisar la dirección antes de escribir nada."
+      },
+      {
+        "titulo": "Cómo escoger un gestor adecuado",
+        "consejo": "Comprueba cifrado, soporte y recuperación",
+        "texto": "Antes de elegir una herramienta, revisa si su proveedor explica cómo protege las credenciales, cómo recibe actualizaciones y qué opciones ofrece para recuperar el acceso. Comprueba si permite activar verificación adicional, exportar tus datos de forma segura y utilizarse en tus dispositivos habituales. No consideres que una herramienta es segura solo porque aparezca recomendada en un anuncio. Un gestor conocido también puede tener incidencias y necesitar actualizaciones. Evita copiar contraseñas a documentos sin protección o usar aplicaciones desconocidas que prometen ventajas exageradas. Para decidir, consulta documentación independiente y políticas oficiales, no únicamente reseñas comerciales o mensajes patrocinados."
+      },
+      {
+        "titulo": "Protege la clave principal del gestor",
+        "consejo": "Usa una frase robusta y autenticación adicional",
+        "texto": "La contraseña maestra, cuando exista, requiere especial cuidado: da acceso a muchas otras credenciales. Utiliza una combinación larga que no repitas en ningún servicio y que puedas guardar o recordar de manera segura. Algunos gestores permiten reforzar el acceso con un segundo factor o una llave, y es buena idea estudiar esas opciones. No compartas la clave principal con personas que se presenten como soporte técnico. Tampoco guardes una copia visible en una nota pública o una fotografía sin protección. Si tu gestor permite bloqueo automático, revisa el tiempo configurado y el comportamiento cuando el dispositivo queda desatendido."
+      },
+      {
+        "titulo": "Migrar las contraseñas sin dejar copias peligrosas",
+        "consejo": "Revisa dónde se guardan las exportaciones",
+        "texto": "Cuando empiezas a utilizar un gestor, puedes tener claves guardadas en el navegador, documentos antiguos o varias aplicaciones. No necesitas cambiarlas todas de golpe si eso te lleva a cometer errores, pero sí conviene identificar primero las cuentas prioritarias. Si exportas contraseñas para importarlas, ten en cuenta que algunos formatos dejan el contenido sin cifrar temporalmente. Realiza la operación solo con herramientas auténticas, borra los ficheros temporales de forma segura y comprueba que las cuentas funcionan. En cada servicio, revisa correos y teléfonos de recuperación. Evita hacer capturas que muestren contraseñas completas para seguir el proceso."
+      },
+      {
+        "titulo": "Qué hacer ante una alerta del gestor",
+        "consejo": "Verifica el aviso desde una vía independiente",
+        "texto": "Algunos gestores informan de contraseñas repetidas, débiles o encontradas en filtraciones conocidas. Una alerta de este tipo debe llevarte a comprobar qué cuenta está afectada y cambiar la clave desde el servicio legítimo, no desde un enlace inesperado. Si has perdido el móvil o el ordenador, revisa las sesiones abiertas y las opciones para revocar accesos. Mantén el programa actualizado y elimina extensiones que no reconoces. Si sospechas una intrusión, cambia primero las credenciales más sensibles siguiendo las instrucciones del proveedor. La alerta no demuestra por sí sola que alguien haya utilizado tus datos: ayuda a decidir dónde investigar."
+      },
+      {
+        "titulo": "Un sistema fácil de mantener",
+        "consejo": "Contraseñas únicas, actualizaciones y recuperaciones",
+        "texto": "Un gestor aporta más valor cuando lo acompañas de hábitos sencillos. Crea claves únicas para las cuentas nuevas, activa autenticación multifactor donde exista, actualiza la aplicación y revisa periódicamente los métodos de recuperación. Mantén protegido el dispositivo en el que utilizas el gestor y evita instalar programas de origen desconocido. Comprueba además cómo recuperarías el acceso si perdieras el ordenador, y qué copias de seguridad ofrece la herramienta. Ningún gestor convierte las contraseñas en invulnerables ni sustituye la vigilancia frente al phishing. Su función es ayudarte a reducir errores humanos y a mantener claves distintas sin una carga imposible de recordar."
+      }
+    ]
+  },
+  {
+    "id": "copias-seguridad-321",
+    "tema": "Copias de seguridad 3-2-1: cómo proteger tus archivos y comprobar que se restauran",
+    "visual_tema": "Cómo hacer copias de seguridad en disco duro externo",
+    "resumen": "Guía práctica para preparar copias, separar soportes, comprobar restauraciones y proteger archivos frente a errores y ransomware.",
+    "fuentes": [
+      "https://www.incibe.es/ciudadania",
+      "https://www.incibe.es/sites/default/files/contenidos/guias/guia-copias-de-seguridad.pdf",
+      "https://www.cisa.gov/secure-our-world"
+    ],
+    "capitulos": [
+      {
+        "titulo": "Una copia no es lo mismo que sincronizar",
+        "consejo": "Define qué archivos necesitas recuperar",
+        "texto": "Cuando guardas fotografías, documentos o proyectos importantes, conviene pensar qué ocurriría si el ordenador dejase de funcionar. Una copia de seguridad permite recuperar versiones de archivos en otra ubicación. La sincronización entre dispositivos puede resultar útil, pero si borras un archivo por accidente ese cambio también podría propagarse, según el servicio. Por eso no hay que asumir que una carpeta sincronizada constituye por sí sola un respaldo completo. Antes de comprar discos o contratar almacenamiento, identifica qué información te resultaría difícil o imposible de reconstruir. Selecciona también qué frecuencia de respaldo necesitas según la rapidez con la que cambian tus archivos."
+      },
+      {
+        "titulo": "Qué significa la regla 3-2-1",
+        "consejo": "Diversifica copias, medios y ubicaciones",
+        "texto": "La estrategia conocida como tres, dos, uno resume una práctica habitual de protección. Consiste en disponer de tres copias de los datos, contando el original, utilizar al menos dos tipos o medios de almacenamiento y mantener una copia fuera de la ubicación principal. No es una garantía absoluta, pero reduce el riesgo de perderlo todo por un único incidente. Puedes adaptar la regla a tus posibilidades y a la sensibilidad de la información. Lo importante es evitar que todos los respaldos dependan del mismo equipo, cable, cuenta o espacio físico. Revisa además los costes, la capacidad disponible y la privacidad que ofrece cada alternativa."
+      },
+      {
+        "titulo": "Disco externo, servidor y nube",
+        "consejo": "Evita que todas las copias estén conectadas",
+        "texto": "Un disco USB puede ofrecer una recuperación rápida, mientras que una ubicación externa ayuda ante robos o daños en la vivienda. También existen servidores domésticos y servicios de almacenamiento remoto. Cada opción tiene ventajas y límites: un disco puede estropearse, un servidor requiere mantenimiento y una cuenta en la nube puede ser comprometida. Una buena práctica es desconectar algunas copias cuando no se utilizan o contar con versiones protegidas contra borrados accidentales. No guardes el único respaldo en el mismo ordenador que contiene el original. Si eliges una nube, comprueba la protección de la cuenta y las condiciones de recuperación antes de confiarle todos tus archivos."
+      },
+      {
+        "titulo": "Cómo organizar el primer respaldo",
+        "consejo": "Empieza por las carpetas que más importan",
+        "texto": "Para crear la primera copia, reúne los archivos principales: documentos, fotos, proyectos de trabajo y configuraciones que realmente necesites. Selecciona una herramienta de respaldo que explique qué copia, cuándo lo hace y dónde guarda los datos. Comprueba la capacidad libre y realiza una prueba con un conjunto pequeño. Después programa una frecuencia razonable, por ejemplo diaria para documentos que cambian mucho y menos frecuente para material archivado. No hace falta copiar programas enteros si puedes reinstalarlos, salvo que dependas de configuraciones o licencias difíciles de recuperar. Documenta el nombre del dispositivo y la fecha de cada respaldo para evitar confusiones."
+      },
+      {
+        "titulo": "La restauración es la prueba definitiva",
+        "consejo": "Recupera archivos de muestra periódicamente",
+        "texto": "Un mensaje que dice copia completada no asegura que el respaldo pueda restaurarse correctamente. Para comprobarlo, recupera varios archivos de ejemplo en una carpeta distinta y ábrelos. Revisa que mantienen el contenido esperado y que no hay errores de lectura. Si tienes copias de proyectos, prueba también los archivos auxiliares que necesitan para funcionar. Mantén un registro sencillo de cuándo realizaste la restauración y del resultado. No sobrescribas los originales durante esta prueba. Si descubres que la herramienta conserva demasiadas pocas versiones, ajusta la política antes de necesitar una recuperación real. Una copia no probada deja una incertidumbre importante."
+      },
+      {
+        "titulo": "Qué cambia ante el ransomware",
+        "consejo": "Conserva respaldos aislados y versiones",
+        "texto": "El ransomware puede cifrar archivos y, en algunas situaciones, afectar unidades compartidas o respaldos accesibles desde el mismo equipo. Por eso conviene pensar en copias desconectadas, controles de acceso y versiones que no puedan modificarse con facilidad. Mantener el sistema actualizado y proteger las cuentas complementa la estrategia, pero no sustituye las copias. Si sospechas una infección, evita conectar de inmediato todos tus respaldos al ordenador afectado. Busca orientación técnica antes de restaurar, para no contaminar de nuevo los archivos recuperados. La posibilidad de restauración depende de la calidad y el aislamiento real de las copias, no del número de discos que tengas."
+      },
+      {
+        "titulo": "Un plan de mantenimiento realista",
+        "consejo": "Comprueba espacio, fechas y recuperación",
+        "texto": "La estrategia funciona cuando puedes mantenerla sin depender de la memoria. Programa las tareas, verifica que se realizan y revisa de vez en cuando el espacio disponible. Renueva soportes que muestren fallos y conserva una copia de los pasos necesarios para restaurar tus datos. Si utilizas cifrado, protege también las claves de recuperación; sin ellas podrías perder acceso a tus propios respaldos. Comprueba qué ocurrirá al cambiar de ordenador o de sistema operativo. Una copia antigua puede ser mejor que ninguna, pero un plan que revisas periódicamente es mucho más útil. El objetivo final no es coleccionar discos: es poder recuperar tus archivos cuando realmente los necesites."
+      }
+    ]
   }
 ]

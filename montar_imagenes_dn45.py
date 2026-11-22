@@ -317,15 +317,12 @@ def asignar_fotos(plan, fotos):
     for i,escena in enumerate(plan):
         # El tema se ha verificado previamente; las escenas complejas pueden
         # necesitar revisión editorial, que no suplimos con una foto genérica.
-        palabras=set(_normal(escena.get("frase","")).split())
+        from relevancia_escenas_dn50 import medir
         opciones=[]
         for j,foto in enumerate(fotos):
-            metadatos=_normal(
-                foto["atribucion"]["titulo"]+" "+foto["consulta"]
-            )
-            coincidencia=sum(1 for p in palabras if len(p)>=5 and p in metadatos.split())
+            evaluacion=medir(escena.get("frase",""),foto["atribucion"]["titulo"],foto["consulta"])
             penalizacion=100 if j==anterior else 0
-            puntuacion=coincidencia*3 - usados[j]*5 - penalizacion
+            puntuacion=evaluacion["puntuacion"] - usados[j]*5 - penalizacion
             opciones.append((puntuacion,-usados[j],-((j-i)%len(fotos)),j))
         indice=max(opciones)[-1]
         seleccion.append(indice)
@@ -527,6 +524,7 @@ def montar(tema,guion,duracion):
                  for f in fotos],
         "plan":recursos,
         "avisos":incidencias,
+        "relevancia_escenas_dn50": __import__("relevancia_escenas_dn50").resumen(plan,fotos,indices),
         "limitacion":"Título, licencia y palabras clave no certifican la imagen. Revisar manualmente.",
     }
     INFORME.write_text(json.dumps(reporte,ensure_ascii=False,indent=2)+"\n",

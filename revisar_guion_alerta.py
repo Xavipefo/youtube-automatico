@@ -1261,8 +1261,7 @@ def relacion_tema(tema, narracion):
 def errores_permisos_aplicaciones(tema, narracion):
     """Exigir pasos reales cuando el tema es revisar permisos del móvil."""
     t = normalizar(tema)
-    if not ("permis" in t and "aplicacion" in t and
-            ("movil" in t or "telefono" in t)):
+    if not ("permis" in t and "aplicacion" in t):
         return []
     texto = normalizar(narracion)
     errores = []

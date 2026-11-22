@@ -28,6 +28,13 @@ BUENO = (
 
 
 class CoherenciaAB47(unittest.TestCase):
+    def test_catalogo_revisado_tambien_exige_ajustes_concretos(self):
+        tema = "Cómo comprobar los permisos de privacidad de una aplicación"
+        self.assertTrue(errores_permisos_aplicaciones(tema, MALO))
+        self.assertFalse(errores_permisos_aplicaciones(tema, BUENO))
+        with self.assertRaisesRegex(ValueError,"ajustes/permisos"):
+            relevancia_permisos(tema, [{"titulo":"File:Person using smartphone.jpg"}])
+
     def test_guion_real_incorrecto_debe_ser_rechazado(self):
         i = revisar(TEMA, MALO)
         self.assertEqual(i["estado"], "bloqueado")

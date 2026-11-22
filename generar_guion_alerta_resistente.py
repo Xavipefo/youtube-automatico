@@ -197,8 +197,7 @@ def crear_prompt_mejorado(
 
     # AB-47: los tutoriales de permisos requieren una ruta real de menú.
     tema_normal = original.normalizar(tema)
-    if ("permis" in tema_normal and "aplicacion" in tema_normal
-            and ("movil" in tema_normal or "telefono" in tema_normal)):
+    if ("permis" in tema_normal and "aplicacion" in tema_normal):
         prompt += (
             "\\nAB-47: ENSEÑA A REVISAR PERMISOS: abrir Ajustes o "
             "Configuración del móvil, entrar en Aplicaciones o Privacidad, "

@@ -1,0 +1,5 @@
+solicitud=DNAB57-20261122-L01
+confirmacion=SOLO_PRIVADO
+dato_nebular=oceano-profundo
+alerta_binaria=copias-seguridad-321
+objetivo=Validar MP4 reales con capítulos, audio, imágenes, fuentes y nueva auditoría QC-01

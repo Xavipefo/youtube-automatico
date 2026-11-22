@@ -33,6 +33,19 @@ MAX_PLANO = 3.60
 # Asociar conceptos al sujeto, no a palabras superficiales del guion.
 # NINGUNA consulta "ocean underwater" tiene cabida en un vídeo de huracanes.
 FAMILIAS = (
+    (("flamencos", "ave flamenco", "aves flamenco", "phoenicopterus"), (
+        # DN-58: especies reales de flamencos con fotos Commons; nada de
+        # bailes, hoteles, juguetes o figuras decorativas.
+        ("Phoenicopterus roseus", ("flamingo", "phoenicopterus")),
+        ("greater flamingo wildlife", ("flamingo", "phoenicopterus")),
+        ("flamingo lagoon bird", ("flamingo", "phoenicopterus")),
+        ("Phoenicopterus ruber", ("flamingo", "phoenicopterus")),
+        ("flamingo feeding water", ("flamingo", "phoenicopterus")),
+        ("flamingos flock", ("flamingo", "phoenicopterus")),
+        ("flamingo feathers", ("flamingo", "phoenicopterus")),
+        ("flamingo lake photography", ("flamingo", "phoenicopterus")),
+        ("Phoenicopterus chilensis", ("flamingo", "phoenicopterus")),
+    )),
     (("orca", "orcas", "orcinus orca", "ballena asesina", "ballenas asesinas"), (
         # Fotografías de naturaleza: Wikimedia cataloga al animal también
         # como «killer whale» y «Orcinus orca», no «Orca microscope».
@@ -203,6 +216,15 @@ def validar_titulo(tema, titulo, pistas):
                  "painting", "orca atra", "museum", "postcard",
                  "false killer whale", "pseudorca", "orca falsa")
         if any(_contiene(nombre, x) for x in no_foto):
+            return False
+    if any(_contiene(tema,x) for x in ("flamencos","ave flamenco")):
+        descarte=("plastic","toy","ornament","garden decoration","statue",
+                  "sculpture","casino","las vegas","dance","dancer",
+                  "flamenco dress","flamingo hotel","flamingo resort",
+                  "cartoon","drawing","sketch","painting","plush","costume")
+        if any(_contiene(nombre,x) for x in descarte):
+            return False
+        if not any(_contiene(nombre,x) for x in ("flamingo","phoenicopterus")):
             return False
     # Defensa explícita contra el falso positivo del workflow DN-44.
     if any(_contiene(tema, x) for x in

@@ -59,7 +59,7 @@ class DocumentalesAlertaTest(unittest.TestCase):
                 w.setnchannels(1)
                 w.setsampwidth(2)
                 w.setframerate(12000)
-                w.writeframes(bytes(12000*2*int(segundos*12000)))
+                w.writeframes(bytes(2*int(segundos*12000)))
             fotos=[
                 {"imagen":Image.new("RGB",(800,600),(40+i*30,60,110)),
                  "titulo":f"File:Foto-de-prueba-{i}.jpg",

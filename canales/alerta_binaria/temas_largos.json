@@ -1,0 +1,96 @@
+[
+  {
+    "id": "sms-bancarios",
+    "tema": "SMS bancarios falsos: cómo reconocerlos y proteger tus cuentas",
+    "visual_tema": "Cómo identificar un SMS falso de tu banco",
+    "resumen": "Guía práctica para reconocer mensajes que suplantan a un banco, verificar avisos sin pulsar enlaces y responder si has compartido datos.",
+    "fuentes": [
+      "https://www.incibe.es/ciudadania",
+      "https://www.cisa.gov/secure-our-world"
+    ],
+    "capitulos": [
+      {
+        "titulo": "Por qué un mensaje puede parecer del banco",
+        "consejo": "El remitente no demuestra autenticidad",
+        "texto": "Recibir un SMS con el nombre de tu banco no significa que lo haya enviado realmente la entidad. Los delincuentes pueden aprovechar técnicas de suplantación del remitente o conversaciones anteriores para que el mensaje parezca habitual. El aviso suele pedir una reacción rápida: confirmar un pago, desbloquear la cuenta o actualizar una contraseña. Eso crea urgencia, no una prueba de que exista un problema real. El primer paso es desconfiar de las solicitudes inesperadas de información sensible. Tampoco debes dar por verdadero un texto porque tenga un logotipo, una firma conocida o un estilo muy cuidado. La verificación debe realizarse por un canal independiente."
+      },
+      {
+        "titulo": "Señales que conviene observar",
+        "consejo": "La urgencia es una señal, no una prueba",
+        "texto": "Una solicitud urgente de datos, una amenaza de cierre inmediato o un enlace que dirige a una página no habitual merecen especial atención. Hay mensajes con errores de escritura, pero también existen fraudes redactados de manera impecable. Por eso no sirve una sola señal como prueba definitiva. Fíjate en qué acción te exige el SMS y pregúntate si esperabas ese aviso. Una empresa legítima puede comunicar incidencias, pero no deberías introducir credenciales usando un enlace recibido sin verificarlo antes. Si aparecen números o nombres conocidos, eso tampoco garantiza el origen. Lo importante es comprobar el aviso en la aplicación oficial o mediante los canales publicados por la entidad."
+      },
+      {
+        "titulo": "Cómo comprobar un aviso de forma segura",
+        "consejo": "Abre la app oficial por tu cuenta",
+        "texto": "Si recibes un aviso sobre un pago o un acceso a tu cuenta, no tienes que resolverlo desde el enlace del mensaje. Abre tú mismo la aplicación del banco que ya utilizas, sin seguir accesos adjuntos. Si no tienes la aplicación o necesitas ayuda, entra en la dirección oficial que conoces o utiliza un teléfono de contacto obtenido de una fuente fiable. Comprueba si aparece alguna notificación dentro del servicio y pregunta por la incidencia concreta. No llames a números incluidos únicamente en el SMS sospechoso. Si el mensaje es legítimo, esta comprobación no debería obligarte a compartir tu contraseña ni códigos de autenticación."
+      },
+      {
+        "titulo": "Los códigos de verificación son privados",
+        "consejo": "Nunca compartas códigos de acceso",
+        "texto": "Una estafa puede pedirte que introduzcas un código de un solo uso o que se lo leas a una persona que afirma ser del banco. Ese código puede servir para autorizar un inicio de sesión o una operación, de modo que compartirlo puede facilitar un acceso no autorizado. La regla práctica es sencilla: no reveles contraseñas, claves de recuperación ni códigos de verificación a través de llamadas, chats o formularios enlazados en mensajes inesperados. Si tú has iniciado una operación legítima, verifica que la confirmación corresponda exactamente con lo que estás haciendo. Ante cualquier duda, cancela y contacta con la entidad por un canal independiente."
+      },
+      {
+        "titulo": "Qué hacer si abriste el enlace",
+        "consejo": "No introduzcas datos y cierra la página",
+        "texto": "Pulsar un enlace sospechoso no significa automáticamente que te hayan robado la cuenta, pero sí es una señal para actuar con cuidado. Si no escribiste información, cierra la página y evita descargar archivos o instalar aplicaciones desde ella. Si facilitaste la contraseña, cámbiala desde la web o aplicación auténtica y revisa las sesiones recientes. Si compartiste datos bancarios, contacta de inmediato con el banco para explicar exactamente lo ocurrido y seguir sus indicaciones. No intentes arreglar la situación respondiendo al mismo remitente. Mantén el móvil y sus aplicaciones actualizados y presta atención a notificaciones de movimientos inesperados."
+      },
+      {
+        "titulo": "Cómo documentar y comunicar el intento",
+        "consejo": "Guarda pruebas sin reenviar enlaces",
+        "texto": "Si quieres denunciar o comunicar el intento de fraude, conserva una captura donde se aprecien el texto, la fecha y el remitente, procurando no compartir tus propios datos sensibles con terceros. Puedes comunicarlo a la entidad suplantada mediante sus canales oficiales y solicitar orientación a servicios públicos de ciberseguridad como INCIBE en España. Si hay una pérdida económica o un acceso indebido, solicita asesoramiento sobre la denuncia y los pasos para proteger la cuenta. Evita difundir el enlace fraudulento como si fuera una recomendación, porque otras personas podrían pulsarlo por error. El objetivo de conservar pruebas es facilitar la respuesta, no amplificar el engaño."
+      },
+      {
+        "titulo": "Hábitos que reducen el riesgo",
+        "consejo": "Verifica antes de actuar",
+        "texto": "La mejor defensa no consiste en aprender una lista infinita de mensajes falsos, sino en adquirir una rutina sencilla. Cuando un SMS te pida una acción importante, comprueba primero el aviso por otro canal. Utiliza contraseñas distintas para servicios diferentes y activa métodos de autenticación adicionales cuando estén disponibles. Mantén actualizado el móvil y revisa regularmente los avisos de seguridad de tus cuentas. Explica también esta rutina a familiares que puedan recibir mensajes inesperados. Ninguna técnica garantiza protección absoluta, pero combinar verificación independiente, prudencia y reacción rápida ante un incidente reduce muchas oportunidades de engaño. Recuerda: un mensaje convincente nunca sustituye una comprobación real."
+      }
+    ]
+  },
+  {
+    "id": "codigos-qr",
+    "tema": "Códigos QR fraudulentos: cómo reconocer riesgos y escanear con seguridad",
+    "visual_tema": "Cómo detectar un código QR fraudulento",
+    "resumen": "Guía visual sobre QR manipulados, inspección del destino y protección de pagos y credenciales.",
+    "fuentes": [
+      "https://www.incibe.es/ciudadania",
+      "https://www.cisa.gov/secure-our-world"
+    ],
+    "capitulos": [
+      {
+        "titulo": "Qué contiene realmente un QR",
+        "consejo": "El QR no certifica la página",
+        "texto": "Un código QR es una forma cómoda de guardar información que una cámara puede leer, como una dirección web. Su dibujo en cuadrados no garantiza que el destino sea seguro ni que pertenezca al lugar donde lo encuentras. Puede aparecer en una carta de restaurante, un cartel, un aparcamiento o una factura. La utilidad es evidente: ahorra teclear una dirección larga. Pero esa comodidad también puede aprovecharse para dirigir a una página que imita a otra. La primera idea importante es que un QR no es una firma digital de confianza. Debes valorar el contexto, revisar el destino antes de abrirlo y no introducir información sensible sin una comprobación independiente."
+      },
+      {
+        "titulo": "Pegatinas y sustituciones físicas",
+        "consejo": "Comprueba si hay un adhesivo superpuesto",
+        "texto": "Un riesgo posible es que alguien coloque una pegatina con otro código encima del original. Por eso, antes de escanear un cartel público, observa si existen bordes extraños, capas superpuestas o señales de manipulación. Estas señales no demuestran por sí solas una estafa; puede tratarse de un cambio legítimo del establecimiento. Tampoco un cartel impecable garantiza que el destino sea correcto. Si un QR lleva a una página de pago o a un formulario de datos, pregunta al personal o busca la web oficial por tu cuenta. No es necesario escanear de inmediato para aprovechar el servicio. Una pausa breve permite detectar incoherencias que pasarían desapercibidas."
+      },
+      {
+        "titulo": "Ver el destino antes de abrirlo",
+        "consejo": "Previsualiza la dirección web",
+        "texto": "Muchos lectores de QR muestran una vista previa de la dirección que van a abrir. Utiliza esa información y comprueba que el dominio tenga sentido para la actividad que estás realizando. El nombre principal del dominio importa más que los colores o el logotipo de la página. Un nombre muy largo o con palabras añadidas puede ser una señal de alerta, aunque no siempre indique fraude. No debes confiar solamente en el candado o en las letras HTTPS, porque una web fraudulenta también puede utilizar una conexión cifrada. Cuando necesites acceder a tu banco o a una cuenta importante, es preferible abrir la aplicación auténtica directamente."
+      },
+      {
+        "titulo": "Pagos, estacionamiento y menús",
+        "consejo": "No confirmes un pago desde una web dudosa",
+        "texto": "Los QR de aparcamiento, pedidos o pagos merecen atención especial porque pueden llevar directamente a formularios que solicitan datos de una tarjeta. Antes de pagar, comprueba si el sistema anunciado coincide con la información oficial del establecimiento o del ayuntamiento. Si un cartel te dirige a un servicio que no reconoces, pregunta por otra forma de pago. Evita introducir una contraseña o un código de acceso únicamente porque la pantalla te lo solicite después de escanear. Un menú digital tampoco debería obligarte a instalar un programa desconocido. Comprender qué servicio esperabas obtener ayuda a detectar cuándo una página exige algo que no tiene relación con el objetivo inicial."
+      },
+      {
+        "titulo": "Cómo actuar si la web es sospechosa",
+        "consejo": "Cierra la página y evita descargas",
+        "texto": "Si tras escanear un QR aparece una dirección inesperada, un aviso alarmante o una solicitud de instalar algo, no sigas el proceso. Cierra la página sin introducir información. Si has descargado un archivo, no lo ejecutes y consulta las herramientas de seguridad del dispositivo. Si escribiste credenciales en una página sospechosa, cambia la contraseña desde el servicio auténtico y revisa la actividad de tu cuenta. Si compartiste datos de pago, ponte en contacto con tu entidad financiera para que te indique las medidas adecuadas. Escanear un código no equivale necesariamente a haber sufrido un ataque; las medidas dependen de las acciones posteriores."
+      },
+      {
+        "titulo": "QR que llegan por correo o mensajería",
+        "consejo": "La imagen puede ocultar el destino",
+        "texto": "Los QR también llegan en correos electrónicos, documentos y mensajes. A veces se utilizan para llevar a una web sin mostrar una dirección escrita en el propio mensaje. Un correo que aparenta ser de una empresa puede incluir un QR para confirmar una cuenta, recibir un paquete o corregir un supuesto bloqueo. Antes de escanearlo con otro dispositivo, comprueba si esperabas ese trámite y si puedes acceder a él por los canales oficiales. No te fíes de la identidad visual por sí sola y evita trasladar al móvil una solicitud que ya parecía sospechosa en el ordenador. La misma rutina de verificación funciona para mensajes y carteles."
+      },
+      {
+        "titulo": "Una rutina rápida para el día a día",
+        "consejo": "Contexto, destino y datos solicitados",
+        "texto": "Antes de utilizar cualquier QR, repasa tres puntos. Primero, el contexto: ¿sabes quién lo ha colocado y qué servicio esperas? Segundo, el destino: ¿la dirección previa coincide con una web que reconoces? Tercero, la acción: ¿pide datos, pagos o instalaciones que no encajan con el trámite? Si alguno de esos puntos genera dudas, busca el servicio por una ruta independiente. Mantén actualizado el sistema y utiliza aplicaciones de confianza para leer códigos. Explicar esta comprobación a otras personas puede ayudarles a evitar errores por prisas. No existe un lector que convierta automáticamente un QR desconocido en seguro; la decisión informada sigue siendo fundamental."
+      }
+    ]
+  }
+]

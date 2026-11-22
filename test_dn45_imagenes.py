@@ -100,6 +100,34 @@ class SeleccionDN45(unittest.TestCase):
             self.assertFalse(visual.validar_titulo(
                 tema,titulo,("flamingo","phoenicopterus")))
 
+    def test_cdn_oficial_wikimedia_y_redirecciones_sin_credenciales(self):
+        from generar_video_nebular import url_wikimedia_foto_valida
+        self.assertTrue(url_wikimedia_foto_valida(
+            "https://upload.wikimedia.org/wikipedia/commons/a/a1/foto.jpg"))
+        self.assertTrue(url_wikimedia_foto_valida(
+            "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/foto.jpg/900px-foto.jpg"))
+        self.assertFalse(url_wikimedia_foto_valida(
+            "https://thumb.wikimedia.org.atacante.invalid/archivo.jpg"))
+        self.assertFalse(url_wikimedia_foto_valida(
+            "http://thumb.wikimedia.org/archivo.jpg"))
+        self.assertFalse(url_wikimedia_foto_valida(
+            "https://usuario:password@upload.wikimedia.org/archivo.jpg"))
+
+    def test_descarga_acepta_miniatura_con_redirect_oficial(self):
+        from generar_video_nebular import descargar
+        class Respuesta:
+            def __enter__(self):return self
+            def __exit__(self,*_args):return False
+            def geturl(self):return "https://thumb.wikimedia.org/foto.jpg"
+            def read(self,_n):return b"ejemplo de imagen"
+        with patch("generar_video_nebular.abrir_commons",return_value=Respuesta()):
+            self.assertEqual(descargar("https://thumb.wikimedia.org/foto.jpg"),b"ejemplo de imagen")
+        class Inseguro(Respuesta):
+            def geturl(self):return "https://malicioso.example/foto.jpg"
+        with patch("generar_video_nebular.abrir_commons",return_value=Inseguro()):
+            with self.assertRaisesRegex(ValueError,"Redirección"):
+                descargar("https://thumb.wikimedia.org/foto.jpg")
+
     def test_flamencos_empieza_por_archivos_exactos_licenciados(self):
         plan=visual.plan_busquedas("Cómo consiguen su color los flamencos")
         self.assertGreaterEqual(len(plan),9)

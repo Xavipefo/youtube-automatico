@@ -4,4 +4,4 @@ short=NO_REPETIR
 largo=sms-bancarios
 objetivo=validar botón de lotes y generar MP4 privados sin publicación abierta
 fecha=2026-11-22
-solicitud=AB52-VALIDACION-LARGO-20261122-03
+solicitud=AB54-VALIDACION-LARGO-20261122-04

@@ -35,6 +35,9 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Instalar Pillow mínimo para validar el catálogo
+        run: python -m pip install --disable-pip-version-check Pillow==11.3.0
+
       - name: Comprobar catálogo y evitar duplicados ANTES de gastar recursos
         run: |
           python - <<'PY'

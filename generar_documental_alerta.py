@@ -206,7 +206,7 @@ def renderizar(tema, fotos, audio, duraciones):
         creditos.append({k:foto.get(k) for k in ("titulo","fuente","autor","licencia","licencia_url")})
     for k,(cap,segundos) in enumerate(zip(tema["capitulos"],duraciones),1):
         # Cambios visuales cada 8-12 segundos, no una imagen fija por capítulo.
-        n=max(3, math.ceil(segundos/10.0))
+        n=max(3, math.ceil(segundos/6.7))
         frases=escenas(cap["texto"])
         for j in range(n):
             foto=fotos[(k+j-1)%len(fotos)]
@@ -248,18 +248,33 @@ def renderizar(tema, fotos, audio, duraciones):
 
 def crear_presentacion(tema,fotos,creditos,duraciones):
     nombres=[]
-    opciones=[tema["tema"],"CÓMO RECONOCER EL RIESGO","7 CLAVES PARA PROTEGERTE"]
-    for i,titulo in enumerate(opciones):
-        im=ImageOps.fit(fotos[i%len(fotos)]["imagen"].convert("RGB"),(1280,720))
-        osc=Image.new("RGBA",(1280,720),(5,15,30,195))
-        im=Image.alpha_composite(im.convert("RGBA"),osc)
-        d=ImageDraw.Draw(im)
-        yy=270
-        for texto in renglones(d,titulo.upper(),fuente(60,True),1130,4):
-            d.text((70,yy),texto,font=fuente(60,True),fill=(245,250,255));yy+=80
-        d.text((72,610),"ALERTA BINARIA",font=fuente(38,True),fill=(110,238,233))
+    variantes={
+        "sms-bancarios":("¿ES DE TU BANCO?","SMS FALSO","NO DES TUS CLAVES"),
+        "codigos-qr":("¿QR TRAMPA?","REVISA EL DESTINO","NO ESCANEES A CIEGAS"),
+    }
+    opciones=variantes.get(tema["id"],(tema["tema"],"REVISA LAS SEÑALES","PROTEGE TUS DATOS"))
+    for i,texto in enumerate(opciones):
+        im=ImageOps.fit(fotos[i%len(fotos)]["imagen"].convert("RGB"),(W,H))
+        oscura=Image.new("RGBA",(W,H),(0,0,0,0))
+        d=ImageDraw.Draw(oscura)
+        d.rounded_rectangle((30,185,930,547),radius=26,
+                            fill=(4,13,27,205))
+        d.rounded_rectangle((39,37,402,108),radius=18,
+                            fill=(2,24,41,225))
+        d.text((62,58),"ALERTA BINARIA",font=fuente(32,True),
+               fill=(105,243,229))
+        yy=254
+        for linea in renglones(d,texto.upper(),fuente(66,True),815,3):
+            d.text((65,yy),linea,font=fuente(66,True),
+                   fill=(248,251,255))
+            yy+=88
+        d.rounded_rectangle((65,578,620,631),radius=15,
+                            fill=(8,111,121,225))
+        d.text((84,590),"SEGURIDAD DIGITAL · GUÍA",font=fuente(23,True),
+               fill=(252,255,255))
+        imagen=Image.alpha_composite(im.convert("RGBA"),oscura)
         ruta=TRABAJO/("miniatura.jpg" if i==0 else f"miniatura_{i+1}.jpg")
-        im.convert("RGB").save(ruta,quality=82,optimize=True)
+        imagen.convert("RGB").save(ruta,quality=85,optimize=True)
         if ruta.stat().st_size>2_000_000:
             raise RuntimeError("Miniatura supera 2MB")
         nombres.append(str(ruta))

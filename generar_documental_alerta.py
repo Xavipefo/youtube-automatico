@@ -17,6 +17,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 from planos_alerta_ab62 import elegir_plano
 from audios_alerta_ab63 import unir_capitulos, PAUSA_CAPITULO
+from clips_animados_alerta_ab64 import insertar_originales
 
 BASE = Path(__file__).resolve().parent
 CATALOGO = BASE / "canales/alerta_binaria/temas_largos.json"
@@ -327,6 +328,7 @@ def generar():
     TRABAJO.mkdir(parents=True,exist_ok=True)
     audio,largos=producir_audio(tema)
     mp4,creditos,planos,duracion=renderizar(tema,fotos,audio,largos)
+    clips=insertar_originales(mp4,tema["capitulos"],largos,TRABAJO)
     crear_presentacion(tema,fotos,creditos,largos)
     reporte={
         "canal":"alerta_binaria","tema_id":tema["id"],"tema":tema["tema"],
@@ -336,6 +338,7 @@ def generar():
         "duracion_segundos":round(duracion,2),"ancho":W,"alto":H,
         "licencias":creditos,"archivo_mp4":str(mp4),
         "seleccion_visual_ab62":leer(TRABAJO/"seleccion_visual_ab62.json"),
+        "clips_animados_ab64":clips,
         "voz_ab63":{"tipo":"piper","pausa_capitulos_segundos":PAUSA_CAPITULO,
                     "capitulos":len(largos),"duraciones_incluyen_pausa":True},
         "fuentes":tema["fuentes"],"fecha":datetime.now(timezone.utc).isoformat()

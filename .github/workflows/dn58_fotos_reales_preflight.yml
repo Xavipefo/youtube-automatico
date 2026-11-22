@@ -40,7 +40,10 @@ jobs:
           tema="Cómo consiguen su color los flamencos"
           plan=plan_busquedas(tema)
           assert all(x[0].startswith("File:") for x in plan[:8])
-          print("Preflight DN58: buscando archivos exactos con Commons")
+          print("Preflight DN58: comprobando metadatos de dos archivos",flush=True)
+          from diagnostico_dn58_commons import main as diagnostico
+          diagnostico()
+          print("Preflight DN58: buscando archivos exactos con Commons",flush=True)
           fotos,incidencias=buscar_banco(tema,"",minimo=3)
           fuentes={x["atribucion"]["fuente"] for x in fotos}
           if len(fuentes)<3:

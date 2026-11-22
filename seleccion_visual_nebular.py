@@ -169,7 +169,7 @@ def puntuar_recurso(recurso, frase, consulta):
     palabras = terminos(nombre)
     # DN-59: evitar clips de marcas, equipos no relacionados y cetáceos
     # cuando la frase trata de ecosistemas profundos, no de cetáceos.
-    if palabras & {"oceangate", "sibiunano"}:
+    if "oceangate" in palabras or {"sibiu","nano"}.issubset(palabras):
         return -1
     if {"melon", "headed", "whales"}.issubset(palabras):
         return -1

@@ -1,0 +1,45 @@
+name: "DN-58 - Repetir un Short privado con fotos de flamencos"
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/solicitudes/reintentar_dn58_flamencos.txt"
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  reintento-unico:
+    if: contains(github.event.head_commit.message, 'DN58 REINTENTO SOLO PRIVADO')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Verificar no duplicación y solicitar un único Short privado
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          solicitud=".github/solicitudes/reintentar_dn58_flamencos.txt"
+          grep -qx 'confirmacion=SOLO_PRIVADO' "$solicitud"
+          grep -qx 'solicitud=DN58-20261122-REINTENTO01' "$solicitud"
+          grep -qx 'tema=Cómo consiguen su color los flamencos' "$solicitud"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          carpeta=Path("canales/dato_nebular")
+          tema="Cómo consiguen su color los flamencos"
+          if tema not in json.loads((carpeta/"temas.json").read_text()):
+              raise RuntimeError("Tema no disponible")
+          if tema in json.loads((carpeta/"historial_temas.json").read_text()):
+              raise RuntimeError("No duplicar un tema ya subido")
+          PY
+          gh workflow run dato_nebular_publicar.yml --ref main -f 'tema_prueba=Cómo consiguen su color los flamencos'
+          echo "Solicitado un solo Short DN-58, subida PRIVADA exclusivamente."

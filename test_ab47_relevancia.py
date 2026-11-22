@@ -38,6 +38,25 @@ class CoherenciaAB47(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"ajustes/permisos"):
             relevancia_permisos(tema, [{"titulo":"File:Person using smartphone.jpg"}])
 
+    def test_no_confundir_grafico_de_orientacion_con_fotografia(self):
+        self.assertFalse(titulo_pertinente(
+            "privacidad",
+            "File:800x518 smartphone portrait vs landscape orientation.png"
+        ))
+        self.assertTrue(titulo_pertinente(
+            "privacidad","File:Person using smartphone in hand.jpg"
+        ))
+
+    def test_historial_rebasa_main_antes_de_guardar(self):
+        from pathlib import Path
+        workflow=(Path(__file__).resolve().parent /
+                  ".github/workflows/alerta_binaria_publicar.yml").read_text()
+        i=workflow.index('git commit -m "Actualizar historial Alerta Binaria')
+        j=workflow.index('git pull --rebase origin',i)
+        k=workflow.index('git push origin HEAD:',j)
+        self.assertLess(i,j)
+        self.assertLess(j,k)
+
     def test_solo_fotos_aptas_en_categoria_privacidad(self):
         self.assertFalse(titulo_pertinente(
             "privacidad","File:Laptop privacy smartphone.jpg"

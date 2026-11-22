@@ -118,6 +118,28 @@
       "suscriptores_48h": null,
       "excluido_por_control_visual": true,
       "motivo_exclusion": "Revisión del mosaico real: imagen de orientación portrait/landscape irrelevante en el cierre; mantener privado y no incluir en la prueba A/B"
+    },
+    {
+      "fecha_creacion_utc": "2026-11-22T19:06:48.933497+00:00",
+      "youtube_id": "wGLFkTH6FLo",
+      "url": "https://www.youtube.com/watch?v=wGLFkTH6FLo",
+      "tema": "Cómo identificar un remitente sospechoso en un correo",
+      "titulo": "Cómo identificar un remitente sospechoso en un correo",
+      "grupo": "B",
+      "variante": "sin_minijuego",
+      "modo_elegido": "sin",
+      "asignacion": "eleccion_manual",
+      "segundos": 34.273,
+      "fotos_diferentes": 7,
+      "fotogramas_escenas": 13,
+      "privacidad": "private",
+      "run_id": "45058497027",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

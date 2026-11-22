@@ -97,30 +97,56 @@ def renglones(dibujo, texto, fuente_actual, maximo, limite=5):
 
 
 def fotograma(img, titulo, capitulo, consejo, extracto, indice, total, autor):
-    """Crea un frame 16:9 con fotografía principal, título y consejo legibles."""
-    base = ImageOps.fit(img.convert("RGB"), (W, H))
-    base = base.copy()
-    sombra = Image.new("RGBA", (W, H), (5, 12, 27, 185))
-    oscura = Image.alpha_composite(base.convert("RGBA"), sombra)
-    d = ImageDraw.Draw(oscura)
-    d.rounded_rectangle((36, 32, W-36, 126), radius=20, fill=(6, 15, 31, 215))
-    d.text((66, 47), "ALERTA BINARIA  /  GUÍA DE SEGURIDAD", font=fuente(23, True), fill=(114, 235, 246))
-    d.rounded_rectangle((46, 160, 760, 590), radius=20, fill=(8, 16, 31, 226))
-    y=185
-    for line in renglones(d, capitulo, fuente(36,True), 650, 2):
-        d.text((72,y),line,font=fuente(36,True),fill=(255,255,255));y+=47
-    y+=22
-    for line in renglones(d, extracto, fuente(28), 640, 5):
-        d.text((72,y),line,font=fuente(28),fill=(225,240,247));y+=40
-    d.rounded_rectangle((790, 385, 1220, 588), radius=22, fill=(3, 50, 66, 242))
-    d.text((817, 405),"CLAVE PRÁCTICA",font=fuente(23,True),fill=(120,243,226))
-    yy=450
-    for line in renglones(d, consejo, fuente(25,True), 375, 4):
-        d.text((817,yy),line,font=fuente(25,True),fill=(252,255,255)); yy+=34
-    d.rounded_rectangle((46, 618, W-46, 678), radius=14, fill=(5, 15, 29, 235))
-    d.text((66, 631),f"CAPÍTULO {indice:02d}/07",font=fuente(23,True),fill=(145,226,241))
-    d.text((440, 637), "Fotografía con licencia · " + autor[:52],font=fuente(17),fill=(218,225,230))
-    return oscura.convert("RGB")
+    """AB-54: fotografía visible, textos breves y paneles discretos.
+
+    No usa capturas simuladas de apps ni presenta personas como estafadores.
+    """
+    base=ImageOps.fit(img.convert("RGB"),(W,H),method=Image.Resampling.LANCZOS)
+    rgba=base.convert("RGBA")
+    capa=Image.new("RGBA",(W,H),(0,0,0,0))
+    d=ImageDraw.Draw(capa)
+
+    # La fotografía ocupa todo el encuadre: nunca se aplica un velo
+    # oscuro uniforme a la imagen ni un panel en el centro del sujeto.
+    for y in range(365,H,12):
+        opacidad=min(135,20+int((y-365)/(H-365)*125))
+        d.rectangle((0,y,W,y+12),fill=(3,11,23,opacidad))
+
+    # Identidad del canal: pequeña y fuera de la zona principal.
+    d.rounded_rectangle((34,28,346,79),radius=17,
+                        fill=(3,15,29,205))
+    d.text((52,43),"ALERTA BINARIA",font=fuente(24,True),
+           fill=(118,245,239))
+    d.rounded_rectangle((1070,28,1248,78),radius=15,
+                        fill=(4,15,28,200))
+    d.text((1090,43),f"CAP. {indice:02d}/{total:02d}",
+           font=fuente(22,True),fill=(245,251,255))
+
+    # Información condensada para poder VER las fotografías.
+    d.rounded_rectangle((36,424,893,665),radius=22,
+                        fill=(4,13,27,207))
+    y=448
+    for linea in renglones(d,capitulo,fuente(36,True),809,2):
+        d.text((62,y),linea,font=fuente(36,True),fill=(255,255,255))
+        y+=46
+    y=max(y+10,548)
+    for linea in renglones(d,extracto,fuente(24),801,2):
+        d.text((62,y),linea,font=fuente(24),fill=(232,239,247))
+        y+=32
+
+    d.rounded_rectangle((907,473,1244,664),radius=20,
+                        fill=(4,61,76,220))
+    d.text((925,492),"CLAVE PRÁCTICA",font=fuente(21,True),
+           fill=(132,248,226))
+    yy=531
+    for linea in renglones(d,consejo,fuente(23,True),292,3):
+        d.text((925,yy),linea,font=fuente(23,True),
+               fill=(250,254,254))
+        yy+=31
+    d.text((42,689),"Fotografía acreditada · "+str(autor)[:70],
+           font=fuente(15),fill=(248,250,253))
+
+    return Image.alpha_composite(rgba,capa).convert("RGB")
 
 
 def escenas(texto):
@@ -180,7 +206,7 @@ def renderizar(tema, fotos, audio, duraciones):
         creditos.append({k:foto.get(k) for k in ("titulo","fuente","autor","licencia","licencia_url")})
     for k,(cap,segundos) in enumerate(zip(tema["capitulos"],duraciones),1):
         # Cambios visuales cada 8-12 segundos, no una imagen fija por capítulo.
-        n=max(3, math.ceil(segundos/10.0))
+        n=max(3, math.ceil(segundos/6.7))
         frases=escenas(cap["texto"])
         for j in range(n):
             foto=fotos[(k+j-1)%len(fotos)]
@@ -222,18 +248,33 @@ def renderizar(tema, fotos, audio, duraciones):
 
 def crear_presentacion(tema,fotos,creditos,duraciones):
     nombres=[]
-    opciones=[tema["tema"],"CÓMO RECONOCER EL RIESGO","7 CLAVES PARA PROTEGERTE"]
-    for i,titulo in enumerate(opciones):
-        im=ImageOps.fit(fotos[i%len(fotos)]["imagen"].convert("RGB"),(1280,720))
-        osc=Image.new("RGBA",(1280,720),(5,15,30,195))
-        im=Image.alpha_composite(im.convert("RGBA"),osc)
-        d=ImageDraw.Draw(im)
-        yy=270
-        for texto in renglones(d,titulo.upper(),fuente(60,True),1130,4):
-            d.text((70,yy),texto,font=fuente(60,True),fill=(245,250,255));yy+=80
-        d.text((72,610),"ALERTA BINARIA",font=fuente(38,True),fill=(110,238,233))
+    variantes={
+        "sms-bancarios":("¿ES DE TU BANCO?","SMS FALSO","NO DES TUS CLAVES"),
+        "codigos-qr":("¿QR TRAMPA?","REVISA EL DESTINO","NO ESCANEES A CIEGAS"),
+    }
+    opciones=variantes.get(tema["id"],(tema["tema"],"REVISA LAS SEÑALES","PROTEGE TUS DATOS"))
+    for i,texto in enumerate(opciones):
+        im=ImageOps.fit(fotos[i%len(fotos)]["imagen"].convert("RGB"),(W,H))
+        oscura=Image.new("RGBA",(W,H),(0,0,0,0))
+        d=ImageDraw.Draw(oscura)
+        d.rounded_rectangle((30,185,930,547),radius=26,
+                            fill=(4,13,27,205))
+        d.rounded_rectangle((39,37,402,108),radius=18,
+                            fill=(2,24,41,225))
+        d.text((62,58),"ALERTA BINARIA",font=fuente(32,True),
+               fill=(105,243,229))
+        yy=254
+        for linea in renglones(d,texto.upper(),fuente(66,True),815,3):
+            d.text((65,yy),linea,font=fuente(66,True),
+                   fill=(248,251,255))
+            yy+=88
+        d.rounded_rectangle((65,578,620,631),radius=15,
+                            fill=(8,111,121,225))
+        d.text((84,590),"SEGURIDAD DIGITAL · GUÍA",font=fuente(23,True),
+               fill=(252,255,255))
+        imagen=Image.alpha_composite(im.convert("RGBA"),oscura)
         ruta=TRABAJO/("miniatura.jpg" if i==0 else f"miniatura_{i+1}.jpg")
-        im.convert("RGB").save(ruta,quality=82,optimize=True)
+        imagen.convert("RGB").save(ruta,quality=85,optimize=True)
         if ruta.stat().st_size>2_000_000:
             raise RuntimeError("Miniatura supera 2MB")
         nombres.append(str(ruta))

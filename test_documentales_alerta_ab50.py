@@ -36,6 +36,18 @@ class DocumentalesAlertaTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"siete"):
             ab.validar_tema(tema)
 
+    def test_foto_protagonista_y_credenciales_correctas(self):
+        foto=Image.new("RGB",(1280,720),(48,95,160))
+        tema=ab.leer(ab.CATALOGO)[0]
+        imagen=ab.fotograma(foto,tema["tema"],
+            "Capítulo de ejemplo","Comprueba el remitente",
+            "Un mensaje puede parecer auténtico",1,7,"Fotógrafo")
+        self.assertEqual(imagen.getpixel((1110,185)),(48,95,160))
+        workflow=(ab.BASE/".github/workflows/alerta_binaria_largos.yml").read_text()
+        self.assertIn("secrets.YOUTUBE_TOKEN_ALERTA_BINARIA",workflow)
+        self.assertIn("secrets.YOUTUBE_CHANNEL_ID_ALERTA_BINARIA",workflow)
+        self.assertNotIn("YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}",workflow)
+
     def test_fotograma_16_9_con_fotografia_y_consejo(self):
         with tempfile.TemporaryDirectory() as carpeta:
             img=Image.new("RGB",(640,480),(50,80,110))

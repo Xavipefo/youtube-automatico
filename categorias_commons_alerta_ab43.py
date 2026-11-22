@@ -88,6 +88,11 @@ def titulo_pertinente(categoria,titulo):
         return False
     # AB-53: el catálogo de permisos exige un smartphone contemporáneo,
     # no un portátil ni un teléfono de teclas etiquetado como "privacy".
+    if categoria in ("sms_banco","sms","chats"):
+        if any(p in t for p in
+               ("keypad","feature phone","rotary","cordless phone",
+                "telephone booth","telephone handset")):
+            return False
     if categoria=="privacidad":
         no_aptos=("laptop","notebook computer","keypad","feature phone",
                    "computer keyboard","desktop computer","cordless phone")

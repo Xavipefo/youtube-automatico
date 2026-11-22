@@ -86,6 +86,16 @@ def titulo_pertinente(categoria,titulo):
     t="".join(c for c in t if not unicodedata.combining(c))
     if any(x in t for x in MALOS_TITULOS + EXCLUIDOS_ADICIONALES):
         return False
+    # AB-53: el catálogo de permisos exige un smartphone contemporáneo,
+    # no un portátil ni un teléfono de teclas etiquetado como "privacy".
+    if categoria=="privacidad":
+        no_aptos=("laptop","notebook computer","keypad","feature phone",
+                   "computer keyboard","desktop computer","cordless phone")
+        if any(p in t for p in no_aptos):
+            return False
+        return any(p in t for p in
+                   ("smartphone","iphone","android","mobile phone",
+                    "cell phone","mobile telephone"))
     opciones=PALABRAS_VISUALES.get(categoria,())
     return any(opcion in t for opcion in opciones)
 

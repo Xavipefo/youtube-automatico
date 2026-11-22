@@ -1,5 +1,7 @@
 confirmacion=SOLO_FOTOGRAFIAS
-solicitud=DN58-20261122-FOTOS-01
+solicitud=DN58-20261122-FOTOS-02
 tema=Cómo consiguen su color los flamencos
 no_generar_guion=true
 no_subir_youtube=true
+
+diagnostico=metadatos Commons originales

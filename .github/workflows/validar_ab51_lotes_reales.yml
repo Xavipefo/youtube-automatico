@@ -35,17 +35,21 @@ jobs:
           set -euo pipefail
           solicitud=".github/solicitudes/validar_ab51_lotes.txt"
           grep -qx "autorizado=GENERAR_PRIVADO" "$solicitud"
-          grep -qx "short=Cómo comprobar los permisos de privacidad de una aplicación" "$solicitud"
           grep -qx "largo=sms-bancarios" "$solicitud"
-
-          gh workflow run lote_shorts_alerta_binaria.yml --ref main \
-            -f cantidad=1 \
-            -f "temas=Cómo comprobar los permisos de privacidad de una aplicación" \
-            -f confirmacion=GENERAR_PRIVADO
+          short="$(sed -n 's/^short=//p' "$solicitud" | head -n 1)"
+          if [[ "$short" == "Cómo comprobar los permisos de privacidad de una aplicación" ]]; then
+            gh workflow run lote_shorts_alerta_binaria.yml --ref main \
+              -f cantidad=1 \
+              -f "temas=$short" \
+              -f confirmacion=GENERAR_PRIVADO
+          elif [[ "$short" != "NO_REPETIR" ]]; then
+            echo "Solicitud no permitida" >&2
+            exit 1
+          fi
 
           gh workflow run lote_largos_alerta_binaria.yml --ref main \
             -f cantidad=1 \
             -f temas=sms-bancarios \
             -f confirmacion=GENERAR_PRIVADO
 
-          echo "Solicitados dos lotes PRIVADOS de un vídeo cada uno. Ninguna publicación pública."
+          echo "Solicitada la validación privada permitida; no se repiten los Shorts."

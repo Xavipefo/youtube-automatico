@@ -88,6 +88,15 @@ def titulo_pertinente(categoria,titulo):
         return False
     # AB-53: el catálogo de permisos exige un smartphone contemporáneo,
     # no un portátil ni un teléfono de teclas etiquetado como "privacy".
+    # AB-55: una imagen de orientación de pantalla puede mencionar
+    # "smartphone" sin ser una fotografía útil para el vídeo.
+    if categoria in ("privacidad","sms_banco","sms","chats","llamadas","redes"):
+        diagramas=("portrait vs landscape","landscape orientation",
+                   "portrait orientation","screen orientation",
+                   "device orientation","mockup","phone outline",
+                   "orientation icon","smartphone diagram")
+        if any(x in t for x in diagramas):
+            return False
     if categoria in ("sms_banco","sms","chats"):
         if any(p in t for p in
                ("keypad","feature phone","rotary","cordless phone",

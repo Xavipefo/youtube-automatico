@@ -16,6 +16,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 from planos_alerta_ab62 import elegir_plano
+from audios_alerta_ab63 import unir_capitulos, PAUSA_CAPITULO
 
 BASE = Path(__file__).resolve().parent
 CATALOGO = BASE / "canales/alerta_binaria/temas_largos.json"
@@ -176,16 +177,7 @@ def producir_audio(tema):
                 raise RuntimeError("Audio inválido en el capítulo "+str(n))
             fragmentos.append((wav.getparams(),wav.readframes(wav.getnframes())))
     salida=destino/"narracion.wav"
-    primero=fragmentos[0][0]
-    with _wave.open(str(salida),"wb") as wav:
-        wav.setparams(primero)
-        for params,datos in fragmentos:
-            if (params.nchannels,params.sampwidth,params.framerate)!=(primero.nchannels,primero.sampwidth,primero.framerate):
-                raise RuntimeError("Fragmentos Piper incompatibles")
-            wav.writeframes(datos)
-    longitudes=[]
-    for params,data in fragmentos:
-        longitudes.append(len(data)/(params.sampwidth*params.nchannels*params.framerate))
+    longitudes=unir_capitulos(fragmentos,salida,PAUSA_CAPITULO)
     duracion=sum(longitudes)
     if not MIN_DURACION<=duracion<=MAX_DURACION:
         raise RuntimeError(f"Duración {duracion:.1f}s fuera del rango de vídeo largo")
@@ -344,6 +336,8 @@ def generar():
         "duracion_segundos":round(duracion,2),"ancho":W,"alto":H,
         "licencias":creditos,"archivo_mp4":str(mp4),
         "seleccion_visual_ab62":leer(TRABAJO/"seleccion_visual_ab62.json"),
+        "voz_ab63":{"tipo":"piper","pausa_capitulos_segundos":PAUSA_CAPITULO,
+                    "capitulos":len(largos),"duraciones_incluyen_pausa":True},
         "fuentes":tema["fuentes"],"fecha":datetime.now(timezone.utc).isoformat()
     }
     (TRABAJO/"control_calidad.json").write_text(json.dumps(reporte,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")

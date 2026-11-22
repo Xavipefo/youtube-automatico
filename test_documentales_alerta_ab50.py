@@ -48,6 +48,24 @@ class DocumentalesAlertaTest(unittest.TestCase):
         self.assertIn("secrets.YOUTUBE_CHANNEL_ID_ALERTA_BINARIA",workflow)
         self.assertNotIn("YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}",workflow)
 
+    def test_miniaturas_nuevos_documentales_sin_titulos_desbordados(self):
+        temas=ab.leer(ab.CATALOGO)
+        codigos={"copias-seguridad-321","doble-factor","gestores-contrasenas"}
+        for tema in temas:
+            if tema["id"] not in codigos:
+                continue
+            with self.subTest(tema=tema["id"]):
+                with tempfile.TemporaryDirectory() as temporal:
+                    fotos=[{"imagen":Image.new("RGB",(1280,720),
+                               (35+15*i,90,140))} for i in range(3)]
+                    with patch.object(ab,"TRABAJO",Path(temporal)):
+                        rutas=ab.crear_presentacion(
+                            tema,fotos,[],[40]*7
+                        )
+                    self.assertEqual(len(rutas),3)
+                    self.assertTrue(all(Path(p).stat().st_size>10000 for p in rutas))
+                    self.assertTrue(all(Image.open(p).size==(1280,720) for p in rutas))
+
     def test_fotograma_16_9_con_fotografia_y_consejo(self):
         with tempfile.TemporaryDirectory() as carpeta:
             img=Image.new("RGB",(640,480),(50,80,110))

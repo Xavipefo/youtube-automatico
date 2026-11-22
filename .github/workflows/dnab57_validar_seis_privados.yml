@@ -1,0 +1,118 @@
+name: "DNAB-57 - Validar cuatro vídeos reales PRIVADOS"
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/solicitudes/validar_seis_dnab_largos.txt"
+      - ".github/solicitudes/validar_seis_dnab_shorts.txt"
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: dnab57-coordinador-validacion-privada
+  cancel-in-progress: false
+
+jobs:
+  pedir-largos:
+    if: contains(github.event.head_commit.message, 'DNAB57 LARGOS PRIVADOS')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Descargar solicitud y confirmar privacidad
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Verificar temas no usados y lanzar documentales
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          archivo=".github/solicitudes/validar_seis_dnab_largos.txt"
+          grep -qx 'confirmacion=SOLO_PRIVADO' "$archivo"
+          grep -qx 'solicitud=DNAB57-20261122-L01' "$archivo"
+          grep -qx 'dato_nebular=oceano-profundo' "$archivo"
+          grep -qx 'alerta_binaria=copias-seguridad-321' "$archivo"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          for canal,tema in (("dato_nebular","oceano-profundo"),("alerta_binaria","copias-seguridad-321")):
+              carpeta=Path("canales")/canal
+              catalogo=json.loads((carpeta/"temas_largos.json").read_text())
+              historial=json.loads((carpeta/"historial_largos.json").read_text())
+              if len([x for x in catalogo if x.get("id")==tema])!=1:
+                  raise RuntimeError("Documental no disponible: "+tema)
+              if any(x.get("id")==tema for x in historial):
+                  raise RuntimeError("Documental ya generado: "+tema)
+          PY
+          # Los largos se piden antes que los Shorts para respetar DN-36.5.
+          gh workflow run dato_nebular_documentales.yml --ref main -f tema_id=oceano-profundo
+          gh workflow run alerta_binaria_largos.yml --ref main -f tema_id=copias-seguridad-321
+          echo "DNAB57: documentales PRIVADOS solicitados. No lanzar Shorts hasta que DN supere DN-36.5."
+
+  pedir-shorts:
+    if: contains(github.event.head_commit.message, 'DNAB57 SHORTS PRIVADOS')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Descargar solicitud y confirmar privacidad
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Verificar temas no usados y lanzar Shorts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          archivo=".github/solicitudes/validar_seis_dnab_shorts.txt"
+          grep -qx 'confirmacion=SOLO_PRIVADO' "$archivo"
+          grep -qx 'solicitud=DNAB57-20261122-S01' "$archivo"
+          grep -qx 'dato_nebular=Cómo consiguen su color los flamencos' "$archivo"
+          grep -qx 'alerta_binaria=Cómo identificar un remitente sospechoso en un correo' "$archivo"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          for canal,tema in (
+              ("dato_nebular","Cómo consiguen su color los flamencos"),
+              ("alerta_binaria","Cómo identificar un remitente sospechoso en un correo"),
+          ):
+              carpeta=Path("canales")/canal
+              nombres=json.loads((carpeta/"temas.json").read_text())
+              revisados=carpeta/"temas_revisados.json"
+              if revisados.exists():
+                  nombres+=json.loads(revisados.read_text())
+              historial=json.loads((carpeta/"historial_temas.json").read_text())
+              if tema not in nombres or tema in historial:
+                  raise RuntimeError("Short no disponible o ya usado: "+tema)
+          # DN-36.5 impide largos cuando hay Shorts activos.
+          activos=[]
+          for workflow in ("dato_nebular_documentales.yml",):
+              datos=json.loads(__import__("subprocess").check_output([
+                "gh","api",f"repos/{__import__('os').environ['GH_REPO']}/actions/workflows/{workflow}/runs?per_page=10"
+              ],text=True))
+              for run in datos.get("workflow_runs",[]):
+                  if run.get("status") in ("queued","pending","in_progress","requested","waiting"):
+                      jobs=json.loads(__import__("subprocess").check_output([
+                          "gh","api",f"repos/{__import__('os').environ['GH_REPO']}/actions/runs/{run['id']}/jobs"
+                      ],text=True))
+                      seguro=any(
+                          any(step.get("name")=="DN-36.5 - Comprobar horario y actividad real de Shorts"
+                              and step.get("conclusion")=="success" for step in j.get("steps",[]))
+                          for j in jobs.get("jobs",[])
+                      )
+                      if not seguro:
+                          activos.append(run["id"])
+          if activos:
+              raise RuntimeError("Documental DN aún no ha superado comprobación Shorts: "+str(activos))
+          PY
+          gh workflow run dato_nebular_publicar.yml --ref main -f 'tema_prueba=Cómo consiguen su color los flamencos'
+          gh workflow run alerta_binaria_publicar.yml --ref main -f 'tema_prueba=Cómo identificar un remitente sospechoso en un correo' -f modo_minijuego=sin
+          echo "DNAB57: dos Shorts PRIVADOS solicitados."

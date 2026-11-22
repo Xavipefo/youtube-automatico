@@ -1,6 +1,6 @@
-Solicitud autorizada por el usuario: validación real de generación privada AB-46.
-modo_minijuego=alterno
-tema_prueba=Cómo revisar permisos de aplicaciones en el móvil
-Objetivo: comprobar guion práctico, imágenes de smartphones, vídeo real y reporte A/B.
-No publicar en abierto. Rama main. Fecha: 2026-11-21.
-Petición única: VALIDACION-AB46-PERMISOS-20261121-01.
+Solicitud autorizada: validar AB-53 con fotos correctas y panel demostrativo.
+modo_minijuego=sin
+tema_prueba=Cómo comprobar los permisos de privacidad de una aplicación
+privacidad=private
+Objetivo: Short sobre ajustes de aplicaciones con imágenes de smartphone, sin portátiles ni publicación abierta.
+Fecha 2026-11-22. Petición AB53-PRIVADO-PERMISOS-02.

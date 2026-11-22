@@ -556,7 +556,7 @@ def montar(tema,guion,duracion):
                  for f in fotos],
         "plan":recursos,
         "avisos":incidencias,
-        "relevancia_escenas_dn50": __import__("relevancia_escenas_dn50").resumen(plan,fotos,indices),
+        "relevancia_escenas_dn50": __import__("relevancia_escenas_dn50").resumen(plan,fotos,indices,tema=tema),
         "limitacion":"Título, licencia y palabras clave no certifican la imagen. Revisar manualmente.",
     }
     INFORME.write_text(json.dumps(reporte,ensure_ascii=False,indent=2)+"\n",

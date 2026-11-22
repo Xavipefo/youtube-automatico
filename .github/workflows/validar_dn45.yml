@@ -16,6 +16,8 @@ on:
       - "test_dn45_imagenes.py"
       - "relevancia_escenas_dn50.py"
       - "test_relevancia_escenas_dn50.py"
+      - "seleccion_visual_nebular.py"
+      - "test_seleccion_visual_nebular.py"
       - "test_dn46_titulos.py"
       - "test_dn47_orcas.py"
       - "test_dn48_fotografias.py"
@@ -58,6 +60,8 @@ jobs:
             consultas_generales_dn45.py test_consultas_generales_dn45.py \
             generar_guion_local.py \
             generar_video_nebular.py test_dn45_imagenes.py
+      - name: DN-59 - Excluir clips oceánicos no relacionados
+        run: python -m unittest -v test_seleccion_visual_nebular
       - name: DN-50 - Priorizar imágenes por frase y metadatos
         run: python -m unittest -v test_relevancia_escenas_dn50
       - name: DN-49 - Verificar fotografías exactas y especie correcta

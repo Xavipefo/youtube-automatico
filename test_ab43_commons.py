@@ -126,6 +126,19 @@ class WikimediaGratis(unittest.TestCase):
                 categorias.titulo_pertinente("sms_banco",titulo),titulo
             )
 
+    def test_copias_rechaza_usb_antiguos_y_hubs(self):
+        rechazar=(
+            "File:DisgoLite USB stick 28mb 1.jpg",
+            "File:4 USB hubs connected to several devices.JPG",
+            "File:CD-R King USB Flash Disk AX Series 16GB.jpg",
+        )
+        for titulo in rechazar:
+            self.assertFalse(categorias.titulo_pertinente(
+                "copias",titulo),titulo)
+        self.assertTrue(categorias.titulo_pertinente(
+            "copias","File:External hard disk drives for data storage.jpg"))
+        self.assertNotIn("USB flash drives",categorias.CATEGORIAS["copias"])
+
     def test_cdn_thumbnail_oficial_y_redireccion_segura(self):
         self.assertIsNotNone(categorias._metadatos({
             "title":"File:Man using smartphone.jpg",

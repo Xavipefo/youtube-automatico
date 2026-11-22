@@ -41,6 +41,31 @@ class TestVisualDN39(unittest.TestCase):
         self.assertIn("M87", seleccionados[0]["titulo"])
         self.assertGreater(seleccionados[0]["puntuacion_visual"], 0)
 
+    def test_oceano_profundo_no_usa_oceangate_ni_ballenas_ajenas(self):
+        malos=(
+            "File:OceanGate Titan submersible ocean floor footage.webm",
+            "File:Underwater video of melon-headed whales at Palmyra Atoll.webm",
+            "File:Sibiu Nano Underwater Drone showcase.webm",
+        )
+        for title in malos:
+            recurso={"origen":"commons_clip","titulo":title,
+                     "fuente":"https://commons.wikimedia.org/wiki/"+title,
+                     "consulta":"ocean underwater"}
+            self.assertEqual(puntuar_recurso(
+                recurso,
+                "Los organismos del océano profundo viven con poca luz.",
+                "ocean underwater"
+            ),-1,title)
+
+    def test_acepta_fuente_hidrotermal_real(self):
+        recurso={"origen":"commons_clip",
+                 "titulo":"File:Deep ocean underwater hydrothermal vents.webm",
+                 "fuente":"https://commons.wikimedia.org/wiki/File:Deep",
+                 "consulta":"ocean underwater"}
+        self.assertGreaterEqual(puntuar_recurso(
+            recurso,"Las fuentes hidrotermales sustentan ecosistemas.",
+            "ocean underwater"),0)
+
     def test_no_considera_pexels_prueba_cientifica(self):
         pexels = {
             "origen": "pexels", "fuente": "https://www.pexels.com/video/123",

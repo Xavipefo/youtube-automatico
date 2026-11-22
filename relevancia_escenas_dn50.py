@@ -14,6 +14,8 @@ estudia estudian veremos tenemos demuestra imagen video tema aqui algo
 sus son del las los una unos unas por con sin que hay fue han mas una""".split())
 
 DICCIONARIO={
+    "flamenco":("flamingo","phoenicopterus","roseus"),
+    "flamencos":("flamingo","phoenicopterus","roseus"),
     "aleta":("fin","dorsal"),"aletas":("fins","dorsal"),
     "dorsal":("dorsal","fin"),"saltan":("breaching","jump"),
     "salto":("breaching","jump"),"salta":("breaching","jump"),
@@ -74,7 +76,7 @@ def medir(frase,titulo,consulta):
     }
 
 
-def resumen(plan,fotos,indices):
+def resumen(plan,fotos,indices,tema=""):
     if len(indices)!=len(plan):
         raise ValueError("Número de imágenes y planos incoherente")
     escenas=[]
@@ -82,16 +84,22 @@ def resumen(plan,fotos,indices):
         foto=fotos[indice]
         eval=medir(plan[i].get("frase",""),
                    foto["atribucion"]["titulo"],foto["consulta"])
+        contexto=medir(tema,foto["atribucion"]["titulo"],foto["consulta"])
+        frase_especifica=bool(eval["coincidencias_titulo"])
+        tema_general=bool(contexto["coincidencias_titulo"])
         escenas.append({
             "escena":i+1,"titulo":foto["atribucion"]["titulo"],
             "coincidencias_titulo":eval["coincidencias_titulo"],
             "coincidencias_consulta":eval["coincidencias_consulta"],
-            "requiere_revision":eval["requiere_revision"]
+            "coincidencias_tema":contexto["coincidencias_titulo"],
+            "frase_especifica":frase_especifica,
+            "solo_contexto_general":not frase_especifica and tema_general,
+            "requiere_revision":not (frase_especifica or tema_general)
         })
     return {
         "fase":"DN-50",
         "escenas_total":len(escenas),
         "escenas_sin_coincidencia_de_titulo":sum(x["requiere_revision"] for x in escenas),
         "escenas":escenas,
-        "advertencia":"La coincidencia textual NO sustituye revisar la imagen.",
+        "advertencia":"La coincidencia temática no verifica el significado de cada escena. Revisar fotografías manualmente.",
     }

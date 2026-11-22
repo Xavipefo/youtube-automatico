@@ -167,6 +167,17 @@ def puntuar_recurso(recurso, frase, consulta):
     if not origen.startswith("commons"):
         return -1
     palabras = terminos(nombre)
+    # DN-59: evitar clips de marcas, equipos no relacionados y cetáceos
+    # cuando la frase trata de ecosistemas profundos, no de cetáceos.
+    if "oceangate" in palabras or {"sibiu","nano"}.issubset(palabras):
+        return -1
+    if {"melon", "headed", "whales"}.issubset(palabras):
+        return -1
+    tema_marino = bool(consulta_tokens & {"ocean", "underwater", "deep", "sea"})
+    if (tema_marino and palabras & {"whale", "whales", "dolphin", "dolphins"}
+            and not (frase_tokens & {"whale", "whales", "ballena", "ballenas",
+                                     "delfin", "delfines", "cetaceo"})):
+        return -1
     if palabras & DESCARTES:
         return -1
     coincidencias_consulta = palabras & consulta_tokens

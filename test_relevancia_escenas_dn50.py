@@ -31,7 +31,17 @@ class RelevanciaDN50(unittest.TestCase):
         informe=resumen(plan,f,[0])
         self.assertEqual(informe["escenas_sin_coincidencia_de_titulo"],1)
         self.assertTrue(informe["escenas"][0]["requiere_revision"])
-        self.assertIn("NO sustituye",informe["advertencia"])
+        self.assertIn("Revisar fotografías",informe["advertencia"])
+
+    def test_flamencos_son_relevantes_a_tema_sin_aparecer_en_cada_frase(self):
+        fotos=[foto("File:Greater Flamingo Phoenicopterus roseus.jpg",
+                    "Greater Flamingo")]
+        escenas=[{"frase":"Comen algas con pigmentos carotenoides"}]
+        reporte=resumen(escenas,fotos,[0],
+                        tema="Cómo consiguen su color los flamencos")
+        self.assertEqual(reporte["escenas_sin_coincidencia_de_titulo"],0)
+        self.assertTrue(reporte["escenas"][0]["solo_contexto_general"])
+        self.assertFalse(reporte["escenas"][0]["frase_especifica"])
 
     def test_coincidencia_explicable_con_titulo(self):
         result=medir("Las orcas muestran la aleta dorsal",

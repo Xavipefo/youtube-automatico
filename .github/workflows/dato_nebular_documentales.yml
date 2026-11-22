@@ -438,6 +438,14 @@ jobs:
       # SUBIR UNICAMENTE EN PRIVADO
       # ======================================
 
+
+      - name: DN-50 - Auditoría del documental antes de YouTube
+        run: |
+          python auditoria_audiovisual.py \
+            --video videos_largos/trabajo/documental.mp4 \
+            --orientacion horizontal --minimo 180 --maximo 3600 \
+            --informe videos_largos/trabajo/auditoria_audiovisual.json
+
       - name: Subir documental en privado
         env:
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}

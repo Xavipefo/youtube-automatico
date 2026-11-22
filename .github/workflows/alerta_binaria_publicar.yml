@@ -528,6 +528,14 @@ jobs:
       # AB-34.7: INFORME HTML
       # ======================================
 
+
+      - name: AB-56 - Auditoría independiente del MP4 antes de YouTube
+        run: |
+          python auditoria_audiovisual.py \
+            --video videos/short.mp4 \
+            --orientacion vertical --minimo 10 --maximo 180 \
+            --informe videos/auditoria_audiovisual.json
+
       - name: AB-34.7 - Generar informe HTML de revision
         if: always()
         run: |

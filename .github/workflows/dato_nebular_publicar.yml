@@ -546,6 +546,14 @@ jobs:
       # ======================================
       # DN-40 - TRES PORTADAS NEON PARA SHORTS
       # ======================================
+
+      - name: DN-50 - Auditoría independiente del MP4 antes de YouTube
+        run: |
+          python auditoria_audiovisual.py \
+            --video videos/short.mp4 \
+            --orientacion vertical --minimo 10 --maximo 180 \
+            --informe videos/auditoria_audiovisual.json
+
       - name: DN-40 - Miniaturas neon A B C con respaldo seguro
         shell: bash
         run: |

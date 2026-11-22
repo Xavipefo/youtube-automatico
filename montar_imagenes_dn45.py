@@ -216,10 +216,11 @@ def validar_titulo(tema, titulo, pistas):
 def buscar_banco(tema, guion, buscar=None, minimo=MIN_FOTOS):
     """Acopia 3–6 imágenes de Commons, reusando consultas fructíferas.
 
-    Primero busca una vez por variante temática. Si encuentra 1–2 fotos,
-    vuelve a las consultas exitosas con un conjunto de fuentes usadas:
-    el proveedor devuelve la SIGUIENTE fotografía distinta del mismo tema.
-    Máximo 15 solicitudes, separación y HTTP 429 a cargo del módulo DN-42.
+    Primero busca una vez por variante temática. Si reúne al menos tres
+    fotografías, intenta ampliar hasta cinco sin exigirlas ni bloquear el
+    vídeo si no se encuentran. Recupera otras imágenes desde búsquedas
+    exitosas y respeta las restricciones HTTP 429 del proveedor.
+    Máximo 15 solicitudes a Commons por vídeo.
     """
     if buscar is None:
         from generar_video_nebular import buscar_foto as buscar
@@ -286,12 +287,13 @@ def buscar_banco(tema, guion, buscar=None, minimo=MIN_FOTOS):
     # Si una consulta encontró una foto válida, suele haber otras
     # en la misma búsqueda. Probar como máximo dos fotografías extra
     # por consulta con las URLs ya seleccionadas en "usados".
-    if len(fotos)<minimo and exito and not estado_commons()["bloqueado"]:
+    objetivo=min(MAX_FOTOS,max(minimo,5))
+    if len(fotos)<objetivo and exito and not estado_commons()["bloqueado"]:
         for consulta,pistas in exito:
-            if len(fotos)>=minimo or llamadas>=max_llamadas:
+            if len(fotos)>=objetivo or llamadas>=max_llamadas:
                 break
             for _ in range(2):
-                if len(fotos)>=minimo or llamadas>=max_llamadas:
+                if len(fotos)>=objetivo or llamadas>=max_llamadas:
                     break
                 if not intentar(consulta,pistas):
                     break

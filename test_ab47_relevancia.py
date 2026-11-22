@@ -3,6 +3,9 @@ import unittest
 
 from revisar_guion_alerta import revisar, errores_permisos_aplicaciones
 from comprobar_montaje_ab42 import relevancia_permisos
+from categorias_commons_alerta_ab43 import titulo_pertinente
+from PIL import Image
+import montar_fotografico_alerta_ab42 as montaje
 from imagenes_tematicas_alerta_ab42 import consultas
 
 
@@ -34,6 +37,33 @@ class CoherenciaAB47(unittest.TestCase):
         self.assertFalse(errores_permisos_aplicaciones(tema, BUENO))
         with self.assertRaisesRegex(ValueError,"ajustes/permisos"):
             relevancia_permisos(tema, [{"titulo":"File:Person using smartphone.jpg"}])
+
+    def test_solo_fotos_aptas_en_categoria_privacidad(self):
+        self.assertFalse(titulo_pertinente(
+            "privacidad","File:Laptop privacy smartphone.jpg"
+        ))
+        self.assertFalse(titulo_pertinente(
+            "privacidad","File:Feature phone with keypad.jpg"
+        ))
+        self.assertTrue(titulo_pertinente(
+            "privacidad","File:Smartphone in hand 2026.jpg"
+        ))
+
+    def test_esquema_real_de_permisos_se_dibuja_sobre_foto(self):
+        tema="Cómo comprobar los permisos de privacidad de una aplicación"
+        foto=Image.new("RGB",(540,960),(35,80,125))
+        inicio=montaje._render_capa(
+            foto,tema,"Revisa los permisos",.06,False
+        )
+        panel=montaje._render_capa(
+            foto,tema,"Revisa los permisos",.45,False
+        )
+        self.assertNotEqual(inicio.getpixel((70,200)),panel.getpixel((70,200)))
+        relevancia_permisos(tema,[{"titulo":"File:Smartphone in hand.jpg"}],esquema=True)
+        with self.assertRaisesRegex(ValueError,"ajustes/permisos"):
+            relevancia_permisos(tema,[{"titulo":"File:Smartphone in hand.jpg"}])
+        with self.assertRaisesRegex(ValueError,"portátiles"):
+            relevancia_permisos(tema,[{"titulo":"File:Laptop privacy smartphone.jpg"}],esquema=True)
 
     def test_guion_real_incorrecto_debe_ser_rechazado(self):
         i = revisar(TEMA, MALO)

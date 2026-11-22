@@ -11,6 +11,9 @@ on:
       - "generar_guion_local.py"
       - "test_ab50_catalogo_lotes.py"
       - "test_documentales_alerta_ab50.py"
+      - "test_ab62_planos.py"
+      - "planos_alerta_ab62.py"
+      - "generar_documental_alerta.py"
       - "test_auditoria_audiovisual.py"
       - "auditoria_audiovisual.py"
       - "relevancia_escenas_dn50.py"
@@ -63,7 +66,7 @@ jobs:
             generar_guion_largo.py
 
       - name: Probar catálogos, reservas, guiones y fotogramas
-        run: python -m unittest -v test_lotes_privados test_documentales_alerta_ab50 test_ab50_catalogo_lotes test_auditoria_audiovisual test_relevancia_escenas_dn50
+        run: python -m unittest -v test_lotes_privados test_documentales_alerta_ab50 test_ab62_planos test_ab50_catalogo_lotes test_auditoria_audiovisual test_relevancia_escenas_dn50
 
       - name: Probar plan real de los cuatro botones sin despachar
         run: |

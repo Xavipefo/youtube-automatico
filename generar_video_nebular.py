@@ -527,10 +527,30 @@ def licencia_tipo(texto):
 # DESCARGAR RECURSOS
 # ==========================================================
 
+def url_wikimedia_foto_valida(url):
+    """Commons puede devolver miniaturas desde thumb.wikimedia.org.
+
+    Aceptar exclusivamente los dos CDN oficiales HTTPS, sin credenciales.
+    La validación se repite tras cada redirección.
+    """
+    try:
+        parsed = urllib.parse.urlsplit(str(url))
+        return (
+            parsed.scheme == "https"
+            and parsed.hostname in {"upload.wikimedia.org", "thumb.wikimedia.org"}
+            and not parsed.username and not parsed.password
+        )
+    except (ValueError, TypeError):
+        return False
+
+
 def descargar(
     url,
     limite=7_000_000
 ):
+
+    if not url_wikimedia_foto_valida(url):
+        raise ValueError("URL de imagen fuera de los CDN oficiales de Commons")
 
     peticion = urllib.request.Request(
         url,
@@ -544,9 +564,7 @@ def descargar(
         timeout=14
     ) as respuesta:
 
-        if not respuesta.geturl().startswith(
-            "https://upload.wikimedia.org/"
-        ):
+        if not url_wikimedia_foto_valida(respuesta.geturl()):
             raise ValueError(
                 "Redirección de archivo no permitida"
             )
@@ -690,9 +708,7 @@ def buscar_foto(
 
         if (
             fuente_url in fuentes_usadas
-            or not archivo_url.startswith(
-                "https://upload.wikimedia.org/"
-            )
+            or not url_wikimedia_foto_valida(archivo_url)
         ):
             continue
 

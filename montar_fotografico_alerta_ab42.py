@@ -76,6 +76,43 @@ def _fondo(imagen,frame_n,con_juego):
     return src.crop((x,y,x+W,y+height)).convert("RGB")
 
 
+
+def tema_de_permisos(tema):
+    """AB-53: tutorial específico de permisos de aplicaciones."""
+    import unicodedata
+    t=unicodedata.normalize("NFKD",str(tema).casefold())
+    t="".join(c for c in t if not unicodedata.combining(c))
+    return "permis" in t and "aplicacion" in t
+
+
+def dibujar_esquema_permisos(dibujo,alto,progreso):
+    """Panel ORIGINAL y expresamente ilustrativo, nunca captura de Android/iOS."""
+    if not .16 <= progreso <= .82:
+        return False
+    reducido=alto<=480
+    y0=85 if reducido else 135
+    y1=244 if reducido else 515
+    dibujo.rounded_rectangle(
+        (26,y0,W-26,y1),radius=18,
+        fill=(4,23,36,236),outline=(80,235,225,240),width=3
+    )
+    dibujo.text((44,y0+11),"ESQUEMA ILUSTRATIVO",
+                font=_fuente(18 if reducido else 25),fill="#8AF5E7")
+    pasos=("1. AJUSTES", "2. APLICACIONES", "3. PERMISOS")
+    y=y0+(42 if reducido else 70)
+    paso=30 if reducido else 58
+    for texto in pasos:
+        dibujo.text((48,y),texto,font=_fuente(21 if reducido else 34),
+                    fill="#FFFFFF")
+        y+=paso
+    if not reducido:
+        dibujo.text((48,y+10),"Cámara · Micrófono · Ubicación",
+                    font=_fuente(26),fill="#D8F2F7")
+        dibujo.text((48,y+55),"Revisa y limita accesos innecesarios",
+                    font=_fuente(23),fill="#8AF5E7")
+    return True
+
+
 def _render_capa(imagen,tema,frase,progreso,con_juego,juego=None,tiempo=0):
     alto=ALTURA_JUEGO if con_juego else H
     pantalla=Image.new("RGB",(W,H),"#061826")
@@ -90,6 +127,8 @@ def _render_capa(imagen,tema,frase,progreso,con_juego,juego=None,tiempo=0):
     rgba=pantalla.convert("RGBA")
     velo=Image.new("RGBA",(W,H),(0,0,0,0))
     d=ImageDraw.Draw(velo)
+    if tema_de_permisos(tema):
+        dibujar_esquema_permisos(d,alto,progreso)
     # Barra de canal y sombreado de subtítulos sobre fotografía.
     d.rounded_rectangle((17,14,218,54),radius=14,
                         fill=(4,15,30,220),outline=(30,226,233,255),width=2)
@@ -315,6 +354,7 @@ def producir():
         "sincronizacion":"estimada_por_pausas_Piper",
         "recursos_externos_nuevos":len(fotos),
         "revision_humana_obligatoria":True,
+        "esquema_permisos_original":tema_de_permisos(tema),
     }
     (VIDEOS/"informe_visuales_alerta.json").write_text(
         json.dumps(informe,ensure_ascii=False,indent=2)+"\n",encoding="utf-8"

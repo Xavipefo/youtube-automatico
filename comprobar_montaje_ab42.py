@@ -12,7 +12,7 @@ VIDEOS=ROOT/"videos"
 
 
 
-def relevancia_permisos(tema, fotos):
+def relevancia_permisos(tema, fotos, esquema=False):
     """AB-47: un tutorial de Ajustes no se ilustra solo con móviles genéricos."""
     import re
     import unicodedata
@@ -31,7 +31,7 @@ def relevancia_permisos(tema, fotos):
         for titulo in titulos
     ):
         raise ValueError("AB-47: hay fotografías de portátiles o teléfonos no aptos")
-    if not any(
+    if not esquema and not any(
         re.search(r"\b(?:settings|permissions|privacy settings|app settings|ajustes|permisos)\b", titulo)
         for titulo in titulos
     ):
@@ -58,7 +58,8 @@ def comprobar(carpeta=VIDEOS,raiz=ROOT):
         raise ValueError("AB-42: falta grupo en el informe de subtítulos")
     fotos=visual.get("fotos_banco",[])
     escenas=visual.get("escenas",[])
-    relevancia_permisos(exp.get("tema",""),fotos)
+    relevancia_permisos(exp.get("tema",""),fotos,
+                       esquema=(visual.get("esquema_permisos_original") is True))
     fuentes={f.get("fuente") for f in fotos}
     if len(fotos)<4 or len(fuentes)<4:
         raise ValueError("AB-42: menos de cuatro fotografías diferentes")

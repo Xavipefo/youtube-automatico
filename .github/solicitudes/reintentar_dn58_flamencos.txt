@@ -2,3 +2,6 @@ solicitud=DN58-20261122-REINTENTO01
 confirmacion=SOLO_PRIVADO
 tema=Cómo consiguen su color los flamencos
 motivo=Fallo anterior por falta de consultas Commons; corrección DN-58 validada
+
+preflight_aprobado=45060732626
+ultima_correccion=DN58.3_CDN_Wikimedia

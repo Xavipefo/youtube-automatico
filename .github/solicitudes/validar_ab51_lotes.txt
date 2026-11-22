@@ -4,4 +4,4 @@ short=Cómo comprobar los permisos de privacidad de una aplicación
 largo=sms-bancarios
 objetivo=validar botón de lotes y generar MP4 privados sin publicación abierta
 fecha=2026-11-22
-solicitud=AB51-VALIDACION-LOTES-20261122-01
+solicitud=AB51-VALIDACION-LOTES-20261122-02

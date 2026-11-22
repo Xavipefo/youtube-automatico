@@ -2,6 +2,9 @@
 import json
 import tempfile
 import unittest
+import shutil
+import wave
+from unittest.mock import patch
 from pathlib import Path
 
 from PIL import Image
@@ -43,6 +46,36 @@ class DocumentalesAlertaTest(unittest.TestCase):
             ruta=Path(carpeta)/"frame.jpg"
             salida.save(ruta)
             self.assertGreater(ruta.stat().st_size,2000)
+
+    @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"),
+                         "El render de prueba requiere FFmpeg")
+    def test_ffmpeg_genera_mp4_horizontal_con_audio_real(self):
+        tema=ab.leer(ab.CATALOGO)[0]
+        with tempfile.TemporaryDirectory() as temp:
+            trabajo=Path(temp)
+            audio=trabajo/"voz.wav"
+            segundos=4.2
+            with wave.open(str(audio),"wb") as w:
+                w.setnchannels(1)
+                w.setsampwidth(2)
+                w.setframerate(12000)
+                w.writeframes(bytes(12000*2*int(segundos*12000)))
+            fotos=[
+                {"imagen":Image.new("RGB",(800,600),(40+i*30,60,110)),
+                 "titulo":f"File:Foto-de-prueba-{i}.jpg",
+                 "fuente":f"https://commons.wikimedia.org/wiki/File:Test_{i}.jpg",
+                 "autor":"Autor de prueba","licencia":"CC BY 4.0"}
+                for i in range(3)
+            ]
+            with patch.object(ab,"TRABAJO",trabajo):
+                video,creditos,planos,duracion=ab.renderizar(
+                    tema,fotos,audio,[0.6]*7
+                )
+            self.assertTrue(video.is_file())
+            self.assertGreater(video.stat().st_size,3000)
+            self.assertEqual(len(creditos),3)
+            self.assertGreaterEqual(planos,21)
+            self.assertAlmostEqual(duracion,4.2,delta=1.5)
 
     def test_cada_capitulo_produce_frases_breves(self):
         tema=ab.leer(ab.CATALOGO)[0]

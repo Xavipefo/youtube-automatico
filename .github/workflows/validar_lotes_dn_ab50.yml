@@ -8,6 +8,8 @@ on:
       - "subir_largo_alerta.py"
       - "generar_guion_largo.py"
       - "test_lotes_privados.py"
+      - "generar_guion_local.py"
+      - "test_ab50_catalogo_lotes.py"
       - "test_documentales_alerta_ab50.py"
       - "canales/alerta_binaria/temas_largos.json"
       - "canales/alerta_binaria/historial_largos.json"
@@ -56,7 +58,7 @@ jobs:
             generar_guion_largo.py
 
       - name: Probar catálogos, reservas, guiones y fotogramas
-        run: python -m unittest -v test_lotes_privados test_documentales_alerta_ab50
+        run: python -m unittest -v test_lotes_privados test_documentales_alerta_ab50 test_ab50_catalogo_lotes
 
       - name: Probar plan real de los cuatro botones sin despachar
         run: |

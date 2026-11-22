@@ -251,8 +251,17 @@ def crear_presentacion(tema,fotos,creditos,duraciones):
     variantes={
         "sms-bancarios":("¿ES DE TU BANCO?","SMS FALSO","NO DES TUS CLAVES"),
         "codigos-qr":("¿QR TRAMPA?","REVISA EL DESTINO","NO ESCANEES A CIEGAS"),
+        "copias-seguridad-321":("COPIAS 3-2-1","¿PUEDES RECUPERARLO?","PRUEBA TU COPIA"),
+        "doble-factor":("ACTIVA EL 2FA","NO APRUEBES ESO","PROTEGE TU CUENTA"),
+        "gestores-contrasenas":("GESTOR DE CLAVES","NO REPITAS CLAVES","TU CLAVE MAESTRA"),
     }
-    opciones=variantes.get(tema["id"],(tema["tema"],"REVISA LAS SEÑALES","PROTEGE TUS DATOS"))
+    opciones=variantes.get(tema["id"],(tema["tema"][:30],"GUÍA DE SEGURIDAD","VERIFICA ANTES DE ACTUAR"))
+    # AB-59: evitar que los textos sobrepasen el panel. Las miniaturas
+    # son información editorial, no una transcripción del título completo.
+    for etiqueta in opciones:
+        d_prueba=ImageDraw.Draw(Image.new("RGB",(W,H)))
+        if len(renglones(d_prueba,etiqueta.upper(),fuente(66,True),815,3))>3:
+            raise ValueError("Miniatura demasiado larga")
     for i,texto in enumerate(opciones):
         im=ImageOps.fit(fotos[i%len(fotos)]["imagen"].convert("RGB"),(W,H))
         oscura=Image.new("RGBA",(W,H),(0,0,0,0))

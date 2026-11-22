@@ -84,6 +84,22 @@ class SeleccionDN45(unittest.TestCase):
         self.assertLessEqual(cuenta[0],15)
         self.assertEqual(len({f["atribucion"]["fuente"] for f in fotos}),len(fotos))
 
+    def test_flamencos_tienen_consultas_reales_y_no_figuras_decorativas(self):
+        tema="Cómo consiguen su color los flamencos"
+        plan=visual.plan_busquedas(tema,"Los pigmentos proceden de su dieta")
+        self.assertGreaterEqual(len(plan),5)
+        self.assertIn("flamingo", " ".join(x[0] for x in plan).lower())
+        self.assertTrue(visual.validar_titulo(
+            tema,"File:Phoenicopterus roseus flamingo in lagoon.jpg",
+            ("flamingo","phoenicopterus")))
+        for titulo in (
+            "File:Plastic flamingo garden decoration.jpg",
+            "File:Flamingo hotel Las Vegas.jpg",
+            "File:Flamingo cartoon illustration.jpg",
+        ):
+            self.assertFalse(visual.validar_titulo(
+                tema,titulo,("flamingo","phoenicopterus")))
+
     def test_recupera_tercera_imagen_de_consulta_ya_verificada(self):
         """Dos consultas exitosas pueden aportar tres archivos distintos."""
         historial={}

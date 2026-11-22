@@ -37,7 +37,8 @@ CATEGORIAS={
     "tiendas": ("Credit cards","Laptop computers"),
     "enlaces": ("Laptop computers","Computer keyboards"),
     "malware": ("Laptop computers","Computer keyboards"),
-    "copias": ("External hard disk drives","USB flash drives"),
+    "copias": ("External hard disk drives","Network-attached storage",
+               "Computer data storage","Data backup"),
     "empleo": ("Laptop computers","People with smartphones"),
     "embarque": ("Boarding passes","Passports"),
 }
@@ -113,6 +114,14 @@ def titulo_pertinente(categoria,titulo):
         if "keyboard" in t and not any(
             p in t for p in ("laptop","notebook","email","mail","inbox")
         ):
+            return False
+    # AB-61: una memoria USB antigua o un concentrador de puertos no
+    # demuestra cómo crear, versionar o recuperar copias de seguridad.
+    if categoria=="copias":
+        veto=("usb stick", "usb flash disk", "usb flash drive", "usb hub",
+              "usb hubs", "pen drive", "thumb drive", "memory stick",
+              "hub connected", "usb key")
+        if any(x in t for x in veto):
             return False
     if categoria=="privacidad":
         no_aptos=("laptop","notebook computer","keypad","feature phone",

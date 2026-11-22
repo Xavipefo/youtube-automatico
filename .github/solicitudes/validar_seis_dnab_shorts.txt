@@ -1,0 +1,6 @@
+solicitud=DNAB57-20261122-S01
+confirmacion=SOLO_PRIVADO
+dato_nebular=Cómo consiguen su color los flamencos
+alerta_binaria=Cómo identificar un remitente sospechoso en un correo
+modo_minijuego_alerta_binaria=sin
+objetivo=Shorts reales en privado después del preflight DN-36.5

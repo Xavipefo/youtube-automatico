@@ -58,3 +58,32 @@ La búsqueda de Shorts intenta reunir hasta **cinco fotografías** del mismo con
 ## Notas sobre cuota y costes
 
 Las voces, descargas, FFmpeg, los modelos locales, la subida a YouTube y el tiempo de GitHub Actions siguen consumiendo recursos. Pedir seis vídeos **no acelera seis veces** la producción. No encadenes múltiples lotes mientras los anteriores estén ejecutándose: comprueba primero Actions e historial.
+
+
+## DN-50 / AB-56: mejoras de contenido y auditoría (22/11/2026)
+
+**Dato Nebular:** el selector de fotografías de Shorts compara términos del
+guion en español con el título de los archivos de Commons en español e inglés,
+incluyendo un vocabulario científico limitado y explícito. El informe
+`videos/informe_imagenes_dn45.json` muestra qué escenas carecen de coincidencia
+textual en el título. **Una coincidencia en metadatos no demuestra que la imagen
+represente el concepto**; la revisión visual continúa siendo obligatoria.
+
+**Alerta Binaria:** el catálogo `canales/alerta_binaria/temas_largos.json`
+incluye también `doble-factor`, `gestores-contrasenas` y
+`copias-seguridad-321`. Cada uno contiene 7 capítulos originales,
+fuentes de CISA/INCIBE y un guion de unos 700 términos. Son temas preparados
+para el generador privado, **no vídeos ya generados**.
+
+**Los dos canales:** antes de cada subida privada se realiza
+`auditoria_audiovisual.py`, que comprueba formato, duración, presencia de
+narración, varios fotogramas separados y nivel de audio. Bloquea MP4 negros,
+congelados o silenciosos y deja un informe JSON. No verifica el sentido de las
+imágenes, los permisos comerciales ni las afirmaciones editoriales.
+
+```bash
+python -m unittest -v test_auditoria_audiovisual test_relevancia_escenas_dn50 test_documentales_alerta_ab50
+```
+
+No pulsar repetidamente el botón de lote ante un fallo posterior a una subida:
+comprobar antes el historial y el canal de YouTube Studio.

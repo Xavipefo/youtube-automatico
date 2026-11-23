@@ -7,6 +7,10 @@ TEMA="Cómo detectar una falsa asistencia técnica en una llamada"
 
 class AsistenciaTecnicaAB70(unittest.TestCase):
     def test_alternativa_especifica_pasa_todos_los_controles(self):
+        informe=ab.revisar(
+            TEMA,ab.GUION_ASISTENCIA+" "+
+            ab.original.FRASES["alerta_binaria"][0])
+        self.assertEqual(informe.get("errores"),[],informe)
         guion=ab.respaldo_especifico(TEMA)
         self.assertEqual(guion,ab.GUION_ASISTENCIA)
         self.assertTrue(ab.candidato_valido(TEMA,guion))

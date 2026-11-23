@@ -1799,6 +1799,12 @@ def seleccionar_tema(
             print("AB-50: tema de prueba autorizado y revisado.",flush=True)
             return tema_manual
 
+        # CE-90: la primera entrada de la cola, sin sorteo ni mezcla.
+        from cola_editorial import leer_cola, elegir
+        if leer_cola("alerta_binaria", "short") is not None:
+            revisados = leer_lista(RUTA_TEMAS_REVISADOS_ALERTA)
+            return elegir("alerta_binaria", "short",
+                         list(dict.fromkeys(revisados + temas)), historial)
         return seleccionar_tema_alerta(
             temas,
             historial
@@ -1819,6 +1825,9 @@ def seleccionar_tema(
 
     from priorizar_temas_nebular import elegir_tema
 
+    from cola_editorial import leer_cola, elegir
+    if leer_cola("dato_nebular", "short") is not None:
+        return elegir("dato_nebular", "short", temas, historial)
     return elegir_tema(
         temas,
         historial,

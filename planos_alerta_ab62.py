@@ -38,7 +38,7 @@ def palabras(texto):
     txt=unicodedata.normalize("NFKD",str(texto or "").casefold())
     txt="".join(c for c in txt if not unicodedata.combining(c))
     base={x for x in re.findall(r"[a-z0-9]+",txt)
-          if len(x)>2 and x not in EXCLUIR}
+          if (len(x)>2 or x in {"qr","2fa"}) and x not in EXCLUIR}
     ampliado=set(base)
     for x in base:
         ampliado.update(SINONIMOS.get(x,()))

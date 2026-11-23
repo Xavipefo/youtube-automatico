@@ -161,6 +161,15 @@ jobs:
         run: |
           set -euo pipefail
           python subir_largo_alerta.py --registrar
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from cola_editorial import retirar
+          resultado=json.loads(Path("videos_largos_alerta/trabajo/youtube_largo_resultado.json").read_text(encoding="utf-8"))
+          if resultado.get("privacidad_verificada") is not True and resultado.get("privacidad") != "private":
+              raise RuntimeError("Documental no confirmado privado; conservar cola")
+          retirar("alerta_binaria", "largo", resultado["tema_id"])
+          PY
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add canales/alerta_binaria/historial_largos.json

@@ -256,6 +256,12 @@ def validar_titulo(tema, titulo, pistas):
             "spectrum graph", "spectrum chart", "rainbow trout", "rainbow fish",
             "rainbow cake", "rainbow cupcake", "rainbow art",
             "rainbow six", "rainbow warrior", "rainbow loom",
+            # DN-77: regresión de títulos ambiguos del MP4 real.
+            "rainbow rising", "rainbow lights", "rainbow lighting",
+            "rainbow illuminated", "rainbow illumination",
+            "rainbow building", "rainbow facade", "rainbow hotel",
+            "rainbow stadium", "rainbow architecture",
+            "rainbow installation", "rainbow neon", "rainbow bridge lights",
         )
         if any(_contiene(nombre,x) for x in no_meteorologia):
             return False

@@ -1218,6 +1218,15 @@ def ab_reglas(tema):
 
         apoyo = ''
 
+        # AB-78: no convertir un título descriptivo en una portada
+        # ilegible o en una frase cortada (muestra del 23/11/2026).
+        if ab_tiene(t, r'\\b(?:asistencia|soporte)\\s+tecnica\\b') and ab_tiene(
+            t, r'\\b(?:llamada|telefono|telefonica)\\b'
+        ):
+            principal = '¿SOPORTE FALSO?'
+            apoyo = 'NO DES ACCESO REMOTO'
+            icono = 'telefono'
+
     if not 15 <= len(titulo) <= 100:
         if len(tema) <= 100:
             titulo = limpiar(tema)

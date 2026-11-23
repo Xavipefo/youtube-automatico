@@ -119,12 +119,17 @@ jobs:
             --orientacion horizontal --minimo 180 --maximo 1200 \
             --informe videos_largos_alerta/trabajo/auditoria_audiovisual.json
 
+      - name: QA-77 - Filtrar fotografías del documental antes de YouTube
+        run: |
+          python auditoria_prepublicacion_qa77.py --canal alerta_binaria --formato largo
+
       - name: Guardar revisión de vídeo (sin exponer MP4 privado)
         uses: actions/upload-artifact@v4
         with:
           name: alerta-binaria-largo-revision
           path: |
             videos_largos_alerta/trabajo/control_calidad.json
+            videos_largos_alerta/trabajo/informe_qa77.json
             videos_largos_alerta/trabajo/titulo.txt
             videos_largos_alerta/trabajo/descripcion.txt
             videos_largos_alerta/trabajo/miniatura.jpg

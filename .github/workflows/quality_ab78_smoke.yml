@@ -1,0 +1,26 @@
+name: "AB-78 - Miniaturas sin truncar"
+on:
+  pull_request:
+    paths:
+      - "generar_presentacion.py"
+      - "optimizar_presentacion_alerta.py"
+      - "portadas_neon_alerta_ab41.py"
+      - "test_ab78_miniaturas.py"
+      - ".github/workflows/quality_ab78_smoke.yml"
+permissions:
+  contents: read
+jobs:
+  sin-ffmpeg:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Instalar PIL sin FFmpeg
+        run: python -m pip install --disable-pip-version-check Pillow==11.3.0
+      - name: Validar artefactos de calidad sin publicar
+        run: python -m unittest -v test_ab78_miniaturas test_qa77_regresiones

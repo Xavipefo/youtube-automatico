@@ -536,6 +536,10 @@ jobs:
             --orientacion vertical --minimo 10 --maximo 180 \
             --informe videos/auditoria_audiovisual.json
 
+      - name: QA-77 - Bloquear fotos ajenas y guiones incoherentes
+        run: |
+          python auditoria_prepublicacion_qa77.py --canal alerta_binaria --formato short
+
       - name: AB-34.7 - Generar informe HTML de revision
         if: always()
         run: |
@@ -595,6 +599,7 @@ jobs:
             videos/calidad_ab42.json
             videos/fotos_alerta_ab42/
             videos/control_calidad_alerta.json
+            videos/informe_qa77.json
             videos/contacto_calidad_alerta.jpg
             audio/narracion.wav
             guiones/guion.txt

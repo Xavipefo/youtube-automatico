@@ -11,6 +11,7 @@ class AsistenciaTecnicaAB70(unittest.TestCase):
             TEMA,ab.GUION_ASISTENCIA+" "+
             ab.original.FRASES["alerta_binaria"][0])
         self.assertEqual(informe.get("errores"),[],informe)
+        ab.original.validar_guion(ab.GUION_ASISTENCIA,TEMA,"alerta_binaria")
         guion=ab.respaldo_especifico(TEMA)
         self.assertEqual(guion,ab.GUION_ASISTENCIA)
         self.assertTrue(ab.candidato_valido(TEMA,guion))

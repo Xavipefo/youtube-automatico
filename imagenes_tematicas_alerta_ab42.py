@@ -261,10 +261,11 @@ def seleccionar(tema,key=None,search=None,download=None,minimo=MIN_FOTOS):
                 # la familia temática (teléfono, banco, ordenador, etc.).
                 if not any(normal(p) in normal(alt).split() for p in pistas):
                     continue
-                if categoria=="privacidad" and any(
-                    x in normal(alt) for x in
-                    ("laptop","computer","keypad","feature phone","desktop")
-                ):
+                # AB-77: Pexels debe cumplir las mismas exclusiones
+                # semánticas que Commons. Nunca aprobar una foto porque
+                # la búsqueda incluya una palabra ambigua del tema.
+                from categorias_commons_alerta_ab43 import titulo_pertinente
+                if not titulo_pertinente(categoria,alt):
                     continue
                 img=download(img_url)
             except (KeyError,TypeError,ValueError,OSError) as e:

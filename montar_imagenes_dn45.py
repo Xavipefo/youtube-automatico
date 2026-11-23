@@ -33,6 +33,15 @@ MAX_PLANO = 3.60
 # Asociar conceptos al sujeto, no a palabras superficiales del guion.
 # NINGUNA consulta "ocean underwater" tiene cabida en un vídeo de huracanes.
 FAMILIAS = (
+    (("arcoiris","arco iris","rainbow"), (
+        ("rainbow atmospheric optics", ("rainbow",)),
+        ("double rainbow sky", ("rainbow",)),
+        ("rainbow clouds landscape", ("rainbow",)),
+        ("rainbow reflection weather", ("rainbow",)),
+        ("rainbow sunlight raindrops", ("rainbow",)),
+        ("rainbow meteorology NOAA", ("rainbow",)),
+        ("rainbow sky after rain", ("rainbow",)),
+    )),
     (("flamencos", "ave flamenco", "aves flamenco", "phoenicopterus"), (
         # DN-58.1: archivos EXACTOS CC BY 2.0/4.0 comprobados en Commons.
         # No cambiar por búsquedas generales si no hay fotos suficientes.
@@ -235,6 +244,22 @@ def validar_titulo(tema, titulo, pistas):
         if any(_contiene(nombre,x) for x in descarte):
             return False
         if not any(_contiene(nombre,x) for x in ("flamingo","phoenicopterus")):
+            return False
+    # DN-69: el término "rainbow" aparece en minerales, celebraciones,
+    # gráficos y manuales. No son fotografías del fenómeno óptico.
+    if any(_contiene(tema,x) for x in ("arcoiris","arco iris","rainbow")):
+        no_meteorologia=(
+            "white house", "scotus", "same sex", "gay marriage",
+            "rainbow flag", "pride", "body painting", "rainbow obsidian",
+            "obsidian", "density rainbow", "density chart", "density lab",
+            "document", "handout", "workbook", "handbook", "worksheet",
+            "spectrum graph", "spectrum chart", "rainbow trout", "rainbow fish",
+            "rainbow cake", "rainbow cupcake", "rainbow art",
+            "rainbow six", "rainbow warrior", "rainbow loom",
+        )
+        if any(_contiene(nombre,x) for x in no_meteorologia):
+            return False
+        if not _contiene(nombre,"rainbow"):
             return False
     # Defensa explícita contra el falso positivo del workflow DN-44.
     if any(_contiene(tema, x) for x in

@@ -84,6 +84,28 @@ class SeleccionDN45(unittest.TestCase):
         self.assertLessEqual(cuenta[0],15)
         self.assertEqual(len({f["atribucion"]["fuente"] for f in fotos}),len(fotos))
 
+    def test_arcoiris_no_usa_fotos_de_minerales_politica_ni_manuales(self):
+        tema="Por qué aparecen los arcoíris"
+        consultas=visual.plan_busquedas(tema,"La luz se refracta en gotas")
+        self.assertTrue(consultas)
+        self.assertIn("rainbow",consultas[0][0])
+        for titulo in (
+            "File:White House rainbow for SCOTUS ruling on same-sex marriage.jpg",
+            "File:Density Rainbow.png",
+            "File:Rainbow obsidian 3.jpg",
+            "File:Rainbow Cake.jpg",
+            "File:Rainbow trout.jpg",
+        ):
+            self.assertFalse(visual.validar_titulo(
+                tema,titulo,("rainbow",)),titulo)
+        for titulo in (
+            "File:Rainbow with reflection - NOAA.jpg",
+            "File:(PANORAMA) Just a Rainbow (6696824735).jpg",
+            "File:Double Rainbow sky after rain.jpg",
+        ):
+            self.assertTrue(visual.validar_titulo(
+                tema,titulo,("rainbow",)),titulo)
+
     def test_flamencos_tienen_consultas_reales_y_no_figuras_decorativas(self):
         tema="Cómo consiguen su color los flamencos"
         plan=visual.plan_busquedas(tema,"Los pigmentos proceden de su dieta")

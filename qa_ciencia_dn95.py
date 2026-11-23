@@ -41,7 +41,7 @@ def errores_verificables(tema,guion):
                 "Júpiter: distinguir bandas nubosas, vórtices y la Gran Mancha Roja "
                 "de los anillos físicos del planeta."
             )
-    if re.search(r"\b(?:aire|gas)\s+(?:se convierte|se transforma)\s+en\s+nubes\b",g):
+    if re.search(r"\b(?:aire|gas)\b[^.!?]{0,120}\b(?:se convierte|se transforma)\s+en\s+nubes\b",g):
         errores.append(
             "Formación de nubes: aclarar que condensan sustancias, "
             "no que todo el aire se transforme en nubes."

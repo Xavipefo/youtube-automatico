@@ -1,0 +1,50 @@
+name: "CE-90 - Validar las 4 colas DN/AB sin generar vídeos"
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "cola_editorial.py"
+      - "generar_guion_local.py"
+      - "generar_guion_largo.py"
+      - "generar_documental_alerta.py"
+      - "lanzar_lotes_privados.py"
+      - "registrar_tema.py"
+      - "test_cola_editorial_3meses.py"
+      - "canales/dato_nebular/**"
+      - "canales/alerta_binaria/**"
+      - "calendario_editorial_3meses.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ce90-validacion
+  cancel-in-progress: true
+
+jobs:
+  validar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compilar los selectores y registradores
+        run: |
+          python -m py_compile cola_editorial.py generar_guion_local.py generar_guion_largo.py generar_documental_alerta.py lanzar_lotes_privados.py registrar_tema.py
+      - name: Verificar cobertura, orden, calidad de guiones largos y lotes
+        run: |
+          python -m unittest test_cola_editorial_3meses test_lotes_privados -v
+      - name: Resumen de capacidad editorial sin publicar
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          x=json.loads(Path("calendario_editorial_3meses.json").read_text(encoding="utf-8"))
+          print("Cuota:",x["total"])
+          print("Stock:",x["stock_inicial"])
+          print("La validación no genera ni publica ningún vídeo.")
+          PY

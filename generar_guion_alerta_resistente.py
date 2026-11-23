@@ -705,7 +705,7 @@ GUIÓN_ENLACE = (
 # AB-70: alternativa verificada solo para el tema exacto de asistencia
 # técnica fallido en el ciclo de pruebas del 23/11/2026.
 GUION_ASISTENCIA = (
-    "¿Te llaman ofreciendo una asistencia técnica que nunca solicitaste? Un supuesto técnico afirma que tu ordenador está infectado y te pide instalar una aplicación de acceso remoto. Esa llamada puede ser una suplantación para controlar tu dispositivo o robar información. No compartas contraseñas ni códigos de verificación, y no instales programas indicados por desconocidos. Corta la llamada sin seguir sus instrucciones. Entra tú mismo en la web oficial del fabricante o servicio y contacta con su soporte desde allí. Si ya diste acceso, desconecta el equipo de internet y busca ayuda especializada para revisarlo."
+    "¿Te llaman ofreciendo una asistencia técnica que nunca solicitaste? Un supuesto técnico afirma que tu ordenador está infectado y te pide instalar una aplicación de acceso remoto. Esa llamada puede ser una suplantación para controlar tu dispositivo o robar información. No compartas contraseñas ni códigos de verificación, y no instales programas indicados por desconocidos. Corta la llamada y no obedezcas las indicaciones. Entra tú mismo en la web oficial del fabricante o servicio y contacta con su soporte desde allí. Si ya diste acceso, desconecta el equipo de internet y busca ayuda especializada para revisarlo."
 )
 
 # ============================================================

@@ -236,5 +236,1039 @@
         "texto": "La estrategia funciona cuando puedes mantenerla sin depender de la memoria. Programa las tareas, verifica que se realizan y revisa de vez en cuando el espacio disponible. Renueva soportes que muestren fallos y conserva una copia de los pasos necesarios para restaurar tus datos. Si utilizas cifrado, protege también las claves de recuperación; sin ellas podrías perder acceso a tus propios respaldos. Comprueba qué ocurrirá al cambiar de ordenador o de sistema operativo. Una copia antigua puede ser mejor que ninguna, pero un plan que revisas periódicamente es mucho más útil. El objetivo final no es coleccionar discos: es poder recuperar tus archivos cuando realmente los necesites."
       }
     ]
+  },
+  {
+    "id": "tienda-online-sospechosa",
+    "tema": "Compras online sospechosas: cómo proteger tu dinero después de pagar",
+    "visual_tema": "pantallas de comercio electrónico y pagos online",
+    "resumen": "Una compra en una tienda desconocida que luego deja de responder",
+    "fuentes": [
+      "https://www.incibe.es/ciudadania",
+      "https://www.cisa.gov/secure-our-world"
+    ],
+    "capitulos": [
+      {
+        "titulo": "Cómo empieza el riesgo",
+        "texto": "Una compra en una tienda desconocida que luego deja de responder. Antes de asumir que se trata de un hecho real conviene separar lo que hemos visto de lo que sabemos. El precio era inusualmente bajo, faltaban datos de contacto y el vendedor solicitó un pago fuera de un sistema conocido. Esta guía explica el contexto, los límites de las señales y las comprobaciones que sí ayudan. No sustituye al soporte oficial, pero ofrece un recorrido ordenado para evaluar el riesgo sin actuar por miedo. La prioridad no es reaccionar rápido: es proteger la información y obtener evidencia suficiente para tomar una decisión. También veremos cómo comunicar el incidente a otras personas si hace falta.",
+        "consejo": "Comprobar el nombre legal del comercio, el cargo real y los canales que aparecen en la entidad bancaria"
+      },
+      {
+        "titulo": "Qué señales merecen atención",
+        "texto": "La primera pregunta es qué está intentando conseguir la otra parte. En este caso, el precio era inusualmente bajo, faltaban datos de contacto y el vendedor solicitó un pago fuera de un sistema conocido. Un texto bien escrito, un logotipo conocido o un número aparentemente normal no demuestran autenticidad. Debemos examinar el canal, el tipo de petición y el contexto de llegada. Es importante no confundir una sospecha con una prueba definitiva: algunas señales también aparecen en comunicaciones legítimas. Aun así, cuando hay peticiones de claves, datos sensibles o dinero, merece la pena detener la operación y verificarla antes de continuar.",
+        "consejo": "El precio era inusualmente bajo, faltaban datos de contacto y el vendedor solicitó un pago fuera de un sistema conocido"
+      },
+      {
+        "titulo": "Verificación por un canal independiente",
+        "texto": "La comprobación más fiable se hace desde una vía distinta de la que originó la sospecha. Comprobar el nombre legal del comercio, el cargo real y los canales que aparecen en la entidad bancaria. Si necesitamos contactar con una entidad, buscamos nosotros mismos sus canales habituales en lugar de utilizar un teléfono o enlace incluido en el mensaje. Conviene comprobar qué operación concreta supuestamente está pendiente y si existen registros dentro del servicio original. Nunca hace falta entregar una contraseña para que otra persona confirme la identidad de un remitente. Este contraste independiente reduce el riesgo y evita que las apariencias sustituyan a los hechos.",
+        "consejo": "Comprobar el nombre legal del comercio, el cargo real y los canales que aparecen en la entidad bancaria"
+      },
+      {
+        "titulo": "Primeras medidas si ya ocurrió",
+        "texto": "Si el problema ya ha ocurrido, primero debemos impedir que empeore. Contactar con el banco por sus canales oficiales, guardar recibos y comunicar la incidencia sin compartir nuevas claves. No borremos conversaciones ni comprobantes antes de documentarlos, porque podrían ayudar a reconstruir lo sucedido. Cuando hay cuentas o medios de pago afectados, la prioridad es contactar con sus responsables reales, bloquear accesos y seguir sus instrucciones. Podemos necesitar un segundo dispositivo que sepamos seguro para cambiar credenciales. No es recomendable instalar nuevas aplicaciones ni pagar supuestos gastos de recuperación ofrecidos por quien inició el contacto sospechoso.",
+        "consejo": "Contactar con el banco por sus canales oficiales, guardar recibos y comunicar la incidencia sin compartir nuevas claves"
+      },
+      {
+        "titulo": "Protección antes de un incidente",
+        "texto": "La prevención útil no consiste en desconfiar de absolutamente todo, sino en crear hábitos repetibles. Verificar el comercio antes de pagar y activar avisos de movimientos. Conviene dedicar unos minutos a revisar los ajustes de seguridad y los canales de recuperación antes de necesitar utilizarlos. También ayuda contar con una persona de confianza o un procedimiento de verificación cuando aparece una solicitud urgente. Una contraseña única y la autenticación adicional reducen determinados riesgos, aunque no resuelven por sí solas todos los fraudes. La defensa mejora cuando verificamos acciones concretas, no cuando confiamos solo en la apariencia.",
+        "consejo": "Verificar el comercio antes de pagar y activar avisos de movimientos"
+      },
+      {
+        "titulo": "Ejemplo práctico y decisiones seguras",
+        "texto": "Imaginemos una situación posible: una persona descubre que el seguimiento del pedido no existe y recibe un segundo enlace para pagar supuestas tasas. La reacción más segura es evitar decisiones irreversibles mientras comprobamos el origen por un canal independiente. Podemos guardar una captura o los datos mínimos necesarios para documentar la incidencia, sin difundir información de otras personas. Después revisamos si existen movimientos, accesos o cambios que no reconocemos. Este ejercicio sirve para practicar el orden correcto: detenerse, verificar, contener y comunicar. No necesitamos convertir cualquier aviso inesperado en una emergencia para actuar con prudencia.",
+        "consejo": "Detenerse, verificar y documentar"
+      },
+      {
+        "titulo": "Lista de comprobación y conclusiones",
+        "texto": "Como resumen práctico, recordemos cinco pasos: identificar la petición, evitar enlaces o instrucciones desconocidas, verificar por canales oficiales, proteger cuentas o pagos afectados y documentar lo sucedido. Contactar con el banco por sus canales oficiales, guardar recibos y comunicar la incidencia sin compartir nuevas claves. Para futuros contactos, verificar el comercio antes de pagar y activar avisos de movimientos. Si existe una pérdida económica o amenaza, los servicios oficiales de ayuda pueden orientar sobre la denuncia y los siguientes pasos. No hay una señal aislada que garantice seguridad absoluta. Lo importante es mantener un método claro y adaptarlo al contexto concreto de cada situación.",
+        "consejo": "Verificar el comercio antes de pagar y activar avisos de movimientos"
+      }
+    ]
+  },
+  {
+    "id": "perfiles-falsos-redes",
+    "tema": "Perfiles falsos en redes sociales: señales y comprobaciones seguras",
+    "visual_tema": "perfiles de redes sociales y mensajes privados",
+    "resumen": "Una cuenta que utiliza fotografías y nombre de otra persona para pedir confianza",
+    "fuentes": [
+      "https://www.incibe.es/ciudadania",
+      "https://www.cisa.gov/secure-our-world"
+    ],
+    "capitulos": [
+      {
+        "titulo": "Cómo empieza el riesgo",
+        "texto": "Una cuenta que utiliza fotografías y nombre de otra persona para pedir confianza. Antes de asumir que se trata de un hecho real conviene separar lo que hemos visto de lo que sabemos. La cuenta recién creada envía mensajes urgentes, evita una conversación verificable y solicita datos fuera de la red. Esta guía explica el contexto, los límites de las señales y las comprobaciones que sí ayudan. No sustituye al soporte oficial, pero ofrece un recorrido ordenado para evaluar el riesgo sin actuar por miedo. La prioridad no es reaccionar rápido: es proteger la información y obtener evidencia suficiente para tomar una decisión. También veremos cómo comunicar el incidente a otras personas si hace falta.",
+        "consejo": "Comprobar desde otro canal previamente conocido si la persona controla esa cuenta"
+      },
+      {
+        "titulo": "Qué señales merecen atención",
+        "texto": "La primera pregunta es qué está intentando conseguir la otra parte. En este caso, la cuenta recién creada envía mensajes urgentes, evita una conversación verificable y solicita datos fuera de la red. Un texto bien escrito, un logotipo conocido o un número aparentemente normal no demuestran autenticidad. Debemos examinar el canal, el tipo de petición y el contexto de llegada. Es importante no confundir una sospecha con una prueba definitiva: algunas señales también aparecen en comunicaciones legítimas. Aun así, cuando hay peticiones de claves, datos sensibles o dinero, merece la pena detener la operación y verificarla antes de continuar.",
+        "consejo": "La cuenta recién creada envía mensajes urgentes, evita una conversación verificable y solicita datos fuera de la red"
+      },
+      {
+        "titulo": "Verificación por un canal independiente",
+        "texto": "La comprobación más fiable se hace desde una vía distinta de la que originó la sospecha. Comprobar desde otro canal previamente conocido si la persona controla esa cuenta. Si necesitamos contactar con una entidad, buscamos nosotros mismos sus canales habituales en lugar de utilizar un teléfono o enlace incluido en el mensaje. Conviene comprobar qué operación concreta supuestamente está pendiente y si existen registros dentro del servicio original. Nunca hace falta entregar una contraseña para que otra persona confirme la identidad de un remitente. Este contraste independiente reduce el riesgo y evita que las apariencias sustituyan a los hechos.",
+        "consejo": "Comprobar desde otro canal previamente conocido si la persona controla esa cuenta"
+      },
+      {
+        "titulo": "Primeras medidas si ya ocurrió",
+        "texto": "Si el problema ya ha ocurrido, primero debemos impedir que empeore. No enviar dinero ni documentación, guardar pruebas de suplantación y denunciar el perfil desde el servicio. No borremos conversaciones ni comprobantes antes de documentarlos, porque podrían ayudar a reconstruir lo sucedido. Cuando hay cuentas o medios de pago afectados, la prioridad es contactar con sus responsables reales, bloquear accesos y seguir sus instrucciones. Podemos necesitar un segundo dispositivo que sepamos seguro para cambiar credenciales. No es recomendable instalar nuevas aplicaciones ni pagar supuestos gastos de recuperación ofrecidos por quien inició el contacto sospechoso.",
+        "consejo": "No enviar dinero ni documentación, guardar pruebas de suplantación y denunciar el perfil desde el servicio"
+      },
+      {
+        "titulo": "Protección antes de un incidente",
+        "texto": "La prevención útil no consiste en desconfiar de absolutamente todo, sino en crear hábitos repetibles. Reducir los datos públicos y activar comprobaciones de seguridad en las cuentas. Conviene dedicar unos minutos a revisar los ajustes de seguridad y los canales de recuperación antes de necesitar utilizarlos. También ayuda contar con una persona de confianza o un procedimiento de verificación cuando aparece una solicitud urgente. Una contraseña única y la autenticación adicional reducen determinados riesgos, aunque no resuelven por sí solas todos los fraudes. La defensa mejora cuando verificamos acciones concretas, no cuando confiamos solo en la apariencia.",
+        "consejo": "Reducir los datos públicos y activar comprobaciones de seguridad en las cuentas"
+      },
+      {
+        "titulo": "Ejemplo práctico y decisiones seguras",
+        "texto": "Imaginemos una situación posible: un supuesto amigo pide una transferencia con una historia que impide llamar por teléfono. La reacción más segura es evitar decisiones irreversibles mientras comprobamos el origen por un canal independiente. Podemos guardar una captura o los datos mínimos necesarios para documentar la incidencia, sin difundir información de otras personas. Después revisamos si existen movimientos, accesos o cambios que no reconocemos. Este ejercicio sirve para practicar el orden correcto: detenerse, verificar, contener y comunicar. No necesitamos convertir cualquier aviso inesperado en una emergencia para actuar con prudencia.",
+        "consejo": "Detenerse, verificar y documentar"
+      },
+      {
+        "titulo": "Lista de comprobación y conclusiones",
+        "texto": "Como resumen práctico, recordemos cinco pasos: identificar la petición, evitar enlaces o instrucciones desconocidas, verificar por canales oficiales, proteger cuentas o pagos afectados y documentar lo sucedido. No enviar dinero ni documentación, guardar pruebas de suplantación y denunciar el perfil desde el servicio. Para futuros contactos, reducir los datos públicos y activar comprobaciones de seguridad en las cuentas. Si existe una pérdida económica o amenaza, los servicios oficiales de ayuda pueden orientar sobre la denuncia y los siguientes pasos. No hay una señal aislada que garantice seguridad absoluta. Lo importante es mantener un método claro y adaptarlo al contexto concreto de cada situación.",
+        "consejo": "Reducir los datos públicos y activar comprobaciones de seguridad en las cuentas"
+      }
+    ]
+  },
+  {
+    "id": "privacidad-redes",
+    "tema": "Privacidad en redes sociales: los datos que compartimos sin darnos cuenta",
+    "visual_tema": "fotografías con datos privados y configuración de privacidad",
+    "resumen": "Una publicación normal que revela lugares, horarios o información de terceros",
+    "fuentes": [
+      "https://www.incibe.es/ciudadania",
+      "https://www.cisa.gov/secure-our-world"
+    ],
+    "capitulos": [
+      {
+        "titulo": "Cómo empieza el riesgo",
+        "texto": "Una publicación normal que revela lugares, horarios o información de terceros. Antes de asumir que se trata de un hecho real conviene separar lo que hemos visto de lo que sabemos. La fotografía deja ver una dirección, una placa, una pantalla o una rutina fácilmente deducible. Esta guía explica el contexto, los límites de las señales y las comprobaciones que sí ayudan. No sustituye al soporte oficial, pero ofrece un recorrido ordenado para evaluar el riesgo sin actuar por miedo. La prioridad no es reaccionar rápido: es proteger la información y obtener evidencia suficiente para tomar una decisión. También veremos cómo comunicar el incidente a otras personas si hace falta.",
+        "consejo": "Revisar el perfil como visitante externo y comprobar audiencias, etiquetas y permisos"
+      },
+      {
+        "titulo": "Qué señales merecen atención",
+        "texto": "La primera pregunta es qué está intentando conseguir la otra parte. En este caso, la fotografía deja ver una dirección, una placa, una pantalla o una rutina fácilmente deducible. Un texto bien escrito, un logotipo conocido o un número aparentemente normal no demuestran autenticidad. Debemos examinar el canal, el tipo de petición y el contexto de llegada. Es importante no confundir una sospecha con una prueba definitiva: algunas señales también aparecen en comunicaciones legítimas. Aun así, cuando hay peticiones de claves, datos sensibles o dinero, merece la pena detener la operación y verificarla antes de continuar.",
+        "consejo": "La fotografía deja ver una dirección, una placa, una pantalla o una rutina fácilmente deducible"
+      },
+      {
+        "titulo": "Verificación por un canal independiente",
+        "texto": "La comprobación más fiable se hace desde una vía distinta de la que originó la sospecha. Revisar el perfil como visitante externo y comprobar audiencias, etiquetas y permisos. Si necesitamos contactar con una entidad, buscamos nosotros mismos sus canales habituales en lugar de utilizar un teléfono o enlace incluido en el mensaje. Conviene comprobar qué operación concreta supuestamente está pendiente y si existen registros dentro del servicio original. Nunca hace falta entregar una contraseña para que otra persona confirme la identidad de un remitente. Este contraste independiente reduce el riesgo y evita que las apariencias sustituyan a los hechos.",
+        "consejo": "Revisar el perfil como visitante externo y comprobar audiencias, etiquetas y permisos"
+      },
+      {
+        "titulo": "Primeras medidas si ya ocurrió",
+        "texto": "Si el problema ya ha ocurrido, primero debemos impedir que empeore. Modificar visibilidad, borrar o limitar publicaciones expuestas y avisar a otras personas afectadas. No borremos conversaciones ni comprobantes antes de documentarlos, porque podrían ayudar a reconstruir lo sucedido. Cuando hay cuentas o medios de pago afectados, la prioridad es contactar con sus responsables reales, bloquear accesos y seguir sus instrucciones. Podemos necesitar un segundo dispositivo que sepamos seguro para cambiar credenciales. No es recomendable instalar nuevas aplicaciones ni pagar supuestos gastos de recuperación ofrecidos por quien inició el contacto sospechoso.",
+        "consejo": "Modificar visibilidad, borrar o limitar publicaciones expuestas y avisar a otras personas afectadas"
+      },
+      {
+        "titulo": "Protección antes de un incidente",
+        "texto": "La prevención útil no consiste en desconfiar de absolutamente todo, sino en crear hábitos repetibles. Separar la información pública de la privada y revisar ajustes tras cambios de plataforma. Conviene dedicar unos minutos a revisar los ajustes de seguridad y los canales de recuperación antes de necesitar utilizarlos. También ayuda contar con una persona de confianza o un procedimiento de verificación cuando aparece una solicitud urgente. Una contraseña única y la autenticación adicional reducen determinados riesgos, aunque no resuelven por sí solas todos los fraudes. La defensa mejora cuando verificamos acciones concretas, no cuando confiamos solo en la apariencia.",
+        "consejo": "Separar la información pública de la privada y revisar ajustes tras cambios de plataforma"
+      },
+      {
+        "titulo": "Ejemplo práctico y decisiones seguras",
+        "texto": "Imaginemos una situación posible: una fotografía cotidiana permite conocer que la casa estará vacía durante varios días. La reacción más segura es evitar decisiones irreversibles mientras comprobamos el origen por un canal independiente. Podemos guardar una captura o los datos mínimos necesarios para documentar la incidencia, sin difundir información de otras personas. Después revisamos si existen movimientos, accesos o cambios que no reconocemos. Este ejercicio sirve para practicar el orden correcto: detenerse, verificar, contener y comunicar. No necesitamos convertir cualquier aviso inesperado en una emergencia para actuar con prudencia.",
+        "consejo": "Detenerse, verificar y documentar"
+      },
+      {
+        "titulo": "Lista de comprobación y conclusiones",
+        "texto": "Como resumen práctico, recordemos cinco pasos: identificar la petición, evitar enlaces o instrucciones desconocidas, verificar por canales oficiales, proteger cuentas o pagos afectados y documentar lo sucedido. Modificar visibilidad, borrar o limitar publicaciones expuestas y avisar a otras personas afectadas. Para futuros contactos, separar la información pública de la privada y revisar ajustes tras cambios de plataforma. Si existe una pérdida económica o amenaza, los servicios oficiales de ayuda pueden orientar sobre la denuncia y los siguientes pasos. No hay una señal aislada que garantice seguridad absoluta. Lo importante es mantener un método claro y adaptarlo al contexto concreto de cada situación.",
+        "consejo": "Separar la información pública de la privada y revisar ajustes tras cambios de plataforma"
+      }
+    ]
+  },
+  {
+    "id": "whatsapp-cuenta-robada",
+    "tema": "WhatsApp secuestrado: cómo responder sin perder a tus contactos",
+    "visual_tema": "pantallas de mensajería y avisos de acceso",
+    "resumen": "Una cuenta de mensajería que deja de estar bajo el control del propietario",
+    "fuentes": [
+      "https://www.incibe.es/ciudadania",
+      "https://www.cisa.gov/secure-our-world"
+    ],
+    "capitulos": [
+      {
+        "titulo": "Cómo empieza el riesgo",
+        "texto": "Una cuenta de mensajería que deja de estar bajo el control del propietario. Antes de asumir que se trata de un hecho real conviene separar lo que hemos visto de lo que sabemos. Aparecen códigos de registro inesperados o contactos dicen haber recibido mensajes que no enviaste. Esta guía explica el contexto, los límites de las señales y las comprobaciones que sí ayudan. No sustituye al soporte oficial, pero ofrece un recorrido ordenado para evaluar el riesgo sin actuar por miedo. La prioridad no es reaccionar rápido: es proteger la información y obtener evidencia suficiente para tomar una decisión. También veremos cómo comunicar el incidente a otras personas si hace falta.",
+        "consejo": "Comprobar la sesión y las opciones de recuperación desde la aplicación oficial del servicio"
+      },
+      {
+        "titulo": "Qué señales merecen atención",
+        "texto": "La primera pregunta es qué está intentando conseguir la otra parte. En este caso, aparecen códigos de registro inesperados o contactos dicen haber recibido mensajes que no enviaste. Un texto bien escrito, un logotipo conocido o un número aparentemente normal no demuestran autenticidad. Debemos examinar el canal, el tipo de petición y el contexto de llegada. Es importante no confundir una sospecha con una prueba definitiva: algunas señales también aparecen en comunicaciones legítimas. Aun así, cuando hay peticiones de claves, datos sensibles o dinero, merece la pena detener la operación y verificarla antes de continuar.",
+        "consejo": "Aparecen códigos de registro inesperados o contactos dicen haber recibido mensajes que no enviaste"
+      },
+      {
+        "titulo": "Verificación por un canal independiente",
+        "texto": "La comprobación más fiable se hace desde una vía distinta de la que originó la sospecha. Comprobar la sesión y las opciones de recuperación desde la aplicación oficial del servicio. Si necesitamos contactar con una entidad, buscamos nosotros mismos sus canales habituales en lugar de utilizar un teléfono o enlace incluido en el mensaje. Conviene comprobar qué operación concreta supuestamente está pendiente y si existen registros dentro del servicio original. Nunca hace falta entregar una contraseña para que otra persona confirme la identidad de un remitente. Este contraste independiente reduce el riesgo y evita que las apariencias sustituyan a los hechos.",
+        "consejo": "Comprobar la sesión y las opciones de recuperación desde la aplicación oficial del servicio"
+      },
+      {
+        "titulo": "Primeras medidas si ya ocurrió",
+        "texto": "Si el problema ya ha ocurrido, primero debemos impedir que empeore. Recuperar la cuenta por medios oficiales, avisar a contactos y proteger el número de teléfono. No borremos conversaciones ni comprobantes antes de documentarlos, porque podrían ayudar a reconstruir lo sucedido. Cuando hay cuentas o medios de pago afectados, la prioridad es contactar con sus responsables reales, bloquear accesos y seguir sus instrucciones. Podemos necesitar un segundo dispositivo que sepamos seguro para cambiar credenciales. No es recomendable instalar nuevas aplicaciones ni pagar supuestos gastos de recuperación ofrecidos por quien inició el contacto sospechoso.",
+        "consejo": "Recuperar la cuenta por medios oficiales, avisar a contactos y proteger el número de teléfono"
+      },
+      {
+        "titulo": "Protección antes de un incidente",
+        "texto": "La prevención útil no consiste en desconfiar de absolutamente todo, sino en crear hábitos repetibles. Activar la verificación adicional y evitar compartir códigos de registro. Conviene dedicar unos minutos a revisar los ajustes de seguridad y los canales de recuperación antes de necesitar utilizarlos. También ayuda contar con una persona de confianza o un procedimiento de verificación cuando aparece una solicitud urgente. Una contraseña única y la autenticación adicional reducen determinados riesgos, aunque no resuelven por sí solas todos los fraudes. La defensa mejora cuando verificamos acciones concretas, no cuando confiamos solo en la apariencia.",
+        "consejo": "Activar la verificación adicional y evitar compartir códigos de registro"
+      },
+      {
+        "titulo": "Ejemplo práctico y decisiones seguras",
+        "texto": "Imaginemos una situación posible: un conocido pide reenviar un código supuestamente enviado por error y poco después pierde acceso a sus chats. La reacción más segura es evitar decisiones irreversibles mientras comprobamos el origen por un canal independiente. Podemos guardar una captura o los datos mínimos necesarios para documentar la incidencia, sin difundir información de otras personas. Después revisamos si existen movimientos, accesos o cambios que no reconocemos. Este ejercicio sirve para practicar el orden correcto: detenerse, verificar, contener y comunicar. No necesitamos convertir cualquier aviso inesperado en una emergencia para actuar con prudencia.",
+        "consejo": "Detenerse, verificar y documentar"
+      },
+      {
+        "titulo": "Lista de comprobación y conclusiones",
+        "texto": "Como resumen práctico, recordemos cinco pasos: identificar la petición, evitar enlaces o instrucciones desconocidas, verificar por canales oficiales, proteger cuentas o pagos afectados y documentar lo sucedido. Recuperar la cuenta por medios oficiales, avisar a contactos y proteger el número de teléfono. Para futuros contactos, activar la verificación adicional y evitar compartir códigos de registro. Si existe una pérdida económica o amenaza, los servicios oficiales de ayuda pueden orientar sobre la denuncia y los siguientes pasos. No hay una señal aislada que garantice seguridad absoluta. Lo importante es mantener un método claro y adaptarlo al contexto concreto de cada situación.",
+        "consejo": "Activar la verificación adicional y evitar compartir códigos de registro"
+      }
+    ]
+  },
+  {
+    "id": "trabajo-falso",
+    "tema": "Ofertas de empleo falsas: cómo reconocerlas antes de entregar datos",
+    "visual_tema": "ofertas de empleo y plataformas de mensajería",
+    "resumen": "Una propuesta de trabajo que solicita dinero o documentación excesiva antes de una entrevista verificable",
+    "fuentes": [
+      "https://www.incibe.es/ciudadania",
+      "https://www.cisa.gov/secure-our-world"
+    ],
+    "capitulos": [
+      {
+        "titulo": "Cómo empieza el riesgo",
+        "texto": "Una propuesta de trabajo que solicita dinero o documentación excesiva antes de una entrevista verificable. Antes de asumir que se trata de un hecho real conviene separar lo que hemos visto de lo que sabemos. La empresa usa direcciones personales, procesos muy rápidos y tareas que incluyen recibir transferencias. Esta guía explica el contexto, los límites de las señales y las comprobaciones que sí ayudan. No sustituye al soporte oficial, pero ofrece un recorrido ordenado para evaluar el riesgo sin actuar por miedo. La prioridad no es reaccionar rápido: es proteger la información y obtener evidencia suficiente para tomar una decisión. También veremos cómo comunicar el incidente a otras personas si hace falta.",
+        "consejo": "Buscar la oferta en el portal oficial de la empresa y comprobar su identidad por un canal independiente"
+      },
+      {
+        "titulo": "Qué señales merecen atención",
+        "texto": "La primera pregunta es qué está intentando conseguir la otra parte. En este caso, la empresa usa direcciones personales, procesos muy rápidos y tareas que incluyen recibir transferencias. Un texto bien escrito, un logotipo conocido o un número aparentemente normal no demuestran autenticidad. Debemos examinar el canal, el tipo de petición y el contexto de llegada. Es importante no confundir una sospecha con una prueba definitiva: algunas señales también aparecen en comunicaciones legítimas. Aun así, cuando hay peticiones de claves, datos sensibles o dinero, merece la pena detener la operación y verificarla antes de continuar.",
+        "consejo": "La empresa usa direcciones personales, procesos muy rápidos y tareas que incluyen recibir transferencias"
+      },
+      {
+        "titulo": "Verificación por un canal independiente",
+        "texto": "La comprobación más fiable se hace desde una vía distinta de la que originó la sospecha. Buscar la oferta en el portal oficial de la empresa y comprobar su identidad por un canal independiente. Si necesitamos contactar con una entidad, buscamos nosotros mismos sus canales habituales en lugar de utilizar un teléfono o enlace incluido en el mensaje. Conviene comprobar qué operación concreta supuestamente está pendiente y si existen registros dentro del servicio original. Nunca hace falta entregar una contraseña para que otra persona confirme la identidad de un remitente. Este contraste independiente reduce el riesgo y evita que las apariencias sustituyan a los hechos.",
+        "consejo": "Buscar la oferta en el portal oficial de la empresa y comprobar su identidad por un canal independiente"
+      },
+      {
+        "titulo": "Primeras medidas si ya ocurrió",
+        "texto": "Si el problema ya ha ocurrido, primero debemos impedir que empeore. No adelantar pagos, detener envíos de documentos y consultar con una entidad de ayuda si ya se compartieron datos. No borremos conversaciones ni comprobantes antes de documentarlos, porque podrían ayudar a reconstruir lo sucedido. Cuando hay cuentas o medios de pago afectados, la prioridad es contactar con sus responsables reales, bloquear accesos y seguir sus instrucciones. Podemos necesitar un segundo dispositivo que sepamos seguro para cambiar credenciales. No es recomendable instalar nuevas aplicaciones ni pagar supuestos gastos de recuperación ofrecidos por quien inició el contacto sospechoso.",
+        "consejo": "No adelantar pagos, detener envíos de documentos y consultar con una entidad de ayuda si ya se compartieron datos"
+      },
+      {
+        "titulo": "Protección antes de un incidente",
+        "texto": "La prevención útil no consiste en desconfiar de absolutamente todo, sino en crear hábitos repetibles. Limitar los datos del currículo que se publica y desconfiar de garantías de beneficios. Conviene dedicar unos minutos a revisar los ajustes de seguridad y los canales de recuperación antes de necesitar utilizarlos. También ayuda contar con una persona de confianza o un procedimiento de verificación cuando aparece una solicitud urgente. Una contraseña única y la autenticación adicional reducen determinados riesgos, aunque no resuelven por sí solas todos los fraudes. La defensa mejora cuando verificamos acciones concretas, no cuando confiamos solo en la apariencia.",
+        "consejo": "Limitar los datos del currículo que se publica y desconfiar de garantías de beneficios"
+      },
+      {
+        "titulo": "Ejemplo práctico y decisiones seguras",
+        "texto": "Imaginemos una situación posible: una supuesta entrevista exige descargar una aplicación de control remoto para completar la contratación. La reacción más segura es evitar decisiones irreversibles mientras comprobamos el origen por un canal independiente. Podemos guardar una captura o los datos mínimos necesarios para documentar la incidencia, sin difundir información de otras personas. Después revisamos si existen movimientos, accesos o cambios que no reconocemos. Este ejercicio sirve para practicar el orden correcto: detenerse, verificar, contener y comunicar. No necesitamos convertir cualquier aviso inesperado en una emergencia para actuar con prudencia.",
+        "consejo": "Detenerse, verificar y documentar"
+      },
+      {
+        "titulo": "Lista de comprobación y conclusiones",
+        "texto": "Como resumen práctico, recordemos cinco pasos: identificar la petición, evitar enlaces o instrucciones desconocidas, verificar por canales oficiales, proteger cuentas o pagos afectados y documentar lo sucedido. No adelantar pagos, detener envíos de documentos y consultar con una entidad de ayuda si ya se compartieron datos. Para futuros contactos, limitar los datos del currículo que se publica y desconfiar de garantías de beneficios. Si existe una pérdida económica o amenaza, los servicios oficiales de ayuda pueden orientar sobre la denuncia y los siguientes pasos. No hay una señal aislada que garantice seguridad absoluta. Lo importante es mantener un método claro y adaptarlo al contexto concreto de cada situación.",
+        "consejo": "Limitar los datos del currículo que se publica y desconfiar de garantías de beneficios"
+      }
+    ]
+  },
+  {
+    "id": "voz-clonada",
+    "tema": "Voces clonadas con IA: cómo verificar una llamada que parece familiar",
+    "visual_tema": "teléfono móvil y representación visual de audio",
+    "resumen": "Una voz convincente que afirma ser de una persona conocida y solicita actuar con urgencia",
+    "fuentes": [
+      "https://www.incibe.es/ciudadania",
+      "https://www.cisa.gov/secure-our-world"
+    ],
+    "capitulos": [
+      {
+        "titulo": "Cómo empieza el riesgo",
+        "texto": "Una voz convincente que afirma ser de una persona conocida y solicita actuar con urgencia. Antes de asumir que se trata de un hecho real conviene separar lo que hemos visto de lo que sabemos. El interlocutor evita detalles comprobables, presiona para obtener dinero y rechaza una llamada de vuelta. Esta guía explica el contexto, los límites de las señales y las comprobaciones que sí ayudan. No sustituye al soporte oficial, pero ofrece un recorrido ordenado para evaluar el riesgo sin actuar por miedo. La prioridad no es reaccionar rápido: es proteger la información y obtener evidencia suficiente para tomar una decisión. También veremos cómo comunicar el incidente a otras personas si hace falta.",
+        "consejo": "Colgar y llamar directamente al contacto conocido, sin usar el número facilitado en la llamada"
+      },
+      {
+        "titulo": "Qué señales merecen atención",
+        "texto": "La primera pregunta es qué está intentando conseguir la otra parte. En este caso, el interlocutor evita detalles comprobables, presiona para obtener dinero y rechaza una llamada de vuelta. Un texto bien escrito, un logotipo conocido o un número aparentemente normal no demuestran autenticidad. Debemos examinar el canal, el tipo de petición y el contexto de llegada. Es importante no confundir una sospecha con una prueba definitiva: algunas señales también aparecen en comunicaciones legítimas. Aun así, cuando hay peticiones de claves, datos sensibles o dinero, merece la pena detener la operación y verificarla antes de continuar.",
+        "consejo": "El interlocutor evita detalles comprobables, presiona para obtener dinero y rechaza una llamada de vuelta"
+      },
+      {
+        "titulo": "Verificación por un canal independiente",
+        "texto": "La comprobación más fiable se hace desde una vía distinta de la que originó la sospecha. Colgar y llamar directamente al contacto conocido, sin usar el número facilitado en la llamada. Si necesitamos contactar con una entidad, buscamos nosotros mismos sus canales habituales en lugar de utilizar un teléfono o enlace incluido en el mensaje. Conviene comprobar qué operación concreta supuestamente está pendiente y si existen registros dentro del servicio original. Nunca hace falta entregar una contraseña para que otra persona confirme la identidad de un remitente. Este contraste independiente reduce el riesgo y evita que las apariencias sustituyan a los hechos.",
+        "consejo": "Colgar y llamar directamente al contacto conocido, sin usar el número facilitado en la llamada"
+      },
+      {
+        "titulo": "Primeras medidas si ya ocurrió",
+        "texto": "Si el problema ya ha ocurrido, primero debemos impedir que empeore. No transferir dinero ni divulgar códigos, documentar la llamada y advertir a la persona suplantada. No borremos conversaciones ni comprobantes antes de documentarlos, porque podrían ayudar a reconstruir lo sucedido. Cuando hay cuentas o medios de pago afectados, la prioridad es contactar con sus responsables reales, bloquear accesos y seguir sus instrucciones. Podemos necesitar un segundo dispositivo que sepamos seguro para cambiar credenciales. No es recomendable instalar nuevas aplicaciones ni pagar supuestos gastos de recuperación ofrecidos por quien inició el contacto sospechoso.",
+        "consejo": "No transferir dinero ni divulgar códigos, documentar la llamada y advertir a la persona suplantada"
+      },
+      {
+        "titulo": "Protección antes de un incidente",
+        "texto": "La prevención útil no consiste en desconfiar de absolutamente todo, sino en crear hábitos repetibles. Acordar métodos de comprobación familiar que no dependan únicamente de la voz. Conviene dedicar unos minutos a revisar los ajustes de seguridad y los canales de recuperación antes de necesitar utilizarlos. También ayuda contar con una persona de confianza o un procedimiento de verificación cuando aparece una solicitud urgente. Una contraseña única y la autenticación adicional reducen determinados riesgos, aunque no resuelven por sí solas todos los fraudes. La defensa mejora cuando verificamos acciones concretas, no cuando confiamos solo en la apariencia.",
+        "consejo": "Acordar métodos de comprobación familiar que no dependan únicamente de la voz"
+      },
+      {
+        "titulo": "Ejemplo práctico y decisiones seguras",
+        "texto": "Imaginemos una situación posible: una persona recibe una llamada que imita a un familiar y dice necesitar un pago antes de una hora. La reacción más segura es evitar decisiones irreversibles mientras comprobamos el origen por un canal independiente. Podemos guardar una captura o los datos mínimos necesarios para documentar la incidencia, sin difundir información de otras personas. Después revisamos si existen movimientos, accesos o cambios que no reconocemos. Este ejercicio sirve para practicar el orden correcto: detenerse, verificar, contener y comunicar. No necesitamos convertir cualquier aviso inesperado en una emergencia para actuar con prudencia.",
+        "consejo": "Detenerse, verificar y documentar"
+      },
+      {
+        "titulo": "Lista de comprobación y conclusiones",
+        "texto": "Como resumen práctico, recordemos cinco pasos: identificar la petición, evitar enlaces o instrucciones desconocidas, verificar por canales oficiales, proteger cuentas o pagos afectados y documentar lo sucedido. No transferir dinero ni divulgar códigos, documentar la llamada y advertir a la persona suplantada. Para futuros contactos, acordar métodos de comprobación familiar que no dependan únicamente de la voz. Si existe una pérdida económica o amenaza, los servicios oficiales de ayuda pueden orientar sobre la denuncia y los siguientes pasos. No hay una señal aislada que garantice seguridad absoluta. Lo importante es mantener un método claro y adaptarlo al contexto concreto de cada situación.",
+        "consejo": "Acordar métodos de comprobación familiar que no dependan únicamente de la voz"
+      }
+    ]
+  },
+  {
+    "id": "phishing-correo",
+    "tema": "Correo phishing: cómo analizar el mensaje sin abrir enlaces peligrosos",
+    "visual_tema": "correos electrónicos y pantallas de acceso",
+    "resumen": "Un correo que aparenta proceder de un servicio conocido y exige validar un pago o contraseña",
+    "fuentes": [
+      "https://www.incibe.es/ciudadania",
+      "https://www.cisa.gov/secure-our-world"
+    ],
+    "capitulos": [
+      {
+        "titulo": "Cómo empieza el riesgo",
+        "texto": "Un correo que aparenta proceder de un servicio conocido y exige validar un pago o contraseña. Antes de asumir que se trata de un hecho real conviene separar lo que hemos visto de lo que sabemos. El remitente visible no coincide con el dominio real y el mensaje contiene una acción precipitada. Esta guía explica el contexto, los límites de las señales y las comprobaciones que sí ayudan. No sustituye al soporte oficial, pero ofrece un recorrido ordenado para evaluar el riesgo sin actuar por miedo. La prioridad no es reaccionar rápido: es proteger la información y obtener evidencia suficiente para tomar una decisión. También veremos cómo comunicar el incidente a otras personas si hace falta.",
+        "consejo": "Abrir la aplicación o sitio oficial por cuenta propia, comprobando si existe realmente el aviso"
+      },
+      {
+        "titulo": "Qué señales merecen atención",
+        "texto": "La primera pregunta es qué está intentando conseguir la otra parte. En este caso, el remitente visible no coincide con el dominio real y el mensaje contiene una acción precipitada. Un texto bien escrito, un logotipo conocido o un número aparentemente normal no demuestran autenticidad. Debemos examinar el canal, el tipo de petición y el contexto de llegada. Es importante no confundir una sospecha con una prueba definitiva: algunas señales también aparecen en comunicaciones legítimas. Aun así, cuando hay peticiones de claves, datos sensibles o dinero, merece la pena detener la operación y verificarla antes de continuar.",
+        "consejo": "El remitente visible no coincide con el dominio real y el mensaje contiene una acción precipitada"
+      },
+      {
+        "titulo": "Verificación por un canal independiente",
+        "texto": "La comprobación más fiable se hace desde una vía distinta de la que originó la sospecha. Abrir la aplicación o sitio oficial por cuenta propia, comprobando si existe realmente el aviso. Si necesitamos contactar con una entidad, buscamos nosotros mismos sus canales habituales en lugar de utilizar un teléfono o enlace incluido en el mensaje. Conviene comprobar qué operación concreta supuestamente está pendiente y si existen registros dentro del servicio original. Nunca hace falta entregar una contraseña para que otra persona confirme la identidad de un remitente. Este contraste independiente reduce el riesgo y evita que las apariencias sustituyan a los hechos.",
+        "consejo": "Abrir la aplicación o sitio oficial por cuenta propia, comprobando si existe realmente el aviso"
+      },
+      {
+        "titulo": "Primeras medidas si ya ocurrió",
+        "texto": "Si el problema ya ha ocurrido, primero debemos impedir que empeore. No abrir adjuntos imprevistos, cambiar claves si se han introducido y revisar sesiones desde el servicio oficial. No borremos conversaciones ni comprobantes antes de documentarlos, porque podrían ayudar a reconstruir lo sucedido. Cuando hay cuentas o medios de pago afectados, la prioridad es contactar con sus responsables reales, bloquear accesos y seguir sus instrucciones. Podemos necesitar un segundo dispositivo que sepamos seguro para cambiar credenciales. No es recomendable instalar nuevas aplicaciones ni pagar supuestos gastos de recuperación ofrecidos por quien inició el contacto sospechoso.",
+        "consejo": "No abrir adjuntos imprevistos, cambiar claves si se han introducido y revisar sesiones desde el servicio oficial"
+      },
+      {
+        "titulo": "Protección antes de un incidente",
+        "texto": "La prevención útil no consiste en desconfiar de absolutamente todo, sino en crear hábitos repetibles. Usar un gestor de contraseñas y métodos de verificación adicionales. Conviene dedicar unos minutos a revisar los ajustes de seguridad y los canales de recuperación antes de necesitar utilizarlos. También ayuda contar con una persona de confianza o un procedimiento de verificación cuando aparece una solicitud urgente. Una contraseña única y la autenticación adicional reducen determinados riesgos, aunque no resuelven por sí solas todos los fraudes. La defensa mejora cuando verificamos acciones concretas, no cuando confiamos solo en la apariencia.",
+        "consejo": "Usar un gestor de contraseñas y métodos de verificación adicionales"
+      },
+      {
+        "titulo": "Ejemplo práctico y decisiones seguras",
+        "texto": "Imaginemos una situación posible: un aviso de supuesto bloqueo invita a confirmar la cuenta desde una dirección imitada. La reacción más segura es evitar decisiones irreversibles mientras comprobamos el origen por un canal independiente. Podemos guardar una captura o los datos mínimos necesarios para documentar la incidencia, sin difundir información de otras personas. Después revisamos si existen movimientos, accesos o cambios que no reconocemos. Este ejercicio sirve para practicar el orden correcto: detenerse, verificar, contener y comunicar. No necesitamos convertir cualquier aviso inesperado en una emergencia para actuar con prudencia.",
+        "consejo": "Detenerse, verificar y documentar"
+      },
+      {
+        "titulo": "Lista de comprobación y conclusiones",
+        "texto": "Como resumen práctico, recordemos cinco pasos: identificar la petición, evitar enlaces o instrucciones desconocidas, verificar por canales oficiales, proteger cuentas o pagos afectados y documentar lo sucedido. No abrir adjuntos imprevistos, cambiar claves si se han introducido y revisar sesiones desde el servicio oficial. Para futuros contactos, usar un gestor de contraseñas y métodos de verificación adicionales. Si existe una pérdida económica o amenaza, los servicios oficiales de ayuda pueden orientar sobre la denuncia y los siguientes pasos. No hay una señal aislada que garantice seguridad absoluta. Lo importante es mantener un método claro y adaptarlo al contexto concreto de cada situación.",
+        "consejo": "Usar un gestor de contraseñas y métodos de verificación adicionales"
+      }
+    ]
+  },
+  {
+    "id": "bizum-estafas",
+    "tema": "Estafas con Bizum: distinguir un cobro de una solicitud de dinero",
+    "visual_tema": "pantallas genéricas de pago móvil",
+    "resumen": "Una operación que parece un pago recibido pero en realidad requiere autorizar un envío",
+    "fuentes": [
+      "https://www.incibe.es/ciudadania",
+      "https://www.cisa.gov/secure-our-world"
+    ],
+    "capitulos": [
+      {
+        "titulo": "Cómo empieza el riesgo",
+        "texto": "Una operación que parece un pago recibido pero en realidad requiere autorizar un envío. Antes de asumir que se trata de un hecho real conviene separar lo que hemos visto de lo que sabemos. La pantalla pide confirmar una acción que reduce el saldo o la otra persona insiste en aceptar de inmediato. Esta guía explica el contexto, los límites de las señales y las comprobaciones que sí ayudan. No sustituye al soporte oficial, pero ofrece un recorrido ordenado para evaluar el riesgo sin actuar por miedo. La prioridad no es reaccionar rápido: es proteger la información y obtener evidencia suficiente para tomar una decisión. También veremos cómo comunicar el incidente a otras personas si hace falta.",
+        "consejo": "Leer cuidadosamente el tipo de operación dentro de la aplicación bancaria oficial"
+      },
+      {
+        "titulo": "Qué señales merecen atención",
+        "texto": "La primera pregunta es qué está intentando conseguir la otra parte. En este caso, la pantalla pide confirmar una acción que reduce el saldo o la otra persona insiste en aceptar de inmediato. Un texto bien escrito, un logotipo conocido o un número aparentemente normal no demuestran autenticidad. Debemos examinar el canal, el tipo de petición y el contexto de llegada. Es importante no confundir una sospecha con una prueba definitiva: algunas señales también aparecen en comunicaciones legítimas. Aun así, cuando hay peticiones de claves, datos sensibles o dinero, merece la pena detener la operación y verificarla antes de continuar.",
+        "consejo": "La pantalla pide confirmar una acción que reduce el saldo o la otra persona insiste en aceptar de inmediato"
+      },
+      {
+        "titulo": "Verificación por un canal independiente",
+        "texto": "La comprobación más fiable se hace desde una vía distinta de la que originó la sospecha. Leer cuidadosamente el tipo de operación dentro de la aplicación bancaria oficial. Si necesitamos contactar con una entidad, buscamos nosotros mismos sus canales habituales en lugar de utilizar un teléfono o enlace incluido en el mensaje. Conviene comprobar qué operación concreta supuestamente está pendiente y si existen registros dentro del servicio original. Nunca hace falta entregar una contraseña para que otra persona confirme la identidad de un remitente. Este contraste independiente reduce el riesgo y evita que las apariencias sustituyan a los hechos.",
+        "consejo": "Leer cuidadosamente el tipo de operación dentro de la aplicación bancaria oficial"
+      },
+      {
+        "titulo": "Primeras medidas si ya ocurrió",
+        "texto": "Si el problema ya ha ocurrido, primero debemos impedir que empeore. Rechazar operaciones dudosas, contactar con el banco y conservar el justificante si hubo transferencia. No borremos conversaciones ni comprobantes antes de documentarlos, porque podrían ayudar a reconstruir lo sucedido. Cuando hay cuentas o medios de pago afectados, la prioridad es contactar con sus responsables reales, bloquear accesos y seguir sus instrucciones. Podemos necesitar un segundo dispositivo que sepamos seguro para cambiar credenciales. No es recomendable instalar nuevas aplicaciones ni pagar supuestos gastos de recuperación ofrecidos por quien inició el contacto sospechoso.",
+        "consejo": "Rechazar operaciones dudosas, contactar con el banco y conservar el justificante si hubo transferencia"
+      },
+      {
+        "titulo": "Protección antes de un incidente",
+        "texto": "La prevención útil no consiste en desconfiar de absolutamente todo, sino en crear hábitos repetibles. Diferenciar solicitudes de envío y recepción antes de usar pagos instantáneos. Conviene dedicar unos minutos a revisar los ajustes de seguridad y los canales de recuperación antes de necesitar utilizarlos. También ayuda contar con una persona de confianza o un procedimiento de verificación cuando aparece una solicitud urgente. Una contraseña única y la autenticación adicional reducen determinados riesgos, aunque no resuelven por sí solas todos los fraudes. La defensa mejora cuando verificamos acciones concretas, no cuando confiamos solo en la apariencia.",
+        "consejo": "Diferenciar solicitudes de envío y recepción antes de usar pagos instantáneos"
+      },
+      {
+        "titulo": "Ejemplo práctico y decisiones seguras",
+        "texto": "Imaginemos una situación posible: en una compraventa, alguien dice que ya ha pagado y pide aceptar una notificación para confirmar el cobro. La reacción más segura es evitar decisiones irreversibles mientras comprobamos el origen por un canal independiente. Podemos guardar una captura o los datos mínimos necesarios para documentar la incidencia, sin difundir información de otras personas. Después revisamos si existen movimientos, accesos o cambios que no reconocemos. Este ejercicio sirve para practicar el orden correcto: detenerse, verificar, contener y comunicar. No necesitamos convertir cualquier aviso inesperado en una emergencia para actuar con prudencia.",
+        "consejo": "Detenerse, verificar y documentar"
+      },
+      {
+        "titulo": "Lista de comprobación y conclusiones",
+        "texto": "Como resumen práctico, recordemos cinco pasos: identificar la petición, evitar enlaces o instrucciones desconocidas, verificar por canales oficiales, proteger cuentas o pagos afectados y documentar lo sucedido. Rechazar operaciones dudosas, contactar con el banco y conservar el justificante si hubo transferencia. Para futuros contactos, diferenciar solicitudes de envío y recepción antes de usar pagos instantáneos. Si existe una pérdida económica o amenaza, los servicios oficiales de ayuda pueden orientar sobre la denuncia y los siguientes pasos. No hay una señal aislada que garantice seguridad absoluta. Lo importante es mantener un método claro y adaptarlo al contexto concreto de cada situación.",
+        "consejo": "Diferenciar solicitudes de envío y recepción antes de usar pagos instantáneos"
+      }
+    ]
+  },
+  {
+    "id": "alquiler-falso",
+    "tema": "Alquileres falsos: cómo comprobar una vivienda antes de adelantar dinero",
+    "visual_tema": "anuncios inmobiliarios y conversaciones de alquiler",
+    "resumen": "Un anuncio de alquiler atractivo que exige una reserva antes de ver la vivienda",
+    "fuentes": [
+      "https://www.incibe.es/ciudadania",
+      "https://www.cisa.gov/secure-our-world"
+    ],
+    "capitulos": [
+      {
+        "titulo": "Cómo empieza el riesgo",
+        "texto": "Un anuncio de alquiler atractivo que exige una reserva antes de ver la vivienda. Antes de asumir que se trata de un hecho real conviene separar lo que hemos visto de lo que sabemos. Las fotografías parecen de otra ciudad y la persona anunciante impide cualquier visita verificable. Esta guía explica el contexto, los límites de las señales y las comprobaciones que sí ayudan. No sustituye al soporte oficial, pero ofrece un recorrido ordenado para evaluar el riesgo sin actuar por miedo. La prioridad no es reaccionar rápido: es proteger la información y obtener evidencia suficiente para tomar una decisión. También veremos cómo comunicar el incidente a otras personas si hace falta.",
+        "consejo": "Contrastar identidad, dirección y condiciones del inmueble por procedimientos independientes"
+      },
+      {
+        "titulo": "Qué señales merecen atención",
+        "texto": "La primera pregunta es qué está intentando conseguir la otra parte. En este caso, las fotografías parecen de otra ciudad y la persona anunciante impide cualquier visita verificable. Un texto bien escrito, un logotipo conocido o un número aparentemente normal no demuestran autenticidad. Debemos examinar el canal, el tipo de petición y el contexto de llegada. Es importante no confundir una sospecha con una prueba definitiva: algunas señales también aparecen en comunicaciones legítimas. Aun así, cuando hay peticiones de claves, datos sensibles o dinero, merece la pena detener la operación y verificarla antes de continuar.",
+        "consejo": "Las fotografías parecen de otra ciudad y la persona anunciante impide cualquier visita verificable"
+      },
+      {
+        "titulo": "Verificación por un canal independiente",
+        "texto": "La comprobación más fiable se hace desde una vía distinta de la que originó la sospecha. Contrastar identidad, dirección y condiciones del inmueble por procedimientos independientes. Si necesitamos contactar con una entidad, buscamos nosotros mismos sus canales habituales en lugar de utilizar un teléfono o enlace incluido en el mensaje. Conviene comprobar qué operación concreta supuestamente está pendiente y si existen registros dentro del servicio original. Nunca hace falta entregar una contraseña para que otra persona confirme la identidad de un remitente. Este contraste independiente reduce el riesgo y evita que las apariencias sustituyan a los hechos.",
+        "consejo": "Contrastar identidad, dirección y condiciones del inmueble por procedimientos independientes"
+      },
+      {
+        "titulo": "Primeras medidas si ya ocurrió",
+        "texto": "Si el problema ya ha ocurrido, primero debemos impedir que empeore. No realizar pagos previos no justificados, preservar conversaciones y buscar apoyo oficial ante pérdidas. No borremos conversaciones ni comprobantes antes de documentarlos, porque podrían ayudar a reconstruir lo sucedido. Cuando hay cuentas o medios de pago afectados, la prioridad es contactar con sus responsables reales, bloquear accesos y seguir sus instrucciones. Podemos necesitar un segundo dispositivo que sepamos seguro para cambiar credenciales. No es recomendable instalar nuevas aplicaciones ni pagar supuestos gastos de recuperación ofrecidos por quien inició el contacto sospechoso.",
+        "consejo": "No realizar pagos previos no justificados, preservar conversaciones y buscar apoyo oficial ante pérdidas"
+      },
+      {
+        "titulo": "Protección antes de un incidente",
+        "texto": "La prevención útil no consiste en desconfiar de absolutamente todo, sino en crear hábitos repetibles. Utilizar plataformas con garantías y documentar los acuerdos por escrito. Conviene dedicar unos minutos a revisar los ajustes de seguridad y los canales de recuperación antes de necesitar utilizarlos. También ayuda contar con una persona de confianza o un procedimiento de verificación cuando aparece una solicitud urgente. Una contraseña única y la autenticación adicional reducen determinados riesgos, aunque no resuelven por sí solas todos los fraudes. La defensa mejora cuando verificamos acciones concretas, no cuando confiamos solo en la apariencia.",
+        "consejo": "Utilizar plataformas con garantías y documentar los acuerdos por escrito"
+      },
+      {
+        "titulo": "Ejemplo práctico y decisiones seguras",
+        "texto": "Imaginemos una situación posible: un anunciante afirma estar fuera del país y ofrece enviar las llaves solo después de un ingreso. La reacción más segura es evitar decisiones irreversibles mientras comprobamos el origen por un canal independiente. Podemos guardar una captura o los datos mínimos necesarios para documentar la incidencia, sin difundir información de otras personas. Después revisamos si existen movimientos, accesos o cambios que no reconocemos. Este ejercicio sirve para practicar el orden correcto: detenerse, verificar, contener y comunicar. No necesitamos convertir cualquier aviso inesperado en una emergencia para actuar con prudencia.",
+        "consejo": "Detenerse, verificar y documentar"
+      },
+      {
+        "titulo": "Lista de comprobación y conclusiones",
+        "texto": "Como resumen práctico, recordemos cinco pasos: identificar la petición, evitar enlaces o instrucciones desconocidas, verificar por canales oficiales, proteger cuentas o pagos afectados y documentar lo sucedido. No realizar pagos previos no justificados, preservar conversaciones y buscar apoyo oficial ante pérdidas. Para futuros contactos, utilizar plataformas con garantías y documentar los acuerdos por escrito. Si existe una pérdida económica o amenaza, los servicios oficiales de ayuda pueden orientar sobre la denuncia y los siguientes pasos. No hay una señal aislada que garantice seguridad absoluta. Lo importante es mantener un método claro y adaptarlo al contexto concreto de cada situación.",
+        "consejo": "Utilizar plataformas con garantías y documentar los acuerdos por escrito"
+      }
+    ]
+  },
+  {
+    "id": "falso-soporte",
+    "tema": "Asistencia técnica falsa: cómo evitar dar acceso a tu ordenador",
+    "visual_tema": "ordenador personal y alerta simulada",
+    "resumen": "Un mensaje o llamada que promete solucionar un fallo que no has solicitado",
+    "fuentes": [
+      "https://www.incibe.es/ciudadania",
+      "https://www.cisa.gov/secure-our-world"
+    ],
+    "capitulos": [
+      {
+        "titulo": "Cómo empieza el riesgo",
+        "texto": "Un mensaje o llamada que promete solucionar un fallo que no has solicitado. Antes de asumir que se trata de un hecho real conviene separar lo que hemos visto de lo que sabemos. La persona exige instalar herramientas de acceso remoto o introducir credenciales bancarias. Esta guía explica el contexto, los límites de las señales y las comprobaciones que sí ayudan. No sustituye al soporte oficial, pero ofrece un recorrido ordenado para evaluar el riesgo sin actuar por miedo. La prioridad no es reaccionar rápido: es proteger la información y obtener evidencia suficiente para tomar una decisión. También veremos cómo comunicar el incidente a otras personas si hace falta.",
+        "consejo": "Consultar el soporte mediante la web de la marca escrita manualmente, no por el enlace recibido"
+      },
+      {
+        "titulo": "Qué señales merecen atención",
+        "texto": "La primera pregunta es qué está intentando conseguir la otra parte. En este caso, la persona exige instalar herramientas de acceso remoto o introducir credenciales bancarias. Un texto bien escrito, un logotipo conocido o un número aparentemente normal no demuestran autenticidad. Debemos examinar el canal, el tipo de petición y el contexto de llegada. Es importante no confundir una sospecha con una prueba definitiva: algunas señales también aparecen en comunicaciones legítimas. Aun así, cuando hay peticiones de claves, datos sensibles o dinero, merece la pena detener la operación y verificarla antes de continuar.",
+        "consejo": "La persona exige instalar herramientas de acceso remoto o introducir credenciales bancarias"
+      },
+      {
+        "titulo": "Verificación por un canal independiente",
+        "texto": "La comprobación más fiable se hace desde una vía distinta de la que originó la sospecha. Consultar el soporte mediante la web de la marca escrita manualmente, no por el enlace recibido. Si necesitamos contactar con una entidad, buscamos nosotros mismos sus canales habituales en lugar de utilizar un teléfono o enlace incluido en el mensaje. Conviene comprobar qué operación concreta supuestamente está pendiente y si existen registros dentro del servicio original. Nunca hace falta entregar una contraseña para que otra persona confirme la identidad de un remitente. Este contraste independiente reduce el riesgo y evita que las apariencias sustituyan a los hechos.",
+        "consejo": "Consultar el soporte mediante la web de la marca escrita manualmente, no por el enlace recibido"
+      },
+      {
+        "titulo": "Primeras medidas si ya ocurrió",
+        "texto": "Si el problema ya ha ocurrido, primero debemos impedir que empeore. Cortar el acceso remoto, desconectar la sesión y revisar cuentas con ayuda de servicios legítimos. No borremos conversaciones ni comprobantes antes de documentarlos, porque podrían ayudar a reconstruir lo sucedido. Cuando hay cuentas o medios de pago afectados, la prioridad es contactar con sus responsables reales, bloquear accesos y seguir sus instrucciones. Podemos necesitar un segundo dispositivo que sepamos seguro para cambiar credenciales. No es recomendable instalar nuevas aplicaciones ni pagar supuestos gastos de recuperación ofrecidos por quien inició el contacto sospechoso.",
+        "consejo": "Cortar el acceso remoto, desconectar la sesión y revisar cuentas con ayuda de servicios legítimos"
+      },
+      {
+        "titulo": "Protección antes de un incidente",
+        "texto": "La prevención útil no consiste en desconfiar de absolutamente todo, sino en crear hábitos repetibles. Mantener los equipos actualizados y desconfiar de alertas emergentes que piden llamar. Conviene dedicar unos minutos a revisar los ajustes de seguridad y los canales de recuperación antes de necesitar utilizarlos. También ayuda contar con una persona de confianza o un procedimiento de verificación cuando aparece una solicitud urgente. Una contraseña única y la autenticación adicional reducen determinados riesgos, aunque no resuelven por sí solas todos los fraudes. La defensa mejora cuando verificamos acciones concretas, no cuando confiamos solo en la apariencia.",
+        "consejo": "Mantener los equipos actualizados y desconfiar de alertas emergentes que piden llamar"
+      },
+      {
+        "titulo": "Ejemplo práctico y decisiones seguras",
+        "texto": "Imaginemos una situación posible: una ventana del navegador reproduce un sonido de alarma y presenta un teléfono de supuesta reparación. La reacción más segura es evitar decisiones irreversibles mientras comprobamos el origen por un canal independiente. Podemos guardar una captura o los datos mínimos necesarios para documentar la incidencia, sin difundir información de otras personas. Después revisamos si existen movimientos, accesos o cambios que no reconocemos. Este ejercicio sirve para practicar el orden correcto: detenerse, verificar, contener y comunicar. No necesitamos convertir cualquier aviso inesperado en una emergencia para actuar con prudencia.",
+        "consejo": "Detenerse, verificar y documentar"
+      },
+      {
+        "titulo": "Lista de comprobación y conclusiones",
+        "texto": "Como resumen práctico, recordemos cinco pasos: identificar la petición, evitar enlaces o instrucciones desconocidas, verificar por canales oficiales, proteger cuentas o pagos afectados y documentar lo sucedido. Cortar el acceso remoto, desconectar la sesión y revisar cuentas con ayuda de servicios legítimos. Para futuros contactos, mantener los equipos actualizados y desconfiar de alertas emergentes que piden llamar. Si existe una pérdida económica o amenaza, los servicios oficiales de ayuda pueden orientar sobre la denuncia y los siguientes pasos. No hay una señal aislada que garantice seguridad absoluta. Lo importante es mantener un método claro y adaptarlo al contexto concreto de cada situación.",
+        "consejo": "Mantener los equipos actualizados y desconfiar de alertas emergentes que piden llamar"
+      }
+    ]
+  },
+  {
+    "id": "fraude-ceo",
+    "tema": "Fraude del CEO: cómo se falsifican instrucciones de pago en empresas",
+    "visual_tema": "oficina y facturas de ejemplo",
+    "resumen": "Una instrucción urgente que parece venir de dirección y cambia los datos de una transferencia",
+    "fuentes": [
+      "https://www.incibe.es/ciudadania",
+      "https://www.cisa.gov/secure-our-world"
+    ],
+    "capitulos": [
+      {
+        "titulo": "Cómo empieza el riesgo",
+        "texto": "Una instrucción urgente que parece venir de dirección y cambia los datos de una transferencia. Antes de asumir que se trata de un hecho real conviene separar lo que hemos visto de lo que sabemos. Se solicita secreto, se utiliza una cuenta bancaria distinta y se evita el procedimiento normal de autorización. Esta guía explica el contexto, los límites de las señales y las comprobaciones que sí ayudan. No sustituye al soporte oficial, pero ofrece un recorrido ordenado para evaluar el riesgo sin actuar por miedo. La prioridad no es reaccionar rápido: es proteger la información y obtener evidencia suficiente para tomar una decisión. También veremos cómo comunicar el incidente a otras personas si hace falta.",
+        "consejo": "Confirmar la orden mediante el teléfono corporativo habitual y una segunda persona responsable"
+      },
+      {
+        "titulo": "Qué señales merecen atención",
+        "texto": "La primera pregunta es qué está intentando conseguir la otra parte. En este caso, se solicita secreto, se utiliza una cuenta bancaria distinta y se evita el procedimiento normal de autorización. Un texto bien escrito, un logotipo conocido o un número aparentemente normal no demuestran autenticidad. Debemos examinar el canal, el tipo de petición y el contexto de llegada. Es importante no confundir una sospecha con una prueba definitiva: algunas señales también aparecen en comunicaciones legítimas. Aun así, cuando hay peticiones de claves, datos sensibles o dinero, merece la pena detener la operación y verificarla antes de continuar.",
+        "consejo": "Se solicita secreto, se utiliza una cuenta bancaria distinta y se evita el procedimiento normal de autorización"
+      },
+      {
+        "titulo": "Verificación por un canal independiente",
+        "texto": "La comprobación más fiable se hace desde una vía distinta de la que originó la sospecha. Confirmar la orden mediante el teléfono corporativo habitual y una segunda persona responsable. Si necesitamos contactar con una entidad, buscamos nosotros mismos sus canales habituales en lugar de utilizar un teléfono o enlace incluido en el mensaje. Conviene comprobar qué operación concreta supuestamente está pendiente y si existen registros dentro del servicio original. Nunca hace falta entregar una contraseña para que otra persona confirme la identidad de un remitente. Este contraste independiente reduce el riesgo y evita que las apariencias sustituyan a los hechos.",
+        "consejo": "Confirmar la orden mediante el teléfono corporativo habitual y una segunda persona responsable"
+      },
+      {
+        "titulo": "Primeras medidas si ya ocurrió",
+        "texto": "Si el problema ya ha ocurrido, primero debemos impedir que empeore. Detener el pago, informar a finanzas y contactar inmediatamente con el banco si se ha transferido. No borremos conversaciones ni comprobantes antes de documentarlos, porque podrían ayudar a reconstruir lo sucedido. Cuando hay cuentas o medios de pago afectados, la prioridad es contactar con sus responsables reales, bloquear accesos y seguir sus instrucciones. Podemos necesitar un segundo dispositivo que sepamos seguro para cambiar credenciales. No es recomendable instalar nuevas aplicaciones ni pagar supuestos gastos de recuperación ofrecidos por quien inició el contacto sospechoso.",
+        "consejo": "Detener el pago, informar a finanzas y contactar inmediatamente con el banco si se ha transferido"
+      },
+      {
+        "titulo": "Protección antes de un incidente",
+        "texto": "La prevención útil no consiste en desconfiar de absolutamente todo, sino en crear hábitos repetibles. Establecer doble aprobación para cambios de beneficiario y entrenar a los equipos. Conviene dedicar unos minutos a revisar los ajustes de seguridad y los canales de recuperación antes de necesitar utilizarlos. También ayuda contar con una persona de confianza o un procedimiento de verificación cuando aparece una solicitud urgente. Una contraseña única y la autenticación adicional reducen determinados riesgos, aunque no resuelven por sí solas todos los fraudes. La defensa mejora cuando verificamos acciones concretas, no cuando confiamos solo en la apariencia.",
+        "consejo": "Establecer doble aprobación para cambios de beneficiario y entrenar a los equipos"
+      },
+      {
+        "titulo": "Ejemplo práctico y decisiones seguras",
+        "texto": "Imaginemos una situación posible: un correo imita a un directivo y exige pagar una factura excepcional antes de cerrar la jornada. La reacción más segura es evitar decisiones irreversibles mientras comprobamos el origen por un canal independiente. Podemos guardar una captura o los datos mínimos necesarios para documentar la incidencia, sin difundir información de otras personas. Después revisamos si existen movimientos, accesos o cambios que no reconocemos. Este ejercicio sirve para practicar el orden correcto: detenerse, verificar, contener y comunicar. No necesitamos convertir cualquier aviso inesperado en una emergencia para actuar con prudencia.",
+        "consejo": "Detenerse, verificar y documentar"
+      },
+      {
+        "titulo": "Lista de comprobación y conclusiones",
+        "texto": "Como resumen práctico, recordemos cinco pasos: identificar la petición, evitar enlaces o instrucciones desconocidas, verificar por canales oficiales, proteger cuentas o pagos afectados y documentar lo sucedido. Detener el pago, informar a finanzas y contactar inmediatamente con el banco si se ha transferido. Para futuros contactos, establecer doble aprobación para cambios de beneficiario y entrenar a los equipos. Si existe una pérdida económica o amenaza, los servicios oficiales de ayuda pueden orientar sobre la denuncia y los siguientes pasos. No hay una señal aislada que garantice seguridad absoluta. Lo importante es mantener un método claro y adaptarlo al contexto concreto de cada situación.",
+        "consejo": "Establecer doble aprobación para cambios de beneficiario y entrenar a los equipos"
+      }
+    ]
+  },
+  {
+    "id": "chantaje-digital",
+    "tema": "Chantaje digital: qué hacer ante amenazas de publicar datos personales",
+    "visual_tema": "privacidad digital y mensajes de amenaza simulados",
+    "resumen": "Una amenaza que afirma disponer de imágenes o información privada y exige un pago",
+    "fuentes": [
+      "https://www.incibe.es/ciudadania",
+      "https://www.cisa.gov/secure-our-world"
+    ],
+    "capitulos": [
+      {
+        "titulo": "Cómo empieza el riesgo",
+        "texto": "Una amenaza que afirma disponer de imágenes o información privada y exige un pago. Antes de asumir que se trata de un hecho real conviene separar lo que hemos visto de lo que sabemos. La persona atacante intenta aislar a la víctima e impone un plazo para que actúe sin ayuda. Esta guía explica el contexto, los límites de las señales y las comprobaciones que sí ayudan. No sustituye al soporte oficial, pero ofrece un recorrido ordenado para evaluar el riesgo sin actuar por miedo. La prioridad no es reaccionar rápido: es proteger la información y obtener evidencia suficiente para tomar una decisión. También veremos cómo comunicar el incidente a otras personas si hace falta.",
+        "consejo": "No dar por cierto el contenido del mensaje y conservar evidencias sin difundir información íntima"
+      },
+      {
+        "titulo": "Qué señales merecen atención",
+        "texto": "La primera pregunta es qué está intentando conseguir la otra parte. En este caso, la persona atacante intenta aislar a la víctima e impone un plazo para que actúe sin ayuda. Un texto bien escrito, un logotipo conocido o un número aparentemente normal no demuestran autenticidad. Debemos examinar el canal, el tipo de petición y el contexto de llegada. Es importante no confundir una sospecha con una prueba definitiva: algunas señales también aparecen en comunicaciones legítimas. Aun así, cuando hay peticiones de claves, datos sensibles o dinero, merece la pena detener la operación y verificarla antes de continuar.",
+        "consejo": "La persona atacante intenta aislar a la víctima e impone un plazo para que actúe sin ayuda"
+      },
+      {
+        "titulo": "Verificación por un canal independiente",
+        "texto": "La comprobación más fiable se hace desde una vía distinta de la que originó la sospecha. No dar por cierto el contenido del mensaje y conservar evidencias sin difundir información íntima. Si necesitamos contactar con una entidad, buscamos nosotros mismos sus canales habituales en lugar de utilizar un teléfono o enlace incluido en el mensaje. Conviene comprobar qué operación concreta supuestamente está pendiente y si existen registros dentro del servicio original. Nunca hace falta entregar una contraseña para que otra persona confirme la identidad de un remitente. Este contraste independiente reduce el riesgo y evita que las apariencias sustituyan a los hechos.",
+        "consejo": "No dar por cierto el contenido del mensaje y conservar evidencias sin difundir información íntima"
+      },
+      {
+        "titulo": "Primeras medidas si ya ocurrió",
+        "texto": "Si el problema ya ha ocurrido, primero debemos impedir que empeore. Evitar el pago impulsivo, buscar apoyo y acudir a los canales de denuncia y asistencia adecuados. No borremos conversaciones ni comprobantes antes de documentarlos, porque podrían ayudar a reconstruir lo sucedido. Cuando hay cuentas o medios de pago afectados, la prioridad es contactar con sus responsables reales, bloquear accesos y seguir sus instrucciones. Podemos necesitar un segundo dispositivo que sepamos seguro para cambiar credenciales. No es recomendable instalar nuevas aplicaciones ni pagar supuestos gastos de recuperación ofrecidos por quien inició el contacto sospechoso.",
+        "consejo": "Evitar el pago impulsivo, buscar apoyo y acudir a los canales de denuncia y asistencia adecuados"
+      },
+      {
+        "titulo": "Protección antes de un incidente",
+        "texto": "La prevención útil no consiste en desconfiar de absolutamente todo, sino en crear hábitos repetibles. Limitar exposiciones innecesarias y reforzar la protección de cuentas y dispositivos. Conviene dedicar unos minutos a revisar los ajustes de seguridad y los canales de recuperación antes de necesitar utilizarlos. También ayuda contar con una persona de confianza o un procedimiento de verificación cuando aparece una solicitud urgente. Una contraseña única y la autenticación adicional reducen determinados riesgos, aunque no resuelven por sí solas todos los fraudes. La defensa mejora cuando verificamos acciones concretas, no cuando confiamos solo en la apariencia.",
+        "consejo": "Limitar exposiciones innecesarias y reforzar la protección de cuentas y dispositivos"
+      },
+      {
+        "titulo": "Ejemplo práctico y decisiones seguras",
+        "texto": "Imaginemos una situación posible: llega un mensaje anónimo que incluye datos antiguos y dice que publicará más si no recibe dinero. La reacción más segura es evitar decisiones irreversibles mientras comprobamos el origen por un canal independiente. Podemos guardar una captura o los datos mínimos necesarios para documentar la incidencia, sin difundir información de otras personas. Después revisamos si existen movimientos, accesos o cambios que no reconocemos. Este ejercicio sirve para practicar el orden correcto: detenerse, verificar, contener y comunicar. No necesitamos convertir cualquier aviso inesperado en una emergencia para actuar con prudencia.",
+        "consejo": "Detenerse, verificar y documentar"
+      },
+      {
+        "titulo": "Lista de comprobación y conclusiones",
+        "texto": "Como resumen práctico, recordemos cinco pasos: identificar la petición, evitar enlaces o instrucciones desconocidas, verificar por canales oficiales, proteger cuentas o pagos afectados y documentar lo sucedido. Evitar el pago impulsivo, buscar apoyo y acudir a los canales de denuncia y asistencia adecuados. Para futuros contactos, limitar exposiciones innecesarias y reforzar la protección de cuentas y dispositivos. Si existe una pérdida económica o amenaza, los servicios oficiales de ayuda pueden orientar sobre la denuncia y los siguientes pasos. No hay una señal aislada que garantice seguridad absoluta. Lo importante es mantener un método claro y adaptarlo al contexto concreto de cada situación.",
+        "consejo": "Limitar exposiciones innecesarias y reforzar la protección de cuentas y dispositivos"
+      }
+    ]
+  },
+  {
+    "id": "movil-perdido",
+    "tema": "Móvil perdido o robado: los primeros pasos para proteger tus cuentas",
+    "visual_tema": "teléfono móvil y ajustes de seguridad",
+    "resumen": "La desaparición de un dispositivo con aplicaciones bancarias y sesiones abiertas",
+    "fuentes": [
+      "https://www.incibe.es/ciudadania",
+      "https://www.cisa.gov/secure-our-world"
+    ],
+    "capitulos": [
+      {
+        "titulo": "Cómo empieza el riesgo",
+        "texto": "La desaparición de un dispositivo con aplicaciones bancarias y sesiones abiertas. Antes de asumir que se trata de un hecho real conviene separar lo que hemos visto de lo que sabemos. Aparecen notificaciones de acceso desconocido o se pierde la posibilidad de recibir códigos de autenticación. Esta guía explica el contexto, los límites de las señales y las comprobaciones que sí ayudan. No sustituye al soporte oficial, pero ofrece un recorrido ordenado para evaluar el riesgo sin actuar por miedo. La prioridad no es reaccionar rápido: es proteger la información y obtener evidencia suficiente para tomar una decisión. También veremos cómo comunicar el incidente a otras personas si hace falta.",
+        "consejo": "Usar los sistemas oficiales de localización y bloqueo remoto desde otro dispositivo seguro"
+      },
+      {
+        "titulo": "Qué señales merecen atención",
+        "texto": "La primera pregunta es qué está intentando conseguir la otra parte. En este caso, aparecen notificaciones de acceso desconocido o se pierde la posibilidad de recibir códigos de autenticación. Un texto bien escrito, un logotipo conocido o un número aparentemente normal no demuestran autenticidad. Debemos examinar el canal, el tipo de petición y el contexto de llegada. Es importante no confundir una sospecha con una prueba definitiva: algunas señales también aparecen en comunicaciones legítimas. Aun así, cuando hay peticiones de claves, datos sensibles o dinero, merece la pena detener la operación y verificarla antes de continuar.",
+        "consejo": "Aparecen notificaciones de acceso desconocido o se pierde la posibilidad de recibir códigos de autenticación"
+      },
+      {
+        "titulo": "Verificación por un canal independiente",
+        "texto": "La comprobación más fiable se hace desde una vía distinta de la que originó la sospecha. Usar los sistemas oficiales de localización y bloqueo remoto desde otro dispositivo seguro. Si necesitamos contactar con una entidad, buscamos nosotros mismos sus canales habituales en lugar de utilizar un teléfono o enlace incluido en el mensaje. Conviene comprobar qué operación concreta supuestamente está pendiente y si existen registros dentro del servicio original. Nunca hace falta entregar una contraseña para que otra persona confirme la identidad de un remitente. Este contraste independiente reduce el riesgo y evita que las apariencias sustituyan a los hechos.",
+        "consejo": "Usar los sistemas oficiales de localización y bloqueo remoto desde otro dispositivo seguro"
+      },
+      {
+        "titulo": "Primeras medidas si ya ocurrió",
+        "texto": "Si el problema ya ha ocurrido, primero debemos impedir que empeore. Bloquear la línea cuando proceda, cambiar credenciales prioritarias y avisar a entidades sensibles. No borremos conversaciones ni comprobantes antes de documentarlos, porque podrían ayudar a reconstruir lo sucedido. Cuando hay cuentas o medios de pago afectados, la prioridad es contactar con sus responsables reales, bloquear accesos y seguir sus instrucciones. Podemos necesitar un segundo dispositivo que sepamos seguro para cambiar credenciales. No es recomendable instalar nuevas aplicaciones ni pagar supuestos gastos de recuperación ofrecidos por quien inició el contacto sospechoso.",
+        "consejo": "Bloquear la línea cuando proceda, cambiar credenciales prioritarias y avisar a entidades sensibles"
+      },
+      {
+        "titulo": "Protección antes de un incidente",
+        "texto": "La prevención útil no consiste en desconfiar de absolutamente todo, sino en crear hábitos repetibles. Activar bloqueo de pantalla, copias de seguridad y localización antes de un incidente. Conviene dedicar unos minutos a revisar los ajustes de seguridad y los canales de recuperación antes de necesitar utilizarlos. También ayuda contar con una persona de confianza o un procedimiento de verificación cuando aparece una solicitud urgente. Una contraseña única y la autenticación adicional reducen determinados riesgos, aunque no resuelven por sí solas todos los fraudes. La defensa mejora cuando verificamos acciones concretas, no cuando confiamos solo en la apariencia.",
+        "consejo": "Activar bloqueo de pantalla, copias de seguridad y localización antes de un incidente"
+      },
+      {
+        "titulo": "Ejemplo práctico y decisiones seguras",
+        "texto": "Imaginemos una situación posible: una persona descubre que su móvil desapareció durante un viaje y necesita acceder a sus cuentas. La reacción más segura es evitar decisiones irreversibles mientras comprobamos el origen por un canal independiente. Podemos guardar una captura o los datos mínimos necesarios para documentar la incidencia, sin difundir información de otras personas. Después revisamos si existen movimientos, accesos o cambios que no reconocemos. Este ejercicio sirve para practicar el orden correcto: detenerse, verificar, contener y comunicar. No necesitamos convertir cualquier aviso inesperado en una emergencia para actuar con prudencia.",
+        "consejo": "Detenerse, verificar y documentar"
+      },
+      {
+        "titulo": "Lista de comprobación y conclusiones",
+        "texto": "Como resumen práctico, recordemos cinco pasos: identificar la petición, evitar enlaces o instrucciones desconocidas, verificar por canales oficiales, proteger cuentas o pagos afectados y documentar lo sucedido. Bloquear la línea cuando proceda, cambiar credenciales prioritarias y avisar a entidades sensibles. Para futuros contactos, activar bloqueo de pantalla, copias de seguridad y localización antes de un incidente. Si existe una pérdida económica o amenaza, los servicios oficiales de ayuda pueden orientar sobre la denuncia y los siguientes pasos. No hay una señal aislada que garantice seguridad absoluta. Lo importante es mantener un método claro y adaptarlo al contexto concreto de cada situación.",
+        "consejo": "Activar bloqueo de pantalla, copias de seguridad y localización antes de un incidente"
+      }
+    ]
+  },
+  {
+    "id": "permisos-apps",
+    "tema": "Permisos de aplicaciones: cómo detectar accesos que no tienen sentido",
+    "visual_tema": "pantallas de permisos de aplicaciones",
+    "resumen": "Una aplicación aparentemente simple que solicita acceso a contactos, micrófono o ubicación sin motivo claro",
+    "fuentes": [
+      "https://www.incibe.es/ciudadania",
+      "https://www.cisa.gov/secure-our-world"
+    ],
+    "capitulos": [
+      {
+        "titulo": "Cómo empieza el riesgo",
+        "texto": "Una aplicación aparentemente simple que solicita acceso a contactos, micrófono o ubicación sin motivo claro. Antes de asumir que se trata de un hecho real conviene separar lo que hemos visto de lo que sabemos. Las solicitudes no guardan relación con la función declarada y aparecen anuncios o comportamientos inesperados. Esta guía explica el contexto, los límites de las señales y las comprobaciones que sí ayudan. No sustituye al soporte oficial, pero ofrece un recorrido ordenado para evaluar el riesgo sin actuar por miedo. La prioridad no es reaccionar rápido: es proteger la información y obtener evidencia suficiente para tomar una decisión. También veremos cómo comunicar el incidente a otras personas si hace falta.",
+        "consejo": "Revisar permisos desde el sistema operativo y comprobar la ficha del desarrollador"
+      },
+      {
+        "titulo": "Qué señales merecen atención",
+        "texto": "La primera pregunta es qué está intentando conseguir la otra parte. En este caso, las solicitudes no guardan relación con la función declarada y aparecen anuncios o comportamientos inesperados. Un texto bien escrito, un logotipo conocido o un número aparentemente normal no demuestran autenticidad. Debemos examinar el canal, el tipo de petición y el contexto de llegada. Es importante no confundir una sospecha con una prueba definitiva: algunas señales también aparecen en comunicaciones legítimas. Aun así, cuando hay peticiones de claves, datos sensibles o dinero, merece la pena detener la operación y verificarla antes de continuar.",
+        "consejo": "Las solicitudes no guardan relación con la función declarada y aparecen anuncios o comportamientos inesperados"
+      },
+      {
+        "titulo": "Verificación por un canal independiente",
+        "texto": "La comprobación más fiable se hace desde una vía distinta de la que originó la sospecha. Revisar permisos desde el sistema operativo y comprobar la ficha del desarrollador. Si necesitamos contactar con una entidad, buscamos nosotros mismos sus canales habituales en lugar de utilizar un teléfono o enlace incluido en el mensaje. Conviene comprobar qué operación concreta supuestamente está pendiente y si existen registros dentro del servicio original. Nunca hace falta entregar una contraseña para que otra persona confirme la identidad de un remitente. Este contraste independiente reduce el riesgo y evita que las apariencias sustituyan a los hechos.",
+        "consejo": "Revisar permisos desde el sistema operativo y comprobar la ficha del desarrollador"
+      },
+      {
+        "titulo": "Primeras medidas si ya ocurrió",
+        "texto": "Si el problema ya ha ocurrido, primero debemos impedir que empeore. Revocar permisos, eliminar aplicaciones sospechosas y revisar las cuentas utilizadas. No borremos conversaciones ni comprobantes antes de documentarlos, porque podrían ayudar a reconstruir lo sucedido. Cuando hay cuentas o medios de pago afectados, la prioridad es contactar con sus responsables reales, bloquear accesos y seguir sus instrucciones. Podemos necesitar un segundo dispositivo que sepamos seguro para cambiar credenciales. No es recomendable instalar nuevas aplicaciones ni pagar supuestos gastos de recuperación ofrecidos por quien inició el contacto sospechoso.",
+        "consejo": "Revocar permisos, eliminar aplicaciones sospechosas y revisar las cuentas utilizadas"
+      },
+      {
+        "titulo": "Protección antes de un incidente",
+        "texto": "La prevención útil no consiste en desconfiar de absolutamente todo, sino en crear hábitos repetibles. Instalar desde tiendas confiables y mantener mínimos permisos necesarios. Conviene dedicar unos minutos a revisar los ajustes de seguridad y los canales de recuperación antes de necesitar utilizarlos. También ayuda contar con una persona de confianza o un procedimiento de verificación cuando aparece una solicitud urgente. Una contraseña única y la autenticación adicional reducen determinados riesgos, aunque no resuelven por sí solas todos los fraudes. La defensa mejora cuando verificamos acciones concretas, no cuando confiamos solo en la apariencia.",
+        "consejo": "Instalar desde tiendas confiables y mantener mínimos permisos necesarios"
+      },
+      {
+        "titulo": "Ejemplo práctico y decisiones seguras",
+        "texto": "Imaginemos una situación posible: una aplicación de linterna pide leer mensajes de texto y acceder a toda la lista de contactos. La reacción más segura es evitar decisiones irreversibles mientras comprobamos el origen por un canal independiente. Podemos guardar una captura o los datos mínimos necesarios para documentar la incidencia, sin difundir información de otras personas. Después revisamos si existen movimientos, accesos o cambios que no reconocemos. Este ejercicio sirve para practicar el orden correcto: detenerse, verificar, contener y comunicar. No necesitamos convertir cualquier aviso inesperado en una emergencia para actuar con prudencia.",
+        "consejo": "Detenerse, verificar y documentar"
+      },
+      {
+        "titulo": "Lista de comprobación y conclusiones",
+        "texto": "Como resumen práctico, recordemos cinco pasos: identificar la petición, evitar enlaces o instrucciones desconocidas, verificar por canales oficiales, proteger cuentas o pagos afectados y documentar lo sucedido. Revocar permisos, eliminar aplicaciones sospechosas y revisar las cuentas utilizadas. Para futuros contactos, instalar desde tiendas confiables y mantener mínimos permisos necesarios. Si existe una pérdida económica o amenaza, los servicios oficiales de ayuda pueden orientar sobre la denuncia y los siguientes pasos. No hay una señal aislada que garantice seguridad absoluta. Lo importante es mantener un método claro y adaptarlo al contexto concreto de cada situación.",
+        "consejo": "Instalar desde tiendas confiables y mantener mínimos permisos necesarios"
+      }
+    ]
+  },
+  {
+    "id": "wifi-publica",
+    "tema": "WiFi pública: riesgos reales y formas seguras de conectarse",
+    "visual_tema": "redes inalámbricas y portales cautivos",
+    "resumen": "Una red inalámbrica abierta que utiliza un nombre parecido al de un local",
+    "fuentes": [
+      "https://www.incibe.es/ciudadania",
+      "https://www.cisa.gov/secure-our-world"
+    ],
+    "capitulos": [
+      {
+        "titulo": "Cómo empieza el riesgo",
+        "texto": "Una red inalámbrica abierta que utiliza un nombre parecido al de un local. Antes de asumir que se trata de un hecho real conviene separar lo que hemos visto de lo que sabemos. Se solicita instalar un certificado o iniciar sesión en un portal no esperado. Esta guía explica el contexto, los límites de las señales y las comprobaciones que sí ayudan. No sustituye al soporte oficial, pero ofrece un recorrido ordenado para evaluar el riesgo sin actuar por miedo. La prioridad no es reaccionar rápido: es proteger la información y obtener evidencia suficiente para tomar una decisión. También veremos cómo comunicar el incidente a otras personas si hace falta.",
+        "consejo": "Preguntar al establecimiento por la red auténtica y comprobar las direcciones de los servicios usados"
+      },
+      {
+        "titulo": "Qué señales merecen atención",
+        "texto": "La primera pregunta es qué está intentando conseguir la otra parte. En este caso, se solicita instalar un certificado o iniciar sesión en un portal no esperado. Un texto bien escrito, un logotipo conocido o un número aparentemente normal no demuestran autenticidad. Debemos examinar el canal, el tipo de petición y el contexto de llegada. Es importante no confundir una sospecha con una prueba definitiva: algunas señales también aparecen en comunicaciones legítimas. Aun así, cuando hay peticiones de claves, datos sensibles o dinero, merece la pena detener la operación y verificarla antes de continuar.",
+        "consejo": "Se solicita instalar un certificado o iniciar sesión en un portal no esperado"
+      },
+      {
+        "titulo": "Verificación por un canal independiente",
+        "texto": "La comprobación más fiable se hace desde una vía distinta de la que originó la sospecha. Preguntar al establecimiento por la red auténtica y comprobar las direcciones de los servicios usados. Si necesitamos contactar con una entidad, buscamos nosotros mismos sus canales habituales en lugar de utilizar un teléfono o enlace incluido en el mensaje. Conviene comprobar qué operación concreta supuestamente está pendiente y si existen registros dentro del servicio original. Nunca hace falta entregar una contraseña para que otra persona confirme la identidad de un remitente. Este contraste independiente reduce el riesgo y evita que las apariencias sustituyan a los hechos.",
+        "consejo": "Preguntar al establecimiento por la red auténtica y comprobar las direcciones de los servicios usados"
+      },
+      {
+        "titulo": "Primeras medidas si ya ocurrió",
+        "texto": "Si el problema ya ha ocurrido, primero debemos impedir que empeore. Desconectarse de redes sospechosas y revisar cuentas si se entregaron credenciales. No borremos conversaciones ni comprobantes antes de documentarlos, porque podrían ayudar a reconstruir lo sucedido. Cuando hay cuentas o medios de pago afectados, la prioridad es contactar con sus responsables reales, bloquear accesos y seguir sus instrucciones. Podemos necesitar un segundo dispositivo que sepamos seguro para cambiar credenciales. No es recomendable instalar nuevas aplicaciones ni pagar supuestos gastos de recuperación ofrecidos por quien inició el contacto sospechoso.",
+        "consejo": "Desconectarse de redes sospechosas y revisar cuentas si se entregaron credenciales"
+      },
+      {
+        "titulo": "Protección antes de un incidente",
+        "texto": "La prevención útil no consiste en desconfiar de absolutamente todo, sino en crear hábitos repetibles. Desactivar conexiones automáticas y priorizar redes conocidas o conexiones móviles. Conviene dedicar unos minutos a revisar los ajustes de seguridad y los canales de recuperación antes de necesitar utilizarlos. También ayuda contar con una persona de confianza o un procedimiento de verificación cuando aparece una solicitud urgente. Una contraseña única y la autenticación adicional reducen determinados riesgos, aunque no resuelven por sí solas todos los fraudes. La defensa mejora cuando verificamos acciones concretas, no cuando confiamos solo en la apariencia.",
+        "consejo": "Desactivar conexiones automáticas y priorizar redes conocidas o conexiones móviles"
+      },
+      {
+        "titulo": "Ejemplo práctico y decisiones seguras",
+        "texto": "Imaginemos una situación posible: en una cafetería aparecen varias redes con nombres muy similares y una pide instalar un perfil. La reacción más segura es evitar decisiones irreversibles mientras comprobamos el origen por un canal independiente. Podemos guardar una captura o los datos mínimos necesarios para documentar la incidencia, sin difundir información de otras personas. Después revisamos si existen movimientos, accesos o cambios que no reconocemos. Este ejercicio sirve para practicar el orden correcto: detenerse, verificar, contener y comunicar. No necesitamos convertir cualquier aviso inesperado en una emergencia para actuar con prudencia.",
+        "consejo": "Detenerse, verificar y documentar"
+      },
+      {
+        "titulo": "Lista de comprobación y conclusiones",
+        "texto": "Como resumen práctico, recordemos cinco pasos: identificar la petición, evitar enlaces o instrucciones desconocidas, verificar por canales oficiales, proteger cuentas o pagos afectados y documentar lo sucedido. Desconectarse de redes sospechosas y revisar cuentas si se entregaron credenciales. Para futuros contactos, desactivar conexiones automáticas y priorizar redes conocidas o conexiones móviles. Si existe una pérdida económica o amenaza, los servicios oficiales de ayuda pueden orientar sobre la denuncia y los siguientes pasos. No hay una señal aislada que garantice seguridad absoluta. Lo importante es mantener un método claro y adaptarlo al contexto concreto de cada situación.",
+        "consejo": "Desactivar conexiones automáticas y priorizar redes conocidas o conexiones móviles"
+      }
+    ]
+  },
+  {
+    "id": "robo-identidad",
+    "tema": "Robo de identidad digital: cómo detectar un uso indebido de tus datos",
+    "visual_tema": "documentación personal con datos ocultos",
+    "resumen": "El uso no autorizado de información personal para abrir cuentas o contactar a terceros",
+    "fuentes": [
+      "https://www.incibe.es/ciudadania",
+      "https://www.cisa.gov/secure-our-world"
+    ],
+    "capitulos": [
+      {
+        "titulo": "Cómo empieza el riesgo",
+        "texto": "El uso no autorizado de información personal para abrir cuentas o contactar a terceros. Antes de asumir que se trata de un hecho real conviene separar lo que hemos visto de lo que sabemos. Aparecen comunicaciones sobre servicios no solicitados y cuentas que suplantan a una persona. Esta guía explica el contexto, los límites de las señales y las comprobaciones que sí ayudan. No sustituye al soporte oficial, pero ofrece un recorrido ordenado para evaluar el riesgo sin actuar por miedo. La prioridad no es reaccionar rápido: es proteger la información y obtener evidencia suficiente para tomar una decisión. También veremos cómo comunicar el incidente a otras personas si hace falta.",
+        "consejo": "Revisar notificaciones oficiales y contrastar cada supuesto trámite directamente con su proveedor"
+      },
+      {
+        "titulo": "Qué señales merecen atención",
+        "texto": "La primera pregunta es qué está intentando conseguir la otra parte. En este caso, aparecen comunicaciones sobre servicios no solicitados y cuentas que suplantan a una persona. Un texto bien escrito, un logotipo conocido o un número aparentemente normal no demuestran autenticidad. Debemos examinar el canal, el tipo de petición y el contexto de llegada. Es importante no confundir una sospecha con una prueba definitiva: algunas señales también aparecen en comunicaciones legítimas. Aun así, cuando hay peticiones de claves, datos sensibles o dinero, merece la pena detener la operación y verificarla antes de continuar.",
+        "consejo": "Aparecen comunicaciones sobre servicios no solicitados y cuentas que suplantan a una persona"
+      },
+      {
+        "titulo": "Verificación por un canal independiente",
+        "texto": "La comprobación más fiable se hace desde una vía distinta de la que originó la sospecha. Revisar notificaciones oficiales y contrastar cada supuesto trámite directamente con su proveedor. Si necesitamos contactar con una entidad, buscamos nosotros mismos sus canales habituales en lugar de utilizar un teléfono o enlace incluido en el mensaje. Conviene comprobar qué operación concreta supuestamente está pendiente y si existen registros dentro del servicio original. Nunca hace falta entregar una contraseña para que otra persona confirme la identidad de un remitente. Este contraste independiente reduce el riesgo y evita que las apariencias sustituyan a los hechos.",
+        "consejo": "Revisar notificaciones oficiales y contrastar cada supuesto trámite directamente con su proveedor"
+      },
+      {
+        "titulo": "Primeras medidas si ya ocurrió",
+        "texto": "Si el problema ya ha ocurrido, primero debemos impedir que empeore. Guardar pruebas, notificar a las entidades afectadas y solicitar asistencia legal si procede. No borremos conversaciones ni comprobantes antes de documentarlos, porque podrían ayudar a reconstruir lo sucedido. Cuando hay cuentas o medios de pago afectados, la prioridad es contactar con sus responsables reales, bloquear accesos y seguir sus instrucciones. Podemos necesitar un segundo dispositivo que sepamos seguro para cambiar credenciales. No es recomendable instalar nuevas aplicaciones ni pagar supuestos gastos de recuperación ofrecidos por quien inició el contacto sospechoso.",
+        "consejo": "Guardar pruebas, notificar a las entidades afectadas y solicitar asistencia legal si procede"
+      },
+      {
+        "titulo": "Protección antes de un incidente",
+        "texto": "La prevención útil no consiste en desconfiar de absolutamente todo, sino en crear hábitos repetibles. Proteger documentos, limitar publicaciones y activar avisos importantes. Conviene dedicar unos minutos a revisar los ajustes de seguridad y los canales de recuperación antes de necesitar utilizarlos. También ayuda contar con una persona de confianza o un procedimiento de verificación cuando aparece una solicitud urgente. Una contraseña única y la autenticación adicional reducen determinados riesgos, aunque no resuelven por sí solas todos los fraudes. La defensa mejora cuando verificamos acciones concretas, no cuando confiamos solo en la apariencia.",
+        "consejo": "Proteger documentos, limitar publicaciones y activar avisos importantes"
+      },
+      {
+        "titulo": "Ejemplo práctico y decisiones seguras",
+        "texto": "Imaginemos una situación posible: una persona recibe un correo de bienvenida a un servicio en el que nunca se registró. La reacción más segura es evitar decisiones irreversibles mientras comprobamos el origen por un canal independiente. Podemos guardar una captura o los datos mínimos necesarios para documentar la incidencia, sin difundir información de otras personas. Después revisamos si existen movimientos, accesos o cambios que no reconocemos. Este ejercicio sirve para practicar el orden correcto: detenerse, verificar, contener y comunicar. No necesitamos convertir cualquier aviso inesperado en una emergencia para actuar con prudencia.",
+        "consejo": "Detenerse, verificar y documentar"
+      },
+      {
+        "titulo": "Lista de comprobación y conclusiones",
+        "texto": "Como resumen práctico, recordemos cinco pasos: identificar la petición, evitar enlaces o instrucciones desconocidas, verificar por canales oficiales, proteger cuentas o pagos afectados y documentar lo sucedido. Guardar pruebas, notificar a las entidades afectadas y solicitar asistencia legal si procede. Para futuros contactos, proteger documentos, limitar publicaciones y activar avisos importantes. Si existe una pérdida económica o amenaza, los servicios oficiales de ayuda pueden orientar sobre la denuncia y los siguientes pasos. No hay una señal aislada que garantice seguridad absoluta. Lo importante es mantener un método claro y adaptarlo al contexto concreto de cada situación.",
+        "consejo": "Proteger documentos, limitar publicaciones y activar avisos importantes"
+      }
+    ]
+  },
+  {
+    "id": "entradas-falsas",
+    "tema": "Entradas falsas: cómo distinguir una taquilla oficial de una reventa dudosa",
+    "visual_tema": "entradas digitales y sitios de eventos",
+    "resumen": "Una web de entradas que imita el nombre de un festival o evento",
+    "fuentes": [
+      "https://www.incibe.es/ciudadania",
+      "https://www.cisa.gov/secure-our-world"
+    ],
+    "capitulos": [
+      {
+        "titulo": "Cómo empieza el riesgo",
+        "texto": "Una web de entradas que imita el nombre de un festival o evento. Antes de asumir que se trata de un hecho real conviene separar lo que hemos visto de lo que sabemos. La dirección no coincide con la entidad organizadora y el vendedor presiona con una cuenta atrás falsa. Esta guía explica el contexto, los límites de las señales y las comprobaciones que sí ayudan. No sustituye al soporte oficial, pero ofrece un recorrido ordenado para evaluar el riesgo sin actuar por miedo. La prioridad no es reaccionar rápido: es proteger la información y obtener evidencia suficiente para tomar una decisión. También veremos cómo comunicar el incidente a otras personas si hace falta.",
+        "consejo": "Entrar desde la web oficial del organizador y comprobar distribuidores autorizados"
+      },
+      {
+        "titulo": "Qué señales merecen atención",
+        "texto": "La primera pregunta es qué está intentando conseguir la otra parte. En este caso, la dirección no coincide con la entidad organizadora y el vendedor presiona con una cuenta atrás falsa. Un texto bien escrito, un logotipo conocido o un número aparentemente normal no demuestran autenticidad. Debemos examinar el canal, el tipo de petición y el contexto de llegada. Es importante no confundir una sospecha con una prueba definitiva: algunas señales también aparecen en comunicaciones legítimas. Aun así, cuando hay peticiones de claves, datos sensibles o dinero, merece la pena detener la operación y verificarla antes de continuar.",
+        "consejo": "La dirección no coincide con la entidad organizadora y el vendedor presiona con una cuenta atrás falsa"
+      },
+      {
+        "titulo": "Verificación por un canal independiente",
+        "texto": "La comprobación más fiable se hace desde una vía distinta de la que originó la sospecha. Entrar desde la web oficial del organizador y comprobar distribuidores autorizados. Si necesitamos contactar con una entidad, buscamos nosotros mismos sus canales habituales en lugar de utilizar un teléfono o enlace incluido en el mensaje. Conviene comprobar qué operación concreta supuestamente está pendiente y si existen registros dentro del servicio original. Nunca hace falta entregar una contraseña para que otra persona confirme la identidad de un remitente. Este contraste independiente reduce el riesgo y evita que las apariencias sustituyan a los hechos.",
+        "consejo": "Entrar desde la web oficial del organizador y comprobar distribuidores autorizados"
+      },
+      {
+        "titulo": "Primeras medidas si ya ocurrió",
+        "texto": "Si el problema ya ha ocurrido, primero debemos impedir que empeore. No seguir pagando supuestas tasas, guardar comprobantes y contactar con el medio de pago. No borremos conversaciones ni comprobantes antes de documentarlos, porque podrían ayudar a reconstruir lo sucedido. Cuando hay cuentas o medios de pago afectados, la prioridad es contactar con sus responsables reales, bloquear accesos y seguir sus instrucciones. Podemos necesitar un segundo dispositivo que sepamos seguro para cambiar credenciales. No es recomendable instalar nuevas aplicaciones ni pagar supuestos gastos de recuperación ofrecidos por quien inició el contacto sospechoso.",
+        "consejo": "No seguir pagando supuestas tasas, guardar comprobantes y contactar con el medio de pago"
+      },
+      {
+        "titulo": "Protección antes de un incidente",
+        "texto": "La prevención útil no consiste en desconfiar de absolutamente todo, sino en crear hábitos repetibles. Adquirir entradas por canales reconocidos y conservar resguardos. Conviene dedicar unos minutos a revisar los ajustes de seguridad y los canales de recuperación antes de necesitar utilizarlos. También ayuda contar con una persona de confianza o un procedimiento de verificación cuando aparece una solicitud urgente. Una contraseña única y la autenticación adicional reducen determinados riesgos, aunque no resuelven por sí solas todos los fraudes. La defensa mejora cuando verificamos acciones concretas, no cuando confiamos solo en la apariencia.",
+        "consejo": "Adquirir entradas por canales reconocidos y conservar resguardos"
+      },
+      {
+        "titulo": "Ejemplo práctico y decisiones seguras",
+        "texto": "Imaginemos una situación posible: una entrada llega como imagen reenviada y el comprador descubre que el código ya fue usado. La reacción más segura es evitar decisiones irreversibles mientras comprobamos el origen por un canal independiente. Podemos guardar una captura o los datos mínimos necesarios para documentar la incidencia, sin difundir información de otras personas. Después revisamos si existen movimientos, accesos o cambios que no reconocemos. Este ejercicio sirve para practicar el orden correcto: detenerse, verificar, contener y comunicar. No necesitamos convertir cualquier aviso inesperado en una emergencia para actuar con prudencia.",
+        "consejo": "Detenerse, verificar y documentar"
+      },
+      {
+        "titulo": "Lista de comprobación y conclusiones",
+        "texto": "Como resumen práctico, recordemos cinco pasos: identificar la petición, evitar enlaces o instrucciones desconocidas, verificar por canales oficiales, proteger cuentas o pagos afectados y documentar lo sucedido. No seguir pagando supuestas tasas, guardar comprobantes y contactar con el medio de pago. Para futuros contactos, adquirir entradas por canales reconocidos y conservar resguardos. Si existe una pérdida económica o amenaza, los servicios oficiales de ayuda pueden orientar sobre la denuncia y los siguientes pasos. No hay una señal aislada que garantice seguridad absoluta. Lo importante es mantener un método claro y adaptarlo al contexto concreto de cada situación.",
+        "consejo": "Adquirir entradas por canales reconocidos y conservar resguardos"
+      }
+    ]
+  },
+  {
+    "id": "compraventa-segunda-mano",
+    "tema": "Compraventa de segunda mano: cómo evitar pagos y envíos fraudulentos",
+    "visual_tema": "aplicaciones de segunda mano y envíos",
+    "resumen": "Una venta entre particulares que se traslada apresuradamente fuera de la plataforma",
+    "fuentes": [
+      "https://www.incibe.es/ciudadania",
+      "https://www.cisa.gov/secure-our-world"
+    ],
+    "capitulos": [
+      {
+        "titulo": "Cómo empieza el riesgo",
+        "texto": "Una venta entre particulares que se traslada apresuradamente fuera de la plataforma. Antes de asumir que se trata de un hecho real conviene separar lo que hemos visto de lo que sabemos. El interlocutor envía enlaces de mensajería y solicita anticipos o códigos de recepción. Esta guía explica el contexto, los límites de las señales y las comprobaciones que sí ayudan. No sustituye al soporte oficial, pero ofrece un recorrido ordenado para evaluar el riesgo sin actuar por miedo. La prioridad no es reaccionar rápido: es proteger la información y obtener evidencia suficiente para tomar una decisión. También veremos cómo comunicar el incidente a otras personas si hace falta.",
+        "consejo": "Comprobar las reglas de protección al comprador y vendedor dentro del servicio original"
+      },
+      {
+        "titulo": "Qué señales merecen atención",
+        "texto": "La primera pregunta es qué está intentando conseguir la otra parte. En este caso, el interlocutor envía enlaces de mensajería y solicita anticipos o códigos de recepción. Un texto bien escrito, un logotipo conocido o un número aparentemente normal no demuestran autenticidad. Debemos examinar el canal, el tipo de petición y el contexto de llegada. Es importante no confundir una sospecha con una prueba definitiva: algunas señales también aparecen en comunicaciones legítimas. Aun así, cuando hay peticiones de claves, datos sensibles o dinero, merece la pena detener la operación y verificarla antes de continuar.",
+        "consejo": "El interlocutor envía enlaces de mensajería y solicita anticipos o códigos de recepción"
+      },
+      {
+        "titulo": "Verificación por un canal independiente",
+        "texto": "La comprobación más fiable se hace desde una vía distinta de la que originó la sospecha. Comprobar las reglas de protección al comprador y vendedor dentro del servicio original. Si necesitamos contactar con una entidad, buscamos nosotros mismos sus canales habituales en lugar de utilizar un teléfono o enlace incluido en el mensaje. Conviene comprobar qué operación concreta supuestamente está pendiente y si existen registros dentro del servicio original. Nunca hace falta entregar una contraseña para que otra persona confirme la identidad de un remitente. Este contraste independiente reduce el riesgo y evita que las apariencias sustituyan a los hechos.",
+        "consejo": "Comprobar las reglas de protección al comprador y vendedor dentro del servicio original"
+      },
+      {
+        "titulo": "Primeras medidas si ya ocurrió",
+        "texto": "Si el problema ya ha ocurrido, primero debemos impedir que empeore. No facilitar datos de tarjeta por enlaces externos y comunicar las cuentas sospechosas. No borremos conversaciones ni comprobantes antes de documentarlos, porque podrían ayudar a reconstruir lo sucedido. Cuando hay cuentas o medios de pago afectados, la prioridad es contactar con sus responsables reales, bloquear accesos y seguir sus instrucciones. Podemos necesitar un segundo dispositivo que sepamos seguro para cambiar credenciales. No es recomendable instalar nuevas aplicaciones ni pagar supuestos gastos de recuperación ofrecidos por quien inició el contacto sospechoso.",
+        "consejo": "No facilitar datos de tarjeta por enlaces externos y comunicar las cuentas sospechosas"
+      },
+      {
+        "titulo": "Protección antes de un incidente",
+        "texto": "La prevención útil no consiste en desconfiar de absolutamente todo, sino en crear hábitos repetibles. Mantener pagos y comunicaciones dentro de plataformas con mecanismos de reclamación. Conviene dedicar unos minutos a revisar los ajustes de seguridad y los canales de recuperación antes de necesitar utilizarlos. También ayuda contar con una persona de confianza o un procedimiento de verificación cuando aparece una solicitud urgente. Una contraseña única y la autenticación adicional reducen determinados riesgos, aunque no resuelven por sí solas todos los fraudes. La defensa mejora cuando verificamos acciones concretas, no cuando confiamos solo en la apariencia.",
+        "consejo": "Mantener pagos y comunicaciones dentro de plataformas con mecanismos de reclamación"
+      },
+      {
+        "titulo": "Ejemplo práctico y decisiones seguras",
+        "texto": "Imaginemos una situación posible: un supuesto comprador pide una tarjeta bancaria para recibir el importe de una venta. La reacción más segura es evitar decisiones irreversibles mientras comprobamos el origen por un canal independiente. Podemos guardar una captura o los datos mínimos necesarios para documentar la incidencia, sin difundir información de otras personas. Después revisamos si existen movimientos, accesos o cambios que no reconocemos. Este ejercicio sirve para practicar el orden correcto: detenerse, verificar, contener y comunicar. No necesitamos convertir cualquier aviso inesperado en una emergencia para actuar con prudencia.",
+        "consejo": "Detenerse, verificar y documentar"
+      },
+      {
+        "titulo": "Lista de comprobación y conclusiones",
+        "texto": "Como resumen práctico, recordemos cinco pasos: identificar la petición, evitar enlaces o instrucciones desconocidas, verificar por canales oficiales, proteger cuentas o pagos afectados y documentar lo sucedido. No facilitar datos de tarjeta por enlaces externos y comunicar las cuentas sospechosas. Para futuros contactos, mantener pagos y comunicaciones dentro de plataformas con mecanismos de reclamación. Si existe una pérdida económica o amenaza, los servicios oficiales de ayuda pueden orientar sobre la denuncia y los siguientes pasos. No hay una señal aislada que garantice seguridad absoluta. Lo importante es mantener un método claro y adaptarlo al contexto concreto de cada situación.",
+        "consejo": "Mantener pagos y comunicaciones dentro de plataformas con mecanismos de reclamación"
+      }
+    ]
+  },
+  {
+    "id": "verificacion-doble",
+    "tema": "Verificación en dos pasos: elegir un método que sí proteja tu cuenta",
+    "visual_tema": "pantallas de inicio de sesión y autenticadores",
+    "resumen": "Una cuenta protegida solo por contraseña y expuesta a intentos de acceso",
+    "fuentes": [
+      "https://www.incibe.es/ciudadania",
+      "https://www.cisa.gov/secure-our-world"
+    ],
+    "capitulos": [
+      {
+        "titulo": "Cómo empieza el riesgo",
+        "texto": "Una cuenta protegida solo por contraseña y expuesta a intentos de acceso. Antes de asumir que se trata de un hecho real conviene separar lo que hemos visto de lo que sabemos. Aparecen solicitudes de inicio de sesión inesperadas y mensajes que piden aprobar códigos. Esta guía explica el contexto, los límites de las señales y las comprobaciones que sí ayudan. No sustituye al soporte oficial, pero ofrece un recorrido ordenado para evaluar el riesgo sin actuar por miedo. La prioridad no es reaccionar rápido: es proteger la información y obtener evidencia suficiente para tomar una decisión. También veremos cómo comunicar el incidente a otras personas si hace falta.",
+        "consejo": "Comprobar los métodos disponibles en el servicio y elegir autenticación adicional resistente a suplantaciones"
+      },
+      {
+        "titulo": "Qué señales merecen atención",
+        "texto": "La primera pregunta es qué está intentando conseguir la otra parte. En este caso, aparecen solicitudes de inicio de sesión inesperadas y mensajes que piden aprobar códigos. Un texto bien escrito, un logotipo conocido o un número aparentemente normal no demuestran autenticidad. Debemos examinar el canal, el tipo de petición y el contexto de llegada. Es importante no confundir una sospecha con una prueba definitiva: algunas señales también aparecen en comunicaciones legítimas. Aun así, cuando hay peticiones de claves, datos sensibles o dinero, merece la pena detener la operación y verificarla antes de continuar.",
+        "consejo": "Aparecen solicitudes de inicio de sesión inesperadas y mensajes que piden aprobar códigos"
+      },
+      {
+        "titulo": "Verificación por un canal independiente",
+        "texto": "La comprobación más fiable se hace desde una vía distinta de la que originó la sospecha. Comprobar los métodos disponibles en el servicio y elegir autenticación adicional resistente a suplantaciones. Si necesitamos contactar con una entidad, buscamos nosotros mismos sus canales habituales en lugar de utilizar un teléfono o enlace incluido en el mensaje. Conviene comprobar qué operación concreta supuestamente está pendiente y si existen registros dentro del servicio original. Nunca hace falta entregar una contraseña para que otra persona confirme la identidad de un remitente. Este contraste independiente reduce el riesgo y evita que las apariencias sustituyan a los hechos.",
+        "consejo": "Comprobar los métodos disponibles en el servicio y elegir autenticación adicional resistente a suplantaciones"
+      },
+      {
+        "titulo": "Primeras medidas si ya ocurrió",
+        "texto": "Si el problema ya ha ocurrido, primero debemos impedir que empeore. Revocar sesiones no reconocidas y actualizar contraseñas comprometidas. No borremos conversaciones ni comprobantes antes de documentarlos, porque podrían ayudar a reconstruir lo sucedido. Cuando hay cuentas o medios de pago afectados, la prioridad es contactar con sus responsables reales, bloquear accesos y seguir sus instrucciones. Podemos necesitar un segundo dispositivo que sepamos seguro para cambiar credenciales. No es recomendable instalar nuevas aplicaciones ni pagar supuestos gastos de recuperación ofrecidos por quien inició el contacto sospechoso.",
+        "consejo": "Revocar sesiones no reconocidas y actualizar contraseñas comprometidas"
+      },
+      {
+        "titulo": "Protección antes de un incidente",
+        "texto": "La prevención útil no consiste en desconfiar de absolutamente todo, sino en crear hábitos repetibles. Guardar códigos de recuperación en lugar separado y no compartirlos. Conviene dedicar unos minutos a revisar los ajustes de seguridad y los canales de recuperación antes de necesitar utilizarlos. También ayuda contar con una persona de confianza o un procedimiento de verificación cuando aparece una solicitud urgente. Una contraseña única y la autenticación adicional reducen determinados riesgos, aunque no resuelven por sí solas todos los fraudes. La defensa mejora cuando verificamos acciones concretas, no cuando confiamos solo en la apariencia.",
+        "consejo": "Guardar códigos de recuperación en lugar separado y no compartirlos"
+      },
+      {
+        "titulo": "Ejemplo práctico y decisiones seguras",
+        "texto": "Imaginemos una situación posible: una notificación de inicio de sesión llega cuando la persona no está intentando entrar. La reacción más segura es evitar decisiones irreversibles mientras comprobamos el origen por un canal independiente. Podemos guardar una captura o los datos mínimos necesarios para documentar la incidencia, sin difundir información de otras personas. Después revisamos si existen movimientos, accesos o cambios que no reconocemos. Este ejercicio sirve para practicar el orden correcto: detenerse, verificar, contener y comunicar. No necesitamos convertir cualquier aviso inesperado en una emergencia para actuar con prudencia.",
+        "consejo": "Detenerse, verificar y documentar"
+      },
+      {
+        "titulo": "Lista de comprobación y conclusiones",
+        "texto": "Como resumen práctico, recordemos cinco pasos: identificar la petición, evitar enlaces o instrucciones desconocidas, verificar por canales oficiales, proteger cuentas o pagos afectados y documentar lo sucedido. Revocar sesiones no reconocidas y actualizar contraseñas comprometidas. Para futuros contactos, guardar códigos de recuperación en lugar separado y no compartirlos. Si existe una pérdida económica o amenaza, los servicios oficiales de ayuda pueden orientar sobre la denuncia y los siguientes pasos. No hay una señal aislada que garantice seguridad absoluta. Lo importante es mantener un método claro y adaptarlo al contexto concreto de cada situación.",
+        "consejo": "Guardar códigos de recuperación en lugar separado y no compartirlos"
+      }
+    ]
+  },
+  {
+    "id": "seguridad-menores",
+    "tema": "Seguridad digital de menores: cuentas, privacidad y conversaciones online",
+    "visual_tema": "videojuegos en línea y privacidad familiar",
+    "resumen": "Una cuenta juvenil con información pública y mensajes de personas desconocidas",
+    "fuentes": [
+      "https://www.incibe.es/ciudadania",
+      "https://www.cisa.gov/secure-our-world"
+    ],
+    "capitulos": [
+      {
+        "titulo": "Cómo empieza el riesgo",
+        "texto": "Una cuenta juvenil con información pública y mensajes de personas desconocidas. Antes de asumir que se trata de un hecho real conviene separar lo que hemos visto de lo que sabemos. Se solicita enviar fotos privadas, cambiar de aplicación o mantener conversaciones en secreto. Esta guía explica el contexto, los límites de las señales y las comprobaciones que sí ayudan. No sustituye al soporte oficial, pero ofrece un recorrido ordenado para evaluar el riesgo sin actuar por miedo. La prioridad no es reaccionar rápido: es proteger la información y obtener evidencia suficiente para tomar una decisión. También veremos cómo comunicar el incidente a otras personas si hace falta.",
+        "consejo": "Hablar sin alarmismo y revisar ajustes de privacidad junto con el menor"
+      },
+      {
+        "titulo": "Qué señales merecen atención",
+        "texto": "La primera pregunta es qué está intentando conseguir la otra parte. En este caso, se solicita enviar fotos privadas, cambiar de aplicación o mantener conversaciones en secreto. Un texto bien escrito, un logotipo conocido o un número aparentemente normal no demuestran autenticidad. Debemos examinar el canal, el tipo de petición y el contexto de llegada. Es importante no confundir una sospecha con una prueba definitiva: algunas señales también aparecen en comunicaciones legítimas. Aun así, cuando hay peticiones de claves, datos sensibles o dinero, merece la pena detener la operación y verificarla antes de continuar.",
+        "consejo": "Se solicita enviar fotos privadas, cambiar de aplicación o mantener conversaciones en secreto"
+      },
+      {
+        "titulo": "Verificación por un canal independiente",
+        "texto": "La comprobación más fiable se hace desde una vía distinta de la que originó la sospecha. Hablar sin alarmismo y revisar ajustes de privacidad junto con el menor. Si necesitamos contactar con una entidad, buscamos nosotros mismos sus canales habituales en lugar de utilizar un teléfono o enlace incluido en el mensaje. Conviene comprobar qué operación concreta supuestamente está pendiente y si existen registros dentro del servicio original. Nunca hace falta entregar una contraseña para que otra persona confirme la identidad de un remitente. Este contraste independiente reduce el riesgo y evita que las apariencias sustituyan a los hechos.",
+        "consejo": "Hablar sin alarmismo y revisar ajustes de privacidad junto con el menor"
+      },
+      {
+        "titulo": "Primeras medidas si ya ocurrió",
+        "texto": "Si el problema ya ha ocurrido, primero debemos impedir que empeore. Interrumpir contactos inquietantes y utilizar canales de ayuda ante acoso o chantaje. No borremos conversaciones ni comprobantes antes de documentarlos, porque podrían ayudar a reconstruir lo sucedido. Cuando hay cuentas o medios de pago afectados, la prioridad es contactar con sus responsables reales, bloquear accesos y seguir sus instrucciones. Podemos necesitar un segundo dispositivo que sepamos seguro para cambiar credenciales. No es recomendable instalar nuevas aplicaciones ni pagar supuestos gastos de recuperación ofrecidos por quien inició el contacto sospechoso.",
+        "consejo": "Interrumpir contactos inquietantes y utilizar canales de ayuda ante acoso o chantaje"
+      },
+      {
+        "titulo": "Protección antes de un incidente",
+        "texto": "La prevención útil no consiste en desconfiar de absolutamente todo, sino en crear hábitos repetibles. Configurar controles y acuerdos familiares proporcionales a la edad. Conviene dedicar unos minutos a revisar los ajustes de seguridad y los canales de recuperación antes de necesitar utilizarlos. También ayuda contar con una persona de confianza o un procedimiento de verificación cuando aparece una solicitud urgente. Una contraseña única y la autenticación adicional reducen determinados riesgos, aunque no resuelven por sí solas todos los fraudes. La defensa mejora cuando verificamos acciones concretas, no cuando confiamos solo en la apariencia.",
+        "consejo": "Configurar controles y acuerdos familiares proporcionales a la edad"
+      },
+      {
+        "titulo": "Ejemplo práctico y decisiones seguras",
+        "texto": "Imaginemos una situación posible: un desconocido en un videojuego solicita continuar la conversación fuera del juego. La reacción más segura es evitar decisiones irreversibles mientras comprobamos el origen por un canal independiente. Podemos guardar una captura o los datos mínimos necesarios para documentar la incidencia, sin difundir información de otras personas. Después revisamos si existen movimientos, accesos o cambios que no reconocemos. Este ejercicio sirve para practicar el orden correcto: detenerse, verificar, contener y comunicar. No necesitamos convertir cualquier aviso inesperado en una emergencia para actuar con prudencia.",
+        "consejo": "Detenerse, verificar y documentar"
+      },
+      {
+        "titulo": "Lista de comprobación y conclusiones",
+        "texto": "Como resumen práctico, recordemos cinco pasos: identificar la petición, evitar enlaces o instrucciones desconocidas, verificar por canales oficiales, proteger cuentas o pagos afectados y documentar lo sucedido. Interrumpir contactos inquietantes y utilizar canales de ayuda ante acoso o chantaje. Para futuros contactos, configurar controles y acuerdos familiares proporcionales a la edad. Si existe una pérdida económica o amenaza, los servicios oficiales de ayuda pueden orientar sobre la denuncia y los siguientes pasos. No hay una señal aislada que garantice seguridad absoluta. Lo importante es mantener un método claro y adaptarlo al contexto concreto de cada situación.",
+        "consejo": "Configurar controles y acuerdos familiares proporcionales a la edad"
+      }
+    ]
+  },
+  {
+    "id": "reservas-vacaciones",
+    "tema": "Reservas de viajes falsas: cómo comprobar alojamientos y pagos",
+    "visual_tema": "alojamiento turístico y reservas online",
+    "resumen": "Un alojamiento que solicita transferencias por un enlace enviado fuera de la plataforma",
+    "fuentes": [
+      "https://www.incibe.es/ciudadania",
+      "https://www.cisa.gov/secure-our-world"
+    ],
+    "capitulos": [
+      {
+        "titulo": "Cómo empieza el riesgo",
+        "texto": "Un alojamiento que solicita transferencias por un enlace enviado fuera de la plataforma. Antes de asumir que se trata de un hecho real conviene separar lo que hemos visto de lo que sabemos. La conversación cambia de canal y presenta una urgencia que no aparece en la reserva original. Esta guía explica el contexto, los límites de las señales y las comprobaciones que sí ayudan. No sustituye al soporte oficial, pero ofrece un recorrido ordenado para evaluar el riesgo sin actuar por miedo. La prioridad no es reaccionar rápido: es proteger la información y obtener evidencia suficiente para tomar una decisión. También veremos cómo comunicar el incidente a otras personas si hace falta.",
+        "consejo": "Revisar la reserva desde la aplicación oficial y consultar su centro de ayuda"
+      },
+      {
+        "titulo": "Qué señales merecen atención",
+        "texto": "La primera pregunta es qué está intentando conseguir la otra parte. En este caso, la conversación cambia de canal y presenta una urgencia que no aparece en la reserva original. Un texto bien escrito, un logotipo conocido o un número aparentemente normal no demuestran autenticidad. Debemos examinar el canal, el tipo de petición y el contexto de llegada. Es importante no confundir una sospecha con una prueba definitiva: algunas señales también aparecen en comunicaciones legítimas. Aun así, cuando hay peticiones de claves, datos sensibles o dinero, merece la pena detener la operación y verificarla antes de continuar.",
+        "consejo": "La conversación cambia de canal y presenta una urgencia que no aparece en la reserva original"
+      },
+      {
+        "titulo": "Verificación por un canal independiente",
+        "texto": "La comprobación más fiable se hace desde una vía distinta de la que originó la sospecha. Revisar la reserva desde la aplicación oficial y consultar su centro de ayuda. Si necesitamos contactar con una entidad, buscamos nosotros mismos sus canales habituales en lugar de utilizar un teléfono o enlace incluido en el mensaje. Conviene comprobar qué operación concreta supuestamente está pendiente y si existen registros dentro del servicio original. Nunca hace falta entregar una contraseña para que otra persona confirme la identidad de un remitente. Este contraste independiente reduce el riesgo y evita que las apariencias sustituyan a los hechos.",
+        "consejo": "Revisar la reserva desde la aplicación oficial y consultar su centro de ayuda"
+      },
+      {
+        "titulo": "Primeras medidas si ya ocurrió",
+        "texto": "Si el problema ya ha ocurrido, primero debemos impedir que empeore. No compartir tarjeta ni documentos fuera del servicio y comunicar el intento al proveedor. No borremos conversaciones ni comprobantes antes de documentarlos, porque podrían ayudar a reconstruir lo sucedido. Cuando hay cuentas o medios de pago afectados, la prioridad es contactar con sus responsables reales, bloquear accesos y seguir sus instrucciones. Podemos necesitar un segundo dispositivo que sepamos seguro para cambiar credenciales. No es recomendable instalar nuevas aplicaciones ni pagar supuestos gastos de recuperación ofrecidos por quien inició el contacto sospechoso.",
+        "consejo": "No compartir tarjeta ni documentos fuera del servicio y comunicar el intento al proveedor"
+      },
+      {
+        "titulo": "Protección antes de un incidente",
+        "texto": "La prevención útil no consiste en desconfiar de absolutamente todo, sino en crear hábitos repetibles. Guardar confirmaciones y revisar condiciones de pago del alojamiento antes de reservar. Conviene dedicar unos minutos a revisar los ajustes de seguridad y los canales de recuperación antes de necesitar utilizarlos. También ayuda contar con una persona de confianza o un procedimiento de verificación cuando aparece una solicitud urgente. Una contraseña única y la autenticación adicional reducen determinados riesgos, aunque no resuelven por sí solas todos los fraudes. La defensa mejora cuando verificamos acciones concretas, no cuando confiamos solo en la apariencia.",
+        "consejo": "Guardar confirmaciones y revisar condiciones de pago del alojamiento antes de reservar"
+      },
+      {
+        "titulo": "Ejemplo práctico y decisiones seguras",
+        "texto": "Imaginemos una situación posible: un mensaje supuestamente del hotel advierte de cancelación si no se introduce una tarjeta en un enlace. La reacción más segura es evitar decisiones irreversibles mientras comprobamos el origen por un canal independiente. Podemos guardar una captura o los datos mínimos necesarios para documentar la incidencia, sin difundir información de otras personas. Después revisamos si existen movimientos, accesos o cambios que no reconocemos. Este ejercicio sirve para practicar el orden correcto: detenerse, verificar, contener y comunicar. No necesitamos convertir cualquier aviso inesperado en una emergencia para actuar con prudencia.",
+        "consejo": "Detenerse, verificar y documentar"
+      },
+      {
+        "titulo": "Lista de comprobación y conclusiones",
+        "texto": "Como resumen práctico, recordemos cinco pasos: identificar la petición, evitar enlaces o instrucciones desconocidas, verificar por canales oficiales, proteger cuentas o pagos afectados y documentar lo sucedido. No compartir tarjeta ni documentos fuera del servicio y comunicar el intento al proveedor. Para futuros contactos, guardar confirmaciones y revisar condiciones de pago del alojamiento antes de reservar. Si existe una pérdida económica o amenaza, los servicios oficiales de ayuda pueden orientar sobre la denuncia y los siguientes pasos. No hay una señal aislada que garantice seguridad absoluta. Lo importante es mantener un método claro y adaptarlo al contexto concreto de cada situación.",
+        "consejo": "Guardar confirmaciones y revisar condiciones de pago del alojamiento antes de reservar"
+      }
+    ]
+  },
+  {
+    "id": "deepfake-video",
+    "tema": "Vídeos manipulados con IA: cómo verificar un supuesto anuncio importante",
+    "visual_tema": "vídeos en redes y verificación de información",
+    "resumen": "Un vídeo que muestra a una figura conocida haciendo una promesa sorprendente",
+    "fuentes": [
+      "https://www.incibe.es/ciudadania",
+      "https://www.cisa.gov/secure-our-world"
+    ],
+    "capitulos": [
+      {
+        "titulo": "Cómo empieza el riesgo",
+        "texto": "Un vídeo que muestra a una figura conocida haciendo una promesa sorprendente. Antes de asumir que se trata de un hecho real conviene separar lo que hemos visto de lo que sabemos. La grabación procede de una cuenta reciente y no hay confirmación en canales fiables. Esta guía explica el contexto, los límites de las señales y las comprobaciones que sí ayudan. No sustituye al soporte oficial, pero ofrece un recorrido ordenado para evaluar el riesgo sin actuar por miedo. La prioridad no es reaccionar rápido: es proteger la información y obtener evidencia suficiente para tomar una decisión. También veremos cómo comunicar el incidente a otras personas si hace falta.",
+        "consejo": "Buscar el vídeo completo, su fecha y declaraciones en fuentes primarias independientes"
+      },
+      {
+        "titulo": "Qué señales merecen atención",
+        "texto": "La primera pregunta es qué está intentando conseguir la otra parte. En este caso, la grabación procede de una cuenta reciente y no hay confirmación en canales fiables. Un texto bien escrito, un logotipo conocido o un número aparentemente normal no demuestran autenticidad. Debemos examinar el canal, el tipo de petición y el contexto de llegada. Es importante no confundir una sospecha con una prueba definitiva: algunas señales también aparecen en comunicaciones legítimas. Aun así, cuando hay peticiones de claves, datos sensibles o dinero, merece la pena detener la operación y verificarla antes de continuar.",
+        "consejo": "La grabación procede de una cuenta reciente y no hay confirmación en canales fiables"
+      },
+      {
+        "titulo": "Verificación por un canal independiente",
+        "texto": "La comprobación más fiable se hace desde una vía distinta de la que originó la sospecha. Buscar el vídeo completo, su fecha y declaraciones en fuentes primarias independientes. Si necesitamos contactar con una entidad, buscamos nosotros mismos sus canales habituales en lugar de utilizar un teléfono o enlace incluido en el mensaje. Conviene comprobar qué operación concreta supuestamente está pendiente y si existen registros dentro del servicio original. Nunca hace falta entregar una contraseña para que otra persona confirme la identidad de un remitente. Este contraste independiente reduce el riesgo y evita que las apariencias sustituyan a los hechos.",
+        "consejo": "Buscar el vídeo completo, su fecha y declaraciones en fuentes primarias independientes"
+      },
+      {
+        "titulo": "Primeras medidas si ya ocurrió",
+        "texto": "Si el problema ya ha ocurrido, primero debemos impedir que empeore. No enviar dinero ni facilitar claves basándose en un único vídeo viral. No borremos conversaciones ni comprobantes antes de documentarlos, porque podrían ayudar a reconstruir lo sucedido. Cuando hay cuentas o medios de pago afectados, la prioridad es contactar con sus responsables reales, bloquear accesos y seguir sus instrucciones. Podemos necesitar un segundo dispositivo que sepamos seguro para cambiar credenciales. No es recomendable instalar nuevas aplicaciones ni pagar supuestos gastos de recuperación ofrecidos por quien inició el contacto sospechoso.",
+        "consejo": "No enviar dinero ni facilitar claves basándose en un único vídeo viral"
+      },
+      {
+        "titulo": "Protección antes de un incidente",
+        "texto": "La prevención útil no consiste en desconfiar de absolutamente todo, sino en crear hábitos repetibles. Usar múltiples fuentes y comprobar el contexto original antes de compartir. Conviene dedicar unos minutos a revisar los ajustes de seguridad y los canales de recuperación antes de necesitar utilizarlos. También ayuda contar con una persona de confianza o un procedimiento de verificación cuando aparece una solicitud urgente. Una contraseña única y la autenticación adicional reducen determinados riesgos, aunque no resuelven por sí solas todos los fraudes. La defensa mejora cuando verificamos acciones concretas, no cuando confiamos solo en la apariencia.",
+        "consejo": "Usar múltiples fuentes y comprobar el contexto original antes de compartir"
+      },
+      {
+        "titulo": "Ejemplo práctico y decisiones seguras",
+        "texto": "Imaginemos una situación posible: un clip recortado parece recomendar una inversión y se difunde masivamente. La reacción más segura es evitar decisiones irreversibles mientras comprobamos el origen por un canal independiente. Podemos guardar una captura o los datos mínimos necesarios para documentar la incidencia, sin difundir información de otras personas. Después revisamos si existen movimientos, accesos o cambios que no reconocemos. Este ejercicio sirve para practicar el orden correcto: detenerse, verificar, contener y comunicar. No necesitamos convertir cualquier aviso inesperado en una emergencia para actuar con prudencia.",
+        "consejo": "Detenerse, verificar y documentar"
+      },
+      {
+        "titulo": "Lista de comprobación y conclusiones",
+        "texto": "Como resumen práctico, recordemos cinco pasos: identificar la petición, evitar enlaces o instrucciones desconocidas, verificar por canales oficiales, proteger cuentas o pagos afectados y documentar lo sucedido. No enviar dinero ni facilitar claves basándose en un único vídeo viral. Para futuros contactos, usar múltiples fuentes y comprobar el contexto original antes de compartir. Si existe una pérdida económica o amenaza, los servicios oficiales de ayuda pueden orientar sobre la denuncia y los siguientes pasos. No hay una señal aislada que garantice seguridad absoluta. Lo importante es mantener un método claro y adaptarlo al contexto concreto de cada situación.",
+        "consejo": "Usar múltiples fuentes y comprobar el contexto original antes de compartir"
+      }
+    ]
   }
 ]

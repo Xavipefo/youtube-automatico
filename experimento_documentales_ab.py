@@ -140,7 +140,6 @@ def guardar_experimento(tema, rutas, carpeta):
     (carpeta/"experimento_titulos_miniaturas.json").write_text(
         json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8"
     )
-    from PIL import Image
     mosaic = Image.new("RGB",(960,810),(12,20,29))
     draw=ImageDraw.Draw(mosaic)
     try:

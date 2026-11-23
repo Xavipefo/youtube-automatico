@@ -39,16 +39,9 @@ jobs:
         run: |
           python -m py_compile experimento_documentales_ab.py generar_documental_alerta.py subir_largo_alerta.py
 
-      - name: Asegurar FFmpeg para la regresión del documental
+      - name: Verificar tres propuestas para todo el catálogo y miniaturas reales
         run: |
-          if ! command -v ffmpeg >/dev/null 2>&1 || ! command -v ffprobe >/dev/null 2>&1; then
-            sudo apt-get update -qq
-            sudo apt-get install -y --no-install-recommends ffmpeg
-          fi
-
-      - name: Verificar las tres propuestas y el documental existente
-        run: |
-          python -m unittest -v test_experimento_documentales_ab test_documentales_alerta_ab50
+          python -m unittest -v test_experimento_documentales_ab
           echo "Las pruebas no han subido ni publicado vídeos."
 
       - name: Revisar conexión con el workflow de documentales

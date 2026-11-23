@@ -1,4 +1,3 @@
-
 [
   {
     "id": "agujeros-negros",
@@ -158,6 +157,762 @@
       "data center computer servers",
       "machine learning diagram",
       "computer processor microchip"
+    ]
+  },
+  {
+    "id": "las-lagrimas",
+    "tema": "Las lágrimas: por qué lloramos y qué revela su química",
+    "enfoque": "Las lágrimas protegen la superficie ocular y tienen funciones distintas de la emoción",
+    "capitulos": [
+      "Planteamiento del misterio de las lágrimas: por qué lloramos y qué revela su química",
+      "La película lagrimal y sus capas",
+      "Diferencias entre lágrimas basales, reflejas y emocionales",
+      "Cómo se producen y drenan las lágrimas",
+      "Qué contiene una lágrima y cómo se estudia",
+      "Por qué lloramos frente a determinados estímulos",
+      "Los límites de interpretar una lágrima"
+    ],
+    "busquedas_visuales": [
+      "Las lágrimas scientific imagery",
+      "las lagrimas NASA NOAA science"
+    ]
+  },
+  {
+    "id": "anillos-de-saturno",
+    "tema": "Los anillos de Saturno: cómo se forman y cuánto pueden durar",
+    "enfoque": "La estructura, composición y evolución de los anillos de Saturno",
+    "capitulos": [
+      "Planteamiento del misterio de los anillos de saturno: cómo se forman y cuánto pueden durar",
+      "Qué muestran las imágenes de Cassini",
+      "Partículas de hielo y distribución de tamaños",
+      "Las divisiones y resonancias orbitales",
+      "Lunas pastoras y perturbaciones",
+      "Cómo se estima la edad de los anillos",
+      "Qué sabemos de su evolución futura"
+    ],
+    "busquedas_visuales": [
+      "Los anillos de Saturno scientific imagery",
+      "anillos de saturno NASA NOAA science"
+    ]
+  },
+  {
+    "id": "geometria-universo",
+    "tema": "Geometría del universo: por qué el espacio puede curvarse",
+    "enfoque": "Explicación visual de la geometría espacial y la relatividad sin simplificaciones falsas",
+    "capitulos": [
+      "Planteamiento del misterio de geometría del universo: por qué el espacio puede curvarse",
+      "Euclides frente a geometría curva",
+      "Cómo medir distancias en superficies curvas",
+      "La gravedad y el espacio-tiempo",
+      "Lentes gravitacionales como evidencia",
+      "Qué mide la cosmología",
+      "Límites de las analogías con una sábana"
+    ],
+    "busquedas_visuales": [
+      "Geometría del universo scientific imagery",
+      "geometria universo NASA NOAA science"
+    ]
+  },
+  {
+    "id": "submarinos-presion",
+    "tema": "Submarinos y océano profundo: cómo resistimos la presión",
+    "enfoque": "Ingeniería de materiales, flotabilidad, insondabilidad y seguridad bajo el agua",
+    "capitulos": [
+      "Planteamiento del misterio de submarinos y océano profundo: cómo resistimos la presión",
+      "La presión que aumenta con la profundidad",
+      "Cómo funcionan los cascos resistentes",
+      "Flotabilidad, lastre y maniobra",
+      "Sensores y comunicaciones sumergidas",
+      "Riesgos del agua fría y la corrosión",
+      "Dónde llegan los sumergibles actuales"
+    ],
+    "busquedas_visuales": [
+      "Submarinos y océano profundo scientific imagery",
+      "submarinos presion NASA NOAA science"
+    ]
+  },
+  {
+    "id": "radiotelescopios",
+    "tema": "Radiotelescopios: escuchar el universo sin escuchar sonidos",
+    "enfoque": "El funcionamiento de antenas, detectores y procesado de señales astronómicas",
+    "capitulos": [
+      "Planteamiento del misterio de radiotelescopios: escuchar el universo sin escuchar sonidos",
+      "Qué información viaja en ondas de radio",
+      "Por qué los platos son enormes",
+      "Interferometría y grandes redes",
+      "El ruido y las interferencias terrestres",
+      "Mapas de hidrógeno y galaxias",
+      "El caso de las observaciones de pulsares"
+    ],
+    "busquedas_visuales": [
+      "Radiotelescopios scientific imagery",
+      "radiotelescopios NASA NOAA science"
+    ]
+  },
+  {
+    "id": "tormentas-jupiter",
+    "tema": "Tormentas de Júpiter: qué esconden las nubes del gigante gaseoso",
+    "enfoque": "Meteorología planetaria y observaciones de Juno",
+    "capitulos": [
+      "Planteamiento del misterio de tormentas de júpiter: qué esconden las nubes del gigante gaseoso",
+      "La Gran Mancha Roja y su evolución",
+      "Capas atmosféricas y vientos",
+      "Cómo observa Juno el interior",
+      "Relámpagos y nubes profundas",
+      "Comparación con tormentas terrestres",
+      "Preguntas abiertas sobre dinámica atmosférica"
+    ],
+    "busquedas_visuales": [
+      "Tormentas de Júpiter scientific imagery",
+      "tormentas jupiter NASA NOAA science"
+    ]
+  },
+  {
+    "id": "protones-interior",
+    "tema": "Protones: qué hay dentro de la materia que nos forma",
+    "enfoque": "Partículas, quarks, interacciones y experimentos",
+    "capitulos": [
+      "Planteamiento del misterio de protones: qué hay dentro de la materia que nos forma",
+      "Del átomo al núcleo",
+      "La carga eléctrica del protón",
+      "Quarks y gluones",
+      "Cómo funciona un acelerador",
+      "Qué significa medir un protón",
+      "Cuestiones abiertas en física de partículas"
+    ],
+    "busquedas_visuales": [
+      "Protones scientific imagery",
+      "protones interior NASA NOAA science"
+    ]
+  },
+  {
+    "id": "mri-medica",
+    "tema": "Resonancia magnética: cómo se ve el interior del cuerpo sin rayos X",
+    "enfoque": "Física accesible de resonancia magnética, contraste y limitaciones",
+    "capitulos": [
+      "Planteamiento del misterio de resonancia magnética: cómo se ve el interior del cuerpo sin rayos x",
+      "El papel de los protones del agua",
+      "Campos magnéticos y pulsos de radio",
+      "Cómo se forma una imagen por capas",
+      "Contraste entre tejidos",
+      "Diferencia con tomografía y ecografía",
+      "Seguridad y límites de interpretación"
+    ],
+    "busquedas_visuales": [
+      "Resonancia magnética scientific imagery",
+      "mri medica NASA NOAA science"
+    ]
+  },
+  {
+    "id": "truenos-rayos",
+    "tema": "Rayos y truenos: la física de una tormenta eléctrica",
+    "enfoque": "Electricidad atmosférica, propagación de sonido y riesgos",
+    "capitulos": [
+      "Planteamiento del misterio de rayos y truenos: la física de una tormenta eléctrica",
+      "Cómo se separan las cargas en una nube",
+      "El camino de una descarga",
+      "Por qué vemos luz antes de oír el trueno",
+      "Qué registra un detector de rayos",
+      "Cómo protegerse durante una tormenta",
+      "Preguntas sin resolver sobre electrificación"
+    ],
+    "busquedas_visuales": [
+      "Rayos y truenos scientific imagery",
+      "truenos rayos NASA NOAA science"
+    ]
+  },
+  {
+    "id": "estrellas-neutrones",
+    "tema": "Estrellas de neutrones: la materia llevada al extremo",
+    "enfoque": "Estrellas compactas, pulsares y observaciones de ondas gravitacionales",
+    "capitulos": [
+      "Planteamiento del misterio de estrellas de neutrones: la materia llevada al extremo",
+      "El destino de las estrellas masivas",
+      "La densidad de una estrella de neutrones",
+      "Por qué pulsan algunas estrellas",
+      "Campos magnéticos extremos",
+      "Colisiones y ondas gravitacionales",
+      "Qué desconocemos de su interior"
+    ],
+    "busquedas_visuales": [
+      "Estrellas de neutrones scientific imagery",
+      "estrellas neutrones NASA NOAA science"
+    ]
+  },
+  {
+    "id": "lunas-heladas",
+    "tema": "Lunas heladas: océanos escondidos lejos del Sol",
+    "enfoque": "Europa, Encélado y otros satélites potencialmente oceánicos",
+    "capitulos": [
+      "Planteamiento del misterio de lunas heladas: océanos escondidos lejos del sol",
+      "Capas de hielo y océanos",
+      "Mareas y calentamiento interno",
+      "Los géiseres de Encélado",
+      "Qué buscan las misiones espaciales",
+      "Química y energía para la vida",
+      "Por qué agua no equivale a vida"
+    ],
+    "busquedas_visuales": [
+      "Lunas heladas scientific imagery",
+      "lunas heladas NASA NOAA science"
+    ]
+  },
+  {
+    "id": "viento-solar",
+    "tema": "Viento solar: cómo afecta el Sol a los planetas",
+    "enfoque": "Plasma, magnetosferas y fenómenos espaciales",
+    "capitulos": [
+      "Planteamiento del misterio de viento solar: cómo afecta el sol a los planetas",
+      "De dónde sale el viento solar",
+      "El campo magnético terrestre",
+      "Auroras y partículas cargadas",
+      "Tormentas geomagnéticas",
+      "Cómo se vigila la actividad solar",
+      "Riesgos reales para satélites"
+    ],
+    "busquedas_visuales": [
+      "Viento solar scientific imagery",
+      "viento solar NASA NOAA science"
+    ]
+  },
+  {
+    "id": "materia-oscura-evidencia",
+    "tema": "Materia oscura: las pistas de algo que todavía no vemos",
+    "enfoque": "Evidencias gravitacionales sin confundir hipótesis con descubrimientos",
+    "capitulos": [
+      "Planteamiento del misterio de materia oscura: las pistas de algo que todavía no vemos",
+      "Curvas de rotación galáctica",
+      "Cúmulos y lentes gravitacionales",
+      "Estructura a gran escala",
+      "Por qué no emite luz detectable",
+      "Candidatos y experimentos",
+      "Qué resultados siguen sin confirmarse"
+    ],
+    "busquedas_visuales": [
+      "Materia oscura scientific imagery",
+      "materia oscura evidencia NASA NOAA science"
+    ]
+  },
+  {
+    "id": "oceanos-bioluminiscentes",
+    "tema": "La vida que brilla: bioluminiscencia en el océano",
+    "enfoque": "Diversidad y funciones de la luz en organismos marinos",
+    "capitulos": [
+      "Planteamiento del misterio de la vida que brilla: bioluminiscencia en el océano",
+      "Qué reacciones producen luz",
+      "Camuflaje y comunicación",
+      "Caza y defensa en la oscuridad",
+      "Cómo se filman organismos profundos",
+      "Evolución independiente de la luz",
+      "Lo que no sabemos sobre su ecología"
+    ],
+    "busquedas_visuales": [
+      "La vida que brilla scientific imagery",
+      "oceanos bioluminiscentes NASA NOAA science"
+    ]
+  },
+  {
+    "id": "migracion-aves",
+    "tema": "Migraciones imposibles: cómo encuentran las aves su camino",
+    "enfoque": "Orientación magnética, visual, astronómica y aprendizaje",
+    "capitulos": [
+      "Planteamiento del misterio de migraciones imposibles: cómo encuentran las aves su camino",
+      "Las rutas migratorias",
+      "Pistas del campo magnético",
+      "El Sol, las estrellas y el paisaje",
+      "Energía y paradas para descansar",
+      "Cómo se rastrean animales",
+      "Peligros del cambio ambiental"
+    ],
+    "busquedas_visuales": [
+      "Migraciones imposibles scientific imagery",
+      "migracion aves NASA NOAA science"
+    ]
+  },
+  {
+    "id": "memoria-falsa",
+    "tema": "Recuerdos falsos: por qué la memoria no es una grabación",
+    "enfoque": "La reconstrucción de recuerdos y la evidencia en psicología cognitiva",
+    "capitulos": [
+      "Planteamiento del misterio de recuerdos falsos: por qué la memoria no es una grabación",
+      "Codificación y recuperación",
+      "El papel del hipocampo",
+      "Efectos de preguntas sugerentes",
+      "Qué muestran estudios experimentales",
+      "Por qué recordamos con seguridad errores",
+      "Implicaciones cotidianas y cautelas"
+    ],
+    "busquedas_visuales": [
+      "Recuerdos falsos scientific imagery",
+      "memoria falsa NASA NOAA science"
+    ]
+  },
+  {
+    "id": "suenos",
+    "tema": "Sueños: qué observa la ciencia mientras dormimos",
+    "enfoque": "Neurociencia del sueño sin atribuir significados infundados",
+    "capitulos": [
+      "Planteamiento del misterio de sueños: qué observa la ciencia mientras dormimos",
+      "Ciclos y fases del sueño",
+      "Actividad cerebral nocturna",
+      "Sueño REM y sueños conscientes",
+      "Cómo se estudian los sueños",
+      "Teorías actuales de su función",
+      "Preguntas sin respuesta definitiva"
+    ],
+    "busquedas_visuales": [
+      "Sueños scientific imagery",
+      "suenos NASA NOAA science"
+    ]
+  },
+  {
+    "id": "mecanica-cuántica",
+    "tema": "Mecánica cuántica sin magia: del experimento a la interpretación",
+    "enfoque": "Conceptos de estado, medición y experimentos",
+    "capitulos": [
+      "Planteamiento del misterio de mecánica cuántica sin magia: del experimento a la interpretación",
+      "La escala de las partículas",
+      "La doble rendija y qué se observa",
+      "Superposición y probabilidades",
+      "Medición y decoherencia",
+      "Aplicaciones de la física cuántica",
+      "Qué no permite afirmar la teoría"
+    ],
+    "busquedas_visuales": [
+      "Mecánica cuántica sin magia scientific imagery",
+      "mecanica cuántica NASA NOAA science"
+    ]
+  },
+  {
+    "id": "microplasticos-oceanos",
+    "tema": "Microplásticos en el océano: dónde están y cómo se estudian",
+    "enfoque": "Fuentes, dispersión y métodos de medida",
+    "capitulos": [
+      "Planteamiento del misterio de microplásticos en el océano: dónde están y cómo se estudian",
+      "De plástico grande a partículas pequeñas",
+      "Rutas de transporte en el agua",
+      "Cómo se muestrean y analizan",
+      "Efectos observados en organismos",
+      "Incertidumbres sobre impactos humanos",
+      "Qué medidas reducen emisiones"
+    ],
+    "busquedas_visuales": [
+      "Microplásticos en el océano scientific imagery",
+      "microplasticos oceanos NASA NOAA science"
+    ]
+  },
+  {
+    "id": "glaciares",
+    "tema": "Glaciares: cómo se mueve el hielo que parece inmóvil",
+    "enfoque": "Geología, balance de masa y seguimiento satelital",
+    "capitulos": [
+      "Planteamiento del misterio de glaciares: cómo se mueve el hielo que parece inmóvil",
+      "Cómo nace un glaciar",
+      "Deformación y deslizamiento",
+      "Grietas y dinámica del hielo",
+      "Cómo miden su velocidad",
+      "Pérdida de masa y clima",
+      "Qué datos faltan sobre el futuro"
+    ],
+    "busquedas_visuales": [
+      "Glaciares scientific imagery",
+      "glaciares NASA NOAA science"
+    ]
+  },
+  {
+    "id": "volcanes",
+    "tema": "Volcanes: qué ocurre antes de una erupción",
+    "enfoque": "Magmas, gases, riesgos y vigilancia",
+    "capitulos": [
+      "Planteamiento del misterio de volcanes: qué ocurre antes de una erupción",
+      "Origen del magma",
+      "Placas tectónicas y puntos calientes",
+      "Sismos y deformación volcánica",
+      "Gases y presión",
+      "Qué pueden predecir los observatorios",
+      "Riesgos y comunicación científica"
+    ],
+    "busquedas_visuales": [
+      "Volcanes scientific imagery",
+      "volcanes NASA NOAA science"
+    ]
+  },
+  {
+    "id": "tsunamis",
+    "tema": "Tsunamis: por qué una ola puede atravesar el océano",
+    "enfoque": "Origen, propagación, detección y preparación",
+    "capitulos": [
+      "Planteamiento del misterio de tsunamis: por qué una ola puede atravesar el océano",
+      "Qué desplaza una masa enorme de agua",
+      "Velocidad en mar abierto",
+      "Por qué aumenta la altura en la costa",
+      "Boyas y sistemas de alerta",
+      "Lo que las películas representan mal",
+      "Preparación sin alarmismo"
+    ],
+    "busquedas_visuales": [
+      "Tsunamis scientific imagery",
+      "tsunamis NASA NOAA science"
+    ]
+  },
+  {
+    "id": "arqueologia-adn",
+    "tema": "ADN antiguo: qué podemos saber sobre seres vivos desaparecidos",
+    "enfoque": "Métodos de extracción, contaminación y límites",
+    "capitulos": [
+      "Planteamiento del misterio de adn antiguo: qué podemos saber sobre seres vivos desaparecidos",
+      "Dónde se preserva el ADN",
+      "Cómo evitar contaminación",
+      "Secuenciación de restos",
+      "Parentescos y poblaciones",
+      "Qué no puede reconstruirse",
+      "Ética de la investigación"
+    ],
+    "busquedas_visuales": [
+      "ADN antiguo scientific imagery",
+      "arqueologia adn NASA NOAA science"
+    ]
+  },
+  {
+    "id": "energia-fusion",
+    "tema": "Fusión nuclear: por qué es tan difícil obtener energía de una estrella",
+    "enfoque": "Plasma, confinamiento y avances de laboratorio",
+    "capitulos": [
+      "Planteamiento del misterio de fusión nuclear: por qué es tan difícil obtener energía de una estrella",
+      "Qué ocurre en el Sol",
+      "Confinamiento magnético",
+      "Confinamiento inercial",
+      "Ganancia de energía y su significado",
+      "Materiales y neutrones",
+      "Obstáculos para una central comercial"
+    ],
+    "busquedas_visuales": [
+      "Fusión nuclear scientific imagery",
+      "energia fusion NASA NOAA science"
+    ]
+  },
+  {
+    "id": "superconductores-cotidiano",
+    "tema": "Superconductividad: por qué ciertos materiales pierden resistencia",
+    "enfoque": "El fenómeno, aplicaciones y limitaciones técnicas",
+    "capitulos": [
+      "Planteamiento del misterio de superconductividad: por qué ciertos materiales pierden resistencia",
+      "Electrones y resistencia",
+      "Temperatura crítica",
+      "El efecto Meissner",
+      "Imanes y levitación",
+      "Aplicaciones en medicina y energía",
+      "Por qué sigue siendo costoso"
+    ],
+    "busquedas_visuales": [
+      "Superconductividad scientific imagery",
+      "superconductores cotidiano NASA NOAA science"
+    ]
+  },
+  {
+    "id": "eclipse-solar",
+    "tema": "Eclipses solares: la precisión de las sombras en el espacio",
+    "enfoque": "Mecánica orbital y observación segura",
+    "capitulos": [
+      "Planteamiento del misterio de eclipses solares: la precisión de las sombras en el espacio",
+      "Por qué no hay eclipse cada mes",
+      "Umbra, penumbra y anularidad",
+      "La órbita inclinada de la Luna",
+      "Cómo se calcula una trayectoria",
+      "Instrumentos y seguridad ocular",
+      "Qué enseñan sobre el Sol"
+    ],
+    "busquedas_visuales": [
+      "Eclipses solares scientific imagery",
+      "eclipse solar NASA NOAA science"
+    ]
+  },
+  {
+    "id": "colores-astronomicos",
+    "tema": "Fotografías del espacio: qué es real y qué son colores asignados",
+    "enfoque": "Procesamiento de imágenes astronómicas explicado con rigor",
+    "capitulos": [
+      "Planteamiento del misterio de fotografías del espacio: qué es real y qué son colores asignados",
+      "Lo que detecta un telescopio",
+      "Filtros y longitudes de onda",
+      "Composición y calibración",
+      "Color visible frente a infrarrojo",
+      "Cómo leer una leyenda científica",
+      "Errores habituales al interpretar imágenes"
+    ],
+    "busquedas_visuales": [
+      "Fotografías del espacio scientific imagery",
+      "colores astronomicos NASA NOAA science"
+    ]
+  },
+  {
+    "id": "arrecifes",
+    "tema": "Arrecifes de coral: una ciudad viva construida lentamente",
+    "enfoque": "Ecología del coral y sus amenazas",
+    "capitulos": [
+      "Planteamiento del misterio de arrecifes de coral: una ciudad viva construida lentamente",
+      "Qué es un coral",
+      "Simbiosis con microorganismos",
+      "Construcción de estructuras",
+      "Blanqueamiento y temperatura",
+      "Cómo se monitorizan los arrecifes",
+      "Recuperación y límites"
+    ],
+    "busquedas_visuales": [
+      "Arrecifes de coral scientific imagery",
+      "arrecifes NASA NOAA science"
+    ]
+  },
+  {
+    "id": "baterias-litio",
+    "tema": "Baterías de litio: de dónde sale la energía de un móvil",
+    "enfoque": "Química, seguridad, degradación y reciclaje",
+    "capitulos": [
+      "Planteamiento del misterio de baterías de litio: de dónde sale la energía de un móvil",
+      "Ánodo, cátodo y electrolito",
+      "Cómo se mueven los iones",
+      "Cargar y descargar",
+      "Qué significa degradación",
+      "Seguridad y riesgos térmicos",
+      "Reciclaje y alternativas"
+    ],
+    "busquedas_visuales": [
+      "Baterías de litio scientific imagery",
+      "baterias litio NASA NOAA science"
+    ]
+  },
+  {
+    "id": "mapas-marte",
+    "tema": "Marte desde la órbita: cómo cartografiamos otro planeta",
+    "enfoque": "Sensores, geología y misiones robóticas",
+    "capitulos": [
+      "Planteamiento del misterio de marte desde la órbita: cómo cartografiamos otro planeta",
+      "Mapas hechos con orbitadores",
+      "Relieve y minerales",
+      "Cauces y huellas de agua",
+      "Cómo se seleccionan aterrizajes",
+      "Rovers y validación sobre el terreno",
+      "Qué sigue siendo incierto"
+    ],
+    "busquedas_visuales": [
+      "Marte desde la órbita scientific imagery",
+      "mapas marte NASA NOAA science"
+    ]
+  },
+  {
+    "id": "evolucion-humana",
+    "tema": "Evolución humana: cómo reconstruimos una historia incompleta",
+    "enfoque": "Fósiles, genética, migraciones y límites",
+    "capitulos": [
+      "Planteamiento del misterio de evolución humana: cómo reconstruimos una historia incompleta",
+      "Qué representa un fósil",
+      "Métodos de datación",
+      "El árbol evolutivo ramificado",
+      "Qué aporta el ADN antiguo",
+      "Migraciones y cambios ambientales",
+      "Evitar simplificaciones lineales"
+    ],
+    "busquedas_visuales": [
+      "Evolución humana scientific imagery",
+      "evolucion humana NASA NOAA science"
+    ]
+  },
+  {
+    "id": "gps-relojes",
+    "tema": "GPS: por qué necesita relojes extraordinariamente precisos",
+    "enfoque": "Señales, tiempos de tránsito y correcciones relativistas",
+    "capitulos": [
+      "Planteamiento del misterio de gps: por qué necesita relojes extraordinariamente precisos",
+      "Satélites y estaciones terrestres",
+      "Medición del tiempo de señal",
+      "Trilateración en práctica",
+      "Efectos relativistas",
+      "Errores por edificios y atmósfera",
+      "Futuro de la navegación"
+    ],
+    "busquedas_visuales": [
+      "GPS scientific imagery",
+      "gps relojes NASA NOAA science"
+    ]
+  },
+  {
+    "id": "cerebro-percepcion",
+    "tema": "El cerebro y las ilusiones ópticas: lo que no vemos",
+    "enfoque": "Percepción visual, inferencias y contexto",
+    "capitulos": [
+      "Planteamiento del misterio de el cerebro y las ilusiones ópticas: lo que no vemos",
+      "La retina no es una cámara perfecta",
+      "Procesamiento de bordes y colores",
+      "Ilusiones geométricas",
+      "Movimiento aparente",
+      "Cómo se prueban hipótesis",
+      "Por qué no implica que todo sea ilusión"
+    ],
+    "busquedas_visuales": [
+      "El cerebro y las ilusiones ópticas scientific imagery",
+      "cerebro percepcion NASA NOAA science"
+    ]
+  },
+  {
+    "id": "hormigas",
+    "tema": "Hormigas: inteligencia colectiva sin un cerebro central",
+    "enfoque": "Comportamiento social, feromonas y organización",
+    "capitulos": [
+      "Planteamiento del misterio de hormigas: inteligencia colectiva sin un cerebro central",
+      "Comunicación química",
+      "Rutas de alimento",
+      "División de tareas",
+      "Nidos y construcción",
+      "Cómo se investigan colonias",
+      "Qué no demuestra el término inteligencia"
+    ],
+    "busquedas_visuales": [
+      "Hormigas scientific imagery",
+      "hormigas NASA NOAA science"
+    ]
+  },
+  {
+    "id": "fotosintesis",
+    "tema": "Fotosíntesis: cómo una hoja transforma la luz en química",
+    "enfoque": "Bioquímica de la captación de energía solar",
+    "capitulos": [
+      "Planteamiento del misterio de fotosíntesis: cómo una hoja transforma la luz en química",
+      "Cloroplastos y pigmentos",
+      "Reacciones dependientes de la luz",
+      "Fijación de carbono",
+      "Agua y estomas",
+      "Cómo se mide la fotosíntesis",
+      "Limitaciones ambientales"
+    ],
+    "busquedas_visuales": [
+      "Fotosíntesis scientific imagery",
+      "fotosintesis NASA NOAA science"
+    ]
+  },
+  {
+    "id": "agujeros-gusano",
+    "tema": "Agujeros de gusano: matemáticas frente a evidencia real",
+    "enfoque": "Diferenciar soluciones teóricas de observación",
+    "capitulos": [
+      "Planteamiento del misterio de agujeros de gusano: matemáticas frente a evidencia real",
+      "Qué permite describir la relatividad",
+      "Geometrías de espacio-tiempo",
+      "Condiciones físicas problemáticas",
+      "Diferencia respecto a agujeros negros",
+      "Por qué no se han observado",
+      "Cómo hablar del tema sin ciencia ficción"
+    ],
+    "busquedas_visuales": [
+      "Agujeros de gusano scientific imagery",
+      "agujeros gusano NASA NOAA science"
+    ]
+  },
+  {
+    "id": "fosiles",
+    "tema": "Fósiles extraordinarios: cómo se preservan huellas de otra vida",
+    "enfoque": "Tafonomía, datación y reconstrucción",
+    "capitulos": [
+      "Planteamiento del misterio de fósiles extraordinarios: cómo se preservan huellas de otra vida",
+      "Cuándo puede fosilizarse un organismo",
+      "Huellas y restos corporales",
+      "Formación de rocas sedimentarias",
+      "Datación relativa y radiométrica",
+      "Qué revela la anatomía comparada",
+      "Límites de la reconstrucción"
+    ],
+    "busquedas_visuales": [
+      "Fósiles extraordinarios scientific imagery",
+      "fosiles NASA NOAA science"
+    ]
+  },
+  {
+    "id": "antartida",
+    "tema": "Antártida: los laboratorios naturales de hielo y clima",
+    "enfoque": "Hielo, ecosistemas y ciencia polar",
+    "capitulos": [
+      "Planteamiento del misterio de antártida: los laboratorios naturales de hielo y clima",
+      "Capas de hielo y su dinámica",
+      "Núcleos y burbujas antiguas",
+      "Vida en ambientes extremos",
+      "Instrumentos remotos",
+      "Qué está cambiando",
+      "Qué preguntas siguen abiertas"
+    ],
+    "busquedas_visuales": [
+      "Antártida scientific imagery",
+      "antartida NASA NOAA science"
+    ]
+  },
+  {
+    "id": "ondas-sonido",
+    "tema": "Sonido: cómo viaja una onda por aire, agua y sólidos",
+    "enfoque": "Física cotidiana del sonido con experimentos",
+    "capitulos": [
+      "Planteamiento del misterio de sonido: cómo viaja una onda por aire, agua y sólidos",
+      "Compresión y rarefacción",
+      "Frecuencia y tono",
+      "Intensidad y percepción",
+      "Propagación en distintos medios",
+      "Reflexión y eco",
+      "Tecnologías de ultrasonidos"
+    ],
+    "busquedas_visuales": [
+      "Sonido scientific imagery",
+      "ondas sonido NASA NOAA science"
+    ]
+  },
+  {
+    "id": "gravedad-lunas",
+    "tema": "Lunas del Sistema Solar: mundos con historia propia",
+    "enfoque": "Diversidad geológica y futuros objetivos científicos",
+    "capitulos": [
+      "Planteamiento del misterio de lunas del sistema solar: mundos con historia propia",
+      "Por qué algunas lunas son grandes",
+      "Interacciones con el planeta",
+      "Vulcanismo en Ío",
+      "Hielo y océanos internos",
+      "Órbitas y resonancias",
+      "Misiones futuras y límites"
+    ],
+    "busquedas_visuales": [
+      "Lunas del Sistema Solar scientific imagery",
+      "gravedad lunas NASA NOAA science"
+    ]
+  },
+  {
+    "id": "biologia-tardigrados",
+    "tema": "Tardígrados: qué pueden resistir y qué no",
+    "enfoque": "Adaptaciones extremas sin exagerar la invulnerabilidad",
+    "capitulos": [
+      "Planteamiento del misterio de tardígrados: qué pueden resistir y qué no",
+      "Anatomía microscópica",
+      "Estados de desecación",
+      "Qué mecanismos los protegen",
+      "Experimentos de radiación y frío",
+      "Limitaciones reales de supervivencia",
+      "Aplicaciones posibles"
+    ],
+    "busquedas_visuales": [
+      "Tardígrados scientific imagery",
+      "biologia tardigrados NASA NOAA science"
+    ]
+  },
+  {
+    "id": "quimica-colores",
+    "tema": "Química del color: por qué algunos materiales cambian ante la luz",
+    "enfoque": "Pigmentos, absorción y cambio químico",
+    "capitulos": [
+      "Planteamiento del misterio de química del color: por qué algunos materiales cambian ante la luz",
+      "Electrones y energía",
+      "Pigmentos y colorantes",
+      "Fluorescencia y fosforescencia",
+      "Cambios de pH",
+      "Cómo se mide un espectro",
+      "Aplicaciones cotidianas"
+    ],
+    "busquedas_visuales": [
+      "Química del color scientific imagery",
+      "quimica colores NASA NOAA science"
     ]
   }
 ]

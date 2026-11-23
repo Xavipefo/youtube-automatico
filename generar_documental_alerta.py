@@ -317,8 +317,15 @@ def crear_presentacion(tema,fotos,creditos,duraciones):
 
 
 def generar():
-    tema=elegir(leer(CATALOGO),leer(HISTORIAL) if HISTORIAL.is_file() else [],
-                os.getenv("AB_TEMA_LARGO","").strip())
+    catalogo = leer(CATALOGO)
+    historia = leer(HISTORIAL) if HISTORIAL.is_file() else []
+    solicitado = os.getenv("AB_TEMA_LARGO", "").strip()
+    from cola_editorial import elegir as elegir_cola, leer_cola
+    if not solicitado and leer_cola("alerta_binaria", "largo") is not None:
+        tema = elegir_cola("alerta_binaria", "largo", catalogo, historia)
+        validar_tema(tema)
+    else:
+        tema = elegir(catalogo, historia, solicitado)
     print("AB-50, tema:",tema["id"],flush=True)
     # Proveedor real de fotografías: Commons o Pexels con licencia y autor.
     from imagenes_tematicas_alerta_ab42 import seleccionar

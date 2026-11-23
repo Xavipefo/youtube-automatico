@@ -86,7 +86,14 @@ def nombres_disponibles(canal, formato, ahora=None):
         if instante.tzinfo is not None and ahora - instante < timedelta(hours=CADUCIDAD_HORAS):
             activas.append(registro)
     pendientes = {x.get("tema") for x in activas if x.get("formato") == formato}
-    return [x for x in valores if x not in usados and x not in pendientes], activas
+    # CE-90: respetar el orden persistente de la cola, no del catálogo.
+    from cola_editorial import pendientes as cola_pendientes, leer_cola
+    if leer_cola(canal, formato, base=BASE) is not None:
+        lista = cola_pendientes(canal, formato, leer(catalogo),
+                               leer(historial), base=BASE, reservados=pendientes)
+    else:
+        lista = [x for x in valores if x not in usados and x not in pendientes]
+    return lista, activas
 
 
 def planificar(canal, formato, cantidad, temas="", ahora=None):

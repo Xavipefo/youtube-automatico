@@ -256,15 +256,17 @@ def renderizar(tema, fotos, audio, duraciones):
 
 
 def crear_presentacion(tema,fotos,creditos,duraciones):
-    nombres=[]
-    variantes={
-        "sms-bancarios":("¿ES DE TU BANCO?","SMS FALSO","NO DES TUS CLAVES"),
-        "codigos-qr":("¿QR TRAMPA?","REVISA EL DESTINO","NO ESCANEES A CIEGAS"),
-        "copias-seguridad-321":("COPIAS 3-2-1","¿PUEDES RECUPERARLO?","PRUEBA TU COPIA"),
-        "doble-factor":("ACTIVA EL 2FA","NO APRUEBES ESO","PROTEGE TU CUENTA"),
-        "gestores-contrasenas":("GESTOR DE CLAVES","NO REPITAS CLAVES","TU CLAVE MAESTRA"),
-    }
-    opciones=variantes.get(tema["id"],(tema["tema"][:30],"GUÍA DE SEGURIDAD","VERIFICA ANTES DE ACTUAR"))
+    # AB-90: tres titulares adaptados al documental y tres rótulos propios,
+    # en lugar de tres variaciones genéricas del mismo título.
+    from experimento_documentales_ab import opciones as preparar_opciones, guardar_experimento
+    pares = preparar_opciones(tema)
+    opciones = [rotulo for _, rotulo in pares]
+    nombres = []
+    paletas = [
+        {"acento": (105,243,229), "marco": (2,24,41,225), "caja": (4,13,27,215)},
+        {"acento": (255,203,94), "marco": (65,31,12,225), "caja": (23,19,24,220)},
+        {"acento": (255,130,195), "marco": (62,17,49,225), "caja": (15,13,33,220)},
+    ]
     # AB-59: evitar que los textos sobrepasen el panel. Las miniaturas
     # son información editorial, no una transcripción del título completo.
     for etiqueta in opciones:
@@ -275,20 +277,25 @@ def crear_presentacion(tema,fotos,creditos,duraciones):
         im=ImageOps.fit(fotos[i%len(fotos)]["imagen"].convert("RGB"),(W,H))
         oscura=Image.new("RGBA",(W,H),(0,0,0,0))
         d=ImageDraw.Draw(oscura)
-        d.rounded_rectangle((30,185,930,547),radius=26,
-                            fill=(4,13,27,205))
+        paleta=paletas[i]
+        # Tres tratamientos visuales diferentes: fotografías, paleta,
+        # acento, recuadros y posicionamiento del rótulo.
+        x0 = (30, 85, 48)[i]
+        d.rounded_rectangle((x0,185,x0+910,547),radius=(26,18,32)[i],
+                            fill=paleta["caja"],
+                            outline=paleta["acento"],width=(2,5,3)[i])
         d.rounded_rectangle((39,37,402,108),radius=18,
-                            fill=(2,24,41,225))
+                            fill=paleta["marco"])
         d.text((62,58),"ALERTA BINARIA",font=fuente(32,True),
-               fill=(105,243,229))
+               fill=paleta["acento"])
         yy=254
         for linea in renglones(d,texto.upper(),fuente(66,True),815,3):
-            d.text((65,yy),linea,font=fuente(66,True),
+            d.text((x0+35,yy),linea,font=fuente(66,True),
                    fill=(248,251,255))
             yy+=88
-        d.rounded_rectangle((65,578,620,631),radius=15,
-                            fill=(8,111,121,225))
-        d.text((84,590),"SEGURIDAD DIGITAL · GUÍA",font=fuente(23,True),
+        d.rounded_rectangle((x0+35,578,x0+590,631),radius=15,
+                            fill=paleta["marco"],outline=paleta["acento"],width=2)
+        d.text((x0+54,590),"SEGURIDAD DIGITAL · GUÍA",font=fuente(23,True),
                fill=(252,255,255))
         imagen=Image.alpha_composite(im.convert("RGBA"),oscura)
         ruta=TRABAJO/("miniatura.jpg" if i==0 else f"miniatura_{i+1}.jpg")
@@ -311,8 +318,10 @@ def crear_presentacion(tema,fotos,creditos,duraciones):
         "\n\nFUENTES DE INFORMACIÓN\n"+enlaces+
         "\n\nFOTOGRAFÍAS Y CRÉDITOS\n"+creditos_txt+
         "\n\nEjemplos ilustrativos; revisa el caso concreto por canales oficiales. #AlertaBinaria #Ciberseguridad")
-    (TRABAJO/"titulo.txt").write_text(tema["tema"]+"\n",encoding="utf-8")
     (TRABAJO/"descripcion.txt").write_text(descripcion[:4900]+"\n",encoding="utf-8")
+    # AB-90 también crea titulo.txt, titulo_2.txt, titulo_3.txt,
+    # titulos_alternativos.txt y una comparativa con manifiesto JSON.
+    guardar_experimento(tema, nombres, TRABAJO)
     return nombres
 
 

@@ -1,0 +1,69 @@
+name: "DNAB-66 - Reintentar documental DN al terminar Shorts de prueba"
+
+on:
+  workflow_run:
+    workflows:
+      - "Dato Nebular Automatico"
+    types: [completed]
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: dnab66-documental-terremotos-20261123
+  cancel-in-progress: false
+
+jobs:
+  documental-reintento:
+    if: github.event.workflow_run.id == 45086678978 && github.event.workflow_run.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Obtener fuentes sin persistir credenciales
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Esperar fin de Short AB y comprobar DN-36.5
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Reintento de la prueba 23/11, no desactiva el bloqueo DN-36.5.
+          for intento in $(seq 1 90); do
+            estado=$(gh api "repos/$GH_REPO/actions/runs/45086626359" --jq '.status')
+            if [ "$estado" = completed ]; then
+              echo "El Short AB ya ha terminado."
+              break
+            fi
+            sleep 15
+          done
+          [ "$(gh api "repos/$GH_REPO/actions/runs/45086626359" --jq '.status')" = completed ] || {
+            echo "::error::AB Short sigue activo. Se conserva el bloqueo por seguridad."
+            exit 1
+          }
+          python comprobar_actividad_shorts_dn36.py --minutos-minimos 105
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          carpeta=Path("canales/dato_nebular")
+          catalogo=json.loads((carpeta/"temas_largos.json").read_text())
+          historial=json.loads((carpeta/"historial_largos.json").read_text())
+          assert sum(t.get("id")=="terremotos" for t in catalogo)==1
+          assert not any((h=="terremotos" if isinstance(h,str) else h.get("id")=="terremotos")
+                         for h in historial), "No duplicar un documental existente"
+          PY
+
+      - name: Lanzar documental terremotos exclusivamente PRIVADO
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh workflow run dato_nebular_documentales.yml --ref main -f tema_id=terremotos
+          echo 'DNAB-66: documental TERREMOTOS solicitado después de superar control DN-36.5.' >> "$GITHUB_STEP_SUMMARY"

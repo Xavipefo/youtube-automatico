@@ -28,6 +28,14 @@ def concepto_y_titulo(tema):
 
     tema = limpiar(tema)
 
+    # AB-78: error comprobado en la miniatura de falsa asistencia:
+    # el texto anterior acababa en «EN» y no explicaba el riesgo.
+    normalizado=tema.casefold()
+    if ("asistencia técnica" in normalizado or "soporte técnico" in normalizado) and (
+        "llamada" in normalizado or "teléfono" in normalizado
+    ):
+        return tema, "SOPORTE FALSO", "NO DES ACCESO REMOTO"
+
     # Cada regla conserva el asunto concreto
     # del tema seleccionado.
 

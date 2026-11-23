@@ -1,0 +1,52 @@
+name: "DNAB-67 - Relanzar documental DN seguro al terminar ambos Shorts"
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/dnab67_relaunch_dn_largo_20261123.yml"
+permissions:
+  actions: write
+  contents: read
+concurrency:
+  group: dnab67-un-documental-privado
+  cancel-in-progress: false
+jobs:
+  lanzar:
+    if: contains(github.event.head_commit.message, 'DNAB67 RELANZAR TERREMOTOS PRIVADO')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Verificar horario DN, ausencia de Shorts activos y tema no usado
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPOSITORY: ${{ github.repository }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          python comprobar_actividad_shorts_dn36.py --minutos-minimos 105
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path("canales/dato_nebular")
+          temas=json.loads((p/"temas_largos.json").read_text())
+          historial=json.loads((p/"historial_largos.json").read_text())
+          assert len([x for x in temas if x.get("id")=="terremotos"])==1
+          assert not any(x=="terremotos" if isinstance(x,str) else x.get("id")=="terremotos" for x in historial)
+          PY
+          activo=$(gh api "repos/$GH_REPO/actions/workflows/dato_nebular_documentales.yml/runs?per_page=10" \
+            --jq '[.workflow_runs[] | select(.status=="queued" or .status=="in_progress")] | length')
+          [ "$activo" -eq 0 ] || {
+            echo "::error::Hay documental DN activo. Evitar duplicado."
+            exit 1
+          }
+      - name: Lanzar documental TERREMOTOS en privado
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh workflow run dato_nebular_documentales.yml --ref main -f tema_id=terremotos
+          echo "Documental DN privado TERREMOTOS solicitado tras pasar DN-36.5" >> "$GITHUB_STEP_SUMMARY"

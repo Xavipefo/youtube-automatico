@@ -1,0 +1,56 @@
+name: "AB-90 - Validar 3 títulos y 3 miniaturas de documentales"
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "experimento_documentales_ab.py"
+      - "generar_documental_alerta.py"
+      - "subir_largo_alerta.py"
+      - "test_experimento_documentales_ab.py"
+      - ".github/workflows/alerta_binaria_largos.yml"
+      - ".github/workflows/validar_ab90_documentales.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ab90-validacion
+  cancel-in-progress: true
+
+jobs:
+  validar-paquete:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalar Pillow y dependencias mínimas
+        run: python -m pip install --disable-pip-version-check Pillow==11.3.0
+
+      - name: Comprobar sintaxis
+        run: |
+          python -m py_compile experimento_documentales_ab.py generar_documental_alerta.py subir_largo_alerta.py
+
+      - name: Verificar tres propuestas para todo el catálogo y miniaturas reales
+        run: |
+          python -m unittest -v test_experimento_documentales_ab
+          echo "Las pruebas no han subido ni publicado vídeos."
+
+      - name: Revisar conexión con el workflow de documentales
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          source=Path(".github/workflows/alerta_binaria_largos.yml").read_text(encoding="utf-8")
+          for phrase in ("experimento_documentales_ab.py --validar","titulo_2.txt","titulo_3.txt","comparativa_3_miniaturas.jpg"):
+              assert phrase in source, phrase
+          assert source.index("experimento_documentales_ab.py --validar") < source.index("python subir_largo_alerta.py")
+          print("AB-90: revisión de alternativas antes de la subida PRIVADA")
+          PY

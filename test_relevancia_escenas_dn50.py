@@ -33,6 +33,13 @@ class RelevanciaDN50(unittest.TestCase):
         self.assertTrue(informe["escenas"][0]["requiere_revision"])
         self.assertIn("Revisar fotografías",informe["advertencia"])
 
+    def test_arcoiris_es_rainbow_y_no_queda_todo_sin_coincidencia(self):
+        fotos=[foto("File:Rainbow with reflection - NOAA.jpg","rainbow")]
+        plan=[{"frase":"El agua separa la luz en colores"}]
+        reporte=resumen(plan,fotos,[0],tema="Por qué aparecen los arcoíris")
+        self.assertEqual(reporte["escenas_sin_coincidencia_de_titulo"],0)
+        self.assertTrue(reporte["escenas"][0]["solo_contexto_general"])
+
     def test_flamencos_son_relevantes_a_tema_sin_aparecer_en_cada_frase(self):
         fotos=[foto("File:Greater Flamingo Phoenicopterus roseus.jpg",
                     "Greater Flamingo")]

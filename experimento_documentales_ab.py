@@ -143,14 +143,19 @@ def guardar_experimento(tema, rutas, carpeta):
     from PIL import Image
     mosaic = Image.new("RGB",(960,810),(12,20,29))
     draw=ImageDraw.Draw(mosaic)
-    font=ImageFont.load_default()
+    try:
+        font=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",18)
+        big=ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",23)
+    except OSError:
+        font=ImageFont.load_default()
+        big=font
     for i,im in enumerate(fotos):
         cell=ImageOps.fit(im,(480,270))
         mosaic.paste(cell,(0,i*270))
-        draw.text((495,i*270+30),f"OPCION {i+1}",font=font,fill=(75,229,209))
-        for linea in _wrap(pares[i][0],49):
-            draw.text((495,i*270+65+(_wrap(pares[i][0],49).index(linea)*20)),
-                      linea,font=font,fill=(245,248,250))
+        draw.text((495,i*270+30),f"OPCIÓN {i+1}",font=big,fill=(75,229,209))
+        for j,linea in enumerate(_wrap(pares[i][0],36)):
+            draw.text((495,i*270+80+j*28),linea,
+                      font=font,fill=(245,248,250))
     mosaic.save(carpeta/"comparativa_3_miniaturas.jpg",quality=88,optimize=True)
     return manifest
 
@@ -165,3 +170,59 @@ def _wrap(text,n):
             line=candidate
     if line:lines.append(line)
     return lines
+
+def validar_paquete(carpeta):
+    """Bloquea la subida si falta una pareja o si se han modificado imágenes."""
+    carpeta=Path(carpeta)
+    path=carpeta/"experimento_titulos_miniaturas.json"
+    if not path.is_file():
+        raise RuntimeError("Falta el manifiesto de tres opciones de Alerta Binaria")
+    manifest=json.loads(path.read_text(encoding="utf-8"))
+    vs=manifest.get("variantes",[])
+    if (manifest.get("canal")!="alerta_binaria" or manifest.get("formato")!="largo"
+            or manifest.get("privacidad_requerida")!="private"
+            or len(vs)!=3):
+        raise RuntimeError("Paquete editorial incompleto o privacidad incorrecta")
+    titles=[]
+    hashes=[]
+    for i,item in enumerate(vs,1):
+        if item.get("variante")!=i:
+            raise RuntimeError("Variantes no ordenadas")
+        name=("titulo.txt" if i==1 else f"titulo_{i}.txt")
+        foto=("miniatura.jpg" if i==1 else f"miniatura_{i}.jpg")
+        if item.get("archivo_titulo")!=name or item.get("miniatura")!=foto:
+            raise RuntimeError("No coincide el archivo de título o portada")
+        title=(carpeta/name).read_text(encoding="utf-8").strip()
+        img=carpeta/foto
+        digest=hashlib.sha256(img.read_bytes()).hexdigest()
+        with Image.open(img) as picture:
+            if picture.size!=(1280,720) or picture.format!="JPEG":
+                raise RuntimeError("Miniatura no válida 1280x720 JPEG")
+        if not title or title!=item.get("titulo") or not 16<=len(title)<=100:
+            raise RuntimeError("Título incorrecto, truncado o no coincide")
+        if img.stat().st_size>2_000_000 or digest!=item.get("miniatura_sha256"):
+            raise RuntimeError("La miniatura no coincide con el manifiesto")
+        titles.append(title.casefold())
+        hashes.append(digest)
+    if len(set(titles))!=3 or len(set(hashes))!=3:
+        raise RuntimeError("Títulos o miniaturas repetidos")
+    if not (carpeta/"titulos_alternativos.txt").is_file():
+        raise RuntimeError("Falta lista de títulos")
+    if not (carpeta/"comparativa_3_miniaturas.jpg").is_file():
+        raise RuntimeError("Falta comparativa de miniaturas")
+    return manifest
+
+def main():
+    import argparse
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--validar",action="store_true")
+    parser.add_argument("--carpeta",default="videos_largos_alerta/trabajo")
+    args=parser.parse_args()
+    if args.validar:
+        manifest=validar_paquete(args.carpeta)
+        print("AB-90: tres títulos y tres miniaturas verificadas:",manifest["tema_id"])
+    else:
+        parser.error("Usa --validar; la generación se realiza al crear el documental")
+
+if __name__=="__main__":
+    main()

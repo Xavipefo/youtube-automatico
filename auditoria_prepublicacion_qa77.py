@@ -81,8 +81,12 @@ def detectar_errores(canal,formato,raiz=RAIZ):
         # DN-95: la relevancia de las fotos no basta. Rechazar errores
         # científicos y de concordancia observados en vídeos reales.
         from qa_ciencia_dn95 import errores_verificables
-        guion=(raiz/"guiones/guion.txt").read_text(encoding="utf-8")
-        errores.extend(errores_verificables(tema,guion))
+        ruta_guion=raiz/"guiones/guion.txt"
+        if not ruta_guion.is_file():
+            errores.append("Falta guion del Short para auditoría científica")
+        else:
+            guion=ruta_guion.read_text(encoding="utf-8")
+            errores.extend(errores_verificables(tema,guion))
         fotos=info.get("fotos",[])
         if not isinstance(fotos,list) or len(fotos)<3:
             errores.append("Short con menos de tres fotografías")

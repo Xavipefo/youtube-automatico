@@ -78,6 +78,11 @@ def detectar_errores(canal,formato,raiz=RAIZ):
     elif canal=="dato_nebular" and formato=="short":
         info=leer(raiz/"videos/informe_imagenes_dn45.json")
         tema=info.get("tema","")
+        # DN-95: la relevancia de las fotos no basta. Rechazar errores
+        # científicos y de concordancia observados en vídeos reales.
+        from qa_ciencia_dn95 import errores_verificables
+        guion=(raiz/"guiones/guion.txt").read_text(encoding="utf-8")
+        errores.extend(errores_verificables(tema,guion))
         fotos=info.get("fotos",[])
         if not isinstance(fotos,list) or len(fotos)<3:
             errores.append("Short con menos de tres fotografías")

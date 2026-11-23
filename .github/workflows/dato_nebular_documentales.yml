@@ -446,6 +446,10 @@ jobs:
             --orientacion horizontal --minimo 180 --maximo 3600 \
             --informe videos_largos/trabajo/auditoria_audiovisual.json
 
+      - name: QA-77 - Verificar auditorías de documental antes de YouTube
+        run: |
+          python auditoria_prepublicacion_qa77.py --canal dato_nebular --formato largo
+
       - name: Subir documental en privado
         env:
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}

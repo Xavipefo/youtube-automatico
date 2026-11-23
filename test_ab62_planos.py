@@ -30,6 +30,20 @@ class TestAB62(unittest.TestCase):
         self.assertEqual(i,1)
         self.assertTrue(coincide)
 
+    def test_qr_conserva_sigla_y_enlaza_con_foto(self):
+        self.assertIn("qr", palabras("Comprobar un código QR antes de pagar"))
+        fotos=[
+            {"titulo":"File:QR code on parking sign.jpg",
+             "consulta":"QR code payment parking sign"},
+            {"titulo":"File:Smartphone backup cloud.jpg",
+             "consulta":"backup drive cloud"},
+        ]
+        indice,coincide=elegir_plano(
+            fotos, "Comprueba el QR del aparcamiento",
+            "Cómo detectar un QR fraudulento", {}, [])
+        self.assertEqual(indice,0)
+        self.assertTrue(coincide)
+
     def test_no_repite_foto_inmediatamente(self):
         usos={}
         recientes=[]

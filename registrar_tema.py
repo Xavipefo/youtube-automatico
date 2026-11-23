@@ -108,6 +108,12 @@ def main():
         encoding="utf-8"
     )
 
+    # CE-90: solo se llama a este registro tras la subida confirmada
+    # por el workflow; los fallos de render dejan el tema pendiente.
+    if args.canal in CANALES:
+        from cola_editorial import retirar
+        retirar(args.canal, "short", tema)
+
     print("Canal:", args.canal or "dato_nebular")
     print("Tema registrado:", tema)
     print("Historial:", historial_path)

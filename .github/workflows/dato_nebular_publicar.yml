@@ -674,28 +674,62 @@ jobs:
       # GUARDAR HISTORIAL
       # ======================================
 
-      - name: Guardar historial de temas
+      - name: DN-71 - Guardar historial tras subida privada con reintentos anti-carrera
         if: always()
+        env:
+          RAMA_DESTINO: ${{ github.event.repository.default_branch }}
+        shell: bash
         run: |
-          git config user.name "github-actions[bot]"
-
-          git config user.email \
-            "41898282+github-actions[bot]@users.noreply.github.com"
-
-          git add \
-            canales/dato_nebular/historial_temas.json
-
-          if git diff --cached --quiet; then
-
-            echo "No hay cambios en el historial."
-
-          else
-
-            git commit -m "Actualizar historial Dato Nebular [skip ci]"
-
-            git push origin HEAD:${{ github.event.repository.default_branch }}
-
+          set -euo pipefail
+          # No registrar intentos que no hayan subido el MP4 a YouTube.
+          if [ ! -s guiones/publicacion_realizada.txt ]; then
+            echo "No hay subida confirmada para registrar."
+            exit 0
           fi
+          test -s guiones/tema_actual.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for intento in 1 2 3 4 5; do
+            # Incorporar los cambios remotos que pudieron llegar durante el render.
+            git fetch origin "$RAMA_DESTINO"
+            git reset --mixed "origin/$RAMA_DESTINO"
+            python - <<'PY'
+          import json
+          import os
+          import subprocess
+          from pathlib import Path
+
+          ruta="canales/dato_nebular/historial_temas.json"
+          tema=Path("guiones/tema_actual.txt").read_text(encoding="utf-8").strip()
+          if not tema:
+              raise RuntimeError("Tema de Short vacío: no registrar")
+          remoto=subprocess.check_output(
+              ["git","show",f"origin/{os.environ['RAMA_DESTINO']}:{ruta}"],
+              text=True
+          )
+          historia=json.loads(remoto)
+          if not isinstance(historia,list):
+              raise RuntimeError("Historial remoto no es una lista")
+          if tema not in historia:
+              historia.append(tema)
+          Path(ruta).write_text(json.dumps(historia,ensure_ascii=False,indent=2)+"\n",
+                                encoding="utf-8")
+          PY
+            git add canales/dato_nebular/historial_temas.json
+            if git diff --cached --quiet; then
+              echo "Historial ya actualizado, no repetir."
+              exit 0
+            fi
+            git commit -m "Registrar Short privado Dato Nebular [skip ci]"
+            if git push origin "HEAD:$RAMA_DESTINO"; then
+              echo "Historial DN sincronizado en intento $intento"
+              exit 0
+            fi
+            echo "::warning::Historial remoto avanzó; repetir integración $intento/5."
+            sleep 2
+          done
+          echo "::error::No se pudo actualizar historial tras cinco intentos."
+          exit 1
 
       # ======================================
       # COMPROBAR PUBLICACIONES

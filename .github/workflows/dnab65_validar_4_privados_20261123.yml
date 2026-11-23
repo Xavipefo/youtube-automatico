@@ -1,0 +1,128 @@
+name: "DNAB-65 - Validar 4 videos nuevos SOLO PRIVADOS"
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/dnab65_validar_4_privados_20261123.yml"
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: dnab65-validacion-privada-20261123
+  cancel-in-progress: false
+
+jobs:
+  cuatro-privados:
+    if: contains(github.event.head_commit.message, 'DNAB65 VALIDAR4 SOLOPRIVADO')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Consultar catálogo e historiales sin persistir credenciales
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Bloquear temas repetidos y confirmar cuatro nuevas producciones
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          def leer(path):
+              return json.loads(Path(path).read_text(encoding="utf-8"))
+          short_dn="Por qué aparecen los arcoíris"
+          short_ab="Cómo detectar una falsa asistencia técnica en una llamada"
+          assert short_dn in leer("canales/dato_nebular/temas.json")
+          assert short_dn not in leer("canales/dato_nebular/historial_temas.json")
+          catalogo_ab=(leer("canales/alerta_binaria/temas.json")
+                       +leer("canales/alerta_binaria/temas_revisados.json"))
+          assert short_ab in catalogo_ab, "Falta tema revisado AB"
+          assert short_ab not in leer("canales/alerta_binaria/historial_temas.json")
+          for canal,tema in (("dato_nebular","terremotos"),
+                             ("alerta_binaria","codigos-qr")):
+              base=Path("canales")/canal
+              catalogo=leer(base/"temas_largos.json")
+              hist=leer(base/"historial_largos.json")
+              assert len([t for t in catalogo if t.get("id")==tema])==1
+              assert not any((x==tema if isinstance(x,str) else x.get("id")==tema)
+                             for x in hist), "Vídeo largo duplicado: "+tema
+          assert leer("canales/alerta_binaria/config.json")["publicacion_habilitada"] is False
+          print("DNAB65: 4 temas nuevos disponibles. Generacion SOLO PRIVADA.")
+          PY
+
+      - name: Iniciar documentales largos DN y AB
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "DNAB65_LARGOS_UTC=$(date -u +'%Y-%m-%dT%H:%M:%SZ')" >> "$GITHUB_ENV"
+          gh workflow run dato_nebular_documentales.yml --ref main -f tema_id=terremotos
+          gh workflow run alerta_binaria_largos.yml --ref main -f tema_id=codigos-qr
+          echo "Solicitados largos privados DN terremotos y AB codigos-qr."
+
+      - name: Iniciar Short de Alerta Binaria sin minijuego
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh workflow run alerta_binaria_publicar.yml --ref main \
+            -f 'tema_prueba=Cómo detectar una falsa asistencia técnica en una llamada' \
+            -f modo_minijuego=sin
+          echo "Short privado de Alerta Binaria solicitado."
+
+      - name: Esperar solo el control DN-36.5 y solicitar Short de Dato Nebular
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          # El documental DN comprueba primero que no se solape con un Short.
+          # El Short solo se lanza después de superar ese control.
+          listo=0
+          for intento in $(seq 1 65); do
+            run_id=$(gh api "repos/$GH_REPO/actions/workflows/dato_nebular_documentales.yml/runs?event=workflow_dispatch&per_page=8" \
+              --jq '.workflow_runs[0].id // empty')
+            if [ -n "$run_id" ]; then
+              created=$(gh api "repos/$GH_REPO/actions/runs/$run_id" --jq '.created_at')
+              if [[ "$created" > "$DNAB65_LARGOS_UTC" || "$created" == "$DNAB65_LARGOS_UTC" ]]; then
+                n=$(gh api "repos/$GH_REPO/actions/runs/$run_id/jobs?per_page=30" \
+                  --jq '[.jobs[].steps[]? | select(.name=="DN-36.5 - Comprobar horario y actividad real de Shorts" and .conclusion=="success")] | length')
+                if [ "$n" -gt 0 ]; then
+                  echo "DN-36.5 superado por el documental $run_id."
+                  listo=1
+                  break
+                fi
+                estado=$(gh api "repos/$GH_REPO/actions/runs/$run_id" --jq '.conclusion // empty')
+                if [ -n "$estado" ] && [ "$estado" != "success" ]; then
+                  echo "::warning::El documental DN terminó $estado antes de pasar DN-36.5."
+                  # El documental ya está detenido, por lo que se puede
+                  # probar el Short sin solapar actividades del mismo canal.
+                  listo=1
+                  break
+                fi
+              fi
+            fi
+            sleep 15
+          done
+          if [ "$listo" -ne 1 ]; then
+            echo "::error::No se verificó el estado DN-36.5: no iniciar Short inseguro."
+            exit 1
+          fi
+          gh workflow run dato_nebular_publicar.yml --ref main \
+            -f 'tema_prueba=Por qué aparecen los arcoíris'
+          {
+            echo '## DNAB-65: cuatro generaciones PRIVADAS solicitadas'
+            echo '- DN largo: terremotos'
+            echo '- AB largo: codigos-qr'
+            echo '- AB Short: falsa asistencia técnica (sin minijuego)'
+            echo '- DN Short: por qué aparecen los arcoíris'
+            echo '- Pendiente: verificación de MP4, voz y relevancia temática real.'
+          } >> "$GITHUB_STEP_SUMMARY"

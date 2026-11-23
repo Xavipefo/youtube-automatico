@@ -718,8 +718,10 @@ jobs:
               historia.append(tema)
           Path(ruta).write_text(json.dumps(historia,ensure_ascii=False,indent=2)+"\n",
                                 encoding="utf-8")
+          from cola_editorial import retirar
+          retirar("dato_nebular", "short", tema)
           PY
-            git add canales/dato_nebular/historial_temas.json
+            git add canales/dato_nebular/historial_temas.json canales/dato_nebular/cola_shorts.json
             if git diff --cached --quiet; then
               echo "Historial ya actualizado, no repetir."
               exit 0

@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
     paths:
+      - ".github/workflows/validar_colas_3meses.yml"
       - "cola_editorial.py"
       - "generar_guion_local.py"
       - "generar_guion_largo.py"

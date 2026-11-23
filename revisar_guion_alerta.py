@@ -1526,11 +1526,12 @@ def revisar(tema, guion):
     # GANCHO
     # ======================================
 
-    if (
-        primera
-        and not 6 <= longitud_gancho <= 14
-    ):
-
+    if primera and longitud_gancho > 20:
+        errores.append(
+            f"Gancho de {longitud_gancho} palabras: es demasiado largo. "
+            "Reescribe la apertura con una idea clara de 6-14 palabras."
+        )
+    elif primera and not 6 <= longitud_gancho <= 14:
         avisos.append(
             f"Gancho de {longitud_gancho} palabras; "
             "se recomiendan 6-14."
@@ -1693,8 +1694,14 @@ def revisar(tema, guion):
             + ")."
         )
 
-        # Una fórmula aislada es un aviso.
-        # Tres o más provocan un rechazo.
+        # AB-79: frases de plantilla especialmente rígidas son bloqueo
+        # aunque solo aparezca una; obligan a regenerar ANTES del TTS.
+        if any(x in {"ejemplo_cotidiano", "primera_medida",
+                      "segunda_medida"} for x in formulas_detectadas):
+            errores.append(
+                "Frases de plantilla poco naturales en el Short; "
+                "reescribe el consejo directamente para el espectador."
+            )
 
         if len(formulas_detectadas) >= 3:
 
@@ -1703,6 +1710,12 @@ def revisar(tema, guion):
                 "fórmulas artificiales; reescríbelo "
                 "con lenguaje natural y consejos directos."
             )
+
+    # AB-79: error sintáctico real del vídeo de asistencia técnica.
+    if re.search(r"\bnecesitas\s+ayudar\b", texto):
+        errores.append(
+            "Frase incoherente 'necesitas ayudar': revisar sujeto y verbo."
+        )
 
     # ======================================
     # AB-34.1 — SEÑALES DE FRAUDE NO FIABLES

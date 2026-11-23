@@ -1,0 +1,25 @@
+name: "AB-79 - Guiones naturales"
+on:
+  pull_request:
+    paths:
+      - "revisar_guion_alerta.py"
+      - "generar_guion_alerta_resistente.py"
+      - "test_ab79_editorial.py"
+      - ".github/workflows/quality_ab79_smoke.yml"
+permissions:
+  contents: read
+jobs:
+  sin-ffmpeg:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Instalar PIL sin FFmpeg
+        run: python -m pip install --disable-pip-version-check Pillow==11.3.0
+      - name: Validar artefactos de calidad sin publicar
+        run: python -m unittest -v test_ab79_editorial test_ab70_asistencia test_qa77_regresiones

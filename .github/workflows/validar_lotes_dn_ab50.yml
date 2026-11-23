@@ -16,6 +16,11 @@ on:
       - "test_ab64_clips.py"
       - "test_dn71_historial.py"
       - "test_ab70_asistencia.py"
+      - "test_qa77_regresiones.py"
+      - "auditoria_prepublicacion_qa77.py"
+      - "categorias_commons_alerta_ab43.py"
+      - "imagenes_tematicas_alerta_ab42.py"
+      - ".github/workflows/alerta_binaria_publicar.yml"
       - "generar_guion_alerta_resistente.py"
       - ".github/workflows/dato_nebular_publicar.yml"
       - "clips_animados_alerta_ab64.py"
@@ -71,10 +76,11 @@ jobs:
             lanzar_lotes_privados.py \
             generar_documental_alerta.py \
             subir_largo_alerta.py \
-            generar_guion_largo.py
+            generar_guion_largo.py \
+            auditoria_prepublicacion_qa77.py
 
       - name: Probar catálogos, reservas, guiones y fotogramas
-        run: python -m unittest -v test_lotes_privados test_documentales_alerta_ab50 test_ab62_planos test_ab63_audio test_ab64_clips test_dn71_historial test_ab70_asistencia test_ab50_catalogo_lotes test_auditoria_audiovisual test_relevancia_escenas_dn50
+        run: python -m unittest -v test_lotes_privados test_documentales_alerta_ab50 test_ab62_planos test_ab63_audio test_ab64_clips test_dn71_historial test_ab70_asistencia test_ab50_catalogo_lotes test_auditoria_audiovisual test_relevancia_escenas_dn50 test_qa77_regresiones
 
       - name: Probar plan real de los cuatro botones sin despachar
         run: |

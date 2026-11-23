@@ -554,6 +554,10 @@ jobs:
             --orientacion vertical --minimo 10 --maximo 180 \
             --informe videos/auditoria_audiovisual.json
 
+      - name: QA-77 - Bloquear imágenes científicas de otro tema
+        run: |
+          python auditoria_prepublicacion_qa77.py --canal dato_nebular --formato short
+
       - name: DN-40 - Miniaturas neon A B C con respaldo seguro
         shell: bash
         run: |

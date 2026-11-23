@@ -91,6 +91,30 @@ def titulo_pertinente(categoria,titulo):
     # no un portátil ni un teléfono de teclas etiquetado como "privacy".
     # AB-55: una imagen de orientación de pantalla puede mencionar
     # "smartphone" sin ser una fotografía útil para el vídeo.
+    # AB-77: regresión de la muestra real del 23/11/2026.
+    # "Telephone" también es el nombre de un barco, no un teléfono.
+    # No son apropiados terminales históricos, disfraces ni colecciones
+    # de aparatos para enseñar estafas actuales por llamada.
+    if categoria in ("llamadas","sms_banco","sms","chats"):
+        ajenos=(
+            "sternwheeler","steamboat","paddleboat","riverboat",
+            "telephone ship","telephone boat","telephone ferry",
+            "mobile phone evolution","phone evolution","phone history",
+            "vintage phone","antique phone","rotary phone","payphone",
+            "landline","sagem my202","my202x","zombie phone",
+            "zombie calling","cosplay","costume","toy phone","phone toy",
+            "telephone sculpture","telephone museum","telephone model",
+        )
+        if any(x in t for x in ajenos):
+            return False
+    if categoria=="llamadas":
+        # La palabra "telephone" sola no basta para identificar un móvil.
+        # Admitimos fotos de uso real, llamadas, smartphones y videollamadas.
+        actuales=("smartphone","mobile phone","cell phone","cellphone",
+                  "iphone","android phone","phone call","calling",
+                  "video call","videochat","mobile telephone")
+        if not any(x in t for x in actuales):
+            return False
     if categoria in ("privacidad","sms_banco","sms","chats","llamadas","redes"):
         diagramas=("portrait vs landscape","landscape orientation",
                    "portrait orientation","screen orientation",

@@ -139,6 +139,23 @@ class WikimediaGratis(unittest.TestCase):
             "copias","File:External hard disk drives for data storage.jpg"))
         self.assertNotIn("USB flash drives",categorias.CATEGORIAS["copias"])
 
+    def test_qr_real_no_acepta_pasteles_pintura_ni_lectores_de_barras(self):
+        rechazar=(
+            "File:Body painting - QR code.jpg",
+            "File:QR Code Cupcake (3985603967).jpg",
+            "File:CCD Barcode Scanner-1.jpg",
+            "File:QR code tattoo on arm.jpg",
+        )
+        for titulo in rechazar:
+            self.assertFalse(categorias.titulo_pertinente(
+                "qr",titulo),titulo)
+        for titulo in (
+            "File:QR code sign at parking meter.jpg",
+            "File:Smartphone scanning QR code.jpg",
+        ):
+            self.assertTrue(categorias.titulo_pertinente(
+                "qr",titulo),titulo)
+
     def test_cdn_thumbnail_oficial_y_redireccion_segura(self):
         self.assertIsNotNone(categorias._metadatos({
             "title":"File:Man using smartphone.jpg",

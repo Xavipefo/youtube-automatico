@@ -60,7 +60,7 @@ PALABRAS_VISUALES={
                    "cell phone","app settings","permissions","privacy"),
     "redes": ("smartphone","phone","mobile","laptop","computer",
                "social media"),
-    "qr": ("qr code","qrcode","barcode","scanner"),
+    "qr": ("qr code","qrcode","qr-code","qr_code","qr sticker","qr scanner"),
     "correo": ("email","e-mail","laptop","computer","keyboard"),
     "claves": ("password","keyboard","laptop","computer","login"),
     "wifi": ("router","wi-fi","wifi","wireless","access point"),
@@ -117,6 +117,15 @@ def titulo_pertinente(categoria,titulo):
             return False
     # AB-61: una memoria USB antigua o un concentrador de puertos no
     # demuestra cómo crear, versionar o recuperar copias de seguridad.
+    if categoria=="qr":
+        # AB-68: los QR en pasteles y pinturas corporales y los lectores
+        # de códigos de barras no muestran los riesgos de un QR en la web.
+        no_aptos=("body painting","tattoo","cupcake","cup cake",
+                  "birthday cake","cake topper","pastry","dessert",
+                  "barcode scanner","ccd barcode","bar code scanner",
+                  "qr code art","qr code tattoo","qr code dress")
+        if any(x in t for x in no_aptos):
+            return False
     if categoria=="copias":
         veto=("usb stick", "usb flash disk", "usb flash drive", "usb hub",
               "usb hubs", "pen drive", "thumb drive", "memory stick",

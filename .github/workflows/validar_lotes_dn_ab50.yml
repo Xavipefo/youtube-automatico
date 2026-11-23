@@ -15,6 +15,8 @@ on:
       - "test_ab63_audio.py"
       - "test_ab64_clips.py"
       - "test_dn71_historial.py"
+      - "test_ab70_asistencia.py"
+      - "generar_guion_alerta_resistente.py"
       - ".github/workflows/dato_nebular_publicar.yml"
       - "clips_animados_alerta_ab64.py"
       - "audios_alerta_ab63.py"
@@ -72,7 +74,7 @@ jobs:
             generar_guion_largo.py
 
       - name: Probar catálogos, reservas, guiones y fotogramas
-        run: python -m unittest -v test_lotes_privados test_documentales_alerta_ab50 test_ab62_planos test_ab63_audio test_ab64_clips test_dn71_historial test_ab50_catalogo_lotes test_auditoria_audiovisual test_relevancia_escenas_dn50
+        run: python -m unittest -v test_lotes_privados test_documentales_alerta_ab50 test_ab62_planos test_ab63_audio test_ab64_clips test_dn71_historial test_ab70_asistencia test_ab50_catalogo_lotes test_auditoria_audiovisual test_relevancia_escenas_dn50
 
       - name: Probar plan real de los cuatro botones sin despachar
         run: |

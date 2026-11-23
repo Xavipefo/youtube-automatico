@@ -123,6 +123,11 @@ jobs:
         run: |
           python auditoria_prepublicacion_qa77.py --canal alerta_binaria --formato largo
 
+      - name: AB-90 - Validar tres títulos y tres miniaturas antes de YouTube
+        run: |
+          python experimento_documentales_ab.py --validar
+          echo "AB-90: tres propuestas de título y portada verificadas." >> "$GITHUB_STEP_SUMMARY"
+
       - name: Guardar revisión de vídeo (sin exponer MP4 privado)
         uses: actions/upload-artifact@v4
         with:
@@ -131,6 +136,11 @@ jobs:
             videos_largos_alerta/trabajo/control_calidad.json
             videos_largos_alerta/trabajo/informe_qa77.json
             videos_largos_alerta/trabajo/titulo.txt
+            videos_largos_alerta/trabajo/titulo_2.txt
+            videos_largos_alerta/trabajo/titulo_3.txt
+            videos_largos_alerta/trabajo/titulos_alternativos.txt
+            videos_largos_alerta/trabajo/experimento_titulos_miniaturas.json
+            videos_largos_alerta/trabajo/comparativa_3_miniaturas.jpg
             videos_largos_alerta/trabajo/descripcion.txt
             videos_largos_alerta/trabajo/miniatura.jpg
             videos_largos_alerta/trabajo/miniatura_2.jpg
@@ -178,6 +188,23 @@ jobs:
             git pull --rebase origin main
             git push origin HEAD:main
           fi
+
+      - name: AB-90 - Mostrar las tres parejas en el resumen
+        run: |
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          path=Path("videos_largos_alerta/trabajo/experimento_titulos_miniaturas.json")
+          pack=json.loads(path.read_text(encoding="utf-8"))
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"a",encoding="utf-8") as f:
+              f.write("## AB-90 — Tres títulos y miniaturas de documental\\n\\n")
+              for variante in pack["variantes"]:
+                  f.write(
+                      f'- **Opción {variante["variante"]}**: '
+                      f'{variante["titulo"]} — {variante["miniatura"]}\\n'
+                  )
+              f.write("\\nDescargar el artefacto alerta-binaria-largo-revision para comparar las imágenes.\\n")
+          PY
 
       - name: Resumen privado
         run: |

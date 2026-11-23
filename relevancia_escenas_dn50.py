@@ -14,6 +14,8 @@ estudia estudian veremos tenemos demuestra imagen video tema aqui algo
 sus son del las los una unos unas por con sin que hay fue han mas una""".split())
 
 DICCIONARIO={
+    "arcoiris":("rainbow","rainbows","atmospheric","optical"),
+    "arco":("rainbow",),
     "flamenco":("flamingo","phoenicopterus","roseus"),
     "flamencos":("flamingo","phoenicopterus","roseus"),
     "aleta":("fin","dorsal"),"aletas":("fins","dorsal"),

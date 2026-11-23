@@ -36,10 +36,20 @@ def _fuente(tam):
 
 
 def _resumir(texto, max_palabras=5):
+    """Titular completo: nunca acabar en EN, DE, POR ni cortar palabras."""
     texto = re.sub(r"\s+", " ", str(texto)).strip(" ¿?¡!.,;:")
     if not texto:
         raise ValueError("El texto de miniatura no está definido")
-    return " ".join(texto.split()[:max_palabras]).upper()[:64]
+    palabras = texto.split()[:max_palabras]
+    finales_invalidos = {"de","del","en","por","para","con","a",
+                         "la","el","los","las","un","una","y","que"}
+    while len(palabras)>1 and palabras[-1].casefold() in finales_invalidos:
+        palabras.pop()
+    while len(" ".join(palabras))>64 and len(palabras)>1:
+        palabras.pop()
+    if len(" ".join(palabras))>64:
+        raise ValueError("Palabra demasiado larga para miniatura")
+    return " ".join(palabras).upper()
 
 
 def _lineas(dibujo, texto, fuente, ancho):

@@ -22,6 +22,9 @@ def leer(ruta):
 
 
 def comprobar_preparacion():
+    # AB-90: si falta una de las tres parejas título/portada no se sube nada.
+    from experimento_documentales_ab import validar_paquete
+    validar_paquete(TRABAJO)
     rutas=[TRABAJO/"documental.mp4",TRABAJO/"titulo.txt",
            TRABAJO/"descripcion.txt",TRABAJO/"miniatura.jpg",
            TRABAJO/"control_calidad.json"]

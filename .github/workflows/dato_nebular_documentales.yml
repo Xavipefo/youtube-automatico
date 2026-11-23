@@ -556,6 +556,8 @@ jobs:
               encoding="utf-8"
           )
 
+          from cola_editorial import retirar
+          retirar("dato_nebular", "largo", tema_id)
           print(
               "Historial de documentales actualizado."
           )

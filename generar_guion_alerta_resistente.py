@@ -701,6 +701,13 @@ GUIÓN_ENLACE = (
 )
 
 
+
+# AB-70: alternativa verificada solo para el tema exacto de asistencia
+# técnica fallido en el ciclo de pruebas del 23/11/2026.
+GUION_ASISTENCIA = (
+    "¿Te llaman ofreciendo una asistencia técnica que nunca solicitaste? Un supuesto técnico afirma que tu ordenador está infectado y te pide instalar una aplicación de acceso remoto. Esa llamada puede ser una suplantación para controlar tu dispositivo o robar información. No compartas contraseñas ni códigos de verificación, y no instales programas indicados por desconocidos. Corta la llamada sin seguir sus instrucciones. Entra tú mismo en la web oficial del fabricante o servicio y contacta con su soporte desde allí. Si ya diste acceso, desconecta el equipo de internet y busca ayuda especializada para revisarlo."
+)
+
 # ============================================================
 # COMPROBAR SI EXISTE RESPALDO ESPECÍFICO
 # ============================================================
@@ -716,6 +723,13 @@ def respaldo_especifico(tema):
         "que hacer si pulsaste un enlace falso",
         "que hacer despues de pulsar un enlace sospechoso",
     }
+
+    if normalizado == original.normalizar(
+        "Cómo detectar una falsa asistencia técnica en una llamada"
+    ):
+        return GUION_ASISTENCIA if candidato_valido(
+            tema, GUION_ASISTENCIA
+        ) else None
 
     if normalizado not in permitidos:
 

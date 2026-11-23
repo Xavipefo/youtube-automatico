@@ -620,7 +620,12 @@ def elegir_tema():
             )
         tema = coincidencias[0]
     else:
-        tema = random.choice(disponibles)
+        # CE-90: prioridad determinista de la cola de documentales.
+        from cola_editorial import leer_cola, elegir
+        if leer_cola("dato_nebular", "largo") is not None:
+            tema = elegir("dato_nebular", "largo", temas, historial)
+        else:
+            tema = random.choice(disponibles)
 
     if (
         not isinstance(tema.get('tema'), str)

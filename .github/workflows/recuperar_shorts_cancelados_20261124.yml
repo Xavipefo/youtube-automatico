@@ -1,0 +1,74 @@
+name: "DN/AB - Recuperar Shorts cancelados de lote 24-11"
+# Reponer el segundo Short desplazado por el limite de una sola
+# ejecucion pendiente en el grupo de concurrencia de GitHub.
+# NO se generan duplicados: verificar historial tras acabar el tercero.
+on:
+  workflow_run:
+    workflows:
+      - "Dato Nebular Automatico"
+      - "Alerta Binaria - Generar y subir privado"
+    types: [completed]
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  recuperar-dn:
+    if: ${{ github.event.workflow_run.id == 45411330726 }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Comprobar que sigue pendiente el tema cancelado
+        id: pendiente
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          tema="Por qué una lágrima sabe salada"
+          historial=json.loads(Path("canales/dato_nebular/historial_temas.json").read_text(encoding="utf-8"))
+          with open(os.environ["GITHUB_OUTPUT"],"a",encoding="utf-8") as out:
+              out.write("despachar="+("false" if tema in historial else "true")+"\n")
+          PY
+      - name: Generar Short pendiente de Dato Nebular, siempre privado
+        if: steps.pendiente.outputs.despachar == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh workflow run dato_nebular_publicar.yml --repo "$GH_REPO" --ref main \
+            -f "tema_prueba=Por qué una lágrima sabe salada"
+
+  recuperar-ab:
+    if: ${{ github.event.workflow_run.id == 45411379477 }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Comprobar que sigue pendiente el tema cancelado
+        id: pendiente
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          tema="Cómo detectar un correo que suplanta a tu banco"
+          historial=json.loads(Path("canales/alerta_binaria/historial_temas.json").read_text(encoding="utf-8"))
+          with open(os.environ["GITHUB_OUTPUT"],"a",encoding="utf-8") as out:
+              out.write("despachar="+("false" if tema in historial else "true")+"\n")
+          PY
+      - name: Generar Short pendiente de Alerta Binaria, siempre privado
+        if: steps.pendiente.outputs.despachar == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh workflow run alerta_binaria_publicar.yml --repo "$GH_REPO" --ref main \
+            -f "tema_prueba=Cómo detectar un correo que suplanta a tu banco" \
+            -f modo_minijuego=alterno

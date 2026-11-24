@@ -28,5 +28,23 @@
     "formato": "short",
     "creado_utc": "2026-11-24T12:33:22.083865+00:00",
     "estado": "solicitado_privado"
+  },
+  {
+    "tema": "Cómo reconocer un correo que suplanta a una empresa de reparto",
+    "formato": "short",
+    "creado_utc": "2026-11-24T14:11:40.215733+00:00",
+    "estado": "solicitado_privado"
+  },
+  {
+    "tema": "Cómo detectar un correo que suplanta a tu banco",
+    "formato": "short",
+    "creado_utc": "2026-11-24T14:11:40.215733+00:00",
+    "estado": "solicitado_privado"
+  },
+  {
+    "tema": "Cómo reconocer una cuenta verificada visualmente pero suplantadora",
+    "formato": "short",
+    "creado_utc": "2026-11-24T14:11:40.215733+00:00",
+    "estado": "solicitado_privado"
   }
 ]

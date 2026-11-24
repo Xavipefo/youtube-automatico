@@ -708,6 +708,20 @@ GUION_ASISTENCIA = (
     "¿Te llaman ofreciendo una asistencia técnica que nunca solicitaste? Un supuesto técnico afirma que tu ordenador está infectado y te pide instalar una aplicación de acceso remoto. Esa llamada puede ser una suplantación para controlar tu dispositivo o robar información. No compartas contraseñas ni códigos de verificación, y no instales programas indicados por desconocidos. Corta la llamada y no obedezcas las indicaciones. Entra tú mismo en la web oficial del fabricante o servicio y contacta con su soporte desde allí. Si ya diste acceso, desconecta el equipo de internet y busca ayuda especializada para revisarlo."
 )
 
+# AB-97: narración verificada y específica para el correo que suplanta
+# a una empresa de reparto. No se usa si falla la auditoría editorial.
+GUION_REPARTO = (
+    "¿Te llegó un correo de reparto que exige pagar una tasa? "
+    "Los estafadores pueden suplantar a una empresa de reparto con un mensaje "
+    "sobre un paquete retenido. El logotipo conocido no demuestra que el "
+    "correo sea auténtico. Fíjate en el remitente, los enlaces sospechosos y "
+    "las prisas por introducir datos bancarios. No pulses enlaces ni descargues "
+    "archivos adjuntos. Si esperas un pedido, abre por tu cuenta la web oficial "
+    "de la empresa y comprueba el seguimiento. Si ya compartiste tus datos, "
+    "avisa al banco y cambia las contraseñas afectadas."
+)
+
+
 # ============================================================
 # COMPROBAR SI EXISTE RESPALDO ESPECÍFICO
 # ============================================================
@@ -723,6 +737,13 @@ def respaldo_especifico(tema):
         "que hacer si pulsaste un enlace falso",
         "que hacer despues de pulsar un enlace sospechoso",
     }
+
+    if normalizado == original.normalizar(
+        "Cómo reconocer un correo que suplanta a una empresa de reparto"
+    ):
+        return GUION_REPARTO if candidato_valido(
+            tema, GUION_REPARTO
+        ) else None
 
     if normalizado == original.normalizar(
         "Cómo detectar una falsa asistencia técnica en una llamada"

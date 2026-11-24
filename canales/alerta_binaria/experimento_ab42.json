@@ -250,6 +250,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-11-24T20:25:24.651853+00:00",
+      "youtube_id": "MC_yNLE3wVw",
+      "url": "https://www.youtube.com/watch?v=MC_yNLE3wVw",
+      "tema": "Cómo detectar un correo que suplanta a tu banco",
+      "titulo": "Cómo detectar un correo que suplanta a tu banco",
+      "grupo": "B",
+      "variante": "sin_minijuego",
+      "modo_elegido": "alterno",
+      "asignacion": "alternancia_por_publicaciones",
+      "segundos": 36.153,
+      "fotos_diferentes": 4,
+      "fotogramas_escenas": 14,
+      "privacidad": "private",
+      "run_id": "45479970923",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

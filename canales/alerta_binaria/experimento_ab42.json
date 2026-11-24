@@ -184,6 +184,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-11-24T12:41:47.463690+00:00",
+      "youtube_id": "6ik0tP7ji0k",
+      "url": "https://www.youtube.com/watch?v=6ik0tP7ji0k",
+      "tema": "Cómo reconocer una tienda online que suplanta a otra",
+      "titulo": "Cómo reconocer una tienda online que suplanta a otra",
+      "grupo": "A",
+      "variante": "con_minijuego",
+      "modo_elegido": "alterno",
+      "asignacion": "alternancia_por_publicaciones",
+      "segundos": 30.43,
+      "fotos_diferentes": 4,
+      "fotogramas_escenas": 12,
+      "privacidad": "private",
+      "run_id": "45394647146",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

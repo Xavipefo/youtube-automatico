@@ -1,0 +1,33 @@
+name: "AB-97 - Validar guion de reparto sin publicar"
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/validar_respaldo_reparto_ab97.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validar el guion original de reparto con el auditor real
+        run: |
+          python - <<'PY'
+          from generar_guion_alerta_resistente import GUION_REPARTO, respaldo_especifico
+          from generar_guion_local import validar_guion
+          from revisar_guion_alerta import revisar
+          tema="Cómo reconocer un correo que suplanta a una empresa de reparto"
+          assert respaldo_especifico(tema) == GUION_REPARTO, "Respaldo no supera auditor"
+          validar_guion(GUION_REPARTO, tema, "alerta_binaria")
+          informe=revisar(tema,GUION_REPARTO+" Suscríbete a Alerta Binaria para aprender más sobre seguridad digital.")
+          assert not informe["errores"], informe["errores"]
+          print("AB-97: guion de reparto validado, palabras:",len(GUION_REPARTO.split()))
+          PY

@@ -228,6 +228,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-11-24T20:21:16.379323+00:00",
+      "youtube_id": "5RhOYpGTTNI",
+      "url": "https://www.youtube.com/watch?v=5RhOYpGTTNI",
+      "tema": "Cómo reconocer un correo que suplanta a una empresa de reparto",
+      "titulo": "Cómo reconocer un correo que suplanta a una empresa de reparto",
+      "grupo": "A",
+      "variante": "con_minijuego",
+      "modo_elegido": "alterno",
+      "asignacion": "alternancia_por_publicaciones",
+      "segundos": 35.573,
+      "fotos_diferentes": 4,
+      "fotogramas_escenas": 14,
+      "privacidad": "private",
+      "run_id": "45478401481",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

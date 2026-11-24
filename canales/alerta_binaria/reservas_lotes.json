@@ -1,8 +1,14 @@
 [
   {
-    "tema": "sms-bancarios",
-    "formato": "largo",
-    "creado_utc": "2026-11-22T17:21:06.902926+00:00",
+    "tema": "Cómo detectar un SMS que suplanta a tu banco",
+    "formato": "short",
+    "creado_utc": "2026-11-24T12:16:13.725611+00:00",
+    "estado": "solicitado_privado"
+  },
+  {
+    "tema": "Cómo reconocer un SMS que simula un cargo del banco",
+    "formato": "short",
+    "creado_utc": "2026-11-24T12:16:13.725611+00:00",
     "estado": "solicitado_privado"
   }
 ]

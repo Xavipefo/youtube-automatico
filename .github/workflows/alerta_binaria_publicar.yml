@@ -813,26 +813,44 @@ jobs:
 
       - name: Guardar historial del canal
         if: always()
+        shell: bash
         run: |
+          # El video ya puede estar subido: NO repetir subida por conflictos Git.
+          # Aplicar idempotentemente los registros contra la version actual
+          # en lugar de rebasar archivos JSON que cambian en otros runners.
+          set -euo pipefail
           git config user.name "github-actions[bot]"
-
-          git config user.email \
-            "41898282+github-actions[bot]@users.noreply.github.com"
-
-          git add \
-            canales/alerta_binaria/historial_temas.json \
-            canales/alerta_binaria/cola_shorts.json \
-            canales/alerta_binaria/experimento_ab42.json
-
-          if git diff --cached --quiet; then
-            echo "No hay cambios en el historial."
-          else
-            git commit -m "Actualizar historial Alerta Binaria [skip ci]"
-            # Otras generaciones pueden actualizar main mientras este Short
-            # renderiza: incorporar sus commits antes de registrar el nuestro.
-            git pull --rebase origin "${{ github.event.repository.default_branch }}"
-            git push origin HEAD:${{ github.event.repository.default_branch }}
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ ! -f guiones/publicacion_realizada.txt ]; then
+            echo "No hubo subida privada confirmada; no guardar historial."
+            exit 0
           fi
+          for intento in 1 2 3 4 5; do
+            git fetch origin main
+            git reset --hard FETCH_HEAD
+            git checkout -B registrar-ab-privado FETCH_HEAD
+            python registrar_tema.py --canal alerta_binaria
+            if [ -s guiones/youtube_resultado.json ] && [ -f videos/experimento_ab42.json ]; then
+              python registrar_experimento_ab42.py
+            fi
+            git add \
+              canales/alerta_binaria/historial_temas.json \
+              canales/alerta_binaria/cola_shorts.json \
+              canales/alerta_binaria/experimento_ab42.json
+            if git diff --cached --quiet; then
+              echo "Video ya registrado en main; no duplicar."
+              exit 0
+            fi
+            git commit -m "Actualizar historial Alerta Binaria privado [skip ci]"
+            if git push origin HEAD:main; then
+              echo "Registro privado integrado sin rebase."
+              exit 0
+            fi
+            echo "::warning::Main cambio durante el registro; reintento $intento/5."
+            sleep 2
+          done
+          echo "::error::Video subido en privado pero registro pendiente: NO resubir."
+          exit 1
 
       # ======================================
       # COMPROBAR RESULTADO FINAL

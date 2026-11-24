@@ -1,0 +1,37 @@
+name: "DN/AB - Solicitar 3 Shorts privados por canal (24-11-2026)"
+# Evento unico solicitado por el usuario: 3 DN + 3 AB.
+# Usa los lanzadores existentes, que reservan temas sin repetir, y no publica.
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/solicitar_seis_shorts_dn_ab_20261124.yml"
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  despachar-lotes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Solicitar tres Shorts privados de Dato Nebular
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh workflow run lote_shorts_dato_nebular.yml --repo "$GH_REPO" --ref main \
+            -f cantidad=3 -f temas= -f confirmacion=GENERAR_PRIVADO
+          echo "Lote Dato Nebular solicitado: 3 Shorts, siempre privados."
+
+      - name: Solicitar tres Shorts privados de Alerta Binaria
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh workflow run lote_shorts_alerta_binaria.yml --repo "$GH_REPO" --ref main \
+            -f cantidad=3 -f temas= -f confirmacion=GENERAR_PRIVADO
+          echo "Lote Alerta Binaria solicitado: 3 Shorts, modo minijuego alterno, siempre privados."

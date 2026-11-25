@@ -294,6 +294,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-11-25T21:37:23.513215+00:00",
+      "youtube_id": "t0dlrEwXfDw",
+      "url": "https://www.youtube.com/watch?v=t0dlrEwXfDw",
+      "tema": "Cómo reconocer un SMS que pide un código de verificación",
+      "titulo": "Cómo reconocer un SMS que pide un código de verificación",
+      "grupo": "B",
+      "variante": "sin_minijuego",
+      "modo_elegido": "alterno",
+      "asignacion": "alternancia_por_publicaciones",
+      "segundos": 34.11,
+      "fotos_diferentes": 4,
+      "fotogramas_escenas": 13,
+      "privacidad": "private",
+      "run_id": "45705585077",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

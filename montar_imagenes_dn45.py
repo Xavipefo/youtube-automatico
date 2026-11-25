@@ -33,6 +33,19 @@ MAX_PLANO = 3.60
 # Asociar conceptos al sujeto, no a palabras superficiales del guion.
 # NINGUNA consulta "ocean underwater" tiene cabida en un vídeo de huracanes.
 FAMILIAS = (
+    # DN-96: lágrimas humanas; se exige coincidencia fotográfica en el título.
+    # Conserva el bloqueo de seguridad si Commons no devuelve 3 fotografías.
+    (("lagrima", "lagrimas", "lagrimal", "llorar", "llanto"), (
+        ("crying tears human eye", ("tear", "tears", "crying", "lacrimal")),
+        ("human crying face tears", ("crying", "tears", "tear")),
+        ("tears eye close up", ("tears", "tear", "crying", "lacrimal")),
+        ("lacrimal tears eye", ("lacrimal", "tears", "tear")),
+        ("crying person tears portrait", ("crying", "tears", "tear")),
+        ("teardrop cheek face", ("teardrop", "tear", "crying")),
+        ("human tear film eye", ("lacrimal", "tears", "tear")),
+        ("tear drop on eyelid", ("tears", "tear", "crying")),
+        ("crying eyes photograph", ("crying", "tears", "tear")),
+    )),
     (("arcoiris","arco iris","rainbow"), (
         ("rainbow atmospheric optics", ("rainbow",)),
         ("double rainbow sky", ("rainbow",)),

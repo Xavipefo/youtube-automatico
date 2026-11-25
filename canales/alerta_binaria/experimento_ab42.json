@@ -316,6 +316,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-11-25T21:42:36.283502+00:00",
+      "youtube_id": "jNuwVvLOfrE",
+      "url": "https://www.youtube.com/watch?v=jNuwVvLOfrE",
+      "tema": "Cómo reconocer un SMS sobre una supuesta cuenta de streaming suspendida",
+      "titulo": "Cómo reconocer un SMS sobre una supuesta cuenta de streaming suspendida",
+      "grupo": "A",
+      "variante": "con_minijuego",
+      "modo_elegido": "alterno",
+      "asignacion": "alternancia_por_publicaciones",
+      "segundos": 33.564,
+      "fotos_diferentes": 4,
+      "fotogramas_escenas": 13,
+      "privacidad": "private",
+      "run_id": "45706090400",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

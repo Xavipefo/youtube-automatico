@@ -404,6 +404,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-11-26T16:21:27.122479+00:00",
+      "youtube_id": "s_R9onTT9R4",
+      "url": "https://www.youtube.com/watch?v=s_R9onTT9R4",
+      "tema": "Por qué un SMS puede aparecer con el nombre de tu banco",
+      "titulo": "Por qué un SMS puede aparecer con el nombre de tu banco",
+      "grupo": "A",
+      "variante": "con_minijuego",
+      "modo_elegido": "alterno",
+      "asignacion": "alternancia_por_publicaciones",
+      "segundos": 33.077,
+      "fotos_diferentes": 5,
+      "fotogramas_escenas": 13,
+      "privacidad": "private",
+      "run_id": "45856533903",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

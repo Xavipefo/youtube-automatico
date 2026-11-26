@@ -338,6 +338,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-11-26T15:40:09.212164+00:00",
+      "youtube_id": "gP77SjMONN4",
+      "url": "https://www.youtube.com/watch?v=gP77SjMONN4",
+      "tema": "Cómo verificar por otro canal un SMS del banco",
+      "titulo": "Cómo verificar por otro canal un SMS del banco",
+      "grupo": "B",
+      "variante": "sin_minijuego",
+      "modo_elegido": "alterno",
+      "asignacion": "alternancia_por_publicaciones",
+      "segundos": 32.113,
+      "fotos_diferentes": 5,
+      "fotogramas_escenas": 13,
+      "privacidad": "private",
+      "run_id": "45850456082",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

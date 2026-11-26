@@ -33,6 +33,28 @@ MAX_PLANO = 3.60
 # Asociar conceptos al sujeto, no a palabras superficiales del guion.
 # NINGUNA consulta "ocean underwater" tiene cabida en un vídeo de huracanes.
 FAMILIAS = (
+    # DN-98: temas planetarios y auroras; fotografías reales verificables.
+    # No sustituir por recursos genéricos si Wikimedia Commons no entrega 3 fotos.
+    (("saturno", "saturn", "anillos de saturno"), (
+        ("Saturn rings Cassini", ("saturn",)),
+        ("Saturn planet NASA", ("saturn",)),
+        ("Saturn rings Hubble", ("saturn",)),
+        ("Cassini Saturn planet rings", ("saturn",)),
+        ("Saturn spacecraft photograph", ("saturn",)),
+        ("Saturn ring system astronomy", ("saturn",)),
+        ("Saturn telescope photo", ("saturn",)),
+        ("Saturn NASA image", ("saturn",)),
+    )),
+    (("aurora", "auroras", "aurora boreal", "luces del norte"), (
+        ("aurora borealis photograph", ("aurora", "northern lights")),
+        ("northern lights sky landscape", ("aurora", "northern lights")),
+        ("aurora australis photograph", ("aurora", "southern lights")),
+        ("aurora borealis Iceland", ("aurora", "northern lights")),
+        ("aurora polar lights Alaska", ("aurora", "northern lights")),
+        ("aurora northern lights Norway", ("aurora", "northern lights")),
+        ("aurora borealis NASA", ("aurora", "northern lights")),
+        ("aurora borealis sky stars", ("aurora", "northern lights")),
+    )),
     # DN-96: lágrimas humanas; se exige coincidencia fotográfica en el título.
     # Conserva el bloqueo de seguridad si Commons no devuelve 3 fotografías.
     (("lagrima", "lagrimas", "lagrimal", "llorar", "llanto"), (

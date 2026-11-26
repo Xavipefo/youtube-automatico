@@ -722,6 +722,30 @@ GUION_REPARTO = (
 )
 
 
+# AB-98: dos respaldos editoriales de 7 frases para los fallos del 26/11.
+# Se usan SOLO si Qwen agota sus intentos y pasan validación y auditoría.
+# No relajar el máximo de 100 palabras ni los controles de seguridad.
+GUION_CORREO_PAGO_AB98 = (
+    "¿Te llegó un correo que exige pagar inmediatamente? "
+    "Los estafadores usan mensajes urgentes para que pagues sin verificar al remitente. "
+    "El nombre de una empresa y su logotipo no demuestran autenticidad. "
+    "Revisa la dirección del remitente y sospecha si el enlace solicita datos bancarios. "
+    "No pulses enlaces ni descargues adjuntos bajo presión. "
+    "Si tienes una factura pendiente, entra por tu cuenta en la web oficial y comprueba el importe. "
+    "Si ya pagaste o compartiste datos, contacta con tu banco desde sus canales oficiales."
+)
+
+GUION_SOPORTE_REDES_AB98 = (
+    "¿Un perfil de atención al cliente en redes sociales te pide contraseñas? "
+    "Los estafadores crean cuentas falsas que imitan el soporte de empresas conocidas. "
+    "Un logotipo o muchos seguidores no demuestran que sea una cuenta auténtica. "
+    "Comprueba el usuario y busca el contacto oficial desde la web de la empresa. "
+    "No compartas contraseñas, códigos ni datos bancarios mediante mensajes privados. "
+    "Evita instalar aplicaciones o abrir enlaces enviados por ese perfil sospechoso. "
+    "Si ya facilitaste información, cambia tus claves desde el servicio legítimo y reporta la cuenta."
+)
+
+
 # ============================================================
 # COMPROBAR SI EXISTE RESPALDO ESPECÍFICO
 # ============================================================
@@ -731,6 +755,15 @@ def respaldo_especifico(tema):
     normalizado = original.normalizar(
         tema
     )
+
+    # Respuestas específicas, nunca un respaldo genérico para temas distintos.
+    ab98 = {
+        original.normalizar("Cómo reconocer un correo que te presiona para pagar"): GUION_CORREO_PAGO_AB98,
+        original.normalizar("Cómo reconocer un falso servicio de atención al cliente por redes"): GUION_SOPORTE_REDES_AB98,
+    }
+    if normalizado in ab98:
+        guion = ab98[normalizado]
+        return guion if candidato_valido(tema, guion) else None
 
     permitidos = {
         "que hacer si pulsaste un enlace sospechoso",

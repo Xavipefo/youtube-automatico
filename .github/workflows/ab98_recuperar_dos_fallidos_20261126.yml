@@ -1,0 +1,128 @@
+name: "AB-98 - Recuperar dos Shorts fallidos 26-11 (privados)"
+# Reintento puntual con prevalidación editorial de los guiones AB-98.
+# No vuelve a generar los Shorts ya subidos; jamás publica en abierto.
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/ab98_recuperar_dos_fallidos_20261126.yml"
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: ab98-dos-fallidos-20261126
+  cancel-in-progress: false
+
+jobs:
+  validar-y-recuperar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - name: Descargar código y comprobar temas sin repetir
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: true
+
+      - name: Validar guiones de contingencia con los controles originales
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          import generar_guion_alerta_resistente as ab
+          import generar_guion_local as base
+          from revisar_guion_alerta import revisar
+          temas=[
+              "Cómo reconocer un correo que te presiona para pagar",
+              "Cómo reconocer un falso servicio de atención al cliente por redes",
+          ]
+          historial=json.loads(Path("canales/alerta_binaria/historial_temas.json").read_text(encoding="utf-8"))
+          for tema in temas:
+              if tema in historial:
+                  print("Ya existe en historial, se omitirá:",tema)
+                  continue
+              guion=ab.respaldo_especifico(tema)
+              if not guion:
+                  bruto = ab.GUION_CORREO_PAGO_AB98 if "correo" in tema else ab.GUION_SOPORTE_REDES_AB98
+                  cierre=base.FRASES["alerta_binaria"][0]
+                  print("ERROR auditoría para", tema, revisar(tema, bruto+" "+cierre))
+                  raise SystemExit("Fallo en prevalidación editorial; no relanzar a ciegas")
+              base.validar_guion(guion,tema,"alerta_binaria")
+              resultado=revisar(tema,guion+" "+base.FRASES["alerta_binaria"][0])
+              assert not resultado.get("errores"), resultado
+              assert 70 <= len(guion.split()) <= 100
+              print("Prevalidación correcta:",tema,"|",len(guion.split()),"palabras")
+          PY
+
+      - name: Lanzar los dos Shorts privados secuencialmente y verificar ejecución
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          temas=(
+            "Cómo reconocer un correo que te presiona para pagar"
+            "Cómo reconocer un falso servicio de atención al cliente por redes"
+          )
+          fallos=0
+          for tema in "${temas[@]}"; do
+            echo "::group::Recuperar: ${tema}"
+            git fetch -q origin main
+            git show origin/main:canales/alerta_binaria/historial_temas.json > /tmp/ab98-historial.json
+            if TEMA="$tema" python - <<'PY'
+          import os,json,sys
+          with open("/tmp/ab98-historial.json",encoding="utf-8") as f:
+              usados=json.load(f)
+          sys.exit(0 if os.environ["TEMA"] in usados else 1)
+          PY
+            then
+              echo "::notice::Ya subido previamente: ${tema}. No duplicar."
+              echo "::endgroup::"
+              continue
+            fi
+            api="/repos/${GH_REPO}/actions/workflows/alerta_binaria_publicar.yml/runs"
+            anterior=$(gh api "${api}?event=workflow_dispatch&per_page=50" --jq '[.workflow_runs[].id] | max // 0')
+            gh workflow run alerta_binaria_publicar.yml --repo "$GH_REPO" --ref main \
+              -f "tema_prueba=$tema" -f "modo_minijuego=alterno"
+            echo "Enviado en privado: ${tema}"
+            id=""
+            for intento in $(seq 1 36); do
+              id=$(gh api "${api}?event=workflow_dispatch&per_page=50" \
+                --jq ".workflow_runs | map(select(.id > ${anterior})) | sort_by(.id) | .[0].id // empty")
+              [ -n "$id" ] && break
+              sleep 10
+            done
+            if [ -z "$id" ]; then
+              echo "::error::Petición enviada pero no se identificó la ejecución: no reenviar a ciegas."
+              fallos=$((fallos+1))
+              echo "::endgroup::"
+              continue
+            fi
+            echo "Vídeo: https://github.com/${GH_REPO}/actions/runs/${id}"
+            resultado=""
+            for intento in $(seq 1 240); do
+              estado=$(gh api "/repos/${GH_REPO}/actions/runs/${id}" --jq '.status')
+              if [ "$estado" = "completed" ]; then
+                resultado=$(gh api "/repos/${GH_REPO}/actions/runs/${id}" --jq '.conclusion')
+                break
+              fi
+              sleep 15
+            done
+            if [ "$resultado" = "success" ]; then
+              echo "::notice::Ejecución correcta: ${tema}"
+            else
+              echo "::error::Falló o no terminó el vídeo: ${tema} (${resultado:-sin finalizar})"
+              fallos=$((fallos+1))
+            fi
+            echo "::endgroup::"
+          done
+          if [ "$fallos" -ne 0 ]; then
+            echo "::error::${fallos} recuperación(es) pendientes. Verificar YouTube e historial antes de reintentar."
+            exit 1
+          fi
+          echo "Dos Shorts recuperados y workflow de subida privada completado (o ya existentes en historial)."

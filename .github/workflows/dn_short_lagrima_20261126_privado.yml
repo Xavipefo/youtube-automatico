@@ -1,0 +1,79 @@
+name: "DN - Un Short solicitado 26-11: lagrimas (privado)"
+# Solicitud puntual. El tema es el siguiente pendiente en la cola y no esta en historial.
+# Conserva DN-45/DN-96, revisión humana y privacidad PRIVATE de la fuente.
+# No relanzar si hay fallo tras una posible subida sin consultar el registro.
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/dn_short_lagrima_20261126_privado.yml"
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: dn-solicitud-short-lagrima-20261126
+  cancel-in-progress: false
+
+jobs:
+  solicitar:
+    name: "Generar un Short privado: Por qué una lágrima sabe salada"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Comprobar historial sin repetir subidas
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - name: Lanzar y verificar el Short privado
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TEMA: "Por qué una lágrima sabe salada"
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          git show origin/main:canales/dato_nebular/historial_temas.json > /tmp/dn-historial.json
+          if python - <<'PY'
+          import json
+          with open("/tmp/dn-historial.json", encoding="utf-8") as f:
+              historial=json.load(f)
+          raise SystemExit(0 if "Por qué una lágrima sabe salada" in historial else 1)
+          PY
+          then
+            echo "::notice::Ya figura como producido en historial; se evita otra subida."
+            exit 0
+          fi
+
+          ruta="/repos/${GH_REPO}/actions/workflows/dato_nebular_publicar.yml/runs"
+          anterior=$(gh api "${ruta}?event=workflow_dispatch&per_page=50" --jq '.workflow_runs | map(.id) | max // 0')
+          gh workflow run dato_nebular_publicar.yml --repo "$GH_REPO" --ref main -f "tema_prueba=$TEMA"
+          echo "Solicitud de generación privada enviada."
+          id=""
+          for intento in $(seq 1 36); do
+            id=$(gh api "${ruta}?event=workflow_dispatch&per_page=50" --jq ".workflow_runs | map(select(.id > ${anterior})) | sort_by(.id) | .[0].id // empty")
+            [ -n "$id" ] && break
+            sleep 10
+          done
+          if [ -z "$id" ]; then
+            echo "::error::Generación solicitada pero no se pudo identificar la ejecución: no reenviar a ciegas."
+            exit 1
+          fi
+          echo "Ejecución hija: https://github.com/${GH_REPO}/actions/runs/${id}"
+          for intento in $(seq 1 180); do
+            estado=$(gh api "/repos/${GH_REPO}/actions/runs/${id}" --jq '.status')
+            if [ "$estado" = "completed" ]; then
+              resultado=$(gh api "/repos/${GH_REPO}/actions/runs/${id}" --jq '.conclusion')
+              if [ "$resultado" = "success" ]; then
+                echo "::notice::Short privado generado y workflow de publicación completado. Revisar YouTube y derechos antes de hacerlo público."
+                exit 0
+              fi
+              echo "::error::El workflow de vídeo terminó con ${resultado}. Revisar subida/registro antes de cualquier reintento."
+              exit 1
+            fi
+            sleep 15
+          done
+          echo "::error::La ejecución hija aún no finaliza. Consultarla directamente; NO repetir subida."
+          exit 1

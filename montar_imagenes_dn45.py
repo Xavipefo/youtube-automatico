@@ -33,6 +33,28 @@ MAX_PLANO = 3.60
 # Asociar conceptos al sujeto, no a palabras superficiales del guion.
 # NINGUNA consulta "ocean underwater" tiene cabida en un vídeo de huracanes.
 FAMILIAS = (
+    # DN-100: Pluto y radiotelescopios; solo fotos verificables del tema.
+    # No se aceptan recursos genéricos si Commons no alcanza el mínimo.
+    (("pluton", "pluto", "planeta enano"), (
+        ("Pluto New Horizons NASA", ("pluto",)),
+        ("Pluto dwarf planet photograph", ("pluto",)),
+        ("New Horizons Pluto surface", ("pluto",)),
+        ("Pluto NASA July 2015", ("pluto",)),
+        ("Pluto Tombaugh Regio New Horizons", ("pluto",)),
+        ("Pluto Sputnik Planitia photograph", ("pluto",)),
+        ("Pluto dwarf planet New Horizons", ("pluto",)),
+        ("Pluto space mission photograph", ("pluto",)),
+    )),
+    (("radiotelescopio", "radiotelescopios", "radio telescope", "radiotelescope"), (
+        ("radio telescope astronomy photograph", ("radio telescope", "radiotelescope")),
+        ("Very Large Array radio telescope", ("very large array", "radio telescope")),
+        ("Arecibo radio telescope", ("arecibo", "radio telescope")),
+        ("radio telescope dish observatory", ("radio telescope", "radiotelescope")),
+        ("FAST radio telescope China", ("fast telescope", "radio telescope")),
+        ("radio astronomy antenna telescope", ("radio telescope", "radiotelescope")),
+        ("VLA radio telescope antennas", ("very large array", "vla", "radio telescope")),
+        ("Lovell radio telescope", ("lovell", "radio telescope")),
+    )),
     # DN-99: rayos, Luna terrestre y eclipses para tres Shorts privados.
     # Todas las fotos se vuelven a verificar en Commons (título y licencia).
     # Las pistas específicas evitan imágenes genéricas sin relación temática.

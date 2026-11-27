@@ -1,0 +1,125 @@
+name: "DN/AB - Shorts 27, 28 y 29 noviembre 2026 (privados)"
+# Peticion puntual: 1 Short al dia durante 27, 28 y 29 noviembre, por canal.
+# Los seis se generan AHORA para revision; los tres dias son ranuras editoriales.
+# No se programa publicación publica ni se inventan horarios de subida.
+# Ejecutar SECUENCIALMENTE por canal para evitar cancelaciones por concurrencia.
+# No programa ni hace publicos los Shorts: YouTube siempre PRIVATE.
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/dnab_tres_dias_27_29_nov2026_privados.yml"
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: dnab-seis-shorts-27-29-noviembre-2026
+  cancel-in-progress: false
+
+jobs:
+  generar:
+    name: "${{ matrix.nombre }} - 3 Shorts privados"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - canal: dato_nebular
+            nombre: Dato Nebular
+            workflow: dato_nebular_publicar.yml
+            temas: "Por qué suena un trueno después de un relámpago|Por qué la Luna siempre nos muestra casi la misma cara|Qué tienen de sorprendente los eclipses lunares"
+          - canal: alerta_binaria
+            nombre: Alerta Binaria
+            workflow: alerta_binaria_publicar.yml
+            temas: "Cómo reconocer un correo de recuperación de contraseña inesperado|Qué hacer si recibes una solicitud sospechosa en redes sociales|Cómo reconocer un perfil falso que te escribe por chat"
+
+    steps:
+      - name: Descargar catálogo e historial
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: true
+
+      - name: Generar tres vídeos nuevos, uno tras otro, sin duplicados
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          CANAL: ${{ matrix.canal }}
+          WORKFLOW_DESTINO: ${{ matrix.workflow }}
+          TEMAS: ${{ matrix.temas }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          IFS='|' read -r -a temas <<< "$TEMAS"
+          if [ "${#temas[@]}" -ne 3 ]; then
+            echo "::error::Se requieren tres temas exactos por canal."
+            exit 1
+          fi
+          fallos=0
+          for tema in "${temas[@]}"; do
+            echo "::group::${CANAL}: ${tema}"
+            git fetch -q origin main
+            git show "origin/main:canales/${CANAL}/historial_temas.json" > /tmp/historial_dn_ab.json
+            if TEMA="$tema" python - <<'PY'
+          import json, os, sys
+          with open("/tmp/historial_dn_ab.json", encoding="utf-8") as archivo:
+              anteriores = json.load(archivo)
+          sys.exit(0 if os.environ["TEMA"] in anteriores else 1)
+          PY
+            then
+              echo "::notice::Ya consta en historial; no se vuelve a subir: $tema"
+              echo "::endgroup::"
+              continue
+            fi
+
+            api="/repos/${GH_REPO}/actions/workflows/${WORKFLOW_DESTINO}/runs"
+            anterior=$(gh api "${api}?event=workflow_dispatch&per_page=30" --jq '.workflow_runs[0].id // 0')
+            if [ "$CANAL" = "alerta_binaria" ]; then
+              gh workflow run "$WORKFLOW_DESTINO" --repo "$GH_REPO" --ref main \
+                -f "tema_prueba=$tema" -f "modo_minijuego=alterno"
+            else
+              gh workflow run "$WORKFLOW_DESTINO" --repo "$GH_REPO" --ref main \
+                -f "tema_prueba=$tema"
+            fi
+            echo "Solicitud privada enviada: $tema"
+
+            id=""
+            for intento in $(seq 1 40); do
+              id=$(gh api "${api}?event=workflow_dispatch&per_page=30" \
+                --jq ".workflow_runs | map(select(.id > ${anterior})) | sort_by(.id) | .[0].id // empty")
+              [ -n "$id" ] && break
+              sleep 10
+            done
+            if [ -z "$id" ]; then
+              echo "::error::No se pudo identificar el workflow solicitado. No reintentar a ciegas."
+              fallos=$((fallos+1))
+              echo "::endgroup::"
+              continue
+            fi
+            echo "Trabajo individual: https://github.com/${GH_REPO}/actions/runs/${id}"
+            resultado=""
+            for intento in $(seq 1 200); do
+              estado=$(gh api "/repos/${GH_REPO}/actions/runs/${id}" --jq '.status')
+              if [ "$estado" = "completed" ]; then
+                resultado=$(gh api "/repos/${GH_REPO}/actions/runs/${id}" --jq '.conclusion')
+                break
+              fi
+              sleep 15
+            done
+            if [ "$resultado" = "success" ]; then
+              echo "::notice::Completado: $tema"
+            else
+              echo "::error::No completado (resultado=${resultado:-sin finalizar}): $tema"
+              fallos=$((fallos+1))
+            fi
+            echo "::endgroup::"
+          done
+          if [ "$fallos" -gt 0 ]; then
+            echo "::error::${fallos} de los tres vídeos no han quedado confirmados. Revisar cada ejecución."
+            exit 1
+          fi
+          echo "Los tres trabajos del canal han concluido correctamente, con subida solo privada."

@@ -558,6 +558,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-11-27T17:08:26.820273+00:00",
+      "youtube_id": "CMz0ulxFr9E",
+      "url": "https://www.youtube.com/watch?v=CMz0ulxFr9E",
+      "tema": "Cómo comprobar el dominio de una tienda online",
+      "titulo": "Cómo comprobar el dominio de una tienda online",
+      "grupo": "A",
+      "variante": "con_minijuego",
+      "modo_elegido": "alterno",
+      "asignacion": "prueba_finalizada",
+      "segundos": 34.772,
+      "fotos_diferentes": 4,
+      "fotogramas_escenas": 14,
+      "privacidad": "private",
+      "run_id": "46038723547",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

@@ -33,6 +33,62 @@ MAX_PLANO = 3.60
 # Asociar conceptos al sujeto, no a palabras superficiales del guion.
 # NINGUNA consulta "ocean underwater" tiene cabida en un vídeo de huracanes.
 FAMILIAS = (
+    # DN-101: evidencia astronómica OBSERVADA para relatividad general.
+    # Archivos reales cotejados con sus páginas en Wikimedia Commons:
+    # lente gravitacional / arcos de Einstein; NO fingir fotos del
+    # propio espacio-tiempo, que es un concepto físico abstracto.
+    # Se preservan los controles de licencia, autor y tamaño de Commons.
+    ((
+        "geometria del espacio", "curvatura del espacio",
+        "espacio tiempo curvo", "espaciotiempo curvo",
+        "espacio tiempo se curva", "relatividad general",
+        "lente gravitacional", "lentes gravitacionales",
+        "gravitational lensing", "curved spacetime",
+    ), (
+        ("File:Abell 1689 Gravitational Lensing.jpg",
+         ("gravitational lensing",)),
+        ("File:Einstein Ring Gravitational Lens- SDSS J095629 77+510006 6 (opo0532c).jpg",
+         ("gravitational lens", "einstein ring")),
+        ("File:Einstein ring in distant universe (eso0521c).jpg",
+         ("einstein ring",)),
+        ("File:New Hubble view of galaxy cluster Abell 1689.jpg",
+         ("abell 1689",)),
+        ("File:Gravitational Lensing (heic9910c).jpg",
+         ("gravitational lensing",)),
+        ("File:Abell 1689 (heic0805d).jpg",
+         ("abell 1689",)),
+        ("File:Abell 1689 (captured by the Hubble Space Telescope).jpg",
+         ("abell 1689",)),
+        ("gravitational lensing Hubble telescope",
+         ("gravitational lensing", "einstein ring", "abell 1689")),
+        ("Einstein ring astronomy telescope",
+         ("einstein ring", "gravitational lensing")),
+    )),
+    # DN-101: fotografías reconstruidas a partir de observaciones del EHT.
+    # No confundir con arte conceptual ni presentar la sombra del agujero
+    # negro como una foto directa del interior.
+    ((
+        "agujero negro", "agujeros negros", "black hole",
+        "sombra de un agujero negro", "fotografia de un agujero negro",
+    ), (
+        ("File:Black hole - Messier 87.jpg", ("black hole",)),
+        ("File:First image of our black hole (eso2208-eht-mwa).jpg",
+         ("black hole",)),
+        ("File:Apjlab0ec7f3 EHT-image-of-M87-black-hole.jpg",
+         ("black hole",)),
+        ("File:Side by side of the first two images of black holes (eso2208-eht-mwd).jpg",
+         ("black holes",)),
+        ("File:A view of the Milky Way supermassive black hole Sagittarius A* in polarised light (eso2406a).jpg",
+         ("black hole",)),
+        ("File:A view of the jet and shadow of M87’s black hole (eso2305a).jpg",
+         ("black hole",)),
+        ("File:Making of the image of the black hole at the centre of the Milky Way (eso2208-eht-mwb).jpg",
+         ("black hole",)),
+        ("Event Horizon Telescope M87 black hole",
+         ("black hole", "m87")),
+        ("Sagittarius A black hole EHT",
+         ("black hole", "sagittarius")),
+    )),
     # DN-100: Pluto y radiotelescopios; solo fotos verificables del tema.
     # No se aceptan recursos genéricos si Commons no alcanza el mínimo.
     (("pluton", "pluto", "planeta enano"), (

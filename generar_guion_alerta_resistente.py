@@ -746,6 +746,20 @@ GUION_SOPORTE_REDES_AB98 = (
 )
 
 
+# AB-101: recuperación de la auditoría editorial fallida del 27/11.
+# Siete frases con instrucciones concretas para comprobar el dominio,
+# solo para el tema exacto y solo tras agotar la generación normal.
+GUION_DOMINIO_TIENDA_AB101 = (
+    "¿Una tienda online ofrece un precio increíble y dudas de su web? "
+    "Antes de comprar, comprueba el dominio de la tienda en la barra del navegador. "
+    "Lee la dirección completa: una letra cambiada o un subdominio extraño puede indicar suplantación. "
+    "No confundas el nombre visible de la página con el dominio real. "
+    "Busca la tienda desde una fuente independiente y compara la dirección oficial. "
+    "El candado HTTPS cifra la conexión, pero no garantiza que el vendedor sea fiable. "
+    "Si la dirección no coincide, evita pagar y contacta con el comercio mediante su web auténtica."
+)
+
+
 # ============================================================
 # COMPROBAR SI EXISTE RESPALDO ESPECÍFICO
 # ============================================================
@@ -760,6 +774,7 @@ def respaldo_especifico(tema):
     ab98 = {
         original.normalizar("Cómo reconocer un correo que te presiona para pagar"): GUION_CORREO_PAGO_AB98,
         original.normalizar("Cómo reconocer un falso servicio de atención al cliente por redes"): GUION_SOPORTE_REDES_AB98,
+        original.normalizar("Cómo comprobar el dominio de una tienda online"): GUION_DOMINIO_TIENDA_AB101,
     }
     if normalizado in ab98:
         guion = ab98[normalizado]

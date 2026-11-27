@@ -33,6 +33,39 @@ MAX_PLANO = 3.60
 # Asociar conceptos al sujeto, no a palabras superficiales del guion.
 # NINGUNA consulta "ocean underwater" tiene cabida en un vídeo de huracanes.
 FAMILIAS = (
+    # DN-99: rayos, Luna terrestre y eclipses para tres Shorts privados.
+    # Todas las fotos se vuelven a verificar en Commons (título y licencia).
+    # Las pistas específicas evitan imágenes genéricas sin relación temática.
+    (("relampago", "relampagos", "trueno", "truenos", "lightning", "thunder"), (
+        ("lightning storm sky photograph", ("lightning",)),
+        ("lightning thunderstorm clouds", ("lightning", "thunderstorm")),
+        ("lightning strike landscape", ("lightning",)),
+        ("thunderstorm lightning sky", ("lightning", "thunderstorm")),
+        ("lightning bolt storm night", ("lightning",)),
+        ("lightning cloud discharge", ("lightning",)),
+        ("lightning electric storm photo", ("lightning",)),
+        ("lightning NOAA weather", ("lightning",)),
+    )),
+    (("eclipse lunar", "eclipses lunares", "eclipses lunar"), (
+        ("lunar eclipse Moon photograph", ("lunar eclipse", "moon eclipse")),
+        ("total lunar eclipse Moon", ("lunar eclipse", "moon eclipse")),
+        ("blood moon lunar eclipse", ("lunar eclipse", "moon eclipse")),
+        ("partial lunar eclipse photograph", ("lunar eclipse", "moon eclipse")),
+        ("lunar eclipse NASA", ("lunar eclipse", "moon eclipse")),
+        ("lunar eclipse sequence Moon", ("lunar eclipse", "moon eclipse")),
+        ("lunar eclipse night sky", ("lunar eclipse", "moon eclipse")),
+        ("lunar eclipse telescope photo", ("lunar eclipse", "moon eclipse")),
+    )),
+    (("la luna siempre", "cara de la luna", "luna terrestre", "la luna nos"), (
+        ("Moon lunar near side NASA photograph", ("moon", "lunar")),
+        ("Moon near side photograph", ("moon", "lunar")),
+        ("Full Moon telescope photo", ("moon", "lunar")),
+        ("Moon Apollo photograph", ("moon", "lunar")),
+        ("Moon lunar surface NASA", ("moon", "lunar")),
+        ("Moon lunar face close up", ("moon", "lunar")),
+        ("Moon Earth view NASA", ("moon", "lunar")),
+        ("Moon crater telescope", ("moon", "lunar")),
+    )),
     # DN-98: temas planetarios y auroras; fotografías reales verificables.
     # No sustituir por recursos genéricos si Wikimedia Commons no entrega 3 fotos.
     (("saturno", "saturn", "anillos de saturno"), (

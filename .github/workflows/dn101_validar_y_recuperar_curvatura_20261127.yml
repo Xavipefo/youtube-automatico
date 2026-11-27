@@ -1,0 +1,104 @@
+name: "DN-101 - Validar imágenes y recuperar curvatura (privado)"
+# Prueba sin red los controles DN-101 antes de relanzar SOLO este Short.
+# La subida la efectúa el workflow original y SIEMPRE es privada.
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/dn101_validar_y_recuperar_curvatura_20261127.yml"
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: dn101-recuperar-curvatura-20261127
+  cancel-in-progress: false
+
+jobs:
+  comprobar-y-generar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Descargar código actualizado
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: true
+
+      - name: Instalar únicamente dependencias de las pruebas de imágenes
+        run: |
+          python -m pip install --disable-pip-version-check pillow
+
+      - name: Validar imágenes científicas, licencias y bloqueo seguro
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m py_compile montar_imagenes_dn45.py generar_video_nebular.py consultas_generales_dn45.py test_dn101_ciencia_visual.py
+          python -m unittest -v test_dn101_ciencia_visual test_consultas_generales_dn45
+          python - <<'PY'
+          from montar_imagenes_dn45 import plan_busquedas
+          tema="Por qué la geometría del espacio puede curvarse"
+          consultas=plan_busquedas(tema)
+          if len(consultas)<3 or not all(pistas for _,pistas in consultas):
+              raise SystemExit("ERROR: no hay 3 consultas temáticas verificables")
+          print("Plan listo:",len(consultas),"consultas de lentes gravitacionales en Commons")
+          PY
+
+      - name: Comprobar que no hay subida previa del mismo tema
+        id: historial
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch -q origin main
+          git show origin/main:canales/dato_nebular/historial_temas.json > /tmp/historial-dn101.json
+          python - <<'PY'
+          import json,os
+          tema="Por qué la geometría del espacio puede curvarse"
+          with open("/tmp/historial-dn101.json", encoding="utf-8") as f:
+              historial=json.load(f)
+          with open(os.environ["GITHUB_OUTPUT"],"a",encoding="utf-8") as f:
+              f.write("registrado=" + ("true" if tema in historial else "false") + "\n")
+          print("Registrado previamente:", tema in historial)
+          PY
+
+      - name: Generar Short privado y verificar resultado
+        if: steps.historial.outputs.registrado == 'false'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          api="/repos/${GH_REPO}/actions/workflows/dato_nebular_publicar.yml/runs"
+          anterior=$(gh api "${api}?event=workflow_dispatch&per_page=50" --jq '[.workflow_runs[].id] | max // 0')
+          gh workflow run dato_nebular_publicar.yml --repo "$GH_REPO" --ref main \
+            -f "tema_prueba=Por qué la geometría del espacio puede curvarse"
+          echo "Solicitado Short de curvatura con subida solo privada."
+          id=""
+          for intento in $(seq 1 36); do
+            id=$(gh api "${api}?event=workflow_dispatch&per_page=50" \
+              --jq ".workflow_runs | map(select(.id > ${anterior})) | sort_by(.id) | .[0].id // empty")
+            [ -n "$id" ] && break
+            sleep 10
+          done
+          if [ -z "$id" ]; then
+            echo "::error::Se solicitó la ejecución, pero no se identificó su ID. No duplicar."
+            exit 1
+          fi
+          echo "Generación: https://github.com/${GH_REPO}/actions/runs/${id}"
+          resultado=""
+          for intento in $(seq 1 200); do
+            estado=$(gh api "/repos/${GH_REPO}/actions/runs/${id}" --jq '.status')
+            if [ "$estado" = "completed" ]; then
+              resultado=$(gh api "/repos/${GH_REPO}/actions/runs/${id}" --jq '.conclusion')
+              break
+            fi
+            sleep 15
+          done
+          if [ "$resultado" != "success" ]; then
+            echo "::error::El Short no terminó correctamente: ${resultado:-sin concluir}"
+            echo "Revisar el motivo, sin reutilizar fotografías genéricas ni subir duplicados."
+            exit 1
+          fi
+          echo "::notice::La generación terminó correctamente y su workflow certificó la privacidad."

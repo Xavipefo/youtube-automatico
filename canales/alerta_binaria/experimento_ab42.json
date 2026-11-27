@@ -536,6 +536,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-11-27T16:24:19.705864+00:00",
+      "youtube_id": "sANse_OR6VY",
+      "url": "https://www.youtube.com/watch?v=sANse_OR6VY",
+      "tema": "Cómo reconocer un correo que solicita una contraseña",
+      "titulo": "Cómo reconocer un correo que solicita una contraseña",
+      "grupo": "A",
+      "variante": "con_minijuego",
+      "modo_elegido": "alterno",
+      "asignacion": "prueba_finalizada",
+      "segundos": 35.271,
+      "fotos_diferentes": 4,
+      "fotogramas_escenas": 14,
+      "privacidad": "private",
+      "run_id": "46032959182",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

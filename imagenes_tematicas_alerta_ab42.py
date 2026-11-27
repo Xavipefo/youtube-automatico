@@ -163,6 +163,16 @@ def tema_categoria(tema):
     t=normal(tema)
     if "tarjeta de embarque" in t or "pase de embarque" in t:
         return "embarque"
+    # AB-99: los temas de atención al cliente mediante redes se ilustran
+    # con dispositivos y redes, NO mediante llamadas telefónicas.
+    if ("atencion al cliente" in t or "servicio de atencion" in t) and (
+        "redes" in t or "perfil" in t or "sociales" in t
+    ):
+        return "redes"
+    if ("redes sociales" in t or "por redes" in t or "perfil falso" in t) and (
+        "atencion al cliente" in t or "soporte" in t or "solicitud" in t
+    ):
+        return "redes"
     if re.search(r"\b(?:suplantacion|fraude del ceo|estafa telefonica)\b",t):
         return "llamadas" if "telefono" in t or "llamada" in t else "privacidad"
     if re.search(r"\b(?:sesion|cuenta|datos personales|privacidad|permiso)\b",t):

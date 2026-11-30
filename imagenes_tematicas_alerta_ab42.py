@@ -161,6 +161,13 @@ def normal(texto):
 def tema_categoria(tema):
     from generar_presentacion import ab_clasificar
     t=normal(tema)
+    # AB-105: una web que suplanta al banco se representa con un navegador
+    # y un ordenador, no con fotos genéricas de privacidad.
+    # Prioridad antes del clasificador histórico, que puede devolver None.
+    if re.search(r"\\b(?:web|pagina|sitio|portal|url|dominio)\\b", t) and (
+        re.search(r"\\b(?:banco|bancaria|bancario|login|acceso|phishing|imita|falsa|falso)\\b", t)
+    ):
+        return "enlaces"
     if "tarjeta de embarque" in t or "pase de embarque" in t:
         return "embarque"
     # AB-99: los temas de atención al cliente mediante redes se ilustran

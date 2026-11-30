@@ -33,6 +33,33 @@ MAX_PLANO = 3.60
 # Asociar conceptos al sujeto, no a palabras superficiales del guion.
 # NINGUNA consulta "ocean underwater" tiene cabida en un vídeo de huracanes.
 FAMILIAS = (
+    # DN-103: fósiles marinos, evidencias geológicas de antiguos océanos.
+    # No sirve una playa actual ni un objeto decorativo: el archivo debe
+    # mencionar fósiles o un organismo fosilizado.
+    (("fosiles", "fosil", "fossil", "antiguos oceanos", "oceanos antiguos"), (
+        ("marine fossil ammonite photograph", ("ammonite", "fossil")),
+        ("marine fossils ammonites museum specimen", ("ammonite", "fossil")),
+        ("fossil trilobite specimen", ("trilobite", "fossil")),
+        ("marine fossil brachiopod", ("brachiopod", "fossil")),
+        ("fossil seashell geological specimen", ("fossil",)),
+        ("fossil coral specimen geology", ("fossil coral", "fossil")),
+        ("ammonite fossil rock photograph", ("ammonite", "fossil")),
+        ("paleontology marine fossils", ("fossil", "ammonite")),
+    )),
+    # DN-103: luz blanca y dispersión óptica. Una foto de un prisma
+    # o del espectro de luz sirve como evidencia visual del fenómeno;
+    # no se presentan ilustraciones como fotografías del experimento.
+    (("luz blanca", "white light", "colores de la luz", "descomposicion de la luz",
+      "dispersion de la luz"), (
+        ("white light prism dispersion photograph", ("prism", "dispersion")),
+        ("light dispersion glass prism experiment", ("prism", "dispersion")),
+        ("optical prism rainbow spectrum experiment", ("prism", "spectrum")),
+        ("prism refraction sunlight photograph", ("prism", "refraction")),
+        ("light spectrum prism optics experiment", ("prism", "spectrum")),
+        ("prism light color dispersion laboratory", ("prism", "dispersion")),
+        ("white light refraction prism photography", ("prism", "refraction")),
+        ("visible spectrum optical prism", ("prism", "spectrum")),
+    )),
     # DN-102: dientes y huesos humanos. Fotos clínicas o científicos
     # relacionados con esmalte/dentina y tejido óseo, nunca ilustraciones
     # humorísticas ni material genérico de laboratorio.

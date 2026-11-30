@@ -1,0 +1,26 @@
+name: "DN-106 - Nuevo intento de Short privado pendiente"
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/dn106_reintento_directo_short_20261130.yml"
+permissions:
+  contents: read
+  actions: write
+jobs:
+  solicitar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Solicitar un Short nuevo con preflight de fotografías
+        shell: bash
+        run: |
+          set -euo pipefail
+          workflow=dato_nebular_publicar.yml
+          activos=$(gh api "repos/$GH_REPO/actions/workflows/$workflow/runs?per_page=30" --jq '[.workflow_runs[] | select(.status!="completed")] | length')
+          [ "$activos" -eq 0 ] || { echo "::error::Ya hay una producción activa"; exit 1; }
+          gh workflow run "$workflow" --repo "$GH_REPO" --ref main -f tema_prueba=
+          echo "Solicitada una producción nueva con DN-106, selección automática y subida privada." >> "$GITHUB_STEP_SUMMARY"

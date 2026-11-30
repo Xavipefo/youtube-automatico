@@ -1,0 +1,59 @@
+name: "DN 30-11 - Dos Shorts científicos privados adicionales"
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/dn_dos_shorts_privados_20261130_noche.yml"
+permissions:
+  actions: write
+  contents: read
+concurrency:
+  group: dn-dos-shorts-20261130-noche
+  cancel-in-progress: false
+jobs:
+  producir:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Solicitar dos Shorts nuevos consecutivos con preflight visual DN-105
+        shell: bash
+        run: |
+          set -euo pipefail
+          workflow=dato_nebular_publicar.yml
+          fallos=0
+          for i in 1 2; do
+            for n in $(seq 1 240); do
+              activos=$(gh api "repos/$GH_REPO/actions/workflows/$workflow/runs?per_page=30" --jq '[.workflow_runs[] | select(.status!="completed")] | length')
+              [ "$activos" -eq 0 ] && break
+              sleep 15
+            done
+            [ "$activos" -eq 0 ] || exit 1
+            antes=$(gh api "repos/$GH_REPO/actions/workflows/$workflow/runs?per_page=20" --jq '[.workflow_runs[].id] | max // 0')
+            gh workflow run "$workflow" --repo "$GH_REPO" --ref main -f tema_prueba=
+            id=""
+            for n in $(seq 1 60); do
+              id=$(gh api "repos/$GH_REPO/actions/workflows/$workflow/runs?per_page=20" --jq "[.workflow_runs[] | select(.id > $antes and .event == \"workflow_dispatch\") | .id] | max // empty")
+              [ -n "$id" ] && break
+              sleep 10
+            done
+            [ -n "$id" ] || exit 1
+            echo "Short $i/2: https://github.com/$GH_REPO/actions/runs/$id"
+            final=""
+            for n in $(seq 1 250); do
+              estado=$(gh api "repos/$GH_REPO/actions/runs/$id" --jq .status)
+              if [ "$estado" = completed ]; then
+                final=$(gh api "repos/$GH_REPO/actions/runs/$id" --jq .conclusion)
+                break
+              fi
+              sleep 15
+            done
+            echo "- Short $i — $final — [ejecución $id](https://github.com/$GH_REPO/actions/runs/$id)" >> "$GITHUB_STEP_SUMMARY"
+            if [ "$final" != success ]; then
+              fallos=$((fallos+1))
+              # No repetir automáticamente una subida de resultado incierto.
+            fi
+          done
+          [ "$fallos" -eq 0 ]

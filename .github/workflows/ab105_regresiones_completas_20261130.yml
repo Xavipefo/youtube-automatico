@@ -1,4 +1,4 @@
-name: "AB-105 - Regresiones del generador visual, banco Commons y minijuego"
+name: "AB-105 - Regresiones finales y registro idempotente"
 on:
   push:
     branches: [main]

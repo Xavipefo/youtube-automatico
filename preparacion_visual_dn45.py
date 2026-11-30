@@ -9,6 +9,7 @@ import argparse
 import hashlib
 import json
 import os
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
 from PIL import Image
@@ -50,7 +51,9 @@ def guardar(tema, fotos):
             "consulta": foto["consulta"],
             "pistas": foto["pistas"],
         })
-    data = {"version": "DN-104", "tema": tema, "fotos": registros}
+    data = {"version": "DN-104", "tema": tema,
+            "verificado_utc": datetime.now(timezone.utc).isoformat(),
+            "fotos": registros}
     MANIFEST.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
     return data
 
@@ -62,6 +65,16 @@ def cargar(tema):
         return None
     data = json.loads(MANIFEST.read_text(encoding="utf-8"))
     if data.get("version") != "DN-104" or data.get("tema") != tema:
+        return None
+    # El caché deja de ser válido tras siete días, para no perpetuar
+    # cambios de metadatos/licencia en el proveedor de fotografías.
+    try:
+        fecha = datetime.fromisoformat(data["verificado_utc"])
+        if fecha.tzinfo is None or not (
+            timedelta(0) <= datetime.now(timezone.utc) - fecha <= timedelta(days=7)
+        ):
+            return None
+    except (ValueError, KeyError, TypeError):
         return None
     registros = data.get("fotos")
     if not isinstance(registros, list) or not MIN_FOTOS <= len(registros) <= 6:
@@ -104,10 +117,21 @@ def preparar(tema_manual="", limite=MAX_TEMAS, buscar=None):
     elegida = None
     for tema in candidatos(tema_manual, limite):
         try:
-            fotos, incidencias = buscar_banco(tema, "", buscar=buscar)
-            guardar(tema, fotos)
+            fotos = None
+            if buscar is None:
+                try:
+                    fotos = cargar(tema)
+                except (RuntimeError, ValueError, OSError):
+                    fotos = None
+            if fotos is not None:
+                incidencias = ["DN-104: banco visual reutilizado"]
+                estado = "reutilizado"
+            else:
+                fotos, incidencias = buscar_banco(tema, "", buscar=buscar)
+                guardar(tema, fotos)
+                estado = "verificado"
             elegida = tema
-            intentos.append({"tema": tema, "estado": "verificado",
+            intentos.append({"tema": tema, "estado": estado,
                              "fotos": len(fotos), "incidencias": incidencias[-4:]})
             break
         except (RuntimeError, ValueError, OSError, TimeoutError) as e:
@@ -124,6 +148,9 @@ def preparar(tema_manual="", limite=MAX_TEMAS, buscar=None):
     if os.getenv("GITHUB_ENV"):
         with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as salida:
             salida.write("DN_PREFLIGHT_TEMA=" + elegida + "\n")
+    if os.getenv("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as salida:
+            salida.write("tema_sha=" + hashlib.sha256(elegida.encode("utf-8")).hexdigest()[:20] + "\n")
     print("DN-104: tema visualmente apto:", elegida, flush=True)
     return elegida
 

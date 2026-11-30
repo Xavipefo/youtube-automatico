@@ -1,0 +1,47 @@
+name: "DN 30-11 - Reintentar documental privado tras corregir tema 26"
+# Reintento puntual autorizado por la solicitud original, sin publicar en abierto.
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/dn_reintentar_documental_catalogo_corregido_20261130.yml"
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  relanzar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Validar catálogo y ausencia de otras producciones
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, re
+          from pathlib import Path
+          temas=json.loads(Path("canales/dato_nebular/temas_largos.json").read_text(encoding="utf-8"))
+          ids=[t["id"] for t in temas]
+          assert len(set(ids))==len(ids)
+          assert all(re.fullmatch(r"[a-z0-9-]+", x) for x in ids)
+          assert temas[25]["id"]=="mecanica-cuantica"
+          print("Catálogo de documentales correcto.")
+          PY
+          python comprobar_actividad_shorts_dn36.py --minutos-minimos 105
+          n=$(gh api "repos/$GH_REPO/actions/workflows/dato_nebular_documentales.yml/runs?per_page=20" --jq '[.workflow_runs[] | select(.status=="queued" or .status=="in_progress" or .status=="pending")] | length')
+          test "$n" -eq 0 || { echo "::error::Ya hay documental activo. No duplicar."; exit 1; }
+      - name: Lanzar documental nuevo privado
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh workflow run dato_nebular_documentales.yml --repo "$GH_REPO" --ref main -f tema_id=
+          echo "Solicitado reintento privado del documental corregido." >> "$GITHUB_STEP_SUMMARY"

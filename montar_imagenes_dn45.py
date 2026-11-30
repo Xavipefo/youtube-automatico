@@ -33,6 +33,49 @@ MAX_PLANO = 3.60
 # Asociar conceptos al sujeto, no a palabras superficiales del guion.
 # NINGUNA consulta "ocean underwater" tiene cabida en un vídeo de huracanes.
 FAMILIAS = (
+    # DN-106: las cinco temáticas sin consultas del lote 30-11.
+    # Buscar imágenes del mecanismo o del organismo, no de ciencia genérica.
+    (("luz con poca iluminacion", "vision nocturna", "vision escotopica"), (
+        ("retina photoreceptor microscopy", ("retina", "photoreceptor")),
+        ("retinal rods microscopy", ("retina", "rod photoreceptor")),
+        ("human retina histology micrograph", ("retina",)),
+        ("retina photomicrograph", ("retina",)),
+        ("retinal photoreceptor cells micrograph", ("retina", "photoreceptor")),
+        ("retina optical coherence tomography", ("retina",)),
+    )),
+    (("peces viven bajo el hielo", "peces bajo el hielo", "peces antarticos"), (
+        ("Chionodraco", ("chionodraco",)),
+        ("Chaenocephalus aceratus", ("chaenocephalus",)),
+        ("Antarctic icefish", ("icefish",)),
+        ("Trematomus", ("trematomus",)),
+        ("Notothenia", ("notothenia",)),
+        ("Pagothenia borchgrevinki", ("pagothenia", "borchgrevinki")),
+        ("Antarctic fish underwater", ("antarctic fish", "icefish")),
+    )),
+    (("dedos se arrugan", "dedos arrugados", "piel arrugada por agua"), (
+        ("wrinkled fingers water", ("wrinkled fingers", "water wrinkles")),
+        ("pruney fingers", ("pruney fingers", "prune fingers")),
+        ("water induced finger wrinkling", ("finger wrinkling", "wrinkled fingers")),
+        ("wrinkled fingertips water", ("wrinkled fingertips", "wrinkled fingers")),
+        ("water immersion wrinkled skin", ("wrinkled fingers", "wrinkled fingertips")),
+        ("finger wrinkles after bath", ("finger wrinkles", "wrinkled fingers")),
+    )),
+    (("estornuden con la luz", "estornudo fotico", "reflejo fotico"), (
+        ("human sneezing photograph", ("sneezing", "sneeze")),
+        ("sneezing person photograph", ("sneezing", "sneeze")),
+        ("human sneeze photography", ("sneezing", "sneeze")),
+        ("sneeze high speed photograph", ("sneezing", "sneeze")),
+        ("sneezing close up", ("sneezing", "sneeze")),
+        ("photic sneeze reflex", ("photic sneeze",)),
+    )),
+    (("cuerpo mantener su temperatura", "termorregulacion humana"), (
+        ("human body thermography", ("thermography", "thermogram")),
+        ("human thermal image infrared", ("thermal image", "thermography")),
+        ("human sweating skin photograph", ("sweating", "sweat")),
+        ("human skin infrared thermogram", ("thermogram", "thermography")),
+        ("human face thermography", ("thermography", "thermogram")),
+        ("human body infrared thermography", ("thermography", "thermogram")),
+    )),
     # DN-103: fósiles marinos, evidencias geológicas de antiguos océanos.
     # No sirve una playa actual ni un objeto decorativo: el archivo debe
     # mencionar fósiles o un organismo fosilizado.

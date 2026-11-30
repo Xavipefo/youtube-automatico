@@ -47,15 +47,20 @@ class CoherenciaAB47(unittest.TestCase):
             "privacidad","File:Person using smartphone in hand.jpg"
         ))
 
-    def test_historial_rebasa_main_antes_de_guardar(self):
+    def test_historial_reaplica_main_antes_de_guardar(self):
+        # AB-105: ahora se recalcula desde main con 5 reintentos, sin
+        # rebase de JSON. No exigir el algoritmo antiguo de git pull.
         from pathlib import Path
         workflow=(Path(__file__).resolve().parent /
                   ".github/workflows/alerta_binaria_publicar.yml").read_text()
-        i=workflow.index('git commit -m "Actualizar historial Alerta Binaria')
-        j=workflow.index('git pull --rebase origin',i)
-        k=workflow.index('git push origin HEAD:',j)
-        self.assertLess(i,j)
-        self.assertLess(j,k)
+        i=workflow.index("for intento in 1 2 3 4 5; do")
+        j=workflow.index("git fetch origin main",i)
+        k=workflow.index("git reset --hard FETCH_HEAD",j)
+        m=workflow.index("python registrar_tema.py --canal alerta_binaria",k)
+        n=workflow.index('git commit -m "Actualizar historial Alerta Binaria',m)
+        o=workflow.index("git push origin HEAD:main",n)
+        self.assertTrue(i<j<k<m<n<o)
+        self.assertIn("Video ya registrado en main; no duplicar.",workflow[i:o])
 
     def test_rechaza_teclados_antiguos_para_correo(self):
         for nombre in (

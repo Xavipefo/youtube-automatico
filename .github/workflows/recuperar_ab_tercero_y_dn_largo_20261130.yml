@@ -1,0 +1,99 @@
+name: "30-11 - Recuperar tercer Short AB y después documental DN"
+# La secuencia evita colisiones entre la producción de Shorts y el documental.
+# Sólo vídeos privados; no publicar en abierto.
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/recuperar_ab_tercero_y_dn_largo_20261130.yml"
+permissions:
+  actions: write
+  contents: read
+concurrency:
+  group: recuperacion-ab-tercero-dn-largo-3011
+  cancel-in-progress: false
+jobs:
+  secuencia:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      GH_REPOSITORY: ${{ github.repository }}
+      TEMA_AB: "Cómo reconocer un falso servicio de atención al cliente por redes"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Evitar tercera subida duplicada
+        id: short
+        shell: bash
+        run: |
+          set -euo pipefail
+          if TEMA_AB="$TEMA_AB" python - <<'PY'
+          import json, os, sys
+          from pathlib import Path
+          temas=json.loads(Path("canales/alerta_binaria/historial_temas.json").read_text(encoding="utf-8"))
+          sys.exit(0 if os.environ["TEMA_AB"] in temas else 1)
+          PY
+          then
+            echo "AB ya publicado en privado: no duplicar."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+          activos=$(gh api "repos/$GH_REPO/actions/workflows/alerta_binaria_publicar.yml/runs?per_page=30" --jq '[.workflow_runs[] | select(.status=="queued" or .status=="in_progress" or .status=="pending")] | length')
+          if [ "$activos" -gt 0 ]; then
+            echo "::error::Ya hay Shorts AB activos. No provocar nuevas cancelaciones."
+            exit 1
+          fi
+          previo=$(gh api "repos/$GH_REPO/actions/workflows/alerta_binaria_publicar.yml/runs?per_page=10" --jq '[.workflow_runs[].id] | max // 0')
+          echo "previo=$previo" >> "$GITHUB_OUTPUT"
+      - name: Lanzar tercer Short Alerta Binaria privado
+        if: steps.short.outputs.skip == 'false'
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh workflow run alerta_binaria_publicar.yml --repo "$GH_REPO" --ref main \
+            -f "tema_prueba=$TEMA_AB" -f modo_minijuego=alterno
+          echo "Tercer Short AB solicitado: $TEMA_AB" >> "$GITHUB_STEP_SUMMARY"
+      - name: Esperar finalización de Short antes del documental
+        if: steps.short.outputs.skip == 'false'
+        shell: bash
+        env:
+          PREVIO: ${{ steps.short.outputs.previo }}
+        run: |
+          set -euo pipefail
+          id=""
+          for intento in $(seq 1 36); do
+            id=$(gh api "repos/$GH_REPO/actions/workflows/alerta_binaria_publicar.yml/runs?per_page=15" \
+              --jq "[.workflow_runs[] | select(.id > ($PREVIO | tonumber) and .event == \"workflow_dispatch\") | .id] | max // empty" 2>/dev/null || true)
+            [ -n "$id" ] && break
+            sleep 10
+          done
+          if [ -z "$id" ]; then
+            echo "::error::No aparece ejecución AB; evitar lanzar documental sin verificar."
+            exit 1
+          fi
+          echo "Ejecución AB: https://github.com/$GH_REPO/actions/runs/$id" >> "$GITHUB_STEP_SUMMARY"
+          for intento in $(seq 1 140); do
+            estado=$(gh api "repos/$GH_REPO/actions/runs/$id" --jq '.status')
+            if [ "$estado" = "completed" ]; then
+              resultado=$(gh api "repos/$GH_REPO/actions/runs/$id" --jq '.conclusion')
+              echo "Resultado Short AB: $resultado" >> "$GITHUB_STEP_SUMMARY"
+              if [ "$resultado" != "success" ]; then
+                echo "::warning::Short AB no completado con éxito. No hay vídeo nuevo confirmado."
+              fi
+              exit 0
+            fi
+            sleep 30
+          done
+          echo "::error::Short AB sigue activo. No iniciar documental solapado."
+          exit 1
+      - name: Solicitar documental Dato Nebular con comprobación corregida
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh workflow run dn_reintentar_documental_catalogo_corregido_20261130.yml \
+            --repo "$GH_REPO" --ref main
+          echo "Solicitud de documental DN privado enviada tras terminar AB." >> "$GITHUB_STEP_SUMMARY"

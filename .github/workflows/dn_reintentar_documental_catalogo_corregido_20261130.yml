@@ -1,10 +1,7 @@
 name: "DN 30-11 - Reintentar documental privado tras corregir tema 26"
 # Reintento puntual autorizado por la solicitud original, sin publicar en abierto.
 on:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/dn_reintentar_documental_catalogo_corregido_20261130.yml"
+  workflow_dispatch:
 
 permissions:
   actions: write
@@ -22,6 +19,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          GH_REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
           python - <<'PY'

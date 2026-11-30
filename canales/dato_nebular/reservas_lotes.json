@@ -1,20 +1,8 @@
 [
   {
-    "tema": "Qué le ocurre a la luz cerca de un agujero negro",
-    "formato": "short",
-    "creado_utc": "2026-11-24T14:11:22.521008+00:00",
-    "estado": "solicitado_privado"
-  },
-  {
-    "tema": "Por qué una lágrima sabe salada",
-    "formato": "short",
-    "creado_utc": "2026-11-24T14:11:22.521008+00:00",
-    "estado": "solicitado_privado"
-  },
-  {
-    "tema": "Qué presión soporta un submarino en el océano",
-    "formato": "short",
-    "creado_utc": "2026-11-24T14:11:22.521008+00:00",
+    "tema": "exoplanetas",
+    "formato": "largo",
+    "creado_utc": "2026-11-30T11:55:33.667463+00:00",
     "estado": "solicitado_privado"
   }
 ]

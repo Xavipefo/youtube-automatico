@@ -33,6 +33,20 @@ MAX_PLANO = 3.60
 # Asociar conceptos al sujeto, no a palabras superficiales del guion.
 # NINGUNA consulta "ocean underwater" tiene cabida en un vídeo de huracanes.
 FAMILIAS = (
+    # DN-102: dientes y huesos humanos. Fotos clínicas o científicos
+    # relacionados con esmalte/dentina y tejido óseo, nunca ilustraciones
+    # humorísticas ni material genérico de laboratorio.
+    (("dientes", "diente", "dental", "dentadura", "huesos", "esmalte dental"), (
+        ("human tooth enamel cross section", ("tooth", "enamel")),
+        ("human teeth photograph", ("teeth", "tooth")),
+        ("tooth enamel microscopy", ("tooth", "enamel")),
+        ("human dental anatomy tooth", ("tooth", "dental")),
+        ("dentin tooth cross section", ("tooth", "dentin")),
+        ("human molar tooth photograph", ("tooth", "molar")),
+        ("human bone tissue microscope", ("bone", "osteon")),
+        ("human bone x ray anatomy", ("bone", "skeletal")),
+        ("human skeleton bone photograph", ("bone", "skeleton")),
+    )),
     # DN-101: evidencia astronómica OBSERVADA para relatividad general.
     # Archivos reales cotejados con sus páginas en Wikimedia Commons:
     # lente gravitacional / arcos de Einstein; NO fingir fotos del

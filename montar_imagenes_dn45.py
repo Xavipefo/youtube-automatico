@@ -51,14 +51,18 @@ FAMILIAS = (
     # no se presentan ilustraciones como fotografías del experimento.
     (("luz blanca", "white light", "colores de la luz", "descomposicion de la luz",
       "dispersion de la luz"), (
-        ("white light prism dispersion photograph", ("prism", "dispersion")),
-        ("light dispersion glass prism experiment", ("prism", "dispersion")),
-        ("optical prism rainbow spectrum experiment", ("prism", "spectrum")),
+        # DN-105: fotografías concretas inspeccionadas en Wikimedia Commons.
+        # Son archivos fotográficos (no diagramas). El motor vuelve a
+        # comprobar en tiempo real sus licencias, autores, URL y tamaño.
+        ("File:Dispersion of White Light Through a Prism.jpg", ("dispersion", "prism")),
+        ("File:Dispersive prism.png", ("prism",)),
+        ("File:RGB prism.jpg", ("prism",)),
+        ("File:Prisms.jpg", ("prisms",)),
+        ("File:Prism tribeam 1.jpg", ("prism",)),
+        ("File:Prism flat rainbow.jpg", ("prism", "rainbow")),
+        ("File:Prism outdoor.jpg", ("prism",)),
         ("prism refraction sunlight photograph", ("prism", "refraction")),
-        ("light spectrum prism optics experiment", ("prism", "spectrum")),
-        ("prism light color dispersion laboratory", ("prism", "dispersion")),
-        ("white light refraction prism photography", ("prism", "refraction")),
-        ("visible spectrum optical prism", ("prism", "spectrum")),
+        ("white light prism dispersion photograph", ("prism", "dispersion")),
     )),
     # DN-104: familias científicas frecuentes de la cola de Shorts.
     # Cada pista debe aparecer en el título del archivo, por lo que un

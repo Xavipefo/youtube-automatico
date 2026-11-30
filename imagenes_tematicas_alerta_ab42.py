@@ -164,8 +164,8 @@ def tema_categoria(tema):
     # AB-105: una web que suplanta al banco se representa con un navegador
     # y un ordenador, no con fotos genéricas de privacidad.
     # Prioridad antes del clasificador histórico, que puede devolver None.
-    if re.search(r"\\b(?:web|pagina|sitio|portal|url|dominio)\\b", t) and (
-        re.search(r"\\b(?:banco|bancaria|bancario|login|acceso|phishing|imita|falsa|falso)\\b", t)
+    if re.search(r"\b(?:web|pagina|sitio|portal|url|dominio)\b", t) and (
+        re.search(r"\b(?:banco|bancaria|bancario|login|acceso|phishing|imita|falsa|falso)\b", t)
     ):
         return "enlaces"
     if "tarjeta de embarque" in t or "pase de embarque" in t:

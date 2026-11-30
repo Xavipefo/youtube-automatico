@@ -60,6 +60,57 @@ FAMILIAS = (
         ("white light refraction prism photography", ("prism", "refraction")),
         ("visible spectrum optical prism", ("prism", "spectrum")),
     )),
+    # DN-104: familias científicas frecuentes de la cola de Shorts.
+    # Cada pista debe aparecer en el título del archivo, por lo que un
+    # resultado genérico o de otra categoría se descarta.
+    (("oceanos profundos", "oceano profundo", "oceanos abisales"), (
+        ("deep sea remotely operated vehicle", ("deep sea", "rov")),
+        ("deep ocean research submersible", ("submersible", "deep sea")),
+        ("oceanographic research vessel photograph", ("oceanographic",)),
+        ("deep sea expedition ROV photograph", ("deep sea", "rov")),
+        ("deep sea hydrothermal vent photograph", ("hydrothermal vent",)),
+        ("deep ocean scientific submarine", ("submersible", "deep sea")),
+    )),
+    (("lunas heladas", "luna helada", "europa luna", "encelado"), (
+        ("Europa icy moon Jupiter NASA", ("europa", "icy moon")),
+        ("Enceladus icy moon Cassini", ("enceladus",)),
+        ("Europa moon ice surface Galileo", ("europa",)),
+        ("Enceladus icy geysers Cassini", ("enceladus",)),
+        ("icy moons Saturn Cassini", ("enceladus", "icy moon")),
+        ("Europa icy moon planetary imagery", ("europa",)),
+    )),
+    (("telescopio james webb", "james webb", "jwst", "telescopio espacial webb"), (
+        ("James Webb Space Telescope NASA photograph", ("james webb", "jwst")),
+        ("JWST deep field galaxies", ("jwst", "webb")),
+        ("James Webb telescope mirror NASA", ("james webb", "jwst")),
+        ("James Webb Space Telescope observatory", ("james webb",)),
+        ("Webb telescope infrared image", ("webb", "jwst")),
+        ("JWST first deep field photograph", ("jwst", "webb")),
+    )),
+    (("galaxias", "galaxia", "andromeda", "via lactea"), (
+        ("Andromeda galaxy telescope photograph", ("andromeda", "galaxy")),
+        ("Hubble spiral galaxy photograph", ("galaxy",)),
+        ("Milky Way galaxy telescope photograph", ("milky way", "galaxy")),
+        ("Hubble galaxy cluster image", ("galaxy",)),
+        ("spiral galaxy space telescope", ("galaxy",)),
+        ("galaxy collision Hubble telescope", ("galaxy",)),
+    )),
+    (("resonancia magnetica", "imagen por resonancia", "magnetic resonance"), (
+        ("MRI scanner hospital photograph", ("mri",)),
+        ("magnetic resonance imaging scanner", ("mri", "magnetic resonance")),
+        ("MRI machine clinical radiology", ("mri",)),
+        ("brain MRI scan anatomy", ("mri",)),
+        ("MRI scanner medical imaging", ("mri",)),
+        ("magnetic resonance imaging radiology equipment", ("mri",)),
+    )),
+    (("fibra optica", "fibras opticas", "optical fiber"), (
+        ("optical fiber close up photograph", ("fiber optic", "optical fiber")),
+        ("fiber optic cable core", ("fiber optic",)),
+        ("optical fibre cable illuminated", ("optical fibre",)),
+        ("fiber optic communication cable", ("fiber optic",)),
+        ("optical fiber laboratory photograph", ("optical fiber",)),
+        ("fiber optics cables photograph", ("fiber optic",)),
+    )),
     # DN-102: dientes y huesos humanos. Fotos clínicas o científicos
     # relacionados con esmalte/dentina y tejido óseo, nunca ilustraciones
     # humorísticas ni material genérico de laboratorio.

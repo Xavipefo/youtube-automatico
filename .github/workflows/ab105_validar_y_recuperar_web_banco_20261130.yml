@@ -1,4 +1,4 @@
-name: "AB-105 - Validar y recuperar web bancaria falsa en privado"
+name: "AB-105 - Validar corrección regex y recuperar web bancaria privada"
 on:
   push:
     branches: [main]

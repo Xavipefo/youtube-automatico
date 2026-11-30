@@ -72,6 +72,21 @@ class PreflightDN104(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "modificada"):
             previo.cargar(self.tema)
 
+    def test_reutilizacion_entre_ejecuciones_sin_red(self):
+        previo.guardar(self.tema, [foto(0), foto(1), foto(2)])
+        with patch.object(previo, "candidatos", return_value=[self.tema]), \
+             patch.object(visual, "buscar_banco", side_effect=AssertionError("No debería consultar Commons")):
+            self.assertEqual(previo.preparar(self.tema), self.tema)
+        informe=json.loads(previo.INFORME.read_text(encoding="utf-8"))
+        self.assertEqual(informe["intentos"][0]["estado"], "reutilizado")
+
+    def test_caducidad_del_banco_obliga_a_revalidar(self):
+        previo.guardar(self.tema, [foto(0), foto(1), foto(2)])
+        datos=json.loads(previo.MANIFEST.read_text(encoding="utf-8"))
+        datos["verificado_utc"]="2020-01-01T00:00:00+00:00"
+        previo.MANIFEST.write_text(json.dumps(datos),encoding="utf-8")
+        self.assertIsNone(previo.cargar(self.tema))
+
     def test_no_acepta_misma_fuente_dos_veces(self):
         fotos = [foto(0), foto(1), foto(2)]
         fotos[1]["atribucion"]["fuente"] = fotos[0]["atribucion"]["fuente"]

@@ -668,6 +668,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-11-30T12:02:41.964034+00:00",
+      "youtube_id": "3T_g9RWiePk",
+      "url": "https://www.youtube.com/watch?v=3T_g9RWiePk",
+      "tema": "Cómo reconocer un enlace sospechoso en redes sociales",
+      "titulo": "Cómo reconocer un enlace sospechoso en redes sociales",
+      "grupo": "A",
+      "variante": "con_minijuego",
+      "modo_elegido": "alterno",
+      "asignacion": "prueba_finalizada",
+      "segundos": 31.3,
+      "fotos_diferentes": 4,
+      "fotogramas_escenas": 12,
+      "privacidad": "private",
+      "run_id": "46413832355",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

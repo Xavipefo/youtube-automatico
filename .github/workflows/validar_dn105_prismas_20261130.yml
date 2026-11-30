@@ -1,0 +1,25 @@
+name: "DN-105 - Validar fuentes exactas de prismas sin generar vídeos"
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/validar_dn105_prismas_20261130.yml"
+permissions:
+  contents: read
+jobs:
+  pruebas:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pillow
+      - name: Compilar los scripts del banco visual
+        run: python -m py_compile montar_imagenes_dn45.py preparacion_visual_dn45.py
+      - name: Ejecutar pruebas de cobertura y fotos reutilizables
+        run: |
+          python -m unittest -v test_dn104_preflight_visual test_dn101_ciencia_visual test_consultas_generales_dn45

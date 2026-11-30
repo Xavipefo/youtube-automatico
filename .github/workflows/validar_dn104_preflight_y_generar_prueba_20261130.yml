@@ -1,0 +1,41 @@
+name: "DN-104 - Validar preflight de imágenes y generar un Short privado de prueba"
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/validar_dn104_preflight_y_generar_prueba_20261130.yml"
+permissions:
+  actions: write
+  contents: read
+jobs:
+  validar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Preparar herramientas del test
+        run: python -m pip install pillow
+      - name: Compilar los scripts de búsqueda, preflight y render
+        run: |
+          python -m py_compile preparacion_visual_dn45.py montar_imagenes_dn45.py consultas_generales_dn45.py
+      - name: Ejecutar tests visuales DN-104 y regresiones anteriores
+        run: |
+          python -m unittest -v test_dn104_preflight_visual test_dn45_imagenes test_consultas_generales_dn45 test_dn101_ciencia_visual
+  lanzar-prueba:
+    needs: validar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Solicitar un Short científico real con preflight y subida privada
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh workflow run dato_nebular_publicar.yml --repo "$GH_REPO" --ref main -f tema_prueba=
+          echo "Short DN-104 privado solicitado. Buscar en Actions 'Dato Nebular Automatico'." >> "$GITHUB_STEP_SUMMARY"

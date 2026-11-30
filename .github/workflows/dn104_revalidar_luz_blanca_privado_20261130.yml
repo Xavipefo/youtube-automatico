@@ -1,4 +1,4 @@
-name: "DN-104 - Recuperar Short de luz blanca con nuevo banco visual"
+name: "DN-105 - Reintentar luz blanca con fotos exactas verificables"
 on:
   push:
     branches: [main]
@@ -43,4 +43,4 @@ jobs:
           set -euo pipefail
           gh workflow run dato_nebular_publicar.yml --repo "$GH_REPO" --ref main \
             -f "tema_prueba=$TEMA"
-          echo "Short luz blanca solicitado con DN-104; solo PRIVADO." >> "$GITHUB_STEP_SUMMARY"
+          echo "Short luz blanca solicitado con DN-105 y fuentes Commons concretas; solo PRIVADO." >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,110 @@
+name: "DN/AB 30-11 - Dos Shorts del lunes (privados)"
+# Un Short por canal para hoy, sin duplicados. JAMÁS publicar en abierto.
+# Solo se lanza si el título sigue ausente del historial del canal.
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/dnab_contenido_hoy_20261130_privados.yml"
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: dnab-contenido-lunes-20261130
+  cancel-in-progress: false
+
+jobs:
+  generar:
+    name: "${{ matrix.nombre }} - Short privado del 30-11"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - canal: dato_nebular
+            nombre: "Dato Nebular"
+            workflow: dato_nebular_publicar.yml
+            tema: "Qué hace diferente a los dientes de los huesos"
+          - canal: alerta_binaria
+            nombre: "Alerta Binaria"
+            workflow: alerta_binaria_publicar.yml
+            tema: "Qué hacer si sospechas una estafa de paquetería"
+
+    steps:
+      - name: Descargar código y comprobar que el tema es nuevo
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: true
+
+      - name: Crear Short privado, esperar resultado y evitar duplicación
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          CANAL: ${{ matrix.canal }}
+          WORKFLOW_DESTINO: ${{ matrix.workflow }}
+          TEMA: ${{ matrix.tema }}
+        run: |
+          set -euo pipefail
+          git fetch -q origin main
+          git show "origin/main:canales/${CANAL}/historial_temas.json" > /tmp/ultimo-historial.json
+          git show "origin/main:canales/${CANAL}/cola_shorts.json" > /tmp/ultima-cola.json
+          set +e
+          python - <<'PY'
+          import json,os,sys
+          tema=os.environ["TEMA"]
+          with open("/tmp/ultimo-historial.json",encoding="utf-8") as f: historial=json.load(f)
+          with open("/tmp/ultima-cola.json",encoding="utf-8") as f: cola=json.load(f)
+          if tema in historial:
+              print("Ya subido en privado, no duplicar:",tema)
+              sys.exit(10)
+          if tema not in cola:
+              print("Tema no está en la cola del canal:",tema)
+              sys.exit(1)
+          print("Tema verificado en cola y sin subida anterior:",tema)
+          PY
+          codigo=$?
+          set -e
+          if [ "$codigo" -eq 10 ]; then exit 0; fi
+          if [ "$codigo" -ne 0 ]; then exit "$codigo"; fi
+
+          api="/repos/${GH_REPO}/actions/workflows/${WORKFLOW_DESTINO}/runs"
+          anterior=$(gh api "${api}?event=workflow_dispatch&per_page=50" --jq '[.workflow_runs[].id] | max // 0')
+          if [ "$CANAL" = "alerta_binaria" ]; then
+            gh workflow run "$WORKFLOW_DESTINO" --repo "$GH_REPO" --ref main \
+              -f "tema_prueba=$TEMA" -f "modo_minijuego=alterno"
+          else
+            gh workflow run "$WORKFLOW_DESTINO" --repo "$GH_REPO" --ref main \
+              -f "tema_prueba=$TEMA"
+          fi
+          id=""
+          for intento in $(seq 1 36); do
+            id=$(gh api "${api}?event=workflow_dispatch&per_page=50" \
+              --jq ".workflow_runs | map(select(.id > ${anterior})) | sort_by(.id) | .[0].id // empty")
+            [ -n "$id" ] && break
+            sleep 10
+          done
+          if [ -z "$id" ]; then
+            echo "::error::Ejecución solicitada pero no identificada. No repetir sin comprobar."
+            exit 1
+          fi
+          echo "Short: https://github.com/${GH_REPO}/actions/runs/${id}"
+          resultado=""
+          for intento in $(seq 1 220); do
+            estado=$(gh api "/repos/${GH_REPO}/actions/runs/${id}" --jq '.status')
+            if [ "$estado" = "completed" ]; then
+              resultado=$(gh api "/repos/${GH_REPO}/actions/runs/${id}" --jq '.conclusion')
+              break
+            fi
+            sleep 15
+          done
+          if [ "$resultado" != "success" ]; then
+            echo "::error::Generación no completada (${resultado:-sin concluir}); revisar log e historial."
+            exit 1
+          fi
+          echo "::notice::Short completado y subida privada verificada por workflow del canal."

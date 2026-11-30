@@ -690,6 +690,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-11-30T12:55:34.065942+00:00",
+      "youtube_id": "ox7tS3GZNj8",
+      "url": "https://www.youtube.com/watch?v=ox7tS3GZNj8",
+      "tema": "Cómo reconocer un falso servicio de atención al cliente por redes",
+      "titulo": "Cómo reconocer un falso servicio de atención al cliente por redes",
+      "grupo": "A",
+      "variante": "con_minijuego",
+      "modo_elegido": "alterno",
+      "asignacion": "prueba_finalizada",
+      "segundos": 36.27,
+      "fotos_diferentes": 4,
+      "fotogramas_escenas": 14,
+      "privacidad": "private",
+      "run_id": "46421909758",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

@@ -734,6 +734,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-11-30T16:57:45.873988+00:00",
+      "youtube_id": "VUiDtitnDMI",
+      "url": "https://www.youtube.com/watch?v=VUiDtitnDMI",
+      "tema": "Cómo reconocer una página que imita la web de tu banco",
+      "titulo": "Cómo reconocer una página que imita la web de tu banco",
+      "grupo": "A",
+      "variante": "con_minijuego",
+      "modo_elegido": "alterno",
+      "asignacion": "prueba_finalizada",
+      "segundos": 33.03,
+      "fotos_diferentes": 4,
+      "fotogramas_escenas": 13,
+      "privacidad": "private",
+      "run_id": "46467416205",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

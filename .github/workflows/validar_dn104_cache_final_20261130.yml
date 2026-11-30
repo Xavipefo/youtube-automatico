@@ -1,0 +1,39 @@
+name: "DN-104 - Validación final de banco visual persistente"
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/validar_dn104_cache_final_20261130.yml"
+permissions:
+  contents: read
+jobs:
+  comprobar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pillow pyyaml
+      - name: Compilar código del banco visual
+        run: |
+          python -m py_compile preparacion_visual_dn45.py montar_imagenes_dn45.py consultas_generales_dn45.py
+      - name: Ejecutar todas las pruebas de búsqueda, integración y caché
+        run: |
+          python -m unittest -v test_dn104_preflight_visual test_dn45_imagenes test_consultas_generales_dn45 test_dn101_ciencia_visual
+      - name: Comprobar orden del workflow de producción
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import yaml
+          data=yaml.safe_load(Path(".github/workflows/dato_nebular_publicar.yml").read_text(encoding="utf-8"))
+          steps=data["jobs"]["generar-video"]["steps"]
+          nombres=[v.get("name","") for v in steps]
+          def p(texto):
+              return next(i for i,s in enumerate(nombres) if texto in s)
+          assert p("Calcular la clave")<p("Recuperar fotografías")<p("Elegir tema con al menos")<p("Guardar fotografías")<p("Recuperar Qwen3")<p("Generar guion con IA")<p("Generar voz artificial")<p("Montar Short")
+          print("DN-104: preflight, cache, narración y montaje en orden correcto")
+          PY

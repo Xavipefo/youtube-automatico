@@ -624,6 +624,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-11-30T11:55:53.599138+00:00",
+      "youtube_id": "KSTiKi5H7u8",
+      "url": "https://www.youtube.com/watch?v=KSTiKi5H7u8",
+      "tema": "Cómo reconocer una llamada que suplanta a un responsable de empresa",
+      "titulo": "Cómo reconocer una llamada que suplanta a un responsable de empresa",
+      "grupo": "A",
+      "variante": "con_minijuego",
+      "modo_elegido": "alterno",
+      "asignacion": "prueba_finalizada",
+      "segundos": 33.146,
+      "fotos_diferentes": 4,
+      "fotogramas_escenas": 13,
+      "privacidad": "private",
+      "run_id": "46413333570",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

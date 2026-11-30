@@ -1,0 +1,27 @@
+name: "AB-105 - Regresiones del generador visual, banco Commons y minijuego"
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/ab105_regresiones_completas_20261130.yml"
+permissions:
+  contents: read
+jobs:
+  comprobar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Instalar dependencias de pruebas (sin generación ni YouTube)
+        run: python -m pip install pillow requests
+      - name: Compilar los scripts del banco y la producción
+        run: |
+          python -m py_compile imagenes_commons_alerta_ab43.py imagenes_tematicas_alerta_ab42.py categorias_commons_alerta_ab43.py montar_fotografico_alerta_ab42.py
+      - name: Ejecutar regresiones de clasificación, fotos, licencias y montaje
+        run: |
+          python -m unittest -v test_ab105_categoria_web test_ab42_montaje test_ab43_commons test_ab47_relevancia

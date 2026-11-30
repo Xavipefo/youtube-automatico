@@ -265,6 +265,25 @@ jobs:
             google-auth-httplib2
 
       # ======================================
+      # DN-104: PREVALIDAR FOTOS ANTES DE LA IA, VOZ Y RENDER
+      # ======================================
+      - name: DN-104 - Elegir tema con al menos 3 fotografías verificadas
+        env:
+          TEMA_MANUAL: ${{ inputs.tema_prueba || '' }}
+        run: |
+          set -euo pipefail
+          python preparacion_visual_dn45.py --tema "$TEMA_MANUAL" --max-temas 5
+
+      - name: DN-104 - Guardar diagnóstico de búsqueda visual
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dato-nebular-preflight-visual
+          path: videos/preflight_visual_dn45.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+      # ======================================
       # CACHE DE LLAMA.CPP
       # ======================================
 
@@ -380,7 +399,7 @@ jobs:
 
       - name: Generar guion con IA
         env:
-          DN_TEMA_PRUEBA: ${{ inputs.tema_prueba || '' }}
+          DN_TEMA_PRUEBA: ${{ env.DN_PREFLIGHT_TEMA || inputs.tema_prueba || '' }}
         run: |
           python generar_guion_local.py \
             --canal dato_nebular

@@ -663,7 +663,17 @@ def montar(tema,guion,duracion):
         raise RuntimeError("DN-45: plan visual vacío")
     if motor.TIEMPO_ESCENA>MAX_PLANO:
         raise RuntimeError("DN-45: plano demasiado largo")
-    fotos,incidencias=buscar_banco(tema,guion)
+    # DN-104: reutilizar exactamente las fotografías descargadas y
+    # auditadas ANTES de generar el guion/voz. Evita repetir peticiones
+    # a Commons y que cambie el material entre preflight y render.
+    from preparacion_visual_dn45 import cargar as cargar_preflight
+    fotos=cargar_preflight(tema)
+    if fotos is not None:
+        incidencias=["DN-104: banco fotográfico prevalidado y reutilizado"]
+        print("DN-104:",len(fotos),"fotos prevalidada(s) recuperadas",flush=True)
+    else:
+        # Retrocompatibilidad con ejecuciones antiguas sin preflight.
+        fotos,incidencias=buscar_banco(tema,guion)
     # Proteger los créditos antes de generar el MP4; si no caben, no publicar.
     motor.insertar_creditos([f["atribucion"] for f in fotos])
     for j,foto in enumerate(fotos):

@@ -101,6 +101,8 @@ class PreflightDN104(unittest.TestCase):
         self.assertGreaterEqual(len(b), 6)
         self.assertTrue(any("fossil" in c.lower() for c,p in a))
         self.assertTrue(any("prism" in c.lower() for c,p in b))
+        self.assertEqual(b[0][0], "File:Dispersion of White Light Through a Prism.jpg")
+        self.assertTrue(all(c.startswith("File:") for c,p in b[:7]))
         self.assertTrue(all(p for c,p in a+b))
         self.assertFalse(any(c in ("science","ocean","laboratory") for c,p in a+b))
 

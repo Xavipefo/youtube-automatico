@@ -1,0 +1,39 @@
+name: "30-11-2026 - Solicitar 3 Shorts AB y 1 documental DN privados"
+# Peticion puntual del usuario, lanzada una vez al crear este archivo.
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/solicitar_ab3_dn1_20261130_privados.yml"
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: solicitud-ab3-dn1-20261130
+  cancel-in-progress: false
+
+jobs:
+  solicitar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Solicitar lote de tres Shorts privados Alerta Binaria
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh workflow run lote_shorts_alerta_binaria.yml --repo "$GH_REPO" --ref main \
+            -f cantidad=3 -f temas= -f confirmacion=GENERAR_PRIVADO
+          echo "Solicitados tres Shorts nuevos y privados de Alerta Binaria." >> "$GITHUB_STEP_SUMMARY"
+      - name: Solicitar un documental privado Dato Nebular
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh workflow run lote_largos_dato_nebular.yml --repo "$GH_REPO" --ref main \
+            -f cantidad=1 -f temas= -f confirmacion=GENERAR_PRIVADO
+          echo "Solicitado un documental nuevo y privado de Dato Nebular." >> "$GITHUB_STEP_SUMMARY"

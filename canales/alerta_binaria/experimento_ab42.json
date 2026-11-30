@@ -580,6 +580,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-11-30T11:28:06.331336+00:00",
+      "youtube_id": "Wa977XvtgOg",
+      "url": "https://www.youtube.com/watch?v=Wa977XvtgOg",
+      "tema": "Qué hacer si sospechas una estafa de paquetería",
+      "titulo": "Qué hacer si sospechas una estafa de paquetería",
+      "grupo": "A",
+      "variante": "con_minijuego",
+      "modo_elegido": "alterno",
+      "asignacion": "prueba_finalizada",
+      "segundos": 29.083,
+      "fotos_diferentes": 4,
+      "fotogramas_escenas": 11,
+      "privacidad": "private",
+      "run_id": "46409173620",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

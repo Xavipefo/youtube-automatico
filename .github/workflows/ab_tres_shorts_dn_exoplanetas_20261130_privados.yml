@@ -1,0 +1,194 @@
+name: "AB 3 Shorts y DN documental Exoplanetas - 30-11 (PRIVADOS)"
+# Lote solicitado: tres Shorts distintos de Alerta Binaria y un largo DN.
+# Todos los vídeos deben subir PRIVATE y registrarse; nunca publicación abierta.
+# Generar los Shorts secuencialmente evita la concurrencia de Alerta Binaria.
+# El documental DN espera a los Shorts para respetar DN-36.5.
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/ab_tres_shorts_dn_exoplanetas_20261130_privados.yml"
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: ab-3-shorts-dn-exoplanetas-30112026
+  cancel-in-progress: false
+
+jobs:
+  alerta-tres-shorts:
+    name: "Alerta Binaria - generar 3 Shorts y subir en privado"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Obtener repositorio y catálogos
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Generar los tres Shorts uno tras otro sin duplicados
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TEMAS: "Cómo reconocer una oferta de trabajo falsa por WhatsApp|Cómo reconocer una llamada que suplanta a un responsable de empresa|Cómo reconocer un enlace sospechoso en redes sociales"
+        run: |
+          set -euo pipefail
+          IFS='|' read -r -a temas <<< "$TEMAS"
+          [ "${#temas[@]}" -eq 3 ] || { echo "::error::Se esperan 3 temas"; exit 1; }
+          fallos=0
+          for tema in "${temas[@]}"; do
+            echo "::group::Alerta Binaria - $tema"
+            git fetch -q origin main
+            git show origin/main:canales/alerta_binaria/historial_temas.json > /tmp/ab_historial_lote.json
+            git show origin/main:canales/alerta_binaria/cola_shorts.json > /tmp/ab_cola_lote.json
+            veredicto=$(TEMA="$tema" python - <<'PY'
+          import json,os
+          tema=os.environ["TEMA"]
+          with open("/tmp/ab_historial_lote.json",encoding="utf-8") as f: historial=json.load(f)
+          with open("/tmp/ab_cola_lote.json",encoding="utf-8") as f: cola=json.load(f)
+          print("subido" if tema in historial else "nuevo" if tema in cola else "no_catalogado")
+          PY
+            )
+            if [ "$veredicto" = "subido" ]; then
+              echo "::notice::Ya subido previamente: omitir sin duplicar."
+              echo "::endgroup::"
+              continue
+            fi
+            if [ "$veredicto" != "nuevo" ]; then
+              echo "::error::Tema no disponible en la cola, no improvisar."
+              fallos=$((fallos+1))
+              echo "::endgroup::"
+              continue
+            fi
+
+            api="/repos/${GH_REPO}/actions/workflows/alerta_binaria_publicar.yml/runs"
+            anterior=$(gh api "${api}?event=workflow_dispatch&per_page=50" --jq '[.workflow_runs[].id] | max // 0')
+            gh workflow run alerta_binaria_publicar.yml --repo "$GH_REPO" --ref main \
+              -f "tema_prueba=$tema" -f "modo_minijuego=alterno"
+            echo "Solicitada generación PRIVADA de $tema"
+            id=""
+            for intento in $(seq 1 36); do
+              id=$(gh api "${api}?event=workflow_dispatch&per_page=50" \
+                --jq ".workflow_runs | map(select(.id > ${anterior})) | sort_by(.id) | .[0].id // empty")
+              [ -n "$id" ] && break
+              sleep 10
+            done
+            if [ -z "$id" ]; then
+              echo "::error::Generación despachada sin ID verificable: NO repetir a ciegas."
+              fallos=$((fallos+1))
+              echo "::endgroup::"
+              continue
+            fi
+            url="https://github.com/${GH_REPO}/actions/runs/${id}"
+            echo "Short individual: $url"
+            echo "- Alerta Binaria: $tema — $url" >> "$GITHUB_STEP_SUMMARY"
+            resultado=""
+            for intento in $(seq 1 240); do
+              estado=$(gh api "/repos/${GH_REPO}/actions/runs/${id}" --jq '.status')
+              if [ "$estado" = "completed" ]; then
+                resultado=$(gh api "/repos/${GH_REPO}/actions/runs/${id}" --jq '.conclusion')
+                break
+              fi
+              sleep 15
+            done
+            if [ "$resultado" != "success" ]; then
+              echo "::error::Vídeo no completado ($resultado); revisar log e historial antes de reintentar."
+              fallos=$((fallos+1))
+            else
+              echo "::notice::Short finalizado y privado según el workflow individual."
+            fi
+            echo "::endgroup::"
+          done
+          if [ "$fallos" -ne 0 ]; then
+            echo "::error::$fallos Short(s) no confirmados; el documental DN seguirá por separado."
+            exit 1
+          fi
+
+  documental-dn:
+    name: "Dato Nebular - documental Exoplanetas en privado"
+    needs: [alerta-tres-shorts]
+    if: ${{ always() && needs.alerta-tres-shorts.result != 'cancelled' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Descargar código y comprobar que el documental no está subido
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Validar catálogo, historial y ausencia de documental activo
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TEMA_ID: exoplanetas
+        run: |
+          set -euo pipefail
+          git fetch -q origin main
+          git show origin/main:canales/dato_nebular/temas_largos.json > /tmp/dn_catalogo_largos.json
+          git show origin/main:canales/dato_nebular/cola_documentales.json > /tmp/dn_cola_largos.json
+          git show origin/main:canales/dato_nebular/historial_largos.json > /tmp/dn_historial_largos.json
+          estado=$(python - <<'PY'
+          import json,os
+          def leer(p):
+              with open(p,encoding="utf-8") as f: return json.load(f)
+          tema=os.environ["TEMA_ID"]
+          catalogo=leer("/tmp/dn_catalogo_largos.json")
+          cola=leer("/tmp/dn_cola_largos.json")
+          historial=leer("/tmp/dn_historial_largos.json")
+          anteriores={x if isinstance(x,str) else x.get("id") for x in historial}
+          print("subido" if tema in anteriores else
+                "nuevo" if tema in cola and any(x.get("id")==tema for x in catalogo)
+                else "no_catalogado")
+          PY
+          )
+          if [ "$estado" = "subido" ]; then
+            echo "::notice::Exoplanetas ya subido en privado. Omitir para no duplicar."
+            exit 0
+          fi
+          [ "$estado" = "nuevo" ] || {
+            echo "::error::Exoplanetas no disponible en cola/catálogo."
+            exit 1
+          }
+          api="/repos/${GH_REPO}/actions/workflows/dato_nebular_documentales.yml/runs"
+          activos=$(gh api "${api}?per_page=40" \
+            --jq '[.workflow_runs[] | select(.status=="queued" or .status=="in_progress" or .status=="pending" or .status=="waiting")] | length')
+          if [ "$activos" -gt 0 ]; then
+            echo "::error::Ya hay documental en curso; no duplicar la producción."
+            exit 1
+          fi
+          anterior=$(gh api "${api}?event=workflow_dispatch&per_page=50" --jq '[.workflow_runs[].id] | max // 0')
+          gh workflow run dato_nebular_documentales.yml --repo "$GH_REPO" --ref main \
+            -f "tema_id=$TEMA_ID"
+          echo "Documental Exoplanetas solicitado en PRIVADO."
+          id=""
+          for intento in $(seq 1 36); do
+            id=$(gh api "${api}?event=workflow_dispatch&per_page=50" \
+              --jq ".workflow_runs | map(select(.id > ${anterior})) | sort_by(.id) | .[0].id // empty")
+            [ -n "$id" ] && break
+            sleep 10
+          done
+          if [ -z "$id" ]; then
+            echo "::error::Despachado pero sin ID verificado; no repetir a ciegas."
+            exit 1
+          fi
+          url="https://github.com/${GH_REPO}/actions/runs/${id}"
+          echo "Documental: $url"
+          echo "- Dato Nebular: Exoplanetas — $url" >> "$GITHUB_STEP_SUMMARY"
+          resultado=""
+          for intento in $(seq 1 420); do
+            ahora=$(gh api "/repos/${GH_REPO}/actions/runs/${id}" --jq '.status')
+            if [ "$ahora" = "completed" ]; then
+              resultado=$(gh api "/repos/${GH_REPO}/actions/runs/${id}" --jq '.conclusion')
+              break
+            fi
+            sleep 15
+          done
+          if [ "$resultado" != "success" ]; then
+            echo "::error::Documental no completado (${resultado:-sigue ejecutándose}). Ver log sin duplicar."
+            exit 1
+          fi
+          echo "::notice::Documental terminado con subida privada verificada por workflow del canal."

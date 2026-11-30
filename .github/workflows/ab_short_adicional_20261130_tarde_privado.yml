@@ -1,0 +1,46 @@
+name: "AB 30-11 - Short adicional sobre presión para pagar por teléfono (privado)"
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/ab_short_adicional_20261130_tarde_privado.yml"
+permissions:
+  actions: write
+  contents: read
+jobs:
+  solicitar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 70
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TEMA: "Qué hacer si alguien te presiona para pagar por teléfono"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Comprobar que no hay otra generación activa
+        run: |
+          set -euo pipefail
+          for n in $(seq 1 240); do
+            activos=$(gh api "repos/$GH_REPO/actions/workflows/alerta_binaria_publicar.yml/runs?per_page=30" --jq '[.workflow_runs[] | select(.status!="completed")] | length')
+            [ "$activos" -eq 0 ] && break
+            sleep 15
+          done
+          [ "$activos" -eq 0 ]
+      - name: Confirmar tema pendiente y solicitar un Short privado
+        run: |
+          set -euo pipefail
+          git fetch origin main -q
+          python - <<'PY'
+          import json,os,subprocess
+          def leer(path):
+              return json.loads(subprocess.check_output(["git","show","origin/main:"+path],text=True))
+          base="canales/alerta_binaria/"
+          tema=os.environ["TEMA"]
+          assert tema in leer(base+"temas_revisados.json"), "Tema fuera del catálogo"
+          assert tema in leer(base+"cola_shorts.json"), "Tema fuera de la cola"
+          assert tema not in leer(base+"historial_temas.json"), "Ya subido: no duplicar"
+          PY
+          gh workflow run alerta_binaria_publicar.yml --repo "$GH_REPO" --ref main -f "tema_prueba=$TEMA" -f modo_minijuego=alterno
+          echo "Short solicitado: exclusivamente privado." >> "$GITHUB_STEP_SUMMARY"

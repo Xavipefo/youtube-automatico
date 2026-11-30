@@ -1,0 +1,51 @@
+name: "AB-105 - Validar y recuperar web bancaria falsa en privado"
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/ab105_validar_y_recuperar_web_banco_20261130.yml"
+permissions:
+  actions: write
+  contents: read
+jobs:
+  validar-y-recuperar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TEMA: "Cómo reconocer una página que imita la web de tu banco"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Instalar dependencias de tests de imágenes y clasificación
+        run: python -m pip install pillow requests
+      - name: Compilar correcciones y validar clasificación sin red
+        run: |
+          python -m py_compile imagenes_commons_alerta_ab43.py imagenes_tematicas_alerta_ab42.py test_ab105_categoria_web.py
+          python -m unittest -v test_ab105_categoria_web
+      - name: Evitar segundo upload si ya existe en historial
+        id: historial
+        run: |
+          git fetch origin main -q
+          git show origin/main:canales/alerta_binaria/historial_temas.json >/tmp/ab_historial_real.json
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          temas=json.loads(Path("canales/alerta_binaria/temas_revisados.json").read_text(encoding="utf-8"))
+          hist=json.loads(Path("/tmp/ab_historial_real.json").read_text(encoding="utf-8"))
+          tema=os.environ["TEMA"]
+          assert tema in temas, "Tema ausente del catálogo revisado"
+          with open(os.environ["GITHUB_OUTPUT"],"a",encoding="utf-8") as o:
+              o.write("falta="+("false" if tema in hist else "true")+"\n")
+          PY
+      - name: Solicitar un Short PRIVADO de recuperación
+        if: steps.historial.outputs.falta == 'true'
+        run: |
+          gh workflow run alerta_binaria_publicar.yml --repo "$GH_REPO" --ref main \
+            -f "tema_prueba=$TEMA" -f modo_minijuego=alterno
+          echo "Recuperación solicitada. YouTube exclusivamente privado." >> "$GITHUB_STEP_SUMMARY"

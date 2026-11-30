@@ -602,6 +602,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-11-30T11:52:42.804109+00:00",
+      "youtube_id": "3f15hYo0Ntw",
+      "url": "https://www.youtube.com/watch?v=3f15hYo0Ntw",
+      "tema": "Cómo reconocer una oferta de trabajo falsa por WhatsApp",
+      "titulo": "Cómo reconocer una oferta de trabajo falsa por WhatsApp",
+      "grupo": "A",
+      "variante": "con_minijuego",
+      "modo_elegido": "alterno",
+      "asignacion": "prueba_finalizada",
+      "segundos": 36.304,
+      "fotos_diferentes": 4,
+      "fotogramas_escenas": 14,
+      "privacidad": "private",
+      "run_id": "46412948843",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

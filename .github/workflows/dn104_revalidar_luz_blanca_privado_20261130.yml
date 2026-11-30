@@ -1,0 +1,46 @@
+name: "DN-104 - Recuperar Short de luz blanca con nuevo banco visual"
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/dn104_revalidar_luz_blanca_privado_20261130.yml"
+permissions:
+  actions: write
+  contents: read
+jobs:
+  solicitar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TEMA: "Por qué la luz blanca contiene diferentes colores"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Evitar duplicados y confirmar tema del catálogo
+        id: comprobar
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main -q
+          git show origin/main:canales/dato_nebular/historial_temas.json >/tmp/dn104_historial.json
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          t=os.environ["TEMA"]
+          catalogo=json.loads(Path("canales/dato_nebular/temas.json").read_text(encoding="utf-8"))
+          historial=json.loads(Path("/tmp/dn104_historial.json").read_text(encoding="utf-8"))
+          assert t in catalogo, "Tema ausente del catálogo"
+          with open(os.environ["GITHUB_OUTPUT"],"a",encoding="utf-8") as o:
+              o.write("falta="+("false" if t in historial else "true")+"\n")
+          PY
+      - name: Lanzar validación visual y generación PRIVADA de luz blanca
+        if: steps.comprobar.outputs.falta == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh workflow run dato_nebular_publicar.yml --repo "$GH_REPO" --ref main \
+            -f "tema_prueba=$TEMA"
+          echo "Short luz blanca solicitado con DN-104; solo PRIVADO." >> "$GITHUB_STEP_SUMMARY"

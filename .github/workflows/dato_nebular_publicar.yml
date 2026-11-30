@@ -267,12 +267,43 @@ jobs:
       # ======================================
       # DN-104: PREVALIDAR FOTOS ANTES DE LA IA, VOZ Y RENDER
       # ======================================
+      - name: DN-104 - Calcular la clave de cache del siguiente tema
+        id: candidato_visual
+        env:
+          TEMA_MANUAL: ${{ inputs.tema_prueba || '' }}
+        run: |
+          python - <<'PY'
+          import hashlib, os
+          from preparacion_visual_dn45 import candidatos
+          tema=candidatos(os.environ.get("TEMA_MANUAL",""),1)[0]
+          clave=hashlib.sha256(tema.encode("utf-8")).hexdigest()[:20]
+          with open(os.environ["GITHUB_OUTPUT"],"a",encoding="utf-8") as salida:
+              salida.write(f"tema_sha={clave}\n")
+          PY
+
+      - name: DN-104 - Recuperar fotografías verificadas anteriores
+        id: cache_fotos_dn104
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: videos/imagenes_dn45_preflight
+          key: dn104-${{ runner.os }}-${{ steps.candidato_visual.outputs.tema_sha }}-v1
+
       - name: DN-104 - Elegir tema con al menos 3 fotografías verificadas
+        id: preflight
         env:
           TEMA_MANUAL: ${{ inputs.tema_prueba || '' }}
         run: |
           set -euo pipefail
           python preparacion_visual_dn45.py --tema "$TEMA_MANUAL" --max-temas 5
+
+      - name: DN-104 - Guardar fotografías verificadas para futuros reintentos
+        if: ${{ success() && steps.cache_fotos_dn104.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: videos/imagenes_dn45_preflight
+          key: dn104-${{ runner.os }}-${{ steps.preflight.outputs.tema_sha }}-v1
 
       - name: DN-104 - Guardar diagnóstico de búsqueda visual
         if: always()

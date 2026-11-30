@@ -1,0 +1,118 @@
+name: "30-11 - 3 Shorts Dato Nebular y 3 Alerta Binaria privados"
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/solicitar_3dn_3ab_20261130_privados.yml"
+permissions:
+  actions: write
+  contents: read
+concurrency:
+  group: dn-ab-seis-shorts-20261130
+  cancel-in-progress: false
+jobs:
+  producir:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Preparar tres temas AB de la cola con categoría visual reconocida
+        run: |
+          python -m pip install pillow requests
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from imagenes_tematicas_alerta_ab42 import tema_categoria, PERFILES
+          from imagenes_commons_alerta_ab43 import BUSQUEDAS
+          base=Path("canales/alerta_binaria")
+          leer=lambda nombre: json.loads((base/nombre).read_text(encoding="utf-8"))
+          cola=leer("cola_shorts.json")
+          hist=set(leer("historial_temas.json"))
+          catalogo=set(leer("temas.json")) | set(leer("temas_revisados.json"))
+          preferidos=[
+              "Qué hacer ante un SMS que pide actualizar datos bancarios",
+              "Cómo reconocer una amenaza de publicación de datos personales",
+              "Cómo detectar un correo que pide un código de acceso",
+          ]
+          elegidos=[]
+          categorias=set()
+          for tema in dict.fromkeys(preferidos+cola):
+              if tema not in cola or tema not in catalogo or tema in hist:
+                  continue
+              cat=tema_categoria(tema)
+              if cat not in PERFILES or cat not in BUSQUEDAS or cat in categorias:
+                  continue
+              elegidos.append(tema)
+              categorias.add(cat)
+              print("AB:",tema,"=>",cat)
+              if len(elegidos)==3:
+                  break
+          assert len(elegidos)==3, "No hay tres temas pendientes con familias visuales distintas"
+          Path("/tmp/ab_temas.txt").write_text("\n".join(elegidos)+"\n",encoding="utf-8")
+          PY
+      - name: Generar los seis Shorts secuencialmente con controles vigentes
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "## 3 DN + 3 AB — exclusivamente privados" >> "$GITHUB_STEP_SUMMARY"
+          fallos=0
+          producir() {
+            local workflow="$1" tema="$2" id="" antes activo estado final=""
+            for n in $(seq 1 240); do
+              activo=$(gh api "repos/$GH_REPO/actions/workflows/$workflow/runs?per_page=30" --jq '[.workflow_runs[] | select(.status!="completed")] | length')
+              [ "$activo" -eq 0 ] && break
+              sleep 15
+            done
+            if [ "$activo" -ne 0 ]; then
+              echo "::error::Otro trabajo sigue activo: $workflow"
+              return 1
+            fi
+            antes=$(gh api "repos/$GH_REPO/actions/workflows/$workflow/runs?per_page=10" --jq '[.workflow_runs[].id] | max // 0')
+            if [ "$workflow" = alerta_binaria_publicar.yml ]; then
+              git fetch origin main -q
+              if TEMA="$tema" python - <<'PY'
+          import json,os,subprocess,sys
+          hist=json.loads(subprocess.check_output(["git","show","origin/main:canales/alerta_binaria/historial_temas.json"],text=True))
+          sys.exit(0 if os.environ["TEMA"] in hist else 1)
+          PY
+              then
+                echo "::warning::Tema ya registrado; no duplicar: $tema"
+                return 1
+              fi
+              gh workflow run "$workflow" --repo "$GH_REPO" --ref main -f "tema_prueba=$tema" -f modo_minijuego=alterno || return 1
+            else
+              # Sin tema manual: DN-104 valida fotos antes del guion y puede
+              # saltar temporalmente los temas sin cobertura suficiente.
+              gh workflow run "$workflow" --repo "$GH_REPO" --ref main -f tema_prueba= || return 1
+            fi
+            for n in $(seq 1 60); do
+              id=$(gh api "repos/$GH_REPO/actions/workflows/$workflow/runs?per_page=15" --jq "[.workflow_runs[] | select(.id > $antes and .event == \"workflow_dispatch\") | .id] | max // empty")
+              [ -n "$id" ] && break
+              sleep 10
+            done
+            [ -n "$id" ] || return 1
+            echo "Producción: $workflow / $tema / https://github.com/$GH_REPO/actions/runs/$id"
+            for n in $(seq 1 250); do
+              estado=$(gh api "repos/$GH_REPO/actions/runs/$id" --jq .status)
+              if [ "$estado" = completed ]; then
+                final=$(gh api "repos/$GH_REPO/actions/runs/$id" --jq .conclusion)
+                break
+              fi
+              sleep 15
+            done
+            echo "- $workflow — $tema — $final — [ejecución $id](https://github.com/$GH_REPO/actions/runs/$id)" >> "$GITHUB_STEP_SUMMARY"
+            [ "$final" = success ]
+          }
+          for n in 1 2 3; do
+            producir dato_nebular_publicar.yml "Automático DN $n/3" || fallos=$((fallos+1))
+          done
+          while IFS= read -r tema; do
+            producir alerta_binaria_publicar.yml "$tema" || fallos=$((fallos+1))
+          done < /tmp/ab_temas.txt
+          echo "Fallos: $fallos"
+          [ "$fallos" -eq 0 ]

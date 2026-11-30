@@ -143,7 +143,7 @@ def _host(url):
 
 def obtener(tema,categoria,buscar=None,minimo=MIN_FOTOS):
     if categoria not in BUSQUEDAS:
-        raise RuntimeError("AB-43: no hay categoría visual segura: "+categoria)
+        raise RuntimeError("AB-43: no hay categoría visual segura para el tema; categoría recibida: "+repr(categoria))
     if buscar is None:
         from generar_video_nebular import buscar_foto
         buscar=buscar_foto

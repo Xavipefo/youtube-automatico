@@ -161,6 +161,18 @@ def normal(texto):
 def tema_categoria(tema):
     from generar_presentacion import ab_clasificar
     t=normal(tema)
+    # AB-107: priorizar el objeto concreto frente a palabras genéricas
+    # como "cuenta", "datos personales" o "desconocido".
+    if re.search(r"\b(?:videollamad\w*|video llamada\w*|videoconferenci\w*)\b", t):
+        return "llamadas"
+    if re.search(r"\b(?:videojuegos?|juegos? en linea)\b", t) and re.search(r"\b(?:conversacion|chat|datos personales)\b", t):
+        return "chats"
+    if re.search(r"\b(?:correo|email|e mail)\b", t) and re.search(r"\b(?:reenvio|reenviar|redireccion)\b", t):
+        return "correo"
+    if re.search(r"\b(?:contrasen\w*|password\w*)\b", t) and re.search(r"\b(?:reutiliz\w*|varias cuentas|misma)\b", t):
+        return "claves"
+    if re.search(r"\btransferencia\b", t) and re.search(r"\b(?:desconocid\w*|justificante|pago|abono|dinero)\b", t):
+        return "tiendas"
     # AB-105: una web que suplanta al banco se representa con un navegador
     # y un ordenador, no con fotos genéricas de privacidad.
     # Prioridad antes del clasificador histórico, que puede devolver None.
@@ -201,7 +213,15 @@ def consultas(tema):
         raise RuntimeError(
             "AB-42: tema sin familia visual segura: "+str(tema)[:100]
         )
-    return categoria,list(PERFILES[categoria])
+    plan=list(PERFILES[categoria])
+    t=normal(tema)
+    if categoria=="llamadas" and re.search(r"\b(?:videollamad\w*|video llamada\w*|videoconferenci\w*)\b", t):
+        plan.insert(0, ("person using smartphone video call", ("phone","smartphone","video","call")))
+    elif categoria=="tiendas" and "transferencia" in t:
+        plan.insert(0, ("mobile banking money transfer smartphone", ("payment","phone","mobile","bank")))
+    elif categoria=="chats" and "videojuegos" in t:
+        plan.insert(0, ("person messaging on smartphone while gaming", ("phone","smartphone","message","chat")))
+    return categoria,plan
 
 def _https_host(url, hosts):
     p=urllib.parse.urlsplit(str(url))

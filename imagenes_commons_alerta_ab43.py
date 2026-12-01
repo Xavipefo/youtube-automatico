@@ -217,7 +217,16 @@ def obtener(tema,categoria,buscar=None,minimo=MIN_FOTOS):
         })
         return True
 
-    for consulta,pistas in BUSQUEDAS[categoria]:
+    from imagenes_tematicas_alerta_ab42 import normal
+    texto=normal(tema)
+    plan=list(BUSQUEDAS[categoria])
+    if categoria=="llamadas" and ("videollamada" in texto or "video llamada" in texto or "videoconferencia" in texto):
+        plan.insert(0, ("video call smartphone", ("video call","videochat","smartphone")))
+    elif categoria=="tiendas" and "transferencia" in texto:
+        plan.insert(0, ("mobile banking payment", ("banking","payment","smartphone")))
+    elif categoria=="chats" and "videojuegos" in texto:
+        plan.insert(0, ("smartphone text messaging", ("smartphone","messaging")))
+    for consulta,pistas in plan:
         if len(elegidos)>=MAX_FOTOS or estado_commons()["bloqueado"]:
             break
         if intento(consulta,pistas):

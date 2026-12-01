@@ -1240,6 +1240,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-12-01T13:47:46.242894+00:00",
+      "youtube_id": "sZsSsPqnuMA",
+      "url": "https://www.youtube.com/watch?v=sZsSsPqnuMA",
+      "tema": "Cómo reconocer un correo que anuncia un reembolso fiscal",
+      "titulo": "Cómo reconocer un correo que anuncia un reembolso fiscal",
+      "grupo": "A",
+      "variante": "con_minijuego",
+      "modo_elegido": "alterno",
+      "asignacion": "prueba_finalizada",
+      "segundos": 34.679,
+      "fotos_diferentes": 4,
+      "fotogramas_escenas": 14,
+      "privacidad": "private",
+      "run_id": "46659597505",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

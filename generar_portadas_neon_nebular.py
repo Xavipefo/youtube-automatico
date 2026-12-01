@@ -149,6 +149,8 @@ def elegir_fuente_short():
 def _tema_estilo(texto):
     t = normalizar(texto)
     for grupo, palabras in (
+        ("lagrimas", ("lagrima", "lloramos", "llorar")),
+        ("geometria", ("geometria del universo", "curvatura del espacio")),
         ("isotopos", ("isotopo", "isotopos", "helio-3", "helio-4")),
         ("camello", ("camello", "camellos", "dromedario", "dromedarios")),
         ("termica", ("radiacion termica", "infrarroja", "infrarrojo",
@@ -182,6 +184,23 @@ def fondo_original(tamano, tema, variante, paleta):
         else:
             visible = esquema.resize((w-100, int(h*.59)), Image.Resampling.LANCZOS)
             img.paste(visible, (50, 200))
+        return img
+    if tipo in ("lagrimas", "geometria"):
+        cx = int(w * (.25 if variante == 2 and w > h else .73 if w > h else .5))
+        cy = int(h * (.32 if variante == 1 else .47))
+        r = int(min(w,h)*.25)
+        if tipo == "lagrimas":
+            for j in range(4):
+                rr = r - j*12
+                pts = [(cx,cy-rr), (cx-rr//2,cy), (cx-rr//2,cy+rr//3), (cx,cy+rr*2//3), (cx+rr//2,cy+rr//3), (cx+rr//2,cy)]
+                d.polygon(pts, fill=(8+j*9,45+j*22,80+j*32), outline=neon, width=3)
+            d.arc((cx-r//3,cy-r//8,cx+r//4,cy+r//2),90,220,fill=secundario,width=9)
+        else:
+            for j in range(-5,6):
+                pts=[(cx+int(r*k/8),cy+int(r*(j/7+.32*(k/8)**2))) for k in range(-12,13)]
+                d.line(pts,fill=neon,width=4)
+                pts=[(cx+int(r*(j/7+.32*(k/8)**2)),cy+int(r*k/8)) for k in range(-12,13)]
+                d.line(pts,fill=secundario,width=3)
         return img
     # Arte geométrico explícitamente original, no representa fotografía real.
     cx, cy = int(w * (.64 if w > h else .5)), int(h * (.52 if w > h else .39))
@@ -345,6 +364,8 @@ def generar(tipo):
         titulo = str(presentacion["titulo_principal"])
         nombres = ["miniatura.jpg", "miniatura_alternativa_2.jpg", "miniatura_alternativa_3.jpg"]
         foto, procedencia = elegir_fuente_largo(datos, visual)
+        if datos.get("id") in ("las-lagrimas", "geometria-universo"):
+            foto, procedencia = None, {"tipo": "arte_original", "motivo": "ilustracion_tematica_especifica"}
     else:
         raise ValueError("Tipo de miniatura inválido")
     if not tema or not titulo or len(rotulos)!=3:

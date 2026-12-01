@@ -1086,6 +1086,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-12-01T13:08:42.178489+00:00",
+      "youtube_id": "_Zeq9bO1VD8",
+      "url": "https://www.youtube.com/watch?v=_Zeq9bO1VD8",
+      "tema": "Cómo reconocer un correo con una supuesta citación judicial",
+      "titulo": "Cómo reconocer un correo con una supuesta citación judicial",
+      "grupo": "A",
+      "variante": "con_minijuego",
+      "modo_elegido": "alterno",
+      "asignacion": "prueba_finalizada",
+      "segundos": 33.866,
+      "fotos_diferentes": 4,
+      "fotogramas_escenas": 13,
+      "privacidad": "private",
+      "run_id": "46652549368",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

@@ -32,21 +32,39 @@ jobs:
           base=Path("canales/alerta_binaria")
           leer=lambda nombre: json.loads((base/nombre).read_text(encoding="utf-8"))
           temas=["Cómo reconocer una videollamada con una identidad suplantada","Qué hacer si un desconocido te pide una transferencia","Cómo reconocer una amenaza de publicación de datos personales","Cómo reconocer una contraseña reutilizada en varias cuentas","Cómo reconocer una conversación de videojuegos que pide datos personales","Cómo reconocer una cuenta de correo con reenvío desconocido"]
+          import os
+          revisados=leer("temas_revisados.json")
+          cola=leer("cola_shorts.json")
+          historial=leer("historial_temas.json")
+          validos=[]
+          errores=[]
           for tema in temas:
-              assert tema in leer("temas_revisados.json")
-              assert tema in leer("cola_shorts.json")
-              assert tema not in leer("historial_temas.json")
-              cat,plan=consultas(tema)
-              assert cat in BUSQUEDAS and len(plan)>=4
+              if tema in historial:
+                  print("Ya generado, no repetir:",tema)
+                  continue
+              try:
+                  if tema not in revisados or tema not in cola:
+                      raise ValueError("Tema fuera del catálogo o cola")
+                  cat,plan=consultas(tema)
+                  if cat not in BUSQUEDAS or len(plan)<4:
+                      raise ValueError("Familia visual incompleta")
+              except (RuntimeError, ValueError) as e:
+                  errores.append(tema)
+                  print("::warning::Validación individual fallida: "+tema+" — "+str(e))
+                  continue
+              validos.append(tema)
               print(tema,"=>",cat)
-          Path("/tmp/ab_seis_temas.txt").write_text("\n".join(temas)+"\n",encoding="utf-8")
+          Path("/tmp/ab_seis_temas.txt").write_text("".join(t+"\n" for t in validos),encoding="utf-8")
+          Path("/tmp/ab_seis_errores.txt").write_text(str(len(errores)),encoding="utf-8")
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"a",encoding="utf-8") as f:
+              f.write(f"Temas admitidos: {len(validos)}; bloqueados: {len(errores)}.\n")
           PY
       - name: Producir seis Shorts de forma consecutiva y PRIVADA
         shell: bash
         run: |
           set -euo pipefail
           workflow=alerta_binaria_publicar.yml
-          fallos=0
+          fallos=$(cat /tmp/ab_seis_errores.txt)
           producir() {
             local tema="$1" activos antes id="" estado final=""
             for n in $(seq 1 240); do
@@ -62,8 +80,8 @@ jobs:
           sys.exit(0 if os.environ["TEMA"] in hist else 1)
           PY
             then
-              echo "::warning::Tema ya registrado; no duplicar: $tema"
-              return 1
+              echo "::notice::Tema ya registrado; no duplicar: $tema"
+              return 0
             fi
             antes=$(gh api "repos/$GH_REPO/actions/workflows/$workflow/runs?per_page=10" --jq '[.workflow_runs[].id] | max // 0')
             gh workflow run "$workflow" --repo "$GH_REPO" --ref main -f "tema_prueba=$tema" -f modo_minijuego=alterno || return 1

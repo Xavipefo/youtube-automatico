@@ -1262,6 +1262,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-12-01T13:53:32.896713+00:00",
+      "youtube_id": "zSXbN7lTkxU",
+      "url": "https://www.youtube.com/watch?v=zSXbN7lTkxU",
+      "tema": "Cómo reconocer un falso código QR de aparcamiento",
+      "titulo": "Cómo reconocer un falso código QR de aparcamiento",
+      "grupo": "A",
+      "variante": "con_minijuego",
+      "modo_elegido": "alterno",
+      "asignacion": "prueba_finalizada",
+      "segundos": 35.712,
+      "fotos_diferentes": 7,
+      "fotogramas_escenas": 14,
+      "privacidad": "private",
+      "run_id": "46660205506",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

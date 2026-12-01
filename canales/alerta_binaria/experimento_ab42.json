@@ -1064,6 +1064,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-12-01T13:04:07.932187+00:00",
+      "youtube_id": "31wJpLv3VNI",
+      "url": "https://www.youtube.com/watch?v=31wJpLv3VNI",
+      "tema": "Cómo reconocer una oferta de trabajo que solicita pagos previos",
+      "titulo": "Cómo reconocer una oferta de trabajo que solicita pagos previos",
+      "grupo": "A",
+      "variante": "con_minijuego",
+      "modo_elegido": "alterno",
+      "asignacion": "prueba_finalizada",
+      "segundos": 33.297,
+      "fotos_diferentes": 4,
+      "fotogramas_escenas": 13,
+      "privacidad": "private",
+      "run_id": "46651979147",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

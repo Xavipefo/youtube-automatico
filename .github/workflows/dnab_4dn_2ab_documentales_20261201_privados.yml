@@ -1,0 +1,419 @@
+name: "DNAB - Cuatro documentales DN y dos AB privados 01-12"
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/dnab_4dn_2ab_documentales_20261201_privados.yml"
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: dnab-documentales-20261201
+  cancel-in-progress: false
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Validar seis temas pendientes y no reservados
+        run: |
+          python - <<'PY'
+          from lanzar_lotes_privados import nombres_disponibles
+          esperados = {"dato_nebular": ["las-lagrimas", "anillos-de-saturno", "geometria-universo", "submarinos-presion"], "alerta_binaria": ["doble-factor", "gestores-contrasenas"]}
+          for canal, ids in esperados.items():
+              disponibles, _ = nombres_disponibles(canal, "largo")
+              assert all(x in disponibles for x in ids), (canal, ids, disponibles)
+              print(canal, ids, "validados")
+          PY
+  dn1:
+    name: "dato_nebular - las-lagrimas"
+    needs: [comprobar]
+    if: ${{ always() && !cancelled() && needs.comprobar.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      GH_REPOSITORY: ${{ github.repository }}
+      CANAL: dato_nebular
+      TEMA: las-lagrimas
+      WORKFLOW: dato_nebular_documentales.yml
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Esperar ventana segura y solicitar un único documental privado
+        shell: bash
+        run: |
+          set -euo pipefail
+          for intento in $(seq 1 180); do
+            activos=0
+            for workflow in dato_nebular_documentales.yml alerta_binaria_largos.yml; do
+              n=$(gh api "repos/$GH_REPO/actions/workflows/$workflow/runs?per_page=50" --jq '[.workflow_runs[] | select(.status != "completed")] | length')
+              activos=$((activos+n))
+            done
+            if [ "$activos" -eq 0 ]; then
+              if [ "$CANAL" != "dato_nebular" ] || python comprobar_actividad_shorts_dn36.py --minutos-minimos 105; then
+                break
+              fi
+            fi
+            if [ "$intento" -eq 180 ]; then
+              echo "::error::No se ha encontrado una ventana segura"
+              exit 1
+            fi
+            sleep 60
+          done
+          git fetch origin main -q
+          git show "origin/main:canales/$CANAL/historial_largos.json" > /tmp/historial.json
+          if python -c 'import json,os,sys; sys.exit(0 if any(x.get("id")==os.environ["TEMA"] for x in json.load(open("/tmp/historial.json"))) else 1)'; then
+            echo "Tema ya registrado; se omite para evitar duplicados."
+            exit 0
+          fi
+          antes=$(gh api "repos/$GH_REPO/actions/workflows/$WORKFLOW/runs?per_page=30" --jq '[.workflow_runs[].id] | max // 0')
+          gh workflow run "$WORKFLOW" --repo "$GH_REPO" --ref main -f "tema_id=$TEMA"
+          id=""
+          for intento in $(seq 1 30); do
+            id=$(gh api "repos/$GH_REPO/actions/workflows/$WORKFLOW/runs?event=workflow_dispatch&per_page=30" --jq "[.workflow_runs[] | select(.id > $antes) | .id] | max // empty")
+            if [ -n "$id" ]; then break; fi
+            sleep 5
+          done
+          test -n "$id" || { echo "::error::No se ha localizado la ejecución solicitada; no se reintentará a ciegas"; exit 1; }
+          echo "Documental $TEMA: https://github.com/$GH_REPO/actions/runs/$id"
+          echo "- $CANAL / $TEMA: https://github.com/$GH_REPO/actions/runs/$id" >> "$GITHUB_STEP_SUMMARY"
+          gh run watch "$id" --repo "$GH_REPO" --exit-status --interval 20
+          git fetch origin main -q
+          git show "origin/main:canales/$CANAL/historial_largos.json" > /tmp/historial.json
+          python - <<'PY'
+          import json, os
+          h = json.load(open("/tmp/historial.json"))
+          v = next((x for x in h if x.get("id")==os.environ["TEMA"]), None)
+          assert v and v.get("privacidad")=="private", "No consta subida privada confirmada"
+          print("Subida privada registrada:", v.get("url"))
+          PY
+  ab1:
+    name: "alerta_binaria - doble-factor"
+    needs: [comprobar, dn1]
+    if: ${{ always() && !cancelled() && needs.comprobar.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      GH_REPOSITORY: ${{ github.repository }}
+      CANAL: alerta_binaria
+      TEMA: doble-factor
+      WORKFLOW: alerta_binaria_largos.yml
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Esperar ventana segura y solicitar un único documental privado
+        shell: bash
+        run: |
+          set -euo pipefail
+          for intento in $(seq 1 180); do
+            activos=0
+            for workflow in dato_nebular_documentales.yml alerta_binaria_largos.yml; do
+              n=$(gh api "repos/$GH_REPO/actions/workflows/$workflow/runs?per_page=50" --jq '[.workflow_runs[] | select(.status != "completed")] | length')
+              activos=$((activos+n))
+            done
+            if [ "$activos" -eq 0 ]; then
+              if [ "$CANAL" != "dato_nebular" ] || python comprobar_actividad_shorts_dn36.py --minutos-minimos 105; then
+                break
+              fi
+            fi
+            if [ "$intento" -eq 180 ]; then
+              echo "::error::No se ha encontrado una ventana segura"
+              exit 1
+            fi
+            sleep 60
+          done
+          git fetch origin main -q
+          git show "origin/main:canales/$CANAL/historial_largos.json" > /tmp/historial.json
+          if python -c 'import json,os,sys; sys.exit(0 if any(x.get("id")==os.environ["TEMA"] for x in json.load(open("/tmp/historial.json"))) else 1)'; then
+            echo "Tema ya registrado; se omite para evitar duplicados."
+            exit 0
+          fi
+          antes=$(gh api "repos/$GH_REPO/actions/workflows/$WORKFLOW/runs?per_page=30" --jq '[.workflow_runs[].id] | max // 0')
+          gh workflow run "$WORKFLOW" --repo "$GH_REPO" --ref main -f "tema_id=$TEMA"
+          id=""
+          for intento in $(seq 1 30); do
+            id=$(gh api "repos/$GH_REPO/actions/workflows/$WORKFLOW/runs?event=workflow_dispatch&per_page=30" --jq "[.workflow_runs[] | select(.id > $antes) | .id] | max // empty")
+            if [ -n "$id" ]; then break; fi
+            sleep 5
+          done
+          test -n "$id" || { echo "::error::No se ha localizado la ejecución solicitada; no se reintentará a ciegas"; exit 1; }
+          echo "Documental $TEMA: https://github.com/$GH_REPO/actions/runs/$id"
+          echo "- $CANAL / $TEMA: https://github.com/$GH_REPO/actions/runs/$id" >> "$GITHUB_STEP_SUMMARY"
+          gh run watch "$id" --repo "$GH_REPO" --exit-status --interval 20
+          git fetch origin main -q
+          git show "origin/main:canales/$CANAL/historial_largos.json" > /tmp/historial.json
+          python - <<'PY'
+          import json, os
+          h = json.load(open("/tmp/historial.json"))
+          v = next((x for x in h if x.get("id")==os.environ["TEMA"]), None)
+          assert v and v.get("privacidad")=="private", "No consta subida privada confirmada"
+          print("Subida privada registrada:", v.get("url"))
+          PY
+  dn2:
+    name: "dato_nebular - anillos-de-saturno"
+    needs: [comprobar, ab1]
+    if: ${{ always() && !cancelled() && needs.comprobar.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      GH_REPOSITORY: ${{ github.repository }}
+      CANAL: dato_nebular
+      TEMA: anillos-de-saturno
+      WORKFLOW: dato_nebular_documentales.yml
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Esperar ventana segura y solicitar un único documental privado
+        shell: bash
+        run: |
+          set -euo pipefail
+          for intento in $(seq 1 180); do
+            activos=0
+            for workflow in dato_nebular_documentales.yml alerta_binaria_largos.yml; do
+              n=$(gh api "repos/$GH_REPO/actions/workflows/$workflow/runs?per_page=50" --jq '[.workflow_runs[] | select(.status != "completed")] | length')
+              activos=$((activos+n))
+            done
+            if [ "$activos" -eq 0 ]; then
+              if [ "$CANAL" != "dato_nebular" ] || python comprobar_actividad_shorts_dn36.py --minutos-minimos 105; then
+                break
+              fi
+            fi
+            if [ "$intento" -eq 180 ]; then
+              echo "::error::No se ha encontrado una ventana segura"
+              exit 1
+            fi
+            sleep 60
+          done
+          git fetch origin main -q
+          git show "origin/main:canales/$CANAL/historial_largos.json" > /tmp/historial.json
+          if python -c 'import json,os,sys; sys.exit(0 if any(x.get("id")==os.environ["TEMA"] for x in json.load(open("/tmp/historial.json"))) else 1)'; then
+            echo "Tema ya registrado; se omite para evitar duplicados."
+            exit 0
+          fi
+          antes=$(gh api "repos/$GH_REPO/actions/workflows/$WORKFLOW/runs?per_page=30" --jq '[.workflow_runs[].id] | max // 0')
+          gh workflow run "$WORKFLOW" --repo "$GH_REPO" --ref main -f "tema_id=$TEMA"
+          id=""
+          for intento in $(seq 1 30); do
+            id=$(gh api "repos/$GH_REPO/actions/workflows/$WORKFLOW/runs?event=workflow_dispatch&per_page=30" --jq "[.workflow_runs[] | select(.id > $antes) | .id] | max // empty")
+            if [ -n "$id" ]; then break; fi
+            sleep 5
+          done
+          test -n "$id" || { echo "::error::No se ha localizado la ejecución solicitada; no se reintentará a ciegas"; exit 1; }
+          echo "Documental $TEMA: https://github.com/$GH_REPO/actions/runs/$id"
+          echo "- $CANAL / $TEMA: https://github.com/$GH_REPO/actions/runs/$id" >> "$GITHUB_STEP_SUMMARY"
+          gh run watch "$id" --repo "$GH_REPO" --exit-status --interval 20
+          git fetch origin main -q
+          git show "origin/main:canales/$CANAL/historial_largos.json" > /tmp/historial.json
+          python - <<'PY'
+          import json, os
+          h = json.load(open("/tmp/historial.json"))
+          v = next((x for x in h if x.get("id")==os.environ["TEMA"]), None)
+          assert v and v.get("privacidad")=="private", "No consta subida privada confirmada"
+          print("Subida privada registrada:", v.get("url"))
+          PY
+  ab2:
+    name: "alerta_binaria - gestores-contrasenas"
+    needs: [comprobar, dn2]
+    if: ${{ always() && !cancelled() && needs.comprobar.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      GH_REPOSITORY: ${{ github.repository }}
+      CANAL: alerta_binaria
+      TEMA: gestores-contrasenas
+      WORKFLOW: alerta_binaria_largos.yml
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Esperar ventana segura y solicitar un único documental privado
+        shell: bash
+        run: |
+          set -euo pipefail
+          for intento in $(seq 1 180); do
+            activos=0
+            for workflow in dato_nebular_documentales.yml alerta_binaria_largos.yml; do
+              n=$(gh api "repos/$GH_REPO/actions/workflows/$workflow/runs?per_page=50" --jq '[.workflow_runs[] | select(.status != "completed")] | length')
+              activos=$((activos+n))
+            done
+            if [ "$activos" -eq 0 ]; then
+              if [ "$CANAL" != "dato_nebular" ] || python comprobar_actividad_shorts_dn36.py --minutos-minimos 105; then
+                break
+              fi
+            fi
+            if [ "$intento" -eq 180 ]; then
+              echo "::error::No se ha encontrado una ventana segura"
+              exit 1
+            fi
+            sleep 60
+          done
+          git fetch origin main -q
+          git show "origin/main:canales/$CANAL/historial_largos.json" > /tmp/historial.json
+          if python -c 'import json,os,sys; sys.exit(0 if any(x.get("id")==os.environ["TEMA"] for x in json.load(open("/tmp/historial.json"))) else 1)'; then
+            echo "Tema ya registrado; se omite para evitar duplicados."
+            exit 0
+          fi
+          antes=$(gh api "repos/$GH_REPO/actions/workflows/$WORKFLOW/runs?per_page=30" --jq '[.workflow_runs[].id] | max // 0')
+          gh workflow run "$WORKFLOW" --repo "$GH_REPO" --ref main -f "tema_id=$TEMA"
+          id=""
+          for intento in $(seq 1 30); do
+            id=$(gh api "repos/$GH_REPO/actions/workflows/$WORKFLOW/runs?event=workflow_dispatch&per_page=30" --jq "[.workflow_runs[] | select(.id > $antes) | .id] | max // empty")
+            if [ -n "$id" ]; then break; fi
+            sleep 5
+          done
+          test -n "$id" || { echo "::error::No se ha localizado la ejecución solicitada; no se reintentará a ciegas"; exit 1; }
+          echo "Documental $TEMA: https://github.com/$GH_REPO/actions/runs/$id"
+          echo "- $CANAL / $TEMA: https://github.com/$GH_REPO/actions/runs/$id" >> "$GITHUB_STEP_SUMMARY"
+          gh run watch "$id" --repo "$GH_REPO" --exit-status --interval 20
+          git fetch origin main -q
+          git show "origin/main:canales/$CANAL/historial_largos.json" > /tmp/historial.json
+          python - <<'PY'
+          import json, os
+          h = json.load(open("/tmp/historial.json"))
+          v = next((x for x in h if x.get("id")==os.environ["TEMA"]), None)
+          assert v and v.get("privacidad")=="private", "No consta subida privada confirmada"
+          print("Subida privada registrada:", v.get("url"))
+          PY
+  dn3:
+    name: "dato_nebular - geometria-universo"
+    needs: [comprobar, ab2]
+    if: ${{ always() && !cancelled() && needs.comprobar.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      GH_REPOSITORY: ${{ github.repository }}
+      CANAL: dato_nebular
+      TEMA: geometria-universo
+      WORKFLOW: dato_nebular_documentales.yml
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Esperar ventana segura y solicitar un único documental privado
+        shell: bash
+        run: |
+          set -euo pipefail
+          for intento in $(seq 1 180); do
+            activos=0
+            for workflow in dato_nebular_documentales.yml alerta_binaria_largos.yml; do
+              n=$(gh api "repos/$GH_REPO/actions/workflows/$workflow/runs?per_page=50" --jq '[.workflow_runs[] | select(.status != "completed")] | length')
+              activos=$((activos+n))
+            done
+            if [ "$activos" -eq 0 ]; then
+              if [ "$CANAL" != "dato_nebular" ] || python comprobar_actividad_shorts_dn36.py --minutos-minimos 105; then
+                break
+              fi
+            fi
+            if [ "$intento" -eq 180 ]; then
+              echo "::error::No se ha encontrado una ventana segura"
+              exit 1
+            fi
+            sleep 60
+          done
+          git fetch origin main -q
+          git show "origin/main:canales/$CANAL/historial_largos.json" > /tmp/historial.json
+          if python -c 'import json,os,sys; sys.exit(0 if any(x.get("id")==os.environ["TEMA"] for x in json.load(open("/tmp/historial.json"))) else 1)'; then
+            echo "Tema ya registrado; se omite para evitar duplicados."
+            exit 0
+          fi
+          antes=$(gh api "repos/$GH_REPO/actions/workflows/$WORKFLOW/runs?per_page=30" --jq '[.workflow_runs[].id] | max // 0')
+          gh workflow run "$WORKFLOW" --repo "$GH_REPO" --ref main -f "tema_id=$TEMA"
+          id=""
+          for intento in $(seq 1 30); do
+            id=$(gh api "repos/$GH_REPO/actions/workflows/$WORKFLOW/runs?event=workflow_dispatch&per_page=30" --jq "[.workflow_runs[] | select(.id > $antes) | .id] | max // empty")
+            if [ -n "$id" ]; then break; fi
+            sleep 5
+          done
+          test -n "$id" || { echo "::error::No se ha localizado la ejecución solicitada; no se reintentará a ciegas"; exit 1; }
+          echo "Documental $TEMA: https://github.com/$GH_REPO/actions/runs/$id"
+          echo "- $CANAL / $TEMA: https://github.com/$GH_REPO/actions/runs/$id" >> "$GITHUB_STEP_SUMMARY"
+          gh run watch "$id" --repo "$GH_REPO" --exit-status --interval 20
+          git fetch origin main -q
+          git show "origin/main:canales/$CANAL/historial_largos.json" > /tmp/historial.json
+          python - <<'PY'
+          import json, os
+          h = json.load(open("/tmp/historial.json"))
+          v = next((x for x in h if x.get("id")==os.environ["TEMA"]), None)
+          assert v and v.get("privacidad")=="private", "No consta subida privada confirmada"
+          print("Subida privada registrada:", v.get("url"))
+          PY
+  dn4:
+    name: "dato_nebular - submarinos-presion"
+    needs: [comprobar, dn3]
+    if: ${{ always() && !cancelled() && needs.comprobar.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      GH_REPOSITORY: ${{ github.repository }}
+      CANAL: dato_nebular
+      TEMA: submarinos-presion
+      WORKFLOW: dato_nebular_documentales.yml
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Esperar ventana segura y solicitar un único documental privado
+        shell: bash
+        run: |
+          set -euo pipefail
+          for intento in $(seq 1 180); do
+            activos=0
+            for workflow in dato_nebular_documentales.yml alerta_binaria_largos.yml; do
+              n=$(gh api "repos/$GH_REPO/actions/workflows/$workflow/runs?per_page=50" --jq '[.workflow_runs[] | select(.status != "completed")] | length')
+              activos=$((activos+n))
+            done
+            if [ "$activos" -eq 0 ]; then
+              if [ "$CANAL" != "dato_nebular" ] || python comprobar_actividad_shorts_dn36.py --minutos-minimos 105; then
+                break
+              fi
+            fi
+            if [ "$intento" -eq 180 ]; then
+              echo "::error::No se ha encontrado una ventana segura"
+              exit 1
+            fi
+            sleep 60
+          done
+          git fetch origin main -q
+          git show "origin/main:canales/$CANAL/historial_largos.json" > /tmp/historial.json
+          if python -c 'import json,os,sys; sys.exit(0 if any(x.get("id")==os.environ["TEMA"] for x in json.load(open("/tmp/historial.json"))) else 1)'; then
+            echo "Tema ya registrado; se omite para evitar duplicados."
+            exit 0
+          fi
+          antes=$(gh api "repos/$GH_REPO/actions/workflows/$WORKFLOW/runs?per_page=30" --jq '[.workflow_runs[].id] | max // 0')
+          gh workflow run "$WORKFLOW" --repo "$GH_REPO" --ref main -f "tema_id=$TEMA"
+          id=""
+          for intento in $(seq 1 30); do
+            id=$(gh api "repos/$GH_REPO/actions/workflows/$WORKFLOW/runs?event=workflow_dispatch&per_page=30" --jq "[.workflow_runs[] | select(.id > $antes) | .id] | max // empty")
+            if [ -n "$id" ]; then break; fi
+            sleep 5
+          done
+          test -n "$id" || { echo "::error::No se ha localizado la ejecución solicitada; no se reintentará a ciegas"; exit 1; }
+          echo "Documental $TEMA: https://github.com/$GH_REPO/actions/runs/$id"
+          echo "- $CANAL / $TEMA: https://github.com/$GH_REPO/actions/runs/$id" >> "$GITHUB_STEP_SUMMARY"
+          gh run watch "$id" --repo "$GH_REPO" --exit-status --interval 20
+          git fetch origin main -q
+          git show "origin/main:canales/$CANAL/historial_largos.json" > /tmp/historial.json
+          python - <<'PY'
+          import json, os
+          h = json.load(open("/tmp/historial.json"))
+          v = next((x for x in h if x.get("id")==os.environ["TEMA"]), None)
+          assert v and v.get("privacidad")=="private", "No consta subida privada confirmada"
+          print("Subida privada registrada:", v.get("url"))
+          PY

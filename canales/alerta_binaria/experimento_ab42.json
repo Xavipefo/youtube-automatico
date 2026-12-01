@@ -888,6 +888,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-12-01T12:13:04.603690+00:00",
+      "youtube_id": "oGOPdAS6_lU",
+      "url": "https://www.youtube.com/watch?v=oGOPdAS6_lU",
+      "tema": "Cómo reconocer una videollamada con una identidad suplantada",
+      "titulo": "Cómo reconocer una videollamada con una identidad suplantada",
+      "grupo": "A",
+      "variante": "con_minijuego",
+      "modo_elegido": "alterno",
+      "asignacion": "prueba_finalizada",
+      "segundos": 34.714,
+      "fotos_diferentes": 4,
+      "fotogramas_escenas": 14,
+      "privacidad": "private",
+      "run_id": "46643255371",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

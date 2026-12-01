@@ -1,0 +1,64 @@
+name: DN - Reparar miniaturas lágrimas y geometría
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/dn_reparar_miniaturas_20261201.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  reparar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      CANAL: dato_nebular
+      YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+      YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
+      YOUTUBE_CHANNEL_ID: ${{ secrets.YOUTUBE_CHANNEL_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install pillow requests google-api-python-client google-auth-oauthlib google-auth-httplib2
+      - name: Crear seis portadas temáticas
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib
+          from generar_portadas_neon_nebular import dibujar, guardar_jpg
+          from generar_presentacion_larga import titulos_y_textos
+          temas = {"las-lagrimas": "Las lágrimas", "geometria-universo": "Geometría del universo"}
+          hashes = set()
+          for id, tema in temas.items():
+              carpeta = Path("portadas_reparadas") / id
+              carpeta.mkdir(parents=True, exist_ok=True)
+              _, textos, _ = titulos_y_textos({"id": id, "tema": tema})
+              for i, texto in enumerate(textos):
+                  ruta = carpeta / f"miniatura_{i+1}.jpg"
+                  guardar_jpg(dibujar(tema, texto, i, "largo"), ruta)
+                  hashes.add(hashlib.sha256(ruta.read_bytes()).hexdigest())
+          assert len(hashes) == 6
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: seis-miniaturas-corregidas
+          path: portadas_reparadas/
+      - name: Actualizar únicamente miniaturas principales existentes
+        run: |
+          python - <<'PY'
+          import os
+          from subir_youtube import obtener_cliente_youtube, verificar_canal
+          from googleapiclient.http import MediaFileUpload
+          youtube = obtener_cliente_youtube()
+          verificar_canal(youtube, "dato_nebular")
+          videos = {"las-lagrimas": "aO3rz2c2pqg", "geometria-universo": "FZKN8S6AxkA"}
+          datos = youtube.videos().list(part="snippet,status", id=",".join(videos.values())).execute()["items"]
+          assert len(datos) == 2
+          for item in datos:
+              assert item["snippet"]["channelId"] == os.environ["YOUTUBE_CHANNEL_ID"]
+              assert item["status"]["privacyStatus"] == "private"
+          for tema, vid in videos.items():
+              youtube.thumbnails().set(videoId=vid, media_body=MediaFileUpload(f"portadas_reparadas/{tema}/miniatura_1.jpg", mimetype="image/jpeg")).execute()
+              print("Miniatura aceptada:", tema, vid)
+          PY

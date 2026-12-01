@@ -54,6 +54,16 @@ LIMITE_MINIATURA = 2 * 1024 * 1024
 
 IDEAS = {
 
+    "las-lagrimas": {
+        "titulos": ["Las lágrimas: por qué lloramos", "La ciencia de las lágrimas humanas", "Qué revela una lágrima sobre nuestro cuerpo"],
+        "miniaturas": ["¿POR QUÉ LLORAMOS?", "ANATOMÍA DE UNA LÁGRIMA", "LÁGRIMAS Y EMOCIONES"],
+        "resumen": "La ciencia de las lágrimas y sus funciones en el organismo.",
+    },
+    "geometria-universo": {
+        "titulos": ["La geometría del universo", "¿Qué forma tiene el universo?", "La curvatura del espacio explicada"],
+        "miniaturas": ["¿QUÉ FORMA TIENE?", "GEOMETRÍA DEL UNIVERSO", "EL ESPACIO SE CURVA"],
+        "resumen": "Una exploración de la geometría y la curvatura del universo.",
+    },
     "agujeros-negros": {
 
         "titulos": [
@@ -529,11 +539,11 @@ def titulos_y_textos(tema):
 
     miniaturas = [
 
-        "DESCÚBRELO",
+        " ".join(base.split()[:5]).upper(),
 
-        "LA CIENCIA EXPLICA",
+        " ".join(base.split()[-5:]).upper() + "?",
 
-        "MÁS ALLÁ",
+        "CIENCIA: " + " ".join(base.split()[:4]).upper(),
 
     ]
 

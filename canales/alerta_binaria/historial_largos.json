@@ -47,5 +47,12 @@
     "url": "https://www.youtube.com/watch?v=heV_RyvsrVU",
     "privacidad": "private",
     "fecha_utc": "2026-12-02T01:04:30.890202+00:00"
+  },
+  {
+    "id": "privacidad-redes",
+    "video_id": "rC9XYkjTyS0",
+    "url": "https://www.youtube.com/watch?v=rC9XYkjTyS0",
+    "privacidad": "private",
+    "fecha_utc": "2026-12-02T01:28:30.212942+00:00"
   }
 ]

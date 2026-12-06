@@ -651,9 +651,13 @@ def buscar_foto(
 
         return None
 
-    for pagina in datos.get(
-        "query", {}
-    ).get("pages", []):
+    paginas = datos.get("query", {}).get("pages", [])
+    rechazos = {}
+
+    def rechazar(motivo):
+        rechazos[motivo] = rechazos.get(motivo, 0) + 1
+
+    for pagina in paginas:
 
         info = next(
             iter(
@@ -663,12 +667,14 @@ def buscar_foto(
         )
 
         if not info:
+            rechazar('sin_imageinfo')
             continue
 
         if info.get("mime") not in (
             "image/jpeg",
             "image/png"
         ):
+            rechazar("formato_no_admitido")
             continue
 
         titulo = pagina.get(
@@ -687,12 +693,14 @@ def buscar_foto(
             )
             for p in IGNORAR_ARCHIVOS
         ):
+            rechazar('titulo_excluido')
             continue
 
         if not any(
             palabras_contiene(nombre, p)
             for p in pistas
         ):
+            rechazar('titulo_sin_coincidencia')
             continue
 
         fuente_url = info.get(
@@ -710,6 +718,7 @@ def buscar_foto(
             fuente_url in fuentes_usadas
             or not url_wikimedia_foto_valida(archivo_url)
         ):
+            rechazar('fuente_repetida_o_url_invalida')
             continue
 
         metadatos = info.get(
@@ -751,6 +760,7 @@ def buscar_foto(
                 "https://commons.wikimedia.org/"
             )
         ):
+            rechazar("licencia_o_fuente_no_admitida")
             continue
 
         if (
@@ -760,6 +770,7 @@ def buscar_foto(
                 or not licencia_url
             )
         ):
+            rechazar('atribucion_incompleta')
             continue
 
         try:
@@ -779,6 +790,7 @@ def buscar_foto(
                     or imagen.width * imagen.height
                     > 20_000_000
                 ):
+                    rechazar('resolucion_no_admitida')
                     continue
 
                 foto = imagen.convert(
@@ -800,12 +812,15 @@ def buscar_foto(
             TimeoutError
         ) as error:
 
+            rechazar("error_descarga_o_decodificacion")
             print(
                 "Fotografía descartada:",
                 str(error)[:100],
                 flush=True
             )
 
+    print("DN-107: consulta sin foto válida:", consulta,
+          "candidatos:", len(paginas), "rechazos:", rechazos, flush=True)
     return None
 
 

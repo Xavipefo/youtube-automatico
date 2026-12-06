@@ -1,0 +1,182 @@
+name: "DN 06-12 - Quince Shorts científicos privados adicionales"
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/dn_quince_shorts_adicionales_20261206.yml"
+permissions:
+  actions: write
+  contents: read
+concurrency:
+  group: dn-quince-shorts-20261206-adicionales
+  cancel-in-progress: false
+jobs:
+  tramo1:
+    name: "Shorts 1–5"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Solicitar cinco Shorts nuevos consecutivos con preflight visual DN-106
+        shell: bash
+        run: |
+          set -euo pipefail
+          workflow=dato_nebular_publicar.yml
+          fallos=0
+          temas=("Qué sucede cuando dos galaxias se encuentran" "Cómo funciona una cámara térmica" "Qué hace especial a Plutón" "Cómo funciona la visión nocturna" "Cómo funciona la fibra óptica bajo el mar")
+          for i in 1 2 3 4 5; do
+            tema="${temas[$((i-1))]}"
+            for n in $(seq 1 240); do
+              activos=$(gh api "repos/$GH_REPO/actions/workflows/$workflow/runs?per_page=30" --jq '[.workflow_runs[] | select(.status!="completed")] | length')
+              [ "$activos" -eq 0 ] && break
+              sleep 15
+            done
+            [ "$activos" -eq 0 ] || exit 1
+            antes=$(gh api "repos/$GH_REPO/actions/workflows/$workflow/runs?per_page=20" --jq '[.workflow_runs[].id] | max // 0')
+            if ! gh workflow run "$workflow" --repo "$GH_REPO" --ref main -f "tema_prueba=$tema"; then
+              fallos=$((fallos+1))
+              continue
+            fi
+            id=""
+            for n in $(seq 1 60); do
+              id=$(gh api "repos/$GH_REPO/actions/workflows/$workflow/runs?per_page=20" --jq "[.workflow_runs[] | select(.id > $antes and .event == \"workflow_dispatch\") | .id] | max // empty")
+              [ -n "$id" ] && break
+              sleep 10
+            done
+            if [ -z "$id" ]; then
+              fallos=$((fallos+1))
+              continue
+            fi
+            echo "Short $i/5: https://github.com/$GH_REPO/actions/runs/$id"
+            final=""
+            for n in $(seq 1 250); do
+              estado=$(gh api "repos/$GH_REPO/actions/runs/$id" --jq .status)
+              if [ "$estado" = completed ]; then
+                final=$(gh api "repos/$GH_REPO/actions/runs/$id" --jq .conclusion)
+                break
+              fi
+              sleep 15
+            done
+            echo "- Short $i — $final — [ejecución $id](https://github.com/$GH_REPO/actions/runs/$id)" >> "$GITHUB_STEP_SUMMARY"
+            if [ "$final" != success ]; then
+              fallos=$((fallos+1))
+              # No repetir automáticamente una subida de resultado incierto.
+            fi
+          done
+          [ "$fallos" -eq 0 ]
+  tramo2:
+    name: "Shorts 6–10"
+    needs: [tramo1]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Solicitar cinco Shorts nuevos consecutivos con preflight visual DN-106
+        shell: bash
+        run: |
+          set -euo pipefail
+          workflow=dato_nebular_publicar.yml
+          fallos=0
+          temas=("Cómo se consiguió la primera imagen de un agujero negro" "Cómo se estudia Europa, luna de Júpiter" "Cómo funcionan los isótopos" "Cómo se estudia el esmalte dental" "Cómo se estudia la dispersión de la luz")
+          for i in 1 2 3 4 5; do
+            tema="${temas[$((i-1))]}"
+            for n in $(seq 1 240); do
+              activos=$(gh api "repos/$GH_REPO/actions/workflows/$workflow/runs?per_page=30" --jq '[.workflow_runs[] | select(.status!="completed")] | length')
+              [ "$activos" -eq 0 ] && break
+              sleep 15
+            done
+            [ "$activos" -eq 0 ] || exit 1
+            antes=$(gh api "repos/$GH_REPO/actions/workflows/$workflow/runs?per_page=20" --jq '[.workflow_runs[].id] | max // 0')
+            if ! gh workflow run "$workflow" --repo "$GH_REPO" --ref main -f "tema_prueba=$tema"; then
+              fallos=$((fallos+1))
+              continue
+            fi
+            id=""
+            for n in $(seq 1 60); do
+              id=$(gh api "repos/$GH_REPO/actions/workflows/$workflow/runs?per_page=20" --jq "[.workflow_runs[] | select(.id > $antes and .event == \"workflow_dispatch\") | .id] | max // empty")
+              [ -n "$id" ] && break
+              sleep 10
+            done
+            if [ -z "$id" ]; then
+              fallos=$((fallos+1))
+              continue
+            fi
+            echo "Short $i/5: https://github.com/$GH_REPO/actions/runs/$id"
+            final=""
+            for n in $(seq 1 250); do
+              estado=$(gh api "repos/$GH_REPO/actions/runs/$id" --jq .status)
+              if [ "$estado" = completed ]; then
+                final=$(gh api "repos/$GH_REPO/actions/runs/$id" --jq .conclusion)
+                break
+              fi
+              sleep 15
+            done
+            echo "- Short $i — $final — [ejecución $id](https://github.com/$GH_REPO/actions/runs/$id)" >> "$GITHUB_STEP_SUMMARY"
+            if [ "$final" != success ]; then
+              fallos=$((fallos+1))
+              # No repetir automáticamente una subida de resultado incierto.
+            fi
+          done
+          [ "$fallos" -eq 0 ]
+  tramo3:
+    name: "Shorts 11–15"
+    needs: [tramo2]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Solicitar cinco Shorts nuevos consecutivos con preflight visual DN-106
+        shell: bash
+        run: |
+          set -euo pipefail
+          workflow=dato_nebular_publicar.yml
+          fallos=0
+          temas=("Qué tiene de sorprendente la relatividad general" "Por qué los dedos se arrugan dentro del agua" "Cómo consigue el cuerpo mantener su temperatura" "Cómo se estudia Encélado" "Qué tiene de sorprendente la Vía Láctea")
+          for i in 1 2 3 4 5; do
+            tema="${temas[$((i-1))]}"
+            for n in $(seq 1 240); do
+              activos=$(gh api "repos/$GH_REPO/actions/workflows/$workflow/runs?per_page=30" --jq '[.workflow_runs[] | select(.status!="completed")] | length')
+              [ "$activos" -eq 0 ] && break
+              sleep 15
+            done
+            [ "$activos" -eq 0 ] || exit 1
+            antes=$(gh api "repos/$GH_REPO/actions/workflows/$workflow/runs?per_page=20" --jq '[.workflow_runs[].id] | max // 0')
+            if ! gh workflow run "$workflow" --repo "$GH_REPO" --ref main -f "tema_prueba=$tema"; then
+              fallos=$((fallos+1))
+              continue
+            fi
+            id=""
+            for n in $(seq 1 60); do
+              id=$(gh api "repos/$GH_REPO/actions/workflows/$workflow/runs?per_page=20" --jq "[.workflow_runs[] | select(.id > $antes and .event == \"workflow_dispatch\") | .id] | max // empty")
+              [ -n "$id" ] && break
+              sleep 10
+            done
+            if [ -z "$id" ]; then
+              fallos=$((fallos+1))
+              continue
+            fi
+            echo "Short $i/5: https://github.com/$GH_REPO/actions/runs/$id"
+            final=""
+            for n in $(seq 1 250); do
+              estado=$(gh api "repos/$GH_REPO/actions/runs/$id" --jq .status)
+              if [ "$estado" = completed ]; then
+                final=$(gh api "repos/$GH_REPO/actions/runs/$id" --jq .conclusion)
+                break
+              fi
+              sleep 15
+            done
+            echo "- Short $i — $final — [ejecución $id](https://github.com/$GH_REPO/actions/runs/$id)" >> "$GITHUB_STEP_SUMMARY"
+            if [ "$final" != success ]; then
+              fallos=$((fallos+1))
+              # No repetir automáticamente una subida de resultado incierto.
+            fi
+          done
+          [ "$fallos" -eq 0 ]

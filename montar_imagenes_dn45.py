@@ -52,13 +52,18 @@ FAMILIAS = (
         ("Pagothenia borchgrevinki", ("pagothenia", "borchgrevinki")),
         ("Antarctic fish underwater", ("antarctic fish", "icefish")),
     )),
+    # DN-107: nombres reales y licencias CC BY comprobados en Commons.
+    # No aceptar fotos NC, SA, ni ilustraciones; el proveedor revalida cada archivo.
     (("dedos se arrugan", "dedos arrugados", "piel arrugada por agua"), (
-        ("wrinkled fingers water", ("wrinkled fingers", "water wrinkles")),
-        ("pruney fingers", ("pruney fingers", "prune fingers")),
-        ("water induced finger wrinkling", ("finger wrinkling", "wrinkled fingers")),
-        ("wrinkled fingertips water", ("wrinkled fingertips", "wrinkled fingers")),
-        ("water immersion wrinkled skin", ("wrinkled fingers", "wrinkled fingertips")),
-        ("finger wrinkles after bath", ("finger wrinkles", "wrinkled fingers")),
+        ("File:Wrinkly Fingers 001.JPG", ("wrinkly fingers",)),
+        ("File:Soaked hands.jpg", ("soaked hands",)),
+        ("File:Wrinkly Fingers 002.JPG", ("wrinkly fingers",)),
+        ("File:Wrinkly Fingers 003.JPG", ("wrinkly fingers",)),
+        ("wrinkly fingers", ("wrinkly fingers", "wrinkled fingers")),
+        ("soaked hands", ("soaked hands", "wrinkly fingers")),
+        ("pruney skin", ("pruney skin", "pruney fingers")),
+        ("incategory:\"Pruney skin\"", ("wrinkly fingers", "wrinkled fingers")),
+        ("water immersion wrinkling", ("finger wrinkling", "wrinkly fingers")),
     )),
     (("estornuden con la luz", "estornudo fotico", "reflejo fotico"), (
         ("human sneezing photograph", ("sneezing", "sneeze")),
@@ -68,13 +73,18 @@ FAMILIAS = (
         ("sneezing close up", ("sneezing", "sneeze")),
         ("photic sneeze reflex", ("photic sneeze",)),
     )),
+    # DN-107: sudoración, glándulas sudoríparas y medición corporal.
+    # Los nombres exactos evitan confundir el fenómeno con calor ambiental.
     (("cuerpo mantener su temperatura", "termorregulacion humana"), (
-        ("human body thermography", ("thermography", "thermogram")),
-        ("human thermal image infrared", ("thermal image", "thermography")),
-        ("human sweating skin photograph", ("sweating", "sweat")),
-        ("human skin infrared thermogram", ("thermogram", "thermography")),
-        ("human face thermography", ("thermography", "thermogram")),
-        ("human body infrared thermography", ("thermography", "thermogram")),
+        ("File:A man sweats while running during a humid heatwave in Hong Kong.jpg", ("man sweats",)),
+        ("File:Man Sweating MIN.jpg", ("man sweating",)),
+        ("File:Demonstration of Sweat.jpg", ("demonstration of sweat",)),
+        ("File:Sudoripara Acino secretora mioepitelial.png", ("sudoripara acino",)),
+        ("File:Digital Body Thermometer in Restaurant.jpg", ("digital body thermometer",)),
+        ("File:Digital IR-Thermometer.jpg", ("digital ir thermometer",)),
+        ("human thermography", ("thermography", "thermogram")),
+        ("incategory:\"Thermal images of people\"", ("thermal image", "thermography", "thermogram")),
+        ("incategory:\"People sweating\"", ("sweating", "sweats", "perspiration")),
     )),
     # DN-103: fósiles marinos, evidencias geológicas de antiguos océanos.
     # No sirve una playa actual ni un objeto decorativo: el archivo debe

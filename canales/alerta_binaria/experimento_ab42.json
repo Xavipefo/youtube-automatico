@@ -1328,6 +1328,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-12-06T15:26:59.436958+00:00",
+      "youtube_id": "2f7TcdlsLFE",
+      "url": "https://www.youtube.com/watch?v=2f7TcdlsLFE",
+      "tema": "Cómo reconocer un QR colocado sobre otro código original",
+      "titulo": "Cómo reconocer un QR colocado sobre otro código original",
+      "grupo": "A",
+      "variante": "con_minijuego",
+      "modo_elegido": "alterno",
+      "asignacion": "prueba_finalizada",
+      "segundos": 29.164,
+      "fotos_diferentes": 7,
+      "fotogramas_escenas": 12,
+      "privacidad": "private",
+      "run_id": "47666467584",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

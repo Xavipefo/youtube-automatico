@@ -1,0 +1,79 @@
+name: "DN 06-12 - Recuperar Short temperatura corporal"
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/dn_reintentar_temperatura_corporal_20261206.yml"
+permissions:
+  actions: write
+  contents: read
+concurrency:
+  group: dn-recuperar-temperatura-20261206
+  cancel-in-progress: false
+jobs:
+  producir:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Esperar finalización del reintento de dedos arrugados
+        shell: bash
+        run: |
+          set -euo pipefail
+          for n in $(seq 1 480); do
+            estado=$(gh api "repos/$GH_REPO/actions/runs/47673939623" --jq .status)
+            [ "$estado" = completed ] && break
+            sleep 15
+          done
+          [ "$estado" = completed ]
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Reintentar el Short fallido sin reducir la validación visual
+        shell: bash
+        run: |
+          set -euo pipefail
+          workflow=dato_nebular_publicar.yml
+          fallos=0
+          temas=("Cómo consigue el cuerpo mantener su temperatura")
+          for i in 1; do
+            tema="${temas[$((i-1))]}"
+            git fetch origin main -q
+            if TEMA="$tema" python -c 'import json,os,subprocess,sys; sys.exit(0 if os.environ["TEMA"] in json.loads(subprocess.check_output(["git","show","origin/main:canales/dato_nebular/historial_temas.json"],text=True)) else 1)'; then
+              echo "Tema ya registrado; no duplicar."
+              exit 0
+            fi
+            for n in $(seq 1 240); do
+              activos=$(gh api "repos/$GH_REPO/actions/workflows/$workflow/runs?per_page=30" --jq '[.workflow_runs[] | select(.status!="completed")] | length')
+              [ "$activos" -eq 0 ] && break
+              sleep 15
+            done
+            [ "$activos" -eq 0 ] || exit 1
+            antes=$(gh api "repos/$GH_REPO/actions/workflows/$workflow/runs?per_page=20" --jq '[.workflow_runs[].id] | max // 0')
+            gh workflow run "$workflow" --repo "$GH_REPO" --ref main -f "tema_prueba=$tema"
+            id=""
+            for n in $(seq 1 60); do
+              id=$(gh api "repos/$GH_REPO/actions/workflows/$workflow/runs?per_page=20" --jq "[.workflow_runs[] | select(.id > $antes and .event == \"workflow_dispatch\") | .id] | max // empty")
+              [ -n "$id" ] && break
+              sleep 10
+            done
+            [ -n "$id" ] || exit 1
+            echo "Short $i/1: https://github.com/$GH_REPO/actions/runs/$id"
+            final=""
+            for n in $(seq 1 250); do
+              estado=$(gh api "repos/$GH_REPO/actions/runs/$id" --jq .status)
+              if [ "$estado" = completed ]; then
+                final=$(gh api "repos/$GH_REPO/actions/runs/$id" --jq .conclusion)
+                break
+              fi
+              sleep 15
+            done
+            echo "- Short $i — $final — [ejecución $id](https://github.com/$GH_REPO/actions/runs/$id)" >> "$GITHUB_STEP_SUMMARY"
+            if [ "$final" != success ]; then
+              fallos=$((fallos+1))
+              # No repetir automáticamente una subida de resultado incierto.
+            fi
+          done
+          [ "$fallos" -eq 0 ]

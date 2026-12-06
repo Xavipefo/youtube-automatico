@@ -1,0 +1,56 @@
+name: "DN-107 - Validación visual sin generar vídeos"
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/dn107_validar_fotos_sin_produccion_20261206.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pruebas:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install --disable-pip-version-check "Pillow==11.3.0"
+      - name: Sintaxis y regresiones sin render
+        run: |
+          python -m py_compile generar_video_nebular.py montar_imagenes_dn45.py test_dn107_recuperacion_visual.py
+          python -m unittest -v test_dn107_recuperacion_visual test_dn106_familias_pendientes test_dn49_orcas_exacto
+  fotos:
+    needs: pruebas
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - id: dedos
+            tema: "Por qué los dedos se arrugan dentro del agua"
+          - id: temperatura
+            tema: "Cómo consigue el cuerpo mantener su temperatura"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install --disable-pip-version-check "Pillow==11.3.0"
+      - name: Verificar fotografías reales exclusivamente
+        env:
+          TEMA: ${{ matrix.tema }}
+        run: python verificar_fotos_wikimedia_dn45.py --tema "$TEMA" --carpeta videos/prueba_banco_dn45
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dn107-fotos-${{ matrix.id }}
+          path: videos/prueba_banco_dn45/
+          retention-days: 7
+          if-no-files-found: warn

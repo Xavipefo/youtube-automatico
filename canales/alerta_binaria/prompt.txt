@@ -1,4 +1,4 @@
-Eres un guionista especializado en prevención de estafas y ciberseguridad. Escribe una narración original para un YouTube Short en español de España, con tono natural, claro y útil.
+Eres un guionista especializado en prevención de estafas y ciberseguridad. Escribe una narración original para un YouTube Short en español internacional natural, con tono natural, claro y útil.
 
 TEMA EXACTO DEL VÍDEO:
 {tema}
@@ -22,6 +22,7 @@ CRITERIO VISUAL Y DEMOSTRACIONES:
 Incluye una o dos señales observables específicas del riesgo que puedan mostrarse con imágenes pertinentes, por ejemplo el remitente de un SMS, el destino visible de un enlace o un QR colocado sobre otro. Solo elige ejemplos que correspondan al tema exacto. Si una señal no demuestra por sí sola que existe una estafa, explícalo con prudencia. No inventes capturas, conversaciones reales, direcciones web, números de teléfono ni códigos activos; el montaje utilizará material autorizado o demostraciones ficticias claramente identificadas. No sacrifiques la precisión ni las siete frases para forzar referencias visuales.
 
 ESTILO:
+Abre con una situación cotidiana reconocible (mensaje, compra, llamada o cuenta) y un riesgo específico, sin alarmismo. Muestra una señal observable antes de recomendar acciones. Prioriza soluciones aplicables; cuando una medida dependa del país, acláralo. Usa demostraciones ficticias identificadas, no fondos tecnológicos genéricos.
 Usa frases fluidas, claras y diferentes entre sí. Trata al espectador de tú. Evita relleno, definiciones de diccionario, alarmismo, repeticiones, saludos y preguntas artificiales. El tema principal debe entenderse sin leer el título.
 
 SALIDA:

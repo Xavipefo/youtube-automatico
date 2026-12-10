@@ -483,6 +483,10 @@ def plan_busquedas(tema, guion=""):
     for vocabulario, consultas in FAMILIAS:
         if any(_contiene(tema, palabra) for palabra in vocabulario):
             return list(consultas)
+    from familias_visuales_dn108 import FAMILIAS as familias_offline
+    for claves, consultas, pistas in familias_offline:
+        if any(_contiene(tema, clave) for clave in claves.split('|')):
+            return [(q, tuple(pistas.split('|'))) for q in consultas.split('|')]
     # Para ciencias no catalogadas, aprovechar clases verificadas existentes,
     # manteniendo TODO el vocabulario positivo de ese concepto.
     from generar_video_nebular import elegir_concepto

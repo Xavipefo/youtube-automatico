@@ -1,0 +1,126 @@
+name: "DN-108 - Validar y preparar imágenes de los 21 Shorts"
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/dn108_preflight_semana.yml"]
+permissions:
+  contents: read
+concurrency:
+  group: dn108-preflight-semana
+  cancel-in-progress: false
+jobs:
+  pruebas:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install --disable-pip-version-check "Pillow==11.3.0"
+      - run: python -m unittest -v test_dn108_busquedas test_dn104_preflight_visual test_dn107_recuperacion_visual test_consultas_generales_dn45
+  fotos:
+    needs: pruebas
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - id: "01"
+            tema: "Cómo detecta la lengua diferentes sabores"
+          - id: "02"
+            tema: "Cómo respira una ballena mientras duerme"
+          - id: "03"
+            tema: "Qué secretos guardan los núcleos de hielo"
+          - id: "04"
+            tema: "Cómo se detecta un planeta fuera del Sistema Solar"
+          - id: "05"
+            tema: "Qué tiene de sorprendente el cerebro"
+          - id: "06"
+            tema: "Qué tienen de sorprendente los calamares gigantes"
+          - id: "07"
+            tema: "Cómo aprovechan la energía las mareas"
+          - id: "08"
+            tema: "Por qué un eclipse solar no ocurre todos los meses"
+          - id: "09"
+            tema: "Cómo recupera el cerebro recuerdos olvidados"
+          - id: "10"
+            tema: "Cómo se estudian los pulpos"
+          - id: "11"
+            tema: "Qué es una estrella de neutrones y cómo se detecta"
+          - id: "12"
+            tema: "Qué tiene de sorprendente la piel"
+          - id: "13"
+            tema: "Cómo se estudian las tormentas de otros planetas"
+          - id: "14"
+            tema: "Qué revela el color de una estrella"
+          - id: "15"
+            tema: "Qué tiene de sorprendente el hielo"
+          - id: "16"
+            tema: "Cómo consigue una planta seguir la luz"
+          - id: "17"
+            tema: "Por qué vemos un lápiz torcido dentro del agua"
+          - id: "18"
+            tema: "Qué puede revelar una gota de agua al microscopio"
+          - id: "19"
+            tema: "Cómo se comprime la información de una fotografía"
+          - id: "20"
+            tema: "Por qué algunas semillas necesitan fuego para germinar"
+          - id: "21"
+            tema: "Por qué algunos olores despiertan recuerdos"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install --disable-pip-version-check "Pillow==11.3.0"
+      - name: Comprobar tema pendiente y clave
+        id: tema
+        env:
+          TEMA: ${{ matrix.tema }}
+        run: |
+          python - <<'PY'
+          import hashlib,json,os
+          from pathlib import Path
+          t=os.environ["TEMA"]
+          hist=json.loads(Path("canales/dato_nebular/historial_temas.json").read_text(encoding="utf-8"))
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f:
+              f.write("pendiente="+("false" if t in hist else "true")+"\n")
+              f.write("sha="+hashlib.sha256(t.encode()).hexdigest()[:20]+"\n")
+          PY
+      - uses: actions/cache/restore@v4
+        if: steps.tema.outputs.pendiente == 'true'
+        with:
+          path: videos/imagenes_dn45_preflight
+          key: dn108-${{ runner.os }}-${{ steps.tema.outputs.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            dn108-${{ runner.os }}-${{ steps.tema.outputs.sha }}-
+            dn104-${{ runner.os }}-${{ steps.tema.outputs.sha }}-v1
+      - name: Prevalidar sin generar narración ni vídeo
+        if: steps.tema.outputs.pendiente == 'true'
+        env:
+          TEMA: ${{ matrix.tema }}
+        run: python preparacion_visual_dn45.py --tema "$TEMA" --max-temas 1
+      - uses: actions/cache/save@v4
+        if: success() && steps.tema.outputs.pendiente == 'true'
+        continue-on-error: true
+        with:
+          path: videos/imagenes_dn45_preflight
+          key: dn108-${{ runner.os }}-${{ steps.tema.outputs.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.tema.outputs.pendiente == 'true'
+        with:
+          name: dn108-preflight-${{ matrix.id }}
+          path: |
+            videos/preflight_visual_dn45.json
+            videos/imagenes_dn45_preflight/
+          if-no-files-found: warn
+          retention-days: 7

@@ -282,7 +282,10 @@ jobs:
         continue-on-error: true
         with:
           path: videos/imagenes_dn45_preflight
-          key: dn104-${{ runner.os }}-${{ steps.candidato_visual.outputs.tema_sha }}-v1
+          key: dn108-${{ runner.os }}-${{ steps.candidato_visual.outputs.tema_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            dn108-${{ runner.os }}-${{ steps.candidato_visual.outputs.tema_sha }}-
+            dn104-${{ runner.os }}-${{ steps.candidato_visual.outputs.tema_sha }}-v1
 
       - name: DN-104 - Elegir tema con al menos 3 fotografías verificadas
         id: preflight
@@ -298,7 +301,7 @@ jobs:
         continue-on-error: true
         with:
           path: videos/imagenes_dn45_preflight
-          key: dn104-${{ runner.os }}-${{ steps.preflight.outputs.tema_sha }}-v1
+          key: dn108-${{ runner.os }}-${{ steps.preflight.outputs.tema_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: DN-104 - Guardar diagnóstico de búsqueda visual
         if: always()

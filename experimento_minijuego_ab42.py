@@ -58,7 +58,10 @@ def preparar(historial=HISTORY,destino=REPORT,solicitud="alterno",
             for x in registro.get("registros",[])
         )
         datos=["registro"]*(BASELINE+confirmados)
-    resultado=asignar(datos,solicitud)
+    resultado=asignar(datos,"sin")
+    resultado["solicitud"]=solicitud
+    resultado["asignacion"]="pausa_temporal_minijuego"
+    resultado["nota"]="Formato fotográfico a pantalla completa; experimento AB-42 pausado hasta nueva decisión editorial."
     resultado["generado_utc"]=datetime.now(timezone.utc).isoformat()
     destino=Path(destino)
     destino.parent.mkdir(parents=True,exist_ok=True)

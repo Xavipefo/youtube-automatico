@@ -4,13 +4,11 @@ on:
   workflow_dispatch:
     inputs:
       modo_minijuego:
-        description: "Prueba AB-42: alterno, con o sin minijuego"
+        description: "Minijuego temporalmente desactivado; formato fotográfico completo"
         type: choice
         required: true
-        default: alterno
+        default: sin
         options:
-          - alterno
-          - con
           - sin
       tema_prueba:
         description: "Tema de prueba exacto del catálogo (opcional)"
@@ -127,7 +125,7 @@ jobs:
       # ======================================
       - name: AB-42 - Elegir variante y registrar cohorte
         env:
-          AB42_MODO_SOLICITADO: ${{ inputs.modo_minijuego || 'alterno' }}
+          AB42_MODO_SOLICITADO: ${{ inputs.modo_minijuego || 'sin' }}
         run: |
           python experimento_minijuego_ab42.py \
             --modo "$AB42_MODO_SOLICITADO" \
@@ -503,7 +501,7 @@ jobs:
       # MONTAR SHORT
       # ======================================
 
-      - name: AB-42 - Montar fotografias con o sin minijuego
+      - name: AB-42 - Montar fotografías a pantalla completa sin minijuego
         env:
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
         run: |

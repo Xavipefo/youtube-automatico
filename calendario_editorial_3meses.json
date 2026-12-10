@@ -800,285 +800,306 @@
       "fecha": "2026-12-11",
       "canal": "dato_nebular",
       "formato": "short",
-      "hora": "16:30",
+      "hora": "01:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-11",
       "canal": "dato_nebular",
       "formato": "short",
-      "hora": "20:30",
+      "hora": "19:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-11",
       "canal": "dato_nebular",
       "formato": "short",
-      "hora": "23:30",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-11",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-11",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "18:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-11",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "23:45",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-12",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-12",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-12",
-      "canal": "dato_nebular",
-      "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-12",
-      "canal": "alerta_binaria",
+      "canal": "dato_nebular",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-12",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-12",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-12",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-12",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "23:45",
+      "hora": "18:30",
       "tema": "siguiente_de_cola"
     },
     {
-      "fecha": "2026-12-13",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-13",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-13",
-      "canal": "dato_nebular",
+      "fecha": "2026-12-12",
+      "canal": "alerta_binaria",
       "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-13",
-      "canal": "alerta_binaria",
+      "canal": "dato_nebular",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-13",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-13",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-13",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-13",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "23:45",
+      "hora": "18:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-13",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-13",
       "canal": "dato_nebular",
       "formato": "largo",
+      "hora": "22:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-14",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-14",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-14",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-14",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "01:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-14",
+      "canal": "alerta_binaria",
+      "formato": "short",
       "hora": "18:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-14",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-14",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-14",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "23:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-14",
       "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "17:00",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-14",
-      "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "21:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-14",
-      "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "23:45",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-15",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-15",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-15",
-      "canal": "dato_nebular",
       "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-15",
-      "canal": "alerta_binaria",
+      "canal": "dato_nebular",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-15",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-15",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-15",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-15",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "23:45",
+      "hora": "18:30",
       "tema": "siguiente_de_cola"
     },
     {
-      "fecha": "2026-12-16",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-16",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-16",
-      "canal": "dato_nebular",
+      "fecha": "2026-12-15",
+      "canal": "alerta_binaria",
       "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-16",
-      "canal": "alerta_binaria",
+      "canal": "dato_nebular",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-16",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-16",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-16",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-16",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "23:45",
+      "hora": "18:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-16",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-16",
       "canal": "dato_nebular",
       "formato": "largo",
-      "hora": "21:45",
+      "hora": "22:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-17",
       "canal": "dato_nebular",
       "formato": "short",
-      "hora": "16:30",
+      "hora": "01:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-17",
       "canal": "dato_nebular",
       "formato": "short",
-      "hora": "20:30",
+      "hora": "19:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-17",
       "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-17",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "01:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-17",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "18:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-17",
+      "canal": "alerta_binaria",
       "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
@@ -1086,28 +1107,21 @@
     {
       "fecha": "2026-12-17",
       "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "17:00",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-17",
-      "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "21:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-17",
-      "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "23:45",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-17",
-      "canal": "alerta_binaria",
       "formato": "largo",
+      "hora": "22:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-18",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-18",
+      "canal": "dato_nebular",
+      "formato": "short",
       "hora": "19:30",
       "tema": "siguiente_de_cola"
     },
@@ -1115,285 +1129,292 @@
       "fecha": "2026-12-18",
       "canal": "dato_nebular",
       "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-18",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-18",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "23:30",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-18",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-18",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "18:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-18",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "23:45",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-19",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-19",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-19",
-      "canal": "dato_nebular",
-      "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-19",
-      "canal": "alerta_binaria",
+      "canal": "dato_nebular",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-19",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-19",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-19",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-19",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "23:45",
+      "hora": "18:30",
       "tema": "siguiente_de_cola"
     },
     {
-      "fecha": "2026-12-20",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-20",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-20",
-      "canal": "dato_nebular",
+      "fecha": "2026-12-19",
+      "canal": "alerta_binaria",
       "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-20",
-      "canal": "alerta_binaria",
+      "canal": "dato_nebular",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-20",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-20",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-20",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-20",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "23:45",
+      "hora": "18:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-20",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-20",
       "canal": "dato_nebular",
       "formato": "largo",
+      "hora": "22:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-21",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-21",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-21",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-21",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "01:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-21",
+      "canal": "alerta_binaria",
+      "formato": "short",
       "hora": "18:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-21",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-21",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-21",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "23:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-21",
       "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "17:00",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-21",
-      "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "21:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-21",
-      "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "23:45",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-22",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-22",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-22",
-      "canal": "dato_nebular",
       "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-22",
-      "canal": "alerta_binaria",
+      "canal": "dato_nebular",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-22",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-22",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-22",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-22",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "23:45",
+      "hora": "18:30",
       "tema": "siguiente_de_cola"
     },
     {
-      "fecha": "2026-12-23",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-23",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-23",
-      "canal": "dato_nebular",
+      "fecha": "2026-12-22",
+      "canal": "alerta_binaria",
       "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-23",
-      "canal": "alerta_binaria",
+      "canal": "dato_nebular",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-23",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-23",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-23",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-23",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "23:45",
+      "hora": "18:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-23",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-23",
       "canal": "dato_nebular",
       "formato": "largo",
-      "hora": "21:45",
+      "hora": "22:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-24",
       "canal": "dato_nebular",
       "formato": "short",
-      "hora": "16:30",
+      "hora": "01:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-24",
       "canal": "dato_nebular",
       "formato": "short",
-      "hora": "20:30",
+      "hora": "19:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-24",
       "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-24",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "01:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-24",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "18:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-24",
+      "canal": "alerta_binaria",
       "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
@@ -1401,28 +1422,21 @@
     {
       "fecha": "2026-12-24",
       "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "17:00",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-24",
-      "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "21:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-24",
-      "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "23:45",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-24",
-      "canal": "alerta_binaria",
       "formato": "largo",
+      "hora": "22:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-25",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-25",
+      "canal": "dato_nebular",
+      "formato": "short",
       "hora": "19:30",
       "tema": "siguiente_de_cola"
     },
@@ -1430,285 +1444,292 @@
       "fecha": "2026-12-25",
       "canal": "dato_nebular",
       "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-25",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-25",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "23:30",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-25",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-25",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "18:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-25",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "23:45",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-26",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-26",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-26",
-      "canal": "dato_nebular",
-      "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-26",
-      "canal": "alerta_binaria",
+      "canal": "dato_nebular",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-26",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-26",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-26",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-26",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "23:45",
+      "hora": "18:30",
       "tema": "siguiente_de_cola"
     },
     {
-      "fecha": "2026-12-27",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-27",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-27",
-      "canal": "dato_nebular",
+      "fecha": "2026-12-26",
+      "canal": "alerta_binaria",
       "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-27",
-      "canal": "alerta_binaria",
+      "canal": "dato_nebular",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-27",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-27",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-27",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-27",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "23:45",
+      "hora": "18:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-27",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-27",
       "canal": "dato_nebular",
       "formato": "largo",
+      "hora": "22:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-28",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-28",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-28",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-28",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "01:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-28",
+      "canal": "alerta_binaria",
+      "formato": "short",
       "hora": "18:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-28",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-28",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-28",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "23:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-28",
       "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "17:00",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-28",
-      "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "21:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-28",
-      "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "23:45",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-29",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-29",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-29",
-      "canal": "dato_nebular",
       "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-29",
-      "canal": "alerta_binaria",
+      "canal": "dato_nebular",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-29",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-29",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-29",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-29",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "23:45",
+      "hora": "18:30",
       "tema": "siguiente_de_cola"
     },
     {
-      "fecha": "2026-12-30",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-30",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-30",
-      "canal": "dato_nebular",
+      "fecha": "2026-12-29",
+      "canal": "alerta_binaria",
       "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-30",
-      "canal": "alerta_binaria",
+      "canal": "dato_nebular",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-30",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-30",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-30",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-30",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "23:45",
+      "hora": "18:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-30",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-30",
       "canal": "dato_nebular",
       "formato": "largo",
-      "hora": "21:45",
+      "hora": "22:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-31",
       "canal": "dato_nebular",
       "formato": "short",
-      "hora": "16:30",
+      "hora": "01:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-31",
       "canal": "dato_nebular",
       "formato": "short",
-      "hora": "20:30",
+      "hora": "19:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2026-12-31",
       "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-31",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "01:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-31",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "18:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2026-12-31",
+      "canal": "alerta_binaria",
       "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
@@ -1716,28 +1737,21 @@
     {
       "fecha": "2026-12-31",
       "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "17:00",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-31",
-      "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "21:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-31",
-      "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "23:45",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2026-12-31",
-      "canal": "alerta_binaria",
       "formato": "largo",
+      "hora": "22:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-01",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-01",
+      "canal": "dato_nebular",
+      "formato": "short",
       "hora": "19:30",
       "tema": "siguiente_de_cola"
     },
@@ -1745,285 +1759,292 @@
       "fecha": "2027-01-01",
       "canal": "dato_nebular",
       "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-01",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-01",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "23:30",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-01",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-01",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "18:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-01",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "23:45",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-02",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-02",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-02",
-      "canal": "dato_nebular",
-      "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-02",
-      "canal": "alerta_binaria",
+      "canal": "dato_nebular",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-02",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-02",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-02",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-02",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "23:45",
+      "hora": "18:30",
       "tema": "siguiente_de_cola"
     },
     {
-      "fecha": "2027-01-03",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-03",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-03",
-      "canal": "dato_nebular",
+      "fecha": "2027-01-02",
+      "canal": "alerta_binaria",
       "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-03",
-      "canal": "alerta_binaria",
+      "canal": "dato_nebular",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-03",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-03",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-03",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-03",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "23:45",
+      "hora": "18:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-03",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-03",
       "canal": "dato_nebular",
       "formato": "largo",
+      "hora": "22:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-04",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-04",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-04",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-04",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "01:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-04",
+      "canal": "alerta_binaria",
+      "formato": "short",
       "hora": "18:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-04",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-04",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-04",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "23:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-04",
       "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "17:00",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-04",
-      "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "21:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-04",
-      "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "23:45",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-05",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-05",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-05",
-      "canal": "dato_nebular",
       "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-05",
-      "canal": "alerta_binaria",
+      "canal": "dato_nebular",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-05",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-05",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-05",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-05",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "23:45",
+      "hora": "18:30",
       "tema": "siguiente_de_cola"
     },
     {
-      "fecha": "2027-01-06",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-06",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-06",
-      "canal": "dato_nebular",
+      "fecha": "2027-01-05",
+      "canal": "alerta_binaria",
       "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-06",
-      "canal": "alerta_binaria",
+      "canal": "dato_nebular",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-06",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-06",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-06",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-06",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "23:45",
+      "hora": "18:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-06",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-06",
       "canal": "dato_nebular",
       "formato": "largo",
-      "hora": "21:45",
+      "hora": "22:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-07",
       "canal": "dato_nebular",
       "formato": "short",
-      "hora": "16:30",
+      "hora": "01:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-07",
       "canal": "dato_nebular",
       "formato": "short",
-      "hora": "20:30",
+      "hora": "19:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-07",
       "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-07",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "01:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-07",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "18:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-07",
+      "canal": "alerta_binaria",
       "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
@@ -2031,28 +2052,21 @@
     {
       "fecha": "2027-01-07",
       "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "17:00",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-07",
-      "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "21:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-07",
-      "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "23:45",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-07",
-      "canal": "alerta_binaria",
       "formato": "largo",
+      "hora": "22:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-08",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-08",
+      "canal": "dato_nebular",
+      "formato": "short",
       "hora": "19:30",
       "tema": "siguiente_de_cola"
     },
@@ -2060,285 +2074,292 @@
       "fecha": "2027-01-08",
       "canal": "dato_nebular",
       "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-08",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-08",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "23:30",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-08",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-08",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "18:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-08",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "23:45",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-09",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-09",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-09",
-      "canal": "dato_nebular",
-      "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-09",
-      "canal": "alerta_binaria",
+      "canal": "dato_nebular",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-09",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-09",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-09",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-09",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "23:45",
+      "hora": "18:30",
       "tema": "siguiente_de_cola"
     },
     {
-      "fecha": "2027-01-10",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-10",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-10",
-      "canal": "dato_nebular",
+      "fecha": "2027-01-09",
+      "canal": "alerta_binaria",
       "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-10",
-      "canal": "alerta_binaria",
+      "canal": "dato_nebular",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-10",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-10",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-10",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-10",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "23:45",
+      "hora": "18:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-10",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-10",
       "canal": "dato_nebular",
       "formato": "largo",
+      "hora": "22:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-11",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-11",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-11",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-11",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "01:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-11",
+      "canal": "alerta_binaria",
+      "formato": "short",
       "hora": "18:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-11",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-11",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-11",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "23:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-11",
       "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "17:00",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-11",
-      "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "21:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-11",
-      "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "23:45",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-12",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-12",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-12",
-      "canal": "dato_nebular",
       "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-12",
-      "canal": "alerta_binaria",
+      "canal": "dato_nebular",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-12",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-12",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-12",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-12",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "23:45",
+      "hora": "18:30",
       "tema": "siguiente_de_cola"
     },
     {
-      "fecha": "2027-01-13",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-13",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-13",
-      "canal": "dato_nebular",
+      "fecha": "2027-01-12",
+      "canal": "alerta_binaria",
       "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-13",
-      "canal": "alerta_binaria",
+      "canal": "dato_nebular",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-13",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-13",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-13",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-13",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "23:45",
+      "hora": "18:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-13",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-13",
       "canal": "dato_nebular",
       "formato": "largo",
-      "hora": "21:45",
+      "hora": "22:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-14",
       "canal": "dato_nebular",
       "formato": "short",
-      "hora": "16:30",
+      "hora": "01:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-14",
       "canal": "dato_nebular",
       "formato": "short",
-      "hora": "20:30",
+      "hora": "19:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-14",
       "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-14",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "01:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-14",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "18:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-14",
+      "canal": "alerta_binaria",
       "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
@@ -2346,28 +2367,21 @@
     {
       "fecha": "2027-01-14",
       "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "17:00",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-14",
-      "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "21:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-14",
-      "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "23:45",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-14",
-      "canal": "alerta_binaria",
       "formato": "largo",
+      "hora": "22:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-15",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-15",
+      "canal": "dato_nebular",
+      "formato": "short",
       "hora": "19:30",
       "tema": "siguiente_de_cola"
     },
@@ -2375,285 +2389,292 @@
       "fecha": "2027-01-15",
       "canal": "dato_nebular",
       "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-15",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-15",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "23:30",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-15",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-15",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "18:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-15",
       "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "23:45",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-16",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-16",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-16",
-      "canal": "dato_nebular",
       "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-16",
-      "canal": "alerta_binaria",
+      "canal": "dato_nebular",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-16",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-16",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-16",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-16",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "23:45",
+      "hora": "18:30",
       "tema": "siguiente_de_cola"
     },
     {
-      "fecha": "2027-01-17",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-17",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-17",
-      "canal": "dato_nebular",
+      "fecha": "2027-01-16",
+      "canal": "alerta_binaria",
       "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-17",
-      "canal": "alerta_binaria",
+      "canal": "dato_nebular",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-17",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-17",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-17",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-17",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "23:45",
+      "hora": "18:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-17",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-17",
       "canal": "dato_nebular",
       "formato": "largo",
+      "hora": "22:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-18",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-18",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-18",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-18",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "01:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-18",
+      "canal": "alerta_binaria",
+      "formato": "short",
       "hora": "18:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-18",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-18",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-18",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "23:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-18",
       "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "17:00",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-18",
-      "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "21:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-18",
-      "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "23:45",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-19",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-19",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-19",
-      "canal": "dato_nebular",
       "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-19",
-      "canal": "alerta_binaria",
+      "canal": "dato_nebular",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-19",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-19",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-19",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-19",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "23:45",
+      "hora": "18:30",
       "tema": "siguiente_de_cola"
     },
     {
-      "fecha": "2027-01-20",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-20",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-20",
-      "canal": "dato_nebular",
+      "fecha": "2027-01-19",
+      "canal": "alerta_binaria",
       "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-20",
-      "canal": "alerta_binaria",
+      "canal": "dato_nebular",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-20",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-20",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-20",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-20",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "23:45",
+      "hora": "18:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-20",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-20",
       "canal": "dato_nebular",
       "formato": "largo",
-      "hora": "21:45",
+      "hora": "22:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-21",
       "canal": "dato_nebular",
       "formato": "short",
-      "hora": "16:30",
+      "hora": "01:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-21",
       "canal": "dato_nebular",
       "formato": "short",
-      "hora": "20:30",
+      "hora": "19:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-21",
       "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-21",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "01:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-21",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "18:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-21",
+      "canal": "alerta_binaria",
       "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
@@ -2661,28 +2682,21 @@
     {
       "fecha": "2027-01-21",
       "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "17:00",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-21",
-      "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "21:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-21",
-      "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "23:45",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-21",
-      "canal": "alerta_binaria",
       "formato": "largo",
+      "hora": "22:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-22",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-22",
+      "canal": "dato_nebular",
+      "formato": "short",
       "hora": "19:30",
       "tema": "siguiente_de_cola"
     },
@@ -2690,285 +2704,292 @@
       "fecha": "2027-01-22",
       "canal": "dato_nebular",
       "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-22",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-22",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "23:30",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-22",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-22",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "18:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-22",
       "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "23:45",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-23",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-23",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-23",
-      "canal": "dato_nebular",
       "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-23",
-      "canal": "alerta_binaria",
+      "canal": "dato_nebular",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-23",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-23",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-23",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-23",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "23:45",
+      "hora": "18:30",
       "tema": "siguiente_de_cola"
     },
     {
-      "fecha": "2027-01-24",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-24",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-24",
-      "canal": "dato_nebular",
+      "fecha": "2027-01-23",
+      "canal": "alerta_binaria",
       "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-24",
-      "canal": "alerta_binaria",
+      "canal": "dato_nebular",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-24",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-24",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-24",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-24",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "23:45",
+      "hora": "18:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-24",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-24",
       "canal": "dato_nebular",
       "formato": "largo",
+      "hora": "22:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-25",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-25",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-25",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-25",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "01:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-25",
+      "canal": "alerta_binaria",
+      "formato": "short",
       "hora": "18:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-25",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-25",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-25",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "23:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-25",
       "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "17:00",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-25",
-      "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "21:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-25",
-      "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "23:45",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-26",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-26",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-26",
-      "canal": "dato_nebular",
       "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-26",
-      "canal": "alerta_binaria",
+      "canal": "dato_nebular",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-26",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-26",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-26",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-26",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "23:45",
+      "hora": "18:30",
       "tema": "siguiente_de_cola"
     },
     {
-      "fecha": "2027-01-27",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-27",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-27",
-      "canal": "dato_nebular",
+      "fecha": "2027-01-26",
+      "canal": "alerta_binaria",
       "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-27",
-      "canal": "alerta_binaria",
+      "canal": "dato_nebular",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-27",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-27",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-27",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-27",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "23:45",
+      "hora": "18:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-27",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-27",
       "canal": "dato_nebular",
       "formato": "largo",
-      "hora": "21:45",
+      "hora": "22:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-28",
       "canal": "dato_nebular",
       "formato": "short",
-      "hora": "16:30",
+      "hora": "01:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-28",
       "canal": "dato_nebular",
       "formato": "short",
-      "hora": "20:30",
+      "hora": "19:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-28",
       "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-28",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "01:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-28",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "18:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-28",
+      "canal": "alerta_binaria",
       "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
@@ -2976,28 +2997,21 @@
     {
       "fecha": "2027-01-28",
       "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "17:00",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-28",
-      "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "21:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-28",
-      "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "23:45",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-28",
-      "canal": "alerta_binaria",
       "formato": "largo",
+      "hora": "22:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-29",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-29",
+      "canal": "dato_nebular",
+      "formato": "short",
       "hora": "19:30",
       "tema": "siguiente_de_cola"
     },
@@ -3005,285 +3019,292 @@
       "fecha": "2027-01-29",
       "canal": "dato_nebular",
       "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-29",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-29",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "23:30",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-29",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-29",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "18:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-29",
       "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "23:45",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-30",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-30",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-30",
-      "canal": "dato_nebular",
       "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-30",
-      "canal": "alerta_binaria",
+      "canal": "dato_nebular",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-30",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-30",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-30",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-30",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "23:45",
+      "hora": "18:30",
       "tema": "siguiente_de_cola"
     },
     {
-      "fecha": "2027-01-31",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-31",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-01-31",
-      "canal": "dato_nebular",
+      "fecha": "2027-01-30",
+      "canal": "alerta_binaria",
       "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-31",
-      "canal": "alerta_binaria",
+      "canal": "dato_nebular",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-31",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-31",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-31",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-31",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "23:45",
+      "hora": "18:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-01-31",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-01-31",
       "canal": "dato_nebular",
       "formato": "largo",
+      "hora": "22:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-01",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-01",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-01",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-01",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "01:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-01",
+      "canal": "alerta_binaria",
+      "formato": "short",
       "hora": "18:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-01",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-01",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-01",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "23:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-01",
       "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "17:00",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-01",
-      "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "21:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-01",
-      "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "23:45",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-02",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-02",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-02",
-      "canal": "dato_nebular",
       "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-02",
-      "canal": "alerta_binaria",
+      "canal": "dato_nebular",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-02",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-02",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-02",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-02",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "23:45",
+      "hora": "18:30",
       "tema": "siguiente_de_cola"
     },
     {
-      "fecha": "2027-02-03",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-03",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-03",
-      "canal": "dato_nebular",
+      "fecha": "2027-02-02",
+      "canal": "alerta_binaria",
       "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-03",
-      "canal": "alerta_binaria",
+      "canal": "dato_nebular",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-03",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-03",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-03",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-03",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "23:45",
+      "hora": "18:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-03",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-03",
       "canal": "dato_nebular",
       "formato": "largo",
-      "hora": "21:45",
+      "hora": "22:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-04",
       "canal": "dato_nebular",
       "formato": "short",
-      "hora": "16:30",
+      "hora": "01:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-04",
       "canal": "dato_nebular",
       "formato": "short",
-      "hora": "20:30",
+      "hora": "19:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-04",
       "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-04",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "01:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-04",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "18:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-04",
+      "canal": "alerta_binaria",
       "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
@@ -3291,28 +3312,21 @@
     {
       "fecha": "2027-02-04",
       "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "17:00",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-04",
-      "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "21:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-04",
-      "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "23:45",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-04",
-      "canal": "alerta_binaria",
       "formato": "largo",
+      "hora": "22:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-05",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-05",
+      "canal": "dato_nebular",
+      "formato": "short",
       "hora": "19:30",
       "tema": "siguiente_de_cola"
     },
@@ -3320,285 +3334,292 @@
       "fecha": "2027-02-05",
       "canal": "dato_nebular",
       "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-05",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-05",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "23:30",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-05",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-05",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "18:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-05",
       "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "23:45",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-06",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-06",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-06",
-      "canal": "dato_nebular",
       "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-06",
-      "canal": "alerta_binaria",
+      "canal": "dato_nebular",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-06",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-06",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-06",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-06",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "23:45",
+      "hora": "18:30",
       "tema": "siguiente_de_cola"
     },
     {
-      "fecha": "2027-02-07",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-07",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-07",
-      "canal": "dato_nebular",
+      "fecha": "2027-02-06",
+      "canal": "alerta_binaria",
       "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-07",
-      "canal": "alerta_binaria",
+      "canal": "dato_nebular",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-07",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-07",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-07",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-07",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "23:45",
+      "hora": "18:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-07",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-07",
       "canal": "dato_nebular",
       "formato": "largo",
+      "hora": "22:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-08",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-08",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-08",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-08",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "01:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-08",
+      "canal": "alerta_binaria",
+      "formato": "short",
       "hora": "18:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-08",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-08",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-08",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "23:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-08",
       "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "17:00",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-08",
-      "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "21:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-08",
-      "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "23:45",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-09",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-09",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-09",
-      "canal": "dato_nebular",
       "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-09",
-      "canal": "alerta_binaria",
+      "canal": "dato_nebular",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-09",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-09",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-09",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-09",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "23:45",
+      "hora": "18:30",
       "tema": "siguiente_de_cola"
     },
     {
-      "fecha": "2027-02-10",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-10",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-10",
-      "canal": "dato_nebular",
+      "fecha": "2027-02-09",
+      "canal": "alerta_binaria",
       "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-10",
-      "canal": "alerta_binaria",
+      "canal": "dato_nebular",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-10",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-10",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-10",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-10",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "23:45",
+      "hora": "18:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-10",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-10",
       "canal": "dato_nebular",
       "formato": "largo",
-      "hora": "21:45",
+      "hora": "22:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-11",
       "canal": "dato_nebular",
       "formato": "short",
-      "hora": "16:30",
+      "hora": "01:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-11",
       "canal": "dato_nebular",
       "formato": "short",
-      "hora": "20:30",
+      "hora": "19:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-11",
       "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-11",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "01:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-11",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "18:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-11",
+      "canal": "alerta_binaria",
       "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
@@ -3606,28 +3627,21 @@
     {
       "fecha": "2027-02-11",
       "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "17:00",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-11",
-      "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "21:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-11",
-      "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "23:45",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-11",
-      "canal": "alerta_binaria",
       "formato": "largo",
+      "hora": "22:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-12",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-12",
+      "canal": "dato_nebular",
+      "formato": "short",
       "hora": "19:30",
       "tema": "siguiente_de_cola"
     },
@@ -3635,285 +3649,292 @@
       "fecha": "2027-02-12",
       "canal": "dato_nebular",
       "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-12",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-12",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "23:30",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-12",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-12",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "18:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-12",
       "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "23:45",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-13",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-13",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-13",
-      "canal": "dato_nebular",
       "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-13",
-      "canal": "alerta_binaria",
+      "canal": "dato_nebular",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-13",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-13",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-13",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-13",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "23:45",
+      "hora": "18:30",
       "tema": "siguiente_de_cola"
     },
     {
-      "fecha": "2027-02-14",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-14",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-14",
-      "canal": "dato_nebular",
+      "fecha": "2027-02-13",
+      "canal": "alerta_binaria",
       "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-14",
-      "canal": "alerta_binaria",
+      "canal": "dato_nebular",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-14",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-14",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-14",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-14",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "23:45",
+      "hora": "18:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-14",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-14",
       "canal": "dato_nebular",
       "formato": "largo",
+      "hora": "22:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-15",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-15",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-15",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-15",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "01:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-15",
+      "canal": "alerta_binaria",
+      "formato": "short",
       "hora": "18:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-15",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-15",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-15",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "23:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-15",
       "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "17:00",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-15",
-      "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "21:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-15",
-      "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "23:45",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-16",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-16",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-16",
-      "canal": "dato_nebular",
       "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-16",
-      "canal": "alerta_binaria",
+      "canal": "dato_nebular",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-16",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-16",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-16",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-16",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "23:45",
+      "hora": "18:30",
       "tema": "siguiente_de_cola"
     },
     {
-      "fecha": "2027-02-17",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-17",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-17",
-      "canal": "dato_nebular",
+      "fecha": "2027-02-16",
+      "canal": "alerta_binaria",
       "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-17",
-      "canal": "alerta_binaria",
+      "canal": "dato_nebular",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-17",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-17",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-17",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-17",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "23:45",
+      "hora": "18:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-17",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-17",
       "canal": "dato_nebular",
       "formato": "largo",
-      "hora": "21:45",
+      "hora": "22:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-18",
       "canal": "dato_nebular",
       "formato": "short",
-      "hora": "16:30",
+      "hora": "01:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-18",
       "canal": "dato_nebular",
       "formato": "short",
-      "hora": "20:30",
+      "hora": "19:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-18",
       "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-18",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "01:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-18",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "18:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-18",
+      "canal": "alerta_binaria",
       "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
@@ -3921,28 +3942,21 @@
     {
       "fecha": "2027-02-18",
       "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "17:00",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-18",
-      "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "21:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-18",
-      "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "23:45",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-18",
-      "canal": "alerta_binaria",
       "formato": "largo",
+      "hora": "22:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-19",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-19",
+      "canal": "dato_nebular",
+      "formato": "short",
       "hora": "19:30",
       "tema": "siguiente_de_cola"
     },
@@ -3950,217 +3964,203 @@
       "fecha": "2027-02-19",
       "canal": "dato_nebular",
       "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-19",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-19",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "23:30",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-19",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-19",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "18:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-19",
       "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "23:45",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-20",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-20",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-20",
-      "canal": "dato_nebular",
       "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-20",
-      "canal": "alerta_binaria",
+      "canal": "dato_nebular",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-20",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-20",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-20",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-20",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "23:45",
+      "hora": "18:30",
       "tema": "siguiente_de_cola"
     },
     {
-      "fecha": "2027-02-21",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-21",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-21",
-      "canal": "dato_nebular",
+      "fecha": "2027-02-20",
+      "canal": "alerta_binaria",
       "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-21",
-      "canal": "alerta_binaria",
+      "canal": "dato_nebular",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-21",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-21",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-21",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-21",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "23:45",
+      "hora": "18:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-21",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-21",
       "canal": "dato_nebular",
       "formato": "largo",
+      "hora": "22:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-22",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-22",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-22",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-22",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "01:00",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-22",
+      "canal": "alerta_binaria",
+      "formato": "short",
       "hora": "18:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-22",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-22",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-22",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "23:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-22",
       "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "17:00",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-22",
-      "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "21:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-22",
-      "canal": "alerta_binaria",
-      "formato": "short",
-      "hora": "23:45",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-23",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "16:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-23",
-      "canal": "dato_nebular",
-      "formato": "short",
-      "hora": "20:30",
-      "tema": "siguiente_de_cola"
-    },
-    {
-      "fecha": "2027-02-23",
-      "canal": "dato_nebular",
       "formato": "short",
       "hora": "23:30",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-23",
-      "canal": "alerta_binaria",
+      "canal": "dato_nebular",
       "formato": "short",
-      "hora": "17:00",
+      "hora": "01:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-23",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-23",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-23",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "21:30",
+      "hora": "01:00",
       "tema": "siguiente_de_cola"
     },
     {
       "fecha": "2027-02-23",
       "canal": "alerta_binaria",
       "formato": "short",
-      "hora": "23:45",
+      "hora": "18:30",
+      "tema": "siguiente_de_cola"
+    },
+    {
+      "fecha": "2027-02-23",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "23:30",
       "tema": "siguiente_de_cola"
     }
   ]

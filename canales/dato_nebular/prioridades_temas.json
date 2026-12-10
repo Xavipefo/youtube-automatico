@@ -1,9 +1,9 @@
 {
   "pesos_categorias": {
     "espacio_fisica": 40,
-    "naturaleza": 25,
-    "cuerpo": 15,
-    "otros": 20
+    "naturaleza": 35,
+    "cuerpo": 20,
+    "otros": 5
   },
   "probabilidad_exploracion": 0.2,
   "ventana_reciente": 8,
@@ -43,7 +43,14 @@
     "exoplaneta",
     "eclipse",
     "telescopio",
-    "océano"
+    "océano",
+    "terremoto",
+    "tornado",
+    "piel",
+    "dientes",
+    "orca",
+    "lágrima",
+    "volcán"
   ],
   "palabras_despriorizadas": [
     "cómo se estudia",

@@ -1614,6 +1614,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-12-11T11:44:47.229436+00:00",
+      "youtube_id": "HgJXqERHsvM",
+      "url": "https://www.youtube.com/watch?v=HgJXqERHsvM",
+      "tema": "Cómo reconocer un correo que pide cambiar datos de facturación",
+      "titulo": "Cómo reconocer un correo que pide cambiar datos de facturación",
+      "grupo": "B",
+      "variante": "sin_minijuego",
+      "modo_elegido": "sin",
+      "asignacion": "pausa_temporal_minijuego",
+      "segundos": 33.506,
+      "fotos_diferentes": 4,
+      "fotogramas_escenas": 13,
+      "privacidad": "private",
+      "run_id": "48775333249",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

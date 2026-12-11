@@ -793,6 +793,12 @@ def respaldo_especifico(tema):
         original.normalizar("Cómo reconocer un falso servicio de atención al cliente por redes"): GUION_SOPORTE_REDES_AB98,
         original.normalizar("Cómo comprobar el dominio de una tienda online"): GUION_DOMINIO_TIENDA_AB101,
     }
+    # AB-87: respaldos editoriales de los tres fallos reales del lote semanal.
+    ab98.update({
+        original.normalizar("Cómo detectar una oferta falsa en una tienda online"): "¿Esa oferta de una tienda online parece demasiado buena? Una tienda falsa puede copiar fotografías y precios de comercios conocidos. Busca opiniones independientes y comprueba quién vende realmente el producto. Compara el precio con otras tiendas antes de comprar. Revisa el dominio, las condiciones de devolución y los datos de contacto. Evita pagar mediante transferencias a desconocidos si no puedes verificar al vendedor. Si ya pagaste y sospechas un engaño, contacta con tu banco y conserva los justificantes.",
+        original.normalizar("Qué hacer si alguien te pide un código de verificación"): "¿Alguien te pide un código de verificación por mensaje? Ese código puede permitir que otra persona entre en tu cuenta. Un supuesto empleado podría fingir que lo necesita para solucionar un problema. No compartas el código aunque conozcas a quien parece enviarte el mensaje. Abre directamente la aplicación oficial y revisa las sesiones activas. Si ya lo compartiste, cambia tu contraseña y cierra las sesiones desconocidas. Activa la verificación en dos pasos y contacta con el soporte oficial si pierdes acceso.",
+        original.normalizar("Cómo reconocer una encuesta que exige datos para entregar un regalo"): "¿Una encuesta exige tus datos para entregar un regalo? Podría tratarse de una página que busca conseguir información personal o bancaria. Comprueba quién organiza la promoción desde su página oficial. Lee las condiciones antes de rellenar cualquier formulario. No introduzcas datos de tu tarjeta para recibir un regalo inesperado. Si la encuesta exige un pago o una contraseña, abandona la página sin completar el formulario. Si ya compartiste información bancaria, contacta con tu banco mediante sus canales oficiales.",
+    })
     if normalizado in ab98:
         guion = ab98[normalizado]
         return guion if candidato_valido(tema, guion) else None

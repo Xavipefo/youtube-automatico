@@ -1270,5 +1270,53 @@
         "consejo": "Usar múltiples fuentes y comprobar el contexto original antes de compartir"
       }
     ]
+  },
+  {
+    "id": "navidad-2026-estafas-regalos",
+    "tema": "Navidad segura: cómo evitar estafas con regalos, entregas y devoluciones",
+    "visual_tema": "Cómo detectar una tienda online falsa de regalos de Navidad",
+    "resumen": "Guía de compras, entregas, promociones, tarjetas regalo y devoluciones seguras, con pasos de respuesta ante incidentes.",
+    "fuentes": [
+      "https://www.incibe.es/ciudadania",
+      "https://www.consumo.gob.es/",
+      "https://www.cisa.gov/secure-our-world"
+    ],
+    "capitulos": [
+      {
+        "titulo": "Comprar regalos sin caer en tiendas falsas",
+        "consejo": "Verifica al comercio de forma independiente",
+        "texto": "En Navidad aumentan las compras y muchas personas buscan un regalo que llegue a tiempo. Una página que imita una tienda conocida puede aprovechar esa urgencia. Antes de pagar, busca el comercio por tu cuenta y comprueba su dirección web, sus datos de contacto y sus condiciones de devolución. Compara el precio con otras tiendas y consulta opiniones independientes. Un candado en el navegador indica una conexión cifrada, pero no demuestra que la tienda sea honesta. Si no puedes identificar al vendedor, evita realizar el pedido."
+      },
+      {
+        "titulo": "Mensajes de reparto que no esperabas",
+        "consejo": "Consulta el pedido desde la aplicación oficial",
+        "texto": "Un mensaje puede afirmar que un regalo está retenido, que falta una dirección o que debes abonar un pequeño importe para recibirlo. Si esperas varios paquetes, es fácil confundir una notificación inesperada con una auténtica. No uses el enlace del mensaje para introducir datos de tu tarjeta. Abre la tienda donde compraste o el sitio oficial de la empresa de reparto y consulta allí el seguimiento. Si no reconoces el envío, no respondas con información personal. Guarda el mensaje si necesitas comunicar el intento de fraude."
+      },
+      {
+        "titulo": "Tarjetas regalo y pagos fuera de la plataforma",
+        "consejo": "No envíes códigos ni abandones el pago protegido",
+        "texto": "Una tarjeta regalo puede ser un obsequio legítimo, pero no es una forma adecuada de pagar una supuesta incidencia bancaria o una deuda inesperada. Quien consigue el código puede utilizar el saldo. Tampoco aceptes que un vendedor te saque de una plataforma de compraventa con la promesa de conseguir un descuento. Revisa las condiciones y utiliza los mecanismos de pago que ofrece el servicio. Si una persona conocida te pide por mensaje un código de tarjeta regalo, confirma su identidad mediante una llamada a un número que ya tenías guardado."
+      },
+      {
+        "titulo": "Sorteos, ofertas y falsas colectas",
+        "consejo": "Localiza al organizador real antes de participar",
+        "texto": "Las promociones navideñas pueden aparecer en redes sociales, anuncios o mensajes reenviados. Una cuenta que utiliza el nombre y la imagen de una marca no necesariamente pertenece a esa empresa. Busca el perfil oficial desde una fuente independiente y verifica las bases del concurso. No pagues una tasa inesperada para recibir un premio ni entregues contraseñas o códigos de acceso. Si quieres realizar una donación, entra directamente en la página de la organización que conoces y confirma el destinatario. Una historia emotiva no sustituye la comprobación de quién recibe el dinero."
+      },
+      {
+        "titulo": "Felicitaciones, archivos y cuentas familiares",
+        "consejo": "Confirma el remitente antes de abrir adjuntos",
+        "texto": "Los mensajes de Navidad pueden incluir fotos, vídeos y enlaces a tarjetas digitales. Si llega un archivo inesperado, pregunta a la persona por otro canal si lo ha enviado. No instales programas para visualizar una felicitación ni habilites funciones que un documento te pide activar sin motivo. Mantén actualizado el sistema y las aplicaciones. Si recibes una petición de dinero de un supuesto familiar, llama a su número habitual para confirmar la situación. Evita publicar fotos que muestren billetes, documentos, direcciones o información de menores sin el consentimiento correspondiente."
+      },
+      {
+        "titulo": "Devoluciones y regalos que no llegan",
+        "consejo": "Tramita la incidencia desde el pedido original",
+        "texto": "Después de Navidad comienzan los cambios y las devoluciones. Un correo inesperado puede ofrecer un reembolso y pedirte que completes un formulario con tus datos bancarios. En lugar de seguir ese enlace, entra en tu cuenta de la tienda y comprueba si existe una incidencia real. Conserva el justificante de compra, las comunicaciones y las condiciones aceptadas al realizar el pedido. Si el vendedor no responde, utiliza el procedimiento de reclamación de la plataforma o consulta a un organismo de consumo. No envíes dinero adicional solo porque un mensaje promete liberar un reembolso."
+      },
+      {
+        "titulo": "Qué hacer si ya compartiste datos",
+        "consejo": "Actúa por canales oficiales y conserva pruebas",
+        "texto": "Si has introducido una contraseña en una página sospechosa, cámbiala desde el servicio auténtico y revisa las sesiones abiertas. Si compartiste información de pago o detectas un cargo que no reconoces, contacta con tu banco inmediatamente mediante sus canales oficiales. Explica lo ocurrido y sigue sus indicaciones. Guarda capturas, fechas, recibos y mensajes sin difundir enlaces fraudulentos a otras personas. En España puedes solicitar orientación a INCIBE y consultar los canales de denuncia correspondientes. No confíes en desconocidos que prometen recuperar el dinero a cambio de otro pago."
+      }
+    ]
   }
 ]

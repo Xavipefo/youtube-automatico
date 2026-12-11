@@ -779,16 +779,25 @@
       },
       "como protege el carton ondulado los regalos de navidad": {
         "consultas": [
-          "Christmas cardboard gift box",
+          "corrugated cardboard",
           "corrugated cardboard cross section",
           "corrugated fibreboard",
-          "corrugated cardboard packaging"
+          "corrugated fiberboard",
+          "corrugated board",
+          "corrugated paper",
+          "corrugated cardboard layers",
+          "corrugated cardboard packaging",
+          "carton ondule",
+          "wellpappe"
         ],
         "pistas": [
           "corrugated cardboard",
           "corrugated board",
           "corrugated fibreboard",
-          "cardboard box"
+          "corrugated fiberboard",
+          "corrugated paper",
+          "carton ondule",
+          "wellpappe"
         ]
       },
       "por que los abetos conservan sus agujas durante la navidad": {

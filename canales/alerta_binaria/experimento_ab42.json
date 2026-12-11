@@ -1988,6 +1988,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-12-11T17:59:25.403856+00:00",
+      "youtube_id": "9V9jTunaT0Y",
+      "url": "https://www.youtube.com/watch?v=9V9jTunaT0Y",
+      "tema": "Cómo comprobar un correo falso sobre devoluciones de regalos navideños",
+      "titulo": "Cómo comprobar un correo falso sobre devoluciones de regalos navideños",
+      "grupo": "B",
+      "variante": "sin_minijuego",
+      "modo_elegido": "sin",
+      "asignacion": "pausa_temporal_minijuego",
+      "segundos": 31.544,
+      "fotos_diferentes": 4,
+      "fotogramas_escenas": 12,
+      "privacidad": "private",
+      "run_id": "48840136640",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

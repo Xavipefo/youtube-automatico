@@ -1,5 +1,422 @@
 {
   "version": "BV-116",
   "nota": "Metadatos históricos. Revalidar antes de reutilizar. No registra subidas ni certifica imágenes por píxeles.",
-  "recursos": []
+  "recursos": [
+    {
+      "titulo": "File:Smartphone use at railway station.jpg",
+      "autor": "Rawpixel.com",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Smartphone_use_at_railway_station.jpg",
+      "licencia": "CC0",
+      "licencia_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "proveedor": "commons",
+      "canal": "alerta_binaria",
+      "temas": [
+        "Cómo reconocer un enlace de pago dentro de una conversación de compraventa",
+        "Cómo reconocer una petición de pago por adelantar un paquete"
+      ],
+      "verificado_utc": "2026-12-11T09:00:41.842957+00:00",
+      "sha_archivo": "d2849c51ebe3b296afb3c70de17bbb4f1e515ea81e2fcce868b7e6e3de08bed0",
+      "dhash": "65767ceca3b3a398",
+      "sha_pixels": "be1ae30060a211e25e51aef7d3ae033e9fa57a0f9119c5fec43718cc2cde2dbb",
+      "ancho": 960,
+      "alto": 640
+    },
+    {
+      "titulo": "File:Overseas online shopping in Russia.jpg",
+      "autor": "Гамлет Маркарян",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Overseas_online_shopping_in_Russia.jpg",
+      "licencia": "CC0",
+      "licencia_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "proveedor": "commons",
+      "canal": "alerta_binaria",
+      "temas": [
+        "Cómo reconocer un enlace de pago dentro de una conversación de compraventa"
+      ],
+      "verificado_utc": "2026-12-11T09:00:41.842957+00:00",
+      "sha_archivo": "a96c6925aee5906a358f3712fb6db18d07062d16b096b6c5cdbf57e5cd71d14f",
+      "dhash": "9a9be549c54d09e0",
+      "sha_pixels": "703d39f93bb822f2113e76bca6f78183dac53e00933272b6f6ae4b8cc5b56492",
+      "ancho": 660,
+      "alto": 427
+    },
+    {
+      "titulo": "File:Credit cards.jpeg",
+      "autor": "Sprinno",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Credit_cards.jpeg",
+      "licencia": "CC0",
+      "licencia_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "proveedor": "commons",
+      "canal": "alerta_binaria",
+      "temas": [
+        "Cómo reconocer un enlace de pago dentro de una conversación de compraventa"
+      ],
+      "verificado_utc": "2026-12-11T09:00:41.842957+00:00",
+      "sha_archivo": "05358919d0f3cd23330b4382c39279ed15dfeffd7ef5c3e733e6197fddac1628",
+      "dhash": "f2f96cc9d08c2c19",
+      "sha_pixels": "e63befa09399b97307ebbc040934ccbf80d5811838f4766ce5eb9f984bb00bf4",
+      "ancho": 433,
+      "alto": 612
+    },
+    {
+      "titulo": "File:Cat on laptop - Just Browsing.jpg",
+      "autor": "Wilson Afonso from Sydney, Australia",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Cat_on_laptop_-_Just_Browsing.jpg",
+      "licencia": "CC BY 2.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/2.0",
+      "proveedor": "commons",
+      "canal": "alerta_binaria",
+      "temas": [
+        "Cómo reconocer un enlace de pago dentro de una conversación de compraventa"
+      ],
+      "verificado_utc": "2026-12-11T09:00:41.842957+00:00",
+      "sha_archivo": "3a4bd63352930e8bd09425d641b7b878a9bcc157c4f06856f99e98bd3202092f",
+      "dhash": "4ccc6c6626a7e7e6",
+      "sha_pixels": "3941d08c882faf00a518b3d036645a75e27c47c2bb352edcb38d9a972ec2818c",
+      "ancho": 960,
+      "alto": 642
+    },
+    {
+      "titulo": "File:Smartphone Use.jpg",
+      "autor": "Océanos y dados",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Smartphone_Use.jpg",
+      "licencia": "CC0",
+      "licencia_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "proveedor": "commons",
+      "canal": "alerta_binaria",
+      "temas": [
+        "Cómo reconocer una petición de pago por adelantar un paquete"
+      ],
+      "verificado_utc": "2026-12-11T09:00:25.557510+00:00",
+      "sha_archivo": "8cc16a20d207e55f83e56ae22f2216b55eec9e251e2a579345ccc7e1704251fc",
+      "dhash": "08280cccce062503",
+      "sha_pixels": "450d9dce0adc7fa8dffd731fdfea15de88e59e2e0e139adcb220c3cf18dd2af6",
+      "ancho": 960,
+      "alto": 640
+    },
+    {
+      "titulo": "File:Saving Lives with SMS for Life.jpg",
+      "autor": "Olympia Wereko-Brobby",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Saving_Lives_with_SMS_for_Life.jpg",
+      "licencia": "CC BY 2.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/2.0",
+      "proveedor": "commons",
+      "canal": "alerta_binaria",
+      "temas": [
+        "Cómo reconocer una petición de pago por adelantar un paquete"
+      ],
+      "verificado_utc": "2026-12-11T09:00:25.557510+00:00",
+      "sha_archivo": "eaa17ab75b48a52b5b87ec2df8659bfb92509e5c0aea171edbf0d3a66bbb7744",
+      "dhash": "32c826a2e82de9f0",
+      "sha_pixels": "aa2524fe725b43230f2810fd01ea78ccaa75eb221fbee32fc7d22a90399e4652",
+      "ancho": 960,
+      "alto": 720
+    },
+    {
+      "titulo": "File:Leaflet at Narita arrival. Requirement to have a smartphone to enter Japan during COVID-19 pandemic.jpg",
+      "autor": "Syced",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Leaflet_at_Narita_arrival._Requirement_to_have_a_smartphone_to_enter_Japan_during_COVID-19_pandemic.jpg",
+      "licencia": "CC0",
+      "licencia_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "proveedor": "commons",
+      "canal": "alerta_binaria",
+      "temas": [
+        "Cómo reconocer una petición de pago por adelantar un paquete"
+      ],
+      "verificado_utc": "2026-12-11T09:00:25.557510+00:00",
+      "sha_archivo": "c0fa76bd7245fbac75a0f5d882981ad03d8adb64933bf08576a6cbfb8b1145bf",
+      "dhash": "2091b33047493963",
+      "sha_pixels": "45ae7da8922a4eac2b315738f6a252c76fbb7dfa93fd0dfd7c7a15ebab11b3db",
+      "ancho": 960,
+      "alto": 720
+    },
+    {
+      "titulo": "File:Ice thin-section awi.jpg",
+      "autor": "Sepp Kipfstuhl , Alfred Wegener Institute for Polar and Marine Research, Bremerhaven, Germany",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Ice_thin-section_awi.jpg",
+      "licencia": "CC BY 2.5",
+      "licencia_url": "https://creativecommons.org/licenses/by/2.5",
+      "canal": "dato_nebular",
+      "temas": [
+        "Qué secretos guardan los núcleos de hielo"
+      ],
+      "verificado_utc": "2026-12-11T08:59:51.971370+00:00",
+      "sha_archivo": "4389a4e838ab750666766ea9419779e2a1934c70651b091a136ef19f7f9d0c19",
+      "dhash": "242c850544471d2c",
+      "sha_pixels": "b0f4e993604a1efe2f8568d4b2e31afa47c79456bc69bfc38b31a8c8d38b0b61",
+      "ancho": 960,
+      "alto": 1017
+    },
+    {
+      "titulo": "File:GISP2 1855m ice core layers.png",
+      "autor": "Wikimedia Commons",
+      "fuente": "https://commons.wikimedia.org/wiki/File:GISP2_1855m_ice_core_layers.png",
+      "licencia": "Public domain",
+      "licencia_url": "",
+      "canal": "dato_nebular",
+      "temas": [
+        "Qué secretos guardan los núcleos de hielo"
+      ],
+      "verificado_utc": "2026-12-11T08:59:51.971370+00:00",
+      "sha_archivo": "0bf3006f441e5840b5c491c54f7cda5d74039b67da1afcbd97fd150adb062b85",
+      "dhash": "1bcececece86a6a6",
+      "sha_pixels": "bbb0921357ab411d075d504372f4a560d413e9c66aec10b43e2b1c0323570002",
+      "ancho": 741,
+      "alto": 335
+    },
+    {
+      "titulo": "File:GISP2D1837 crop portion.jpg",
+      "autor": "National Ice Core Laboratory",
+      "fuente": "https://commons.wikimedia.org/wiki/File:GISP2D1837_crop_portion.jpg",
+      "licencia": "Public domain",
+      "licencia_url": "",
+      "canal": "dato_nebular",
+      "temas": [
+        "Qué secretos guardan los núcleos de hielo"
+      ],
+      "verificado_utc": "2026-12-11T08:59:51.971370+00:00",
+      "sha_archivo": "dbd5e400f276d22fcf7c40bb912fb806b12c2860628fc5cb193844f5b58b7d0e",
+      "dhash": "2d6c696c6c6ce9d0",
+      "sha_pixels": "990b2b91244eedf65798b401990ee78fba2a3c3ce75aa1e9dff4d90eb92e240c",
+      "ancho": 960,
+      "alto": 722
+    },
+    {
+      "titulo": "File:Epica-dml end hg.jpg",
+      "autor": "Hannes Grobe , AWI",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Epica-dml_end_hg.jpg",
+      "licencia": "CC BY 3.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/3.0",
+      "canal": "dato_nebular",
+      "temas": [
+        "Qué secretos guardan los núcleos de hielo"
+      ],
+      "verificado_utc": "2026-12-11T08:59:51.971370+00:00",
+      "sha_archivo": "5d4dde99af8d55e137d8ab96a83b7a3ce7a44c961b70c17318706ddbd2da9654",
+      "dhash": "13fbdfd75373fdff",
+      "sha_pixels": "56aa2659ab35bc7bf14479695d383d599220f6296c578c00c5ea628c8c251b1d",
+      "ancho": 960,
+      "alto": 1637
+    },
+    {
+      "titulo": "File:Drilling mechanical-drill-head.jpg",
+      "autor": "Steven Profaizer, National Science Foundation",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Drilling_mechanical-drill-head.jpg",
+      "licencia": "Public domain",
+      "licencia_url": "",
+      "canal": "dato_nebular",
+      "temas": [
+        "Qué secretos guardan los núcleos de hielo"
+      ],
+      "verificado_utc": "2026-12-11T08:59:51.971370+00:00",
+      "sha_archivo": "db4b5d3bf731a847d7b23f21235e2724f4389e088e6bc8c6e8206a4fb55e5522",
+      "dhash": "060eee8cceccc4ae",
+      "sha_pixels": "acc0cb1e960096725a71d06a588d5d3110e0616cc7947ac0ce2b852460c6ac1a",
+      "ancho": 960,
+      "alto": 640
+    },
+    {
+      "titulo": "File:An ice core segment.jpg",
+      "autor": "NASA's Goddard Space Flight Center/Ludovic Brucker",
+      "fuente": "https://commons.wikimedia.org/wiki/File:An_ice_core_segment.jpg",
+      "licencia": "Public domain",
+      "licencia_url": "",
+      "canal": "dato_nebular",
+      "temas": [
+        "Qué secretos guardan los núcleos de hielo"
+      ],
+      "verificado_utc": "2026-12-11T08:59:51.971370+00:00",
+      "sha_archivo": "57e2e51493e40697d33a05bb686a798cb5f67d126145d270b941cd6536982584",
+      "dhash": "0103070bc78727a1",
+      "sha_pixels": "e0823edf15d32527339cddec7dbf60cb5c80c8a34965be952ebaab4547182c80",
+      "ancho": 960,
+      "alto": 739
+    },
+    {
+      "titulo": "File:Whale watching (8008158235).jpg",
+      "autor": "Sandy Horvath-Dori from Grand Junction, CO, USA",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Whale_watching_(8008158235).jpg",
+      "licencia": "CC BY 2.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/2.0",
+      "canal": "dato_nebular",
+      "temas": [
+        "Cómo respira una ballena mientras duerme"
+      ],
+      "verificado_utc": "2026-12-11T08:59:31.113897+00:00",
+      "sha_archivo": "8915d4c58354295bf638defff18f9116f98a5d13cb58a3d898f27926c897e5ca",
+      "dhash": "fc2f024047472400",
+      "sha_pixels": "756b35bf72044c99f091213a5a329b5c5a2707840164ea66a20a8654237b5adf",
+      "ancho": 960,
+      "alto": 475
+    },
+    {
+      "titulo": "File:Sperm Whale blowhole.jpg",
+      "autor": "NOAA Fisheries ( TBjornstad 08:21, 24 April 2007 (UTC))",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Sperm_Whale_blowhole.jpg",
+      "licencia": "Public domain",
+      "licencia_url": "",
+      "canal": "dato_nebular",
+      "temas": [
+        "Cómo respira una ballena mientras duerme"
+      ],
+      "verificado_utc": "2026-12-11T08:59:31.113897+00:00",
+      "sha_archivo": "bc71c76b97d422fc6c3bd1f12fa0e3d7f7c27fad088ffae0353dae98384bbfd9",
+      "dhash": "1d2325965491c963",
+      "sha_pixels": "9b079429b34c9403cdf46fa6af8566f37ae50656f023702256bfbc5b0500e237",
+      "ancho": 800,
+      "alto": 310
+    },
+    {
+      "titulo": "File:Megaptera novaeangliae (humpback whale) 1 (31063494612).jpg",
+      "autor": "James St. John",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Megaptera_novaeangliae_(humpback_whale)_1_(31063494612).jpg",
+      "licencia": "CC BY 2.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/2.0",
+      "canal": "dato_nebular",
+      "temas": [
+        "Cómo respira una ballena mientras duerme"
+      ],
+      "verificado_utc": "2026-12-11T08:59:31.113897+00:00",
+      "sha_archivo": "351d5ad40ed3dde8c4402532e9634a8f50f8512ea99cd91162656d4b3672a348",
+      "dhash": "390e4d2d8b19db9a",
+      "sha_pixels": "8e8269c67337f0e559e951cf1ded4b784bd9324867ebd3b1079ed6dfd4c214c7",
+      "ancho": 960,
+      "alto": 992
+    },
+    {
+      "titulo": "File:Humpback Whale (Megaptera novaeangliae) Blowholes - June 28, 2014.jpg",
+      "autor": "Joyce Cory on Flickr as docentjoyce from Los Osos, u.s.a.",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Humpback_Whale_(Megaptera_novaeangliae)_Blowholes_-_June_28,_2014.jpg",
+      "licencia": "CC BY 2.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/2.0",
+      "canal": "dato_nebular",
+      "temas": [
+        "Cómo respira una ballena mientras duerme"
+      ],
+      "verificado_utc": "2026-12-11T08:59:31.113897+00:00",
+      "sha_archivo": "99f152a964df6ea4edcd5ba3c5201d9f56b47c093540f5476858d197699f00e4",
+      "dhash": "707cf8b83074ec78",
+      "sha_pixels": "e5e281f59bdd7ba94d747b3dbaf0749cc43e9b8067e53f2ca27c6f82d599c282",
+      "ancho": 960,
+      "alto": 717
+    },
+    {
+      "titulo": "File:Humpback Whale (10029930165).jpg",
+      "autor": "David Stanley from Nanaimo, Canada",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Humpback_Whale_(10029930165).jpg",
+      "licencia": "CC BY 2.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/2.0",
+      "canal": "dato_nebular",
+      "temas": [
+        "Cómo respira una ballena mientras duerme"
+      ],
+      "verificado_utc": "2026-12-11T08:59:31.113897+00:00",
+      "sha_archivo": "bbd7a4152522cfb782f7b41d4b6847fbe0ddc8984a28ed001f95c9179450f35f",
+      "dhash": "0713180e4f638705",
+      "sha_pixels": "c3e8a68558d8332723509ffbd324d11fa9d18c58fccc070c46bea5aabfd2b63b",
+      "ancho": 960,
+      "alto": 720
+    },
+    {
+      "titulo": "File:Taste Buds.jpg",
+      "autor": "Ana Marcos",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Taste_Buds.jpg",
+      "licencia": "CC BY 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/4.0",
+      "canal": "dato_nebular",
+      "temas": [
+        "Cómo detecta la lengua diferentes sabores"
+      ],
+      "verificado_utc": "2026-12-11T08:59:14.459485+00:00",
+      "sha_archivo": "12be54e05b68dc7e1d0fce87b52b9c3a1cf793c842fde6a383b9a8dd3993555f",
+      "dhash": "8c0f1b4b1153178e",
+      "sha_pixels": "4c89dba175c017972fd1592de6e066dc488c9b24e9434972e788ce2036540de3",
+      "ancho": 960,
+      "alto": 928
+    },
+    {
+      "titulo": "File:Papillae foliatae.jpg",
+      "autor": "No machine-readable author provided. Reytan assumed (based on copyright claims).",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Papillae_foliatae.jpg",
+      "licencia": "Public domain",
+      "licencia_url": "",
+      "canal": "dato_nebular",
+      "temas": [
+        "Cómo detecta la lengua diferentes sabores"
+      ],
+      "verificado_utc": "2026-12-11T08:59:14.459485+00:00",
+      "sha_archivo": "ede4dc53d770b37accdedd7a3d898065f68b974ab3992774b2d5dd62afc053d6",
+      "dhash": "1f6f8f1f1f3f270f",
+      "sha_pixels": "48747833f280d1abd3f532ea1d41a849e669955856843c1c843db8e08c8ff40a",
+      "ancho": 640,
+      "alto": 480
+    },
+    {
+      "titulo": "File:Gray1021.png",
+      "autor": "Henry Vandyke Carter",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Gray1021.png",
+      "licencia": "Public domain",
+      "licencia_url": "",
+      "canal": "dato_nebular",
+      "temas": [
+        "Cómo detecta la lengua diferentes sabores"
+      ],
+      "verificado_utc": "2026-12-11T08:59:14.459485+00:00",
+      "sha_archivo": "b1cf278a2c9a2a3a63f31b0df6da2ca5dfc2a107e79039701d5e8df79e8f9431",
+      "dhash": "60e8f4f474f0ec70",
+      "sha_pixels": "65b8d9bcb86edef553d07396c8d65f41016de1608bf5444acda5d537db3a56ec",
+      "ancho": 600,
+      "alto": 330
+    },
+    {
+      "titulo": "File:Gray1018.png",
+      "autor": "Henry Vandyke Carter",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Gray1018.png",
+      "licencia": "Public domain",
+      "licencia_url": "",
+      "canal": "dato_nebular",
+      "temas": [
+        "Cómo detecta la lengua diferentes sabores"
+      ],
+      "verificado_utc": "2026-12-11T08:59:14.459485+00:00",
+      "sha_archivo": "0d21da222c67e5da20c8f830264eaa0e041f6b888df02b6e5c9c77d1f483623a",
+      "dhash": "c2d2d6f4d6daeca6",
+      "sha_pixels": "bb15774749b20edd81062fdaa34aa81b2ea87eeebd09b71e490d1b49753b8102",
+      "ancho": 300,
+      "alto": 308
+    },
+    {
+      "titulo": "File:Gray1017.png",
+      "autor": "Henry Vandyke Carter",
+      "fuente": "https://commons.wikimedia.org/wiki/File:Gray1017.png",
+      "licencia": "Public domain",
+      "licencia_url": "",
+      "canal": "dato_nebular",
+      "temas": [
+        "Cómo detecta la lengua diferentes sabores"
+      ],
+      "verificado_utc": "2026-12-11T08:59:14.459485+00:00",
+      "sha_archivo": "1836ae982cbd9866c81da4119f0f09ad8cf102a687f0404ac83a87e9415c2c58",
+      "dhash": "60c4d2f2c0e2e0e4",
+      "sha_pixels": "bb13c2cc219e4dd493090eb56c7b44284a8204b1414e9a63ec8f2c43793f17cb",
+      "ancho": 400,
+      "alto": 297
+    },
+    {
+      "titulo": "File:1402 The Tongue.jpg",
+      "autor": "OpenStax",
+      "fuente": "https://commons.wikimedia.org/wiki/File:1402_The_Tongue.jpg",
+      "licencia": "CC BY 4.0",
+      "licencia_url": "https://creativecommons.org/licenses/by/4.0",
+      "canal": "dato_nebular",
+      "temas": [
+        "Cómo detecta la lengua diferentes sabores"
+      ],
+      "verificado_utc": "2026-12-11T08:59:14.459485+00:00",
+      "sha_archivo": "4cf50aa4f6de8b19cc2420468dd9edcb789b9a3b224c10b13033f3247caf63db",
+      "dhash": "9e96969056121256",
+      "sha_pixels": "416978a3b29a14128992378db536b0a6648028f621318b8b83d5c3e65da0067c",
+      "ancho": 960,
+      "alto": 808
+    }
+  ]
 }

@@ -72,7 +72,7 @@ def obtener(tema,usados,limite=3,descargar=leer):
                                   "per_page":50,"order_by":"created_at","order":"desc"})
     url="https://api.inaturalist.org/v1/observations?"+params
     try:
-        datos=json.loads(descargar(url,2_000_000))
+        datos=json.loads(descargar(url,12_000_000))
     except (OSError,ValueError,TimeoutError) as exc:
         print("DN-112: consulta iNaturalist no disponible:",type(exc).__name__,str(exc)[:150],flush=True)
         return []

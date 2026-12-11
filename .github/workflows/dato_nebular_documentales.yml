@@ -1,8 +1,15 @@
 name: Dato Nebular - Documentales privados
 
+run-name: "${{ inputs.solicitud_id != '' && format('Dato Nebular | solicitud {0}', inputs.solicitud_id) || 'Dato Nebular - Documental privado' }}"
+
 on:
   workflow_dispatch:
     inputs:
+      solicitud_id:
+        description: "Identificador interno de recuperación (opcional)"
+        type: string
+        required: false
+        default: ""
       tema_id:
         description: "ID de documental; vacío = uno nuevo del catálogo"
         required: false

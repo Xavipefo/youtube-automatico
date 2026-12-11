@@ -1,0 +1,127 @@
+name: "BV-119 - Cuatro pilotos privados DN y AB"
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/bv119_pilotos_privados.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: bv119-pilotos
+  cancel-in-progress: false
+jobs:
+  dn_largo:
+    name: "dato_nebular - largo piloto"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 175
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      BV113_ACTIVO: "1"
+      PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install "Pillow==11.3.0"
+      - run: python -m unittest -v test_dn119_horario test_dn104_preflight_visual test_dn111_despacho test_ab82_recreaciones
+      - uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: .cache/banco_visual_v1/dato_nebular
+          key: bv119-dato_nebular-${{ github.run_id }}
+          restore-keys: |
+            bv113-dato_nebular-${{ runner.os }}-
+      - run: python pilotos_privados_bv119.py --canal dato_nebular --formato largo
+  ab_largo:
+    name: "alerta_binaria - largo piloto"
+    needs: [dn_largo]
+    if: ${{ always() && !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 175
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      BV113_ACTIVO: "1"
+      PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install "Pillow==11.3.0"
+      - run: python -m unittest -v test_dn119_horario test_dn104_preflight_visual test_dn111_despacho test_ab82_recreaciones
+      - uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: .cache/banco_visual_v1/alerta_binaria
+          key: bv119-alerta_binaria-${{ github.run_id }}
+          restore-keys: |
+            bv113-alerta_binaria-${{ runner.os }}-
+      - run: python pilotos_privados_bv119.py --canal alerta_binaria --formato largo
+  dn_short:
+    name: "dato_nebular - short piloto"
+    needs: [ab_largo]
+    if: ${{ always() && !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 175
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      BV113_ACTIVO: "1"
+      PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install "Pillow==11.3.0"
+      - run: python -m unittest -v test_dn119_horario test_dn104_preflight_visual test_dn111_despacho test_ab82_recreaciones
+      - uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: .cache/banco_visual_v1/dato_nebular
+          key: bv119-dato_nebular-${{ github.run_id }}
+          restore-keys: |
+            bv113-dato_nebular-${{ runner.os }}-
+      - run: python pilotos_privados_bv119.py --canal dato_nebular --formato short
+  ab_short:
+    name: "alerta_binaria - short piloto"
+    needs: [dn_short]
+    if: ${{ always() && !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 175
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      BV113_ACTIVO: "1"
+      PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install "Pillow==11.3.0"
+      - run: python -m unittest -v test_dn119_horario test_dn104_preflight_visual test_dn111_despacho test_ab82_recreaciones
+      - uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: .cache/banco_visual_v1/alerta_binaria
+          key: bv119-alerta_binaria-${{ github.run_id }}
+          restore-keys: |
+            bv113-alerta_binaria-${{ runner.os }}-
+      - run: python pilotos_privados_bv119.py --canal alerta_binaria --formato short

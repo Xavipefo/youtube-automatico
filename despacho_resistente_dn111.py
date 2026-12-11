@@ -47,7 +47,7 @@ def enviar_lote(plan,runner=subprocess.run,dormir=time.sleep):
                 if run is not None:break
                 comando=["workflow","run",flujo,"--repo",repo,"--ref","main",
                          "-f",plan["input_key"]+"="+tema,"-f","solicitud_id="+key]
-                if plan["canal"]=="alerta_binaria":
+                if plan["canal"]=="alerta_binaria" and plan["formato"]=="short":
                     comando+=["-f","modo_minijuego=sin"]
                 r=gh(comando)
                 for _ in range(12):
@@ -65,7 +65,7 @@ def enviar_lote(plan,runner=subprocess.run,dormir=time.sleep):
                 raise RuntimeError("Solicitud sin confirmar; lote detenido antes de duplicar: "+key)
         rid=run["id"]
         print("Solicitud",key,tema,f"https://github.com/{repo}/actions/runs/{rid}",flush=True)
-        for _ in range(245):
+        for _ in range(365 if plan["formato"]=="largo" else 245):
             r=gh(["api",f"repos/{repo}/actions/runs/{rid}"])
             if r.returncode:
                 raise RuntimeError("Estado incierto; no relanzar: "+key)

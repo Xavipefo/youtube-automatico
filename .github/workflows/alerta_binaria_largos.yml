@@ -1,8 +1,15 @@
 name: "Alerta Binaria - Generar vídeo largo privado"
 
+run-name: "${{ inputs.solicitud_id != '' && format('Alerta Binaria | solicitud {0}', inputs.solicitud_id) || 'Alerta Binaria - Documental privado' }}"
+
 on:
   workflow_dispatch:
     inputs:
+      solicitud_id:
+        description: "Identificador interno de recuperación (opcional)"
+        type: string
+        required: false
+        default: ""
       tema_id:
         description: "ID del documental; vacío = siguiente nuevo del catálogo"
         required: false

@@ -68,6 +68,8 @@ def leer_programaciones(ruta):
         contenido
     )
 
+    if not coincidencias and not re.search(r"^\s*schedule\s*:",contenido,re.MULTILINE) and re.search(r"^\s*workflow_dispatch\s*:",contenido,re.MULTILINE):
+        return []
     if not coincidencias:
         raise RuntimeError(
             "No se encontraron programaciones "
@@ -290,6 +292,12 @@ def main():
     programaciones = leer_programaciones(
         WORKFLOW_SHORTS
     )
+
+    if not programaciones:
+        print("DN-36.5: generación manual; no existe horario automático.")
+        if not argumentos.solo_calendario:
+            comprobar_ejecuciones_activas()
+        return
 
     ahora = datetime.now(
         ZONA

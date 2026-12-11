@@ -2010,6 +2010,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-12-11T18:02:34.838758+00:00",
+      "youtube_id": "n_ddALhakJg",
+      "url": "https://www.youtube.com/watch?v=n_ddALhakJg",
+      "tema": "Cómo actuar si no llega un regalo de Navidad comprado online",
+      "titulo": "Cómo actuar si no llega un regalo de Navidad comprado online",
+      "grupo": "B",
+      "variante": "sin_minijuego",
+      "modo_elegido": "sin",
+      "asignacion": "pausa_temporal_minijuego",
+      "segundos": 30.232,
+      "fotos_diferentes": 5,
+      "fotogramas_escenas": 12,
+      "privacidad": "private",
+      "run_id": "48842394271",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

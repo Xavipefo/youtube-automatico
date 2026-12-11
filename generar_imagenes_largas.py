@@ -1330,6 +1330,8 @@ def ilustracion(
         fill=(205, 218, 232)
     )
 
+    from visuales_navidad_2026 import decorar
+    img = decorar(img, tema)
     img.save(
         destino,
         "JPEG",

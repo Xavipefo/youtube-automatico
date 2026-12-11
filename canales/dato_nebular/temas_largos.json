@@ -914,5 +914,35 @@
       "Química del color scientific imagery",
       "quimica colores NASA NOAA science"
     ]
+  },
+  {
+    "id": "navidad-2026-ciencia-luces",
+    "tema": "La ciencia de la Navidad: luces, materiales y energía",
+    "enfoque": "Explicar fenómenos físicos observables en decoraciones navideñas sin confundir ejemplos cotidianos con resultados experimentales; distinguir emisión, reflexión, dispersión, potencia y energía.",
+    "capitulos": [
+      "Cómo emite luz un diodo LED",
+      "Cómo se conectan las guirnaldas y se controla su parpadeo",
+      "Por qué brillan los adornos de vidrio",
+      "Cómo reflejan la luz las superficies metálicas",
+      "Por qué una estrella decorativa difunde la luz",
+      "Cómo se calcula el consumo eléctrico de una guirnalda",
+      "Qué hacen los temporizadores y los sistemas de iluminación inteligente"
+    ],
+    "busquedas_visuales": [
+      "Christmas LED lights",
+      "Christmas glass ornaments",
+      "light emitting diode",
+      "metallic wrapping paper",
+      "Christmas lights timer"
+    ],
+    "busquedas_capitulos": [
+      "LED Christmas lights",
+      "Christmas string lights",
+      "Christmas glass baubles",
+      "metallic wrapping paper",
+      "illuminated Christmas star",
+      "LED Christmas light string",
+      "electrical socket timer"
+    ]
   }
 ]

@@ -1,0 +1,56 @@
+name: "Validación real de cobertura AB-83/84 y DN-126 sin producción"
+on:
+  push:
+    branches: ["mejoras-visuales-20261211-sin-ejecucion"]
+    paths: [".github/workflows/validacion_cobertura_rama_20261211.yml"]
+permissions:
+  contents: read
+jobs:
+  cobertura:
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        canal: [alerta_binaria, dato_nebular]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      CANAL: ${{ matrix.canal }}
+      BV113_ACTIVO: "0"
+      BV120_EXIGIR_DISTINTAS: "1"
+      BV115_VISION: "0"
+      PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install "Pillow==11.3.0"
+      - name: Validar bancos reales sin generar voz ni vídeo
+        run: |
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          from test_ab83_categorias import CASOS
+          from validar_lote_visual_bv114 import validar
+          from criterios_visual_bv121 import medir_cobertura
+          canal=os.environ["CANAL"]
+          temas=[t for t,_ in CASOS] if canal=="alerta_binaria" else ["Cómo se estudian los glóbulos rojos","Qué son las ondas gravitacionales en términos sencillos","Por qué el cielo cambia de color al atardecer","Por qué algunos materiales brillan en la oscuridad"]
+          destino=Path("videos/cobertura_rama")
+          informe=validar(canal,temas,destino)
+          m=medir_cobertura(informe,len(temas))
+          (destino/"metricas.json").write_text(json.dumps(m,ensure_ascii=False,indent=2))
+          print("Cobertura real:",m["aptos_con_diversidad"],"/",len(temas),flush=True)
+          for t in informe["temas"]:
+              print(t["estado"],t["tema"],t.get("motivo",""),flush=True)
+          assert m["cobertura_5_de_5"], "No todos los bancos superaron la cobertura"
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cobertura-${{ matrix.canal }}
+          path: videos/cobertura_rama
+          retention-days: 7
+          if-no-files-found: warn

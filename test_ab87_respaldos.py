@@ -6,6 +6,8 @@ TEMAS = (
     "Cómo detectar una oferta falsa en una tienda online",
     "Qué hacer si alguien te pide un código de verificación",
     "Cómo reconocer una encuesta que exige datos para entregar un regalo",
+    "Cómo reconocer un enlace de pago dentro de una conversación de compraventa",
+    "Qué hacer si una copia de seguridad no se puede restaurar",
 )
 
 class AB87(unittest.TestCase):

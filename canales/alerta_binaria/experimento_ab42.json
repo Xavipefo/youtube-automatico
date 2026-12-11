@@ -1900,6 +1900,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-12-11T17:12:08.330464+00:00",
+      "youtube_id": "TeiygYYwTWA",
+      "url": "https://www.youtube.com/watch?v=TeiygYYwTWA",
+      "tema": "Cómo reconocer un falso sorteo navideño en redes sociales",
+      "titulo": "Cómo reconocer un falso sorteo navideño en redes sociales",
+      "grupo": "B",
+      "variante": "sin_minijuego",
+      "modo_elegido": "sin",
+      "asignacion": "pausa_temporal_minijuego",
+      "segundos": 34.656,
+      "fotos_diferentes": 6,
+      "fotogramas_escenas": 14,
+      "privacidad": "private",
+      "run_id": "48833049757",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

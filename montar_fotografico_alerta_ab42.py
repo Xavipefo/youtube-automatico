@@ -199,7 +199,8 @@ def _render_capa(imagen,tema,frase,progreso,con_juego,juego=None,tiempo=0):
                         radius=3,fill=(20,64,78,210))
     d.rounded_rectangle((22,alto-18,22+max(2,barra),alto-11),
                         radius=3,fill=(48,231,238,255))
-    return Image.alpha_composite(rgba,velo).convert("RGB")
+    from visuales_navidad_2026 import decorar
+    return decorar(Image.alpha_composite(rgba,velo).convert("RGB"), tema)
 
 
 def seleccionar_plano(fotos,frase,anterior,usos):
@@ -316,7 +317,8 @@ def miniaturas(tema,fotos):
             fotos[i]["imagen"],principal if i!=2 else (apoyo or principal),
             apoyo if i!=2 else principal,cat,i%2
         )
-        img.save(ruta,"JPEG",quality=88,optimize=True)
+        from visuales_navidad_2026 import decorar
+        decorar(img, tema).save(ruta,"JPEG",quality=88,optimize=True)
     hoja=Image.new("RGB",(750,520),"#071422")
     d=ImageDraw.Draw(hoja)
     for i,ruta in enumerate(rutas):

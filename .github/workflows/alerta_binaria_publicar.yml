@@ -37,6 +37,7 @@ jobs:
 
     env:
       CANAL: alerta_binaria
+      BV113_ACTIVO: "1"
 
     steps:
 
@@ -207,11 +208,28 @@ jobs:
       # PREPARAR LLAMA.CPP
       # ======================================
 
+      - name: BV-113 - Restaurar banco visual reutilizable
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: .cache/banco_visual_v1/alerta_binaria
+          key: bv113-alerta_binaria-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            bv113-alerta_binaria-${{ runner.os }}-
+
       - name: AB-80 - Validar y reservar las imágenes antes de cargar IA
         env:
           AB_TEMA_PRUEBA: ${{ inputs.tema_prueba || '' }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
         run: python preflight_visual_ab80.py
+
+      - name: BV-113 - Conservar banco para siguientes ejecuciones
+        if: success()
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: .cache/banco_visual_v1/alerta_binaria
+          key: bv113-alerta_binaria-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Recuperar llama.cpp de cache
         id: cache_llama

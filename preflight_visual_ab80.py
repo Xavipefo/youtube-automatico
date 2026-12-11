@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+from datetime import datetime, timezone, timedelta
 from PIL import Image
 
 CACHE=Path("videos/preflight_ab80")
@@ -28,13 +29,16 @@ def guardar(tema,fotos,avisos):
         f["imagen"].save(ruta,"PNG")
         registros.append({**{k:v for k,v in f.items() if k!="imagen"},
             "archivo_preflight":ruta.name,"sha256":hashlib.sha256(ruta.read_bytes()).hexdigest()})
-    MANIFEST.write_text(json.dumps({"tema":tema,"fotos":registros,"avisos":avisos},ensure_ascii=False),encoding="utf-8")
+    MANIFEST.write_text(json.dumps({"tema":tema,"fotos":registros,"avisos":avisos,"verificado_utc":datetime.now(timezone.utc).isoformat()},ensure_ascii=False),encoding="utf-8")
 
 def cargar(tema):
     from categorias_commons_alerta_ab43 import titulo_pertinente
     from imagenes_tematicas_alerta_ab42 import tema_categoria, MIN_FOTOS, MAX_FOTOS
     from comprobar_calidad_alerta import licencia_tipo, url_origen_correcta
     data=json.loads(MANIFEST.read_text(encoding="utf-8"))
+    fecha=datetime.fromisoformat(data["verificado_utc"])
+    if not timedelta(0)<=datetime.now(timezone.utc)-fecha<=timedelta(days=7):
+        raise RuntimeError("AB-80: banco caducado")
     if data["tema"]!=tema or not MIN_FOTOS<=len(data["fotos"])<=MAX_FOTOS:
         raise RuntimeError("AB-80: manifiesto incorrecto o tema distinto")
     fotos=[]
@@ -65,9 +69,19 @@ def preparar(solicitado=""):
     intentos=[]
     for tema in candidatos(solicitado):
         try:
-            fotos,avisos=seleccionar(tema)
-            guardar(tema,fotos,avisos)
+            from banco_visual_bv113 import restaurar_seguro, guardar_seguro
+            fotos=None
+            if restaurar_seguro("alerta_binaria",tema,CACHE):
+                try:
+                    fotos,avisos=cargar(tema)
+                    print("BV-113: banco AB reutilizado",flush=True)
+                except (RuntimeError,ValueError,OSError,KeyError,TypeError):
+                    fotos=None
+            if fotos is None:
+                fotos,avisos=seleccionar(tema)
+                guardar(tema,fotos,avisos)
             cargar(tema)
+            guardar_seguro("alerta_binaria",tema,CACHE)
         except (ValueError,RuntimeError,OSError) as exc:
             intentos.append({"tema":tema,"motivo":str(exc)[:300]})
             print("AB-80: reservado",tema,str(exc)[:150],flush=True)

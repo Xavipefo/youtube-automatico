@@ -121,6 +121,10 @@ def preparar(tema_manual="", limite=MAX_TEMAS, buscar=None):
             if buscar is None:
                 try:
                     fotos = cargar(tema)
+                    if fotos is None:
+                        from banco_visual_bv113 import restaurar_seguro
+                        if restaurar_seguro("dato_nebular",tema,CACHE):
+                            fotos=cargar(tema)
                 except (RuntimeError, ValueError, OSError):
                     fotos = None
             if fotos is not None:
@@ -130,6 +134,11 @@ def preparar(tema_manual="", limite=MAX_TEMAS, buscar=None):
                 fotos, incidencias = buscar_banco(tema, "", buscar=buscar)
                 guardar(tema, fotos)
                 estado = "verificado"
+            if buscar is None and __import__("banco_visual_bv113").habilitado():
+                # Revalidar licencias, tema y bytes mediante el control original.
+                cargar(tema)
+                from banco_visual_bv113 import guardar_seguro
+                guardar_seguro("dato_nebular",tema,CACHE)
             elegida = tema
             intentos.append({"tema": tema, "estado": estado,
                              "fotos": len(fotos), "incidencias": incidencias[-4:]})

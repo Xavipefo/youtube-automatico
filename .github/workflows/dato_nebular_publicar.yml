@@ -30,6 +30,7 @@ jobs:
 
     env:
       CANAL: dato_nebular
+      BV113_ACTIVO: "1"
       FORMATO_NEBULAR: cientifico
       DN45_IMAGE_FIRST: "1"
 
@@ -270,6 +271,15 @@ jobs:
       # ======================================
       # DN-104: PREVALIDAR FOTOS ANTES DE LA IA, VOZ Y RENDER
       # ======================================
+      - name: BV-113 - Restaurar banco visual reutilizable
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: .cache/banco_visual_v1/dato_nebular
+          key: bv113-dato_nebular-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            bv113-dato_nebular-${{ runner.os }}-
+
       - name: DN-104 - Calcular la clave de cache del siguiente tema
         id: candidato_visual
         env:
@@ -310,6 +320,14 @@ jobs:
         with:
           path: videos/imagenes_dn45_preflight
           key: dn108-${{ runner.os }}-${{ steps.preflight.outputs.tema_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: BV-113 - Conservar banco para siguientes ejecuciones
+        if: success()
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: .cache/banco_visual_v1/dato_nebular
+          key: bv113-dato_nebular-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: DN-104 - Guardar diagnóstico de búsqueda visual
         if: always()

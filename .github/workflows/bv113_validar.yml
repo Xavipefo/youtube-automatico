@@ -1,0 +1,22 @@
+name: "BV-113 - Validar banco y recuperación visual sin producir"
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/bv113_validar.yml"]
+permissions:
+  contents: read
+jobs:
+  pruebas:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      BV113_ACTIVO: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install "Pillow==11.3.0"
+      - run: python -m py_compile *.py
+      - run: python -m unittest -v test_bv113_banco test_dn104_preflight_visual test_ab80_preflight test_dn110_ilustraciones test_dn112_proveedor test_dn111_despacho test_lotes_privados

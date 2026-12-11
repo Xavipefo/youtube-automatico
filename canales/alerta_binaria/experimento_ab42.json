@@ -1658,6 +1658,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-12-11T11:57:02.276545+00:00",
+      "youtube_id": "vHD52ZIKwRo",
+      "url": "https://www.youtube.com/watch?v=vHD52ZIKwRo",
+      "tema": "Cómo reconocer una falsa alerta bancaria por SMS",
+      "titulo": "Cómo reconocer una falsa alerta bancaria por SMS",
+      "grupo": "B",
+      "variante": "sin_minijuego",
+      "modo_elegido": "sin",
+      "asignacion": "pausa_temporal_minijuego",
+      "segundos": 29.919,
+      "fotos_diferentes": 4,
+      "fotogramas_escenas": 12,
+      "privacidad": "private",
+      "run_id": "48777178922",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

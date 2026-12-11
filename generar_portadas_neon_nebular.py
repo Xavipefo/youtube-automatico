@@ -143,7 +143,8 @@ def elegir_fuente_short():
         or not procedencia.get("fuente")
     ):
         return None, {"tipo": "arte_original", "motivo": "falta_trazabilidad"}
-    return ruta, {"tipo": "fotografia_ya_incorporada", **procedencia}
+    tipo="ilustracion_original" if procedencia.get("origen")=="generado_localmente" else "fotografia_ya_incorporada"
+    return ruta, {"tipo": tipo, **procedencia}
 
 
 def _tema_estilo(texto):

@@ -584,6 +584,7 @@ def buscar_banco(tema, guion, buscar=None, minimo=MIN_FOTOS):
     exitosas y respeta las restricciones HTTP 429 del proveedor.
     Máximo 15 solicitudes a Commons por vídeo.
     """
+    produccion_real=buscar is None
     if buscar is None:
         from generar_video_nebular import buscar_foto as buscar
     consultas=plan_busquedas(tema,guion)
@@ -659,6 +660,12 @@ def buscar_banco(tema, guion, buscar=None, minimo=MIN_FOTOS):
                     break
                 if not intentar(consulta,pistas):
                     break
+    if len(fotos)<minimo and produccion_real:
+        from ilustraciones_dn110 import crear
+        propios=crear(tema)
+        if propios:
+            fotos.extend(propios[:MAX_FOTOS-len(fotos)])
+            incidencias.append("DN-110: esquemas originales específicos; no son fotografías reales")
     if len(fotos)<minimo:
         raise RuntimeError(
             f"DN-45: solo {len(fotos)} de {minimo} fotografías verificadas "
@@ -787,7 +794,8 @@ def montar(tema,guion,duracion):
         # Retrocompatibilidad con ejecuciones antiguas sin preflight.
         fotos,incidencias=buscar_banco(tema,guion)
     # Proteger los créditos antes de generar el MP4; si no caben, no publicar.
-    motor.insertar_creditos([f["atribucion"] for f in fotos])
+    externos=[f["atribucion"] for f in fotos if f["atribucion"].get("origen")!="generado_localmente"]
+    motor.insertar_creditos(externos)
     for j,foto in enumerate(fotos):
         ruta=BANCO/f"imagen_{j:02}.jpg"
         foto["imagen"].save(ruta,"JPEG",quality=87,optimize=True)
@@ -809,7 +817,7 @@ def montar(tema,guion,duracion):
             "imagen_dn45":str(f["ruta"].relative_to(RAIZ)),
             "foto_fuente":f["atribucion"]["fuente"],
             "foto_titulo":f["atribucion"]["titulo"],
-            "ilustracion_local_especifica":False,
+            "ilustracion_local_especifica":f["atribucion"].get("origen")=="generado_localmente",
         })
         contadores[k]=contadores.get(k,0)+1
     total_frames=math.ceil(duracion*motor.FPS)
@@ -873,14 +881,14 @@ def montar(tema,guion,duracion):
         recursos.append({
             "inicio":round(inicio,3),
             "duracion":round(longitud,3),
-            "origen":"commons_foto",
+            "origen":meta.get("origen","commons_foto"),
             "titulo":meta["titulo"],
             "fuente":meta["fuente"],
             "licencia":meta["licencia"],
             "licencia_url":meta["licencia_url"],
             "autor":meta["autor"],
             "consulta":f["consulta"],
-            "requiere_atribucion":True,
+            "requiere_atribucion":meta.get("origen")!="generado_localmente",
             "archivo":str(f["ruta"].relative_to(RAIZ)),
         })
     reporte={
@@ -901,19 +909,22 @@ def montar(tema,guion,duracion):
     }
     INFORME.write_text(json.dumps(reporte,ensure_ascii=False,indent=2)+"\n",
                        encoding="utf-8")
+    recursos_externos=[x for x in recursos if x["origen"]!="generado_localmente"]
+    recursos_locales=[x for x in recursos if x["origen"]=="generado_localmente"]
     (VIDEOS/"informe_clips_nebular.json").write_text(
         json.dumps({
             "canal":"dato_nebular","formato":"short","modo":"DN-45",
             "clips_planificados":0,"fotos_planificadas":len(plan),
-            "esquemas_planificados":0,
-            "clips_incorporados":0,"fotos_incorporadas":len(plan),
-            "animaciones_incorporadas":0,
-            "clips":[],"fotografias":recursos,"animaciones":[],
+            "esquemas_planificados":len(recursos_locales),
+            "clips_incorporados":0,"fotos_incorporadas":len(recursos_externos),
+            "animaciones_incorporadas":len(recursos_locales),
+            "clips":[],"fotografias":recursos_externos,"animaciones":recursos_locales,
             "avisos":incidencias,
             "imagen_portada_dn40":{
                 "fuente":fotos[0]["atribucion"]["fuente"],
                 "titulo":fotos[0]["atribucion"]["titulo"],
                 "licencia":fotos[0]["atribucion"]["licencia"],
+                "origen":fotos[0]["atribucion"].get("origen","commons_foto"),
             },
             "precision_sincronizacion":"aproximada_piper",
             "tiempos_audio_precisos":False,
@@ -921,4 +932,4 @@ def montar(tema,guion,duracion):
     print("DN-45: montaje fotográfico",len(fotos),"imágenes distintas;",
           len(plan),"planos; cobertura 100%;",
           "sin tarjetas genéricas",flush=True)
-    return plan,len(fotos),info_sub
+    return plan,len(externos),info_sub

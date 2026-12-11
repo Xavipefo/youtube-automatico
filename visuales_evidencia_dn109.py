@@ -13,10 +13,13 @@ def evidencia_commons(meta):
         valor=campo.get("value","") if isinstance(campo,dict) else ""
         if isinstance(valor,str):
             campos.append(html.unescape(re.sub(r"<[^>]*>", " ", valor))[:800])
-    return " ".join(campos)[:2000]
+    return " ".join(x for x in campos if x.strip()).strip()[:2000]
 
 def validar(tema, meta, pistas):
     from montar_imagenes_dn45 import validar_titulo, _contiene
+    if meta.get("origen")=="generado_localmente":
+        from ilustraciones_dn110 import validar as validar_local
+        return validar_local(tema,meta)
     titulo=meta.get("titulo","")
     if validar_titulo(tema,titulo,pistas):
         return True

@@ -90,7 +90,7 @@ def cargar(tema):
         atrib = registro.get("atribucion", {})
         pistas = registro.get("pistas", ())
         fuente = atrib.get("fuente", "")
-        if (fuente in fuentes or not fuente.startswith("https://commons.wikimedia.org/")
+        if (fuente in fuentes or not (fuente.startswith("https://commons.wikimedia.org/") or atrib.get("origen")=="generado_localmente")
                 or not atrib.get("licencia") or not atrib.get("autor")
                 or not isinstance(pistas, list) or not pistas
                 or not __import__("visuales_evidencia_dn109").validar(tema, atrib, pistas)):

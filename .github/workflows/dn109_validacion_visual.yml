@@ -1,4 +1,4 @@
-name: "DN-109 - Regresión visual y cobertura de ocho pendientes"
+name: "DN-110 - Regresión visual, esquemas y ocho pendientes"
 on:
   workflow_dispatch:
   push:
@@ -17,7 +17,7 @@ jobs:
           python-version: "3.11"
       - run: python -m pip install "Pillow==11.3.0"
       - run: python -m py_compile *.py
-      - run: python -m unittest -v test_dn109_evidencia test_dn108_busquedas test_dn104_preflight_visual test_dn107_recuperacion_visual test_consultas_generales_dn45 test_dn45_imagenes
+      - run: python -m unittest -v test_dn110_ilustraciones test_ab80_preflight test_dn109_evidencia test_dn108_busquedas test_dn104_preflight_visual test_dn107_recuperacion_visual test_consultas_generales_dn45 test_dn45_imagenes
   cobertura:
     needs: pruebas
     strategy:
@@ -41,7 +41,7 @@ jobs:
         with:
           python-version: "3.11"
       - run: python -m pip install "Pillow==11.3.0"
-      - name: Validar imágenes reales sin render ni subida
+      - name: Validar fotos y esquemas específicos sin render ni subida
         env:
           TEMA: ${{ matrix.tema }}
         run: python preparacion_visual_dn45.py --tema "$TEMA" --max-temas 1

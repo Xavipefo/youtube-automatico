@@ -1,0 +1,77 @@
+name: AB/DN - Recuperar fallidos verificados 11 diciembre
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/recuperar_navidad_20261211.yml"]
+  workflow_dispatch:
+permissions:
+  actions: write
+  contents: read
+concurrency:
+  group: recuperacion-navidad-20261211
+  cancel-in-progress: false
+jobs:
+  recuperar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        canal: [alerta_binaria, dato_nebular]
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      CANAL_RECUPERAR: ${{ matrix.canal }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Correlacionar solicitudes fallidas y recuperar solo temas no registrados
+        run: |
+          python - <<'PY'
+          import json, os, re, subprocess, time
+          from despacho_resistente_dn111 import enviar_lote
+          canal=os.environ["CANAL_RECUPERAR"]
+          repo=os.environ["GH_REPO"]
+          ids={"alerta_binaria":[48830244450,48831239712,48832191241,48834685834,48835522151,48838313845,48839177471],"dato_nebular":[48850810216,48852459445,48855509268]}[canal]
+          conocidos={48832191241:"Cómo evitar una estafa con tarjetas regalo de Navidad",48834685834:"Qué hacer si te piden un pago fuera de la tienda por un regalo navideño",48835522151:"Cómo detectar un código QR fraudulento en una promoción navideña",48838313845:"Cómo proteger tu privacidad al compartir fotos familiares de Navidad",48839177471:"Cómo reconocer un mensaje de WhatsApp que suplanta a un familiar en Navidad",48850810216:"Por qué el papel de regalo metalizado refleja la luz en Navidad"}
+          def gh(*args):
+              return subprocess.check_output(["gh",*args],text=True)
+          def historial():
+              return json.loads(gh("api",f"repos/{repo}/contents/canales/{canal}/historial_temas.json","-H","Accept: application/vnd.github.raw+json"))
+          temas=[]
+          pendientes=[]
+          for rid in ids:
+              run=json.loads(gh("api",f"repos/{repo}/actions/runs/{rid}"))
+              if run["conclusion"]!="failure":
+                  continue
+              log=gh("run","view",str(rid),"--repo",repo,"--log")
+              # Never resubmit after an actual upload or uncertain registration.
+              jobs=json.loads(gh("api",f"repos/{repo}/actions/runs/{rid}/jobs"))["jobs"]
+              if any(s.get("conclusion")=="success" and re.search(r"subir.*youtube|publicar.*youtube",s.get("name",""),re.I) for j in jobs for s in j.get("steps",[])):
+                  print("Revisión manual de subida",rid); continue
+              m=re.search(r"(?:AB_TEMA_PRUEBA|TEMA_MANUAL):[ \t]+([^\r\n]+)",log)
+              tema=conocidos.get(rid) or (m.group(1).strip() if m else "")
+              if not tema:
+                  # The parent prints topic and correlated child run URL.
+                  parent=gh("run","view","48827549994","--repo",repo,"--log")
+                  catalogo=json.load(open(f"canales/{canal}/temas.json"))
+                  for line in parent.splitlines():
+                      if str(rid) in line:
+                          matches=[t for t in catalogo if isinstance(t,str) and t in line]
+                          if len(matches)==1:
+                              tema=matches[0]; break
+              if not tema:
+                  print("No se pudo identificar con seguridad",rid); pendientes.append(rid); continue
+              if tema in historial() or tema in temas:
+                  print("Ya registrado o reservado",tema); continue
+              temas.append(tema)
+          if temas:
+              print("Recuperación",canal,temas,flush=True)
+              enviar_lote({"canal":canal,"formato":"short","workflow":canal+"_publicar.yml","input_key":"tema_prueba","temas":temas})
+          if pendientes:
+              raise RuntimeError("Solicitudes sin tema confirmado: "+str(pendientes))
+          PY

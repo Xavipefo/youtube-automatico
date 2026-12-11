@@ -18,6 +18,11 @@ TAXONES=(
     (("orcas","orca"),"Orcinus orca"),
     (("flamencos","flamenco rosa"),"Phoenicopterus roseus"),
     (("pulpos","pulpo"),"Octopus vulgaris"),
+    (("saguaro","cactus saguaro"),"Carnegiea gigantea"),
+    (("pingüino emperador","pinguinos emperador"),"Aptenodytes forsteri"),
+    (("koalas","koala"),"Phascolarctos cinereus"),
+    (("abeja de la miel","abejas meliferas"),"Apis mellifera"),
+    (("oso polar","osos polares"),"Ursus maritimus"),
 )
 
 def taxon(tema):
@@ -47,11 +52,8 @@ class SinRedirecciones(urllib.request.HTTPRedirectHandler):
 
 def leer(url,limite):
     req=urllib.request.Request(url,headers={"User-Agent":AGENTE})
-    with urllib.request.build_opener(SinRedirecciones()).open(req,timeout=12) as res:
-        data=res.read(limite+1)
-    if len(data)>limite:
-        raise ValueError("Recurso supera límite")
-    return data
+    from descarga_resiliente_bv124 import leer as leer_get
+    return leer_get("inaturalist",urllib.request.build_opener(SinRedirecciones()),req,limite)
 
 def validar(tema,meta):
     especie=taxon(tema)
@@ -76,17 +78,21 @@ def obtener(tema,usados,limite=3,descargar=leer):
     except (OSError,ValueError,TimeoutError) as exc:
         print("DN-112: consulta iNaturalist no disponible:",type(exc).__name__,str(exc)[:150],flush=True)
         return []
-    print("DN-112: resultados iNaturalist:",len(datos.get("results",[])),flush=True)
+    if not isinstance(datos,dict) or not isinstance(datos.get("results"),list):
+        print("DN-112: respuesta de observaciones no válida",flush=True)
+        return []
+    print("DN-112: resultados iNaturalist:",len(datos["results"]),flush=True)
     fotos=[]
     observaciones=set()
     for obs in datos.get("results",[]):
         if len(fotos)>=limite:break
-        if obs.get("quality_grade")!="research" or (obs.get("taxon") or {}).get("name")!=especie:
+        if not isinstance(obs,dict) or not isinstance(obs.get("taxon"),dict) or obs.get("quality_grade")!="research" or obs["taxon"].get("name")!=especie:
             continue
         oid=obs.get("id")
         if not isinstance(oid,int) or oid in observaciones:continue
-        for p in obs.get("photos",[]):
-            if p.get("license_code")!="cc0":continue
+        if not isinstance(obs.get("photos"),list):continue
+        for p in obs["photos"]:
+            if not isinstance(p,dict) or p.get("license_code")!="cc0":continue
             pid=p.get("id")
             autor=" ".join(str(p.get("attribution") or "").split()).replace(" — "," - ")[:180]
             if not isinstance(pid,int) or pid<=0 or not autor:continue
@@ -102,6 +108,8 @@ def obtener(tema,usados,limite=3,descargar=leer):
                     imagen=ImageOps.exif_transpose(im).convert("RGB")
                 if not validar(tema,meta):continue
             except (OSError,ValueError,TimeoutError) as exc:
+                from descarga_resiliente_bv124 import Enfriamiento
+                if isinstance(exc,Enfriamiento):return fotos
                 print("DN-112: foto rechazada:",type(exc).__name__,str(exc)[:100],flush=True)
                 continue
             fotos.append({"imagen":imagen,"atribucion":meta,"consulta":especie,"pistas":[especie]})

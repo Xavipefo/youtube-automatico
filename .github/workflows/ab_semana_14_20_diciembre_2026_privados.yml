@@ -1,0 +1,193 @@
+name: "AB - 21 Shorts privados del 14 al 20 de diciembre y recuperar Saturno"
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/ab_semana_14_20_diciembre_2026_privados.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: dn-ab-lotes-privados-solicitados
+  cancel-in-progress: false
+jobs:
+  validar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      BV113_ACTIVO: "0"
+      BV120_EXIGIR_DISTINTAS: "0"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install "Pillow==11.3.0"
+      - run: python -m py_compile *.py
+      - run: python -m unittest -v test_dn128_duracion test_ab83_categorias test_ab84_recuperacion test_bv124_descarga test_bv125_despacho test_dn111_despacho test_dn126_esquemas test_bv127_cache_vision test_ab80_preflight
+      - run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from imagenes_tematicas_alerta_ab42 import consultas
+          p=json.loads(Path("canales/alerta_binaria/plan_semana_14_20_diciembre_2026.json").read_text())
+          assert len(p["slots"])==21 and len({s["tema"] for s in p["slots"]})==21
+          for s in p["slots"]:
+              cat,plan=consultas(s["tema"])
+              assert len(plan)>=3, s["tema"]
+          print("21 temas con plan de búsqueda; cobertura real obligatoria en cada hijo")
+          PY
+  saturno:
+    needs: validar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 175
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      BV113_ACTIVO: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install "Pillow==11.3.0"
+      - run: python pilotos_privados_bv119.py --canal dato_nebular --formato largo
+  dia_14:
+    name: "AB - 14 diciembre (3 Shorts privados)"
+    needs: [validar]
+    if: ${{ always() && !cancelled() && needs.validar.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 235
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install "Pillow==11.3.0"
+      - run: python producir_semana_ab_202612.py --dia 2026-12-14
+  dia_15:
+    name: "AB - 15 diciembre (3 Shorts privados)"
+    needs: [validar, dia_14]
+    if: ${{ always() && !cancelled() && needs.validar.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 235
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install "Pillow==11.3.0"
+      - run: python producir_semana_ab_202612.py --dia 2026-12-15
+  dia_16:
+    name: "AB - 16 diciembre (3 Shorts privados)"
+    needs: [validar, dia_15]
+    if: ${{ always() && !cancelled() && needs.validar.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 235
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install "Pillow==11.3.0"
+      - run: python producir_semana_ab_202612.py --dia 2026-12-16
+  dia_17:
+    name: "AB - 17 diciembre (3 Shorts privados)"
+    needs: [validar, dia_16]
+    if: ${{ always() && !cancelled() && needs.validar.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 235
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install "Pillow==11.3.0"
+      - run: python producir_semana_ab_202612.py --dia 2026-12-17
+  dia_18:
+    name: "AB - 18 diciembre (3 Shorts privados)"
+    needs: [validar, dia_17]
+    if: ${{ always() && !cancelled() && needs.validar.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 235
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install "Pillow==11.3.0"
+      - run: python producir_semana_ab_202612.py --dia 2026-12-18
+  dia_19:
+    name: "AB - 19 diciembre (3 Shorts privados)"
+    needs: [validar, dia_18]
+    if: ${{ always() && !cancelled() && needs.validar.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 235
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install "Pillow==11.3.0"
+      - run: python producir_semana_ab_202612.py --dia 2026-12-19
+  dia_20:
+    name: "AB - 20 diciembre (3 Shorts privados)"
+    needs: [validar, dia_19]
+    if: ${{ always() && !cancelled() && needs.validar.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 235
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install "Pillow==11.3.0"
+      - run: python producir_semana_ab_202612.py --dia 2026-12-20

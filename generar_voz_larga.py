@@ -438,7 +438,7 @@ def frases(texto):
 # COMPROBAR TEXTO DE QWEN
 # ==========================================
 
-def comprobar_texto_modelo(texto):
+def comprobar_texto_modelo(texto, minimo_frases=2):
 
     texto = limpio(
         texto
@@ -475,7 +475,7 @@ def comprobar_texto_modelo(texto):
 
     if len(
         frases(texto)
-    ) < 2:
+    ) < minimo_frases or not re.search(r"[.!?]$", texto):
 
         raise ValueError(
             "Qwen devolvio muy pocas "
@@ -649,7 +649,7 @@ adicional un concepto YA mencionado.
 No aportes datos nuevos que requieran fuentes,
 cifras, nombres, fechas o descubrimientos.
 
-No repitas ideas ni frases.
+No repitas ideas ni frases. Escribe frases completas con puntuacion final.
 
 Mantén un tono cientifico preciso y natural.
 
@@ -681,13 +681,14 @@ DEVUELVE SOLO EL TEXTO A INSERTAR:
             respuesta = (
                 comprobar_texto_modelo(
                     consulta(
-                        prompt,
+                        prompt + ("\nCorrige el intento anterior: " + errores[-1][:250] if errores else ""),
                         max_tokens=(
                             950
                             if acortar
                             else 420
                         )
-                    )
+                    ),
+                    minimo_frases=2 if acortar else 1
                 )
             )
 
@@ -926,7 +927,7 @@ def ajustar_duracion(
         else:
 
             cantidad = max(
-                28,
+                60,
                 min(
                     115,
                     incremento_estimado

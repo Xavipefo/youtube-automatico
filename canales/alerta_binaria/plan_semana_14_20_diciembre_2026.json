@@ -1,0 +1,114 @@
+{
+  "canal": "alerta_binaria",
+  "formato": "short",
+  "zona": "Europe/Madrid",
+  "privacidad": "private",
+  "publicacion_automatica": false,
+  "slots": [
+    {
+      "fecha": "2026-12-14",
+      "hora": "01:00",
+      "tema": "Cómo detectar una oferta falsa en una tienda online"
+    },
+    {
+      "fecha": "2026-12-14",
+      "hora": "18:30",
+      "tema": "Cómo reconocer una falsa notificación de un envío retenido"
+    },
+    {
+      "fecha": "2026-12-14",
+      "hora": "23:30",
+      "tema": "Qué hacer si alguien te pide un código de verificación"
+    },
+    {
+      "fecha": "2026-12-15",
+      "hora": "01:00",
+      "tema": "Cómo reconocer una encuesta que exige datos para entregar un regalo"
+    },
+    {
+      "fecha": "2026-12-15",
+      "hora": "18:30",
+      "tema": "Cómo reconocer una llamada con voz clonada"
+    },
+    {
+      "fecha": "2026-12-15",
+      "hora": "23:30",
+      "tema": "Cómo reconocer un enlace de pago dentro de una conversación de compraventa"
+    },
+    {
+      "fecha": "2026-12-16",
+      "hora": "01:00",
+      "tema": "Cómo reconocer una inscripción a un curso que exige transferencia urgente"
+    },
+    {
+      "fecha": "2026-12-16",
+      "hora": "18:30",
+      "tema": "Qué hacer ante un perfil falso que se hace pasar por un familiar"
+    },
+    {
+      "fecha": "2026-12-16",
+      "hora": "23:30",
+      "tema": "Cómo reconocer una extensión de navegador con acceso a contraseñas"
+    },
+    {
+      "fecha": "2026-12-17",
+      "hora": "01:00",
+      "tema": "Cómo reconocer una invitación falsa a un evento de pago"
+    },
+    {
+      "fecha": "2026-12-17",
+      "hora": "18:30",
+      "tema": "Cómo reconocer un justificante de transferencia falso"
+    },
+    {
+      "fecha": "2026-12-17",
+      "hora": "23:30",
+      "tema": "Qué hacer ante una invitación a un grupo desconocido de WhatsApp"
+    },
+    {
+      "fecha": "2026-12-18",
+      "hora": "01:00",
+      "tema": "Cómo reconocer una notificación falsa de pago por Bizum"
+    },
+    {
+      "fecha": "2026-12-18",
+      "hora": "18:30",
+      "tema": "Cómo detectar un anuncio de empleo que suplanta a una empresa"
+    },
+    {
+      "fecha": "2026-12-18",
+      "hora": "23:30",
+      "tema": "Cómo reconocer una cámara doméstica con contraseña por defecto"
+    },
+    {
+      "fecha": "2026-12-19",
+      "hora": "01:00",
+      "tema": "Cómo reconocer un código QR en un cartel de una promoción"
+    },
+    {
+      "fecha": "2026-12-19",
+      "hora": "18:30",
+      "tema": "Cómo reconocer un correo que pide cambiar datos de facturación"
+    },
+    {
+      "fecha": "2026-12-19",
+      "hora": "23:30",
+      "tema": "Cómo reconocer un supuesto envío de fotos íntimas sin consentimiento"
+    },
+    {
+      "fecha": "2026-12-20",
+      "hora": "01:00",
+      "tema": "Cómo reconocer una falsa alerta bancaria por SMS"
+    },
+    {
+      "fecha": "2026-12-20",
+      "hora": "18:30",
+      "tema": "Qué hacer si una copia de seguridad no se puede restaurar"
+    },
+    {
+      "fecha": "2026-12-20",
+      "hora": "23:30",
+      "tema": "Cómo reconocer un anuncio de vacaciones con imágenes robadas"
+    }
+  ]
+}

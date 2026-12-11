@@ -16,7 +16,11 @@ class Siglip:
         torch.set_num_threads(2)
         self.processor=AutoProcessor.from_pretrained(MODELO,revision=REVISION,trust_remote_code=False)
         self.model=AutoModel.from_pretrained(MODELO,revision=REVISION,trust_remote_code=False,use_safetensors=True).eval()
+        from cache_vision_bv127 import CacheVision
+        self.cache=CacheVision(self._inferir)
     def __call__(self,imagen,etiquetas):
+        return self.cache(imagen,etiquetas)
+    def _inferir(self,imagen,etiquetas):
         entradas=self.processor(text=list(etiquetas),images=imagen.convert("RGB"),padding="max_length",truncation=True,return_tensors="pt")
         with self.torch.inference_mode():
             logits=self.model(**entradas).logits_per_image[0].tolist()

@@ -41,6 +41,8 @@ def validar(canal,temas,carpeta,preparador=preparar,pausa=time.sleep):
     carpeta=Path(carpeta)
     carpeta.mkdir(parents=True,exist_ok=True)
     registros=[]
+    inicio_lote=time.monotonic()
+    if not temas:raise ValueError("Lote vacío")
     scorer=None
     if os.getenv("BV115_VISION")=="1":
         from auditoria_semantica_bv115 import Siglip
@@ -49,6 +51,7 @@ def validar(canal,temas,carpeta,preparador=preparar,pausa=time.sleep):
     entorno={k:os.environ.pop(k) for k in ("GITHUB_ENV","GITHUB_OUTPUT") if k in os.environ}
     try:
         for i,tema in enumerate(temas):
+            inicio_tema=time.monotonic()
             try:
                 fotos=preparador(canal,tema)
                 if len(fotos)<(3 if canal=="dato_nebular" else 4):raise RuntimeError("Banco incompleto")
@@ -70,9 +73,12 @@ def validar(canal,temas,carpeta,preparador=preparar,pausa=time.sleep):
             except (RuntimeError,ValueError,OSError,TimeoutError,KeyError,TypeError) as e:
                 registros.append({"tema":tema,"estado":"sin_cobertura","motivo":str(e)[:400]})
             finally:
-                informe={"canal":canal,"total_solicitado":len(temas),"evaluados":len(registros),
+                if len(registros)==i+1:
+                    registros[-1]["segundos_tema"]=round(time.monotonic()-inicio_tema,3)
+                informe={"canal":canal,"segundos_totales":round(time.monotonic()-inicio_lote,3),"total_solicitado":len(temas),"evaluados":len(registros),
                     "aptos":sum(r["estado"]=="cobertura_aprobada" for r in registros),
-                    "publicacion_automatica":False,"temas":registros}
+                    "publicacion_automatica":False,"temas":registros,
+                    "vision_cache":scorer.cache.estadisticas() if scorer is not None and hasattr(scorer,"cache") else None}
                 (carpeta/"informe.json").write_text(json.dumps(informe,ensure_ascii=False,indent=2),encoding="utf-8")
             if i+1<len(temas):
                 # Esperar el Retry-After del mismo proveedor en lugar de marcar

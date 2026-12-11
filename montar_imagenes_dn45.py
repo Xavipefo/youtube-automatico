@@ -593,7 +593,7 @@ def buscar_banco(tema, guion, buscar=None, minimo=MIN_FOTOS):
     if buscar is None:
         from generar_video_nebular import buscar_foto as buscar
     consultas=plan_busquedas(tema,guion)
-    if not consultas and not (produccion_real and __import__("proveedor_inaturalist_dn112").taxon(tema)):
+    if not consultas and not (produccion_real and (__import__("proveedor_inaturalist_dn112").taxon(tema) or __import__("ilustraciones_dn110").clave(tema))):
         raise RuntimeError(
             "DN-45: no hay consultas específicas verificables para el "
             "tema; se bloquea el vídeo en lugar de usar tarjetas genéricas"
@@ -719,6 +719,9 @@ def asignar_fotos(plan, fotos):
     usados=[0]*len(fotos)
     seleccion=[]
     anterior=-1
+    from banco_visual_bv113 import huella
+    # La proximidad perceptual solo desempata: no suplanta relevancia.
+    firmas=[int(huella(f["imagen"]),16) if isinstance(f.get("imagen"),Image.Image) else None for f in fotos]
     for i,escena in enumerate(plan):
         # El tema se ha verificado previamente; las escenas complejas pueden
         # necesitar revisión editorial, que no suplimos con una foto genérica.
@@ -727,7 +730,8 @@ def asignar_fotos(plan, fotos):
         for j,foto in enumerate(fotos):
             evaluacion=medir(escena.get("frase",""),foto["atribucion"]["titulo"],foto["consulta"],foto["atribucion"].get("evidencia_semantica",""))
             penalizacion=100 if j==anterior else 0
-            puntuacion=evaluacion["puntuacion"] - usados[j]*5 - penalizacion
+            similar=(anterior>=0 and firmas[j] is not None and firmas[anterior] is not None and (firmas[j]^firmas[anterior]).bit_count()<=5)
+            puntuacion=evaluacion["puntuacion"] - usados[j]*5 - penalizacion - (2 if similar else 0)
             opciones.append((puntuacion,-usados[j],-((j-i)%len(fotos)),j))
         indice=max(opciones)[-1]
         seleccion.append(indice)

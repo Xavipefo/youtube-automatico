@@ -37,12 +37,12 @@ LLAMA = RAIZ / 'llama.cpp/build/bin/llama-cli'
 
 RANGOS = {
     'apertura': (80, 145, 72, 155, 132),
-    'capitulo': (185, 255, 160, 270, 235),
+    'capitulo': (235, 275, 225, 290, 255),
     'cierre': (85, 145, 72, 155, 128)
 }
 
 MAX_INTENTOS = 3
-MIN_TOTAL = 1200
+MIN_TOTAL = 1720
 MAX_TOTAL = 2200
 
 MARCADOR = 'FIN_CONSIGNA_DATO_NEBULAR_9F31'

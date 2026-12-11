@@ -219,6 +219,7 @@ def obtener(tema,categoria,buscar=None,minimo=MIN_FOTOS):
             "titulo":titulo,"autor":autor,
             "fuente":fuente,
             "consulta":consulta,
+            "evidencia_semantica":str(meta.get("evidencia_semantica",""))[:2000],
             "licencia":licencia,
             "licencia_url":str(meta.get("licencia_url","")),
             "proveedor":"commons",
@@ -228,7 +229,9 @@ def obtener(tema,categoria,buscar=None,minimo=MIN_FOTOS):
 
     from imagenes_tematicas_alerta_ab42 import normal
     texto=normal(tema)
-    plan=list(BUSQUEDAS[categoria])
+    from clasificacion_visual_ab83 import consultas_especificas
+    # Las familias AB-83 también se aplican sin clave Pexels.
+    plan=consultas_especificas(texto,categoria)+list(BUSQUEDAS[categoria])
     if categoria=="llamadas" and ("videollamada" in texto or "video llamada" in texto or "videoconferencia" in texto):
         plan.insert(0, ("video call smartphone", ("video call","videochat","smartphone")))
     elif categoria=="tiendas" and "transferencia" in texto:
@@ -256,6 +259,15 @@ def obtener(tema,categoria,buscar=None,minimo=MIN_FOTOS):
                     break
             if len(elegidos)>=minimo:
                 break
+    if len(elegidos)<minimo and produccion_real and intentos<MAX_INTENTOS and not estado_commons()["bloqueado"]:
+        # Openverse solo descubre títulos; licencia y fotografía se revalidan
+        # en Commons mediante exactamente el mismo control que una búsqueda.
+        from descubrimiento_openverse_bv118 import descubrir
+        for consulta,pistas in plan[:2]:
+            if len(elegidos)>=minimo or intentos>=MAX_INTENTOS or estado_commons()["bloqueado"]:break
+            for titulo in descubrir(consulta)[:2]:
+                if len(elegidos)>=minimo or intentos>=MAX_INTENTOS or estado_commons()["bloqueado"]:break
+                intento(titulo,pistas)
     if len(elegidos)<minimo and not estado_commons()["bloqueado"]:
         # AB-43.1: categoría de objetos visuales, no búsqueda semántica
         # vaga. Usa metadatos de la licencia de cada fichero, mantiene

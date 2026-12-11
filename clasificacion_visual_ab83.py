@@ -5,6 +5,7 @@ sobre contenido íntimo solo se buscan dispositivos y mensajería neutros.
 import re
 
 REGLAS=(
+    (r"\b(?:anuncios?|ofertas?|alquileres?)\b",r"\b(?:vacaciones|alojamiento|apartamento)\b","enlaces"),
     (r"\b(?:fotos?|imagenes?|contenido|videos?)\s+intim[oa]s?\b",r"\b(?:envio|difusion|consentimiento|amenaza|chantaje|publicacion)\b","chats"),
     (r"\b(?:bizum|pago movil)\b",r"\b(?:pago|notificacion|transferencia|solicitud|fals[oa])\b","sms_banco"),
     (r"\b(?:codigo|codigos)\s+(?:de\s+)?(?:verificacion|acceso|seguridad|autenticacion)\b",r".+","sms"),
@@ -34,4 +35,6 @@ def consultas_especificas(tema,categoria):
         return [("person filling online form laptop",("laptop","computer","form"))]
     if categoria=="tiendas" and re.search(r"\b(?:curso|inscripcion|evento|invitacion)\b",tema):
         return [("person checking online payment laptop",("payment","laptop","computer","card"))]
+    if categoria=="enlaces" and re.search(r"\b(?:vacaciones|alojamiento|apartamento)\b",tema):
+        return [("person browsing travel booking website laptop",("laptop","computer","website","browser"))]
     return []

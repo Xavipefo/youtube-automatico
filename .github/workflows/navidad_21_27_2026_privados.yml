@@ -1,0 +1,208 @@
+name: NAV-2026 - 42 Shorts y 3 largos privados del 21 al 27 diciembre
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/navidad_21_27_2026_privados.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: dn-ab-lotes-privados-solicitados
+  cancel-in-progress: false
+jobs:
+  validar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install "Pillow==11.3.0"
+      - run: python -m unittest -v test_navidad_2026 test_cola_editorial_3meses test_ab87_respaldos test_bv125_despacho test_dn111_despacho test_dn129_ampliacion
+  ab1:
+    name: alerta_binaria Shorts 1-7
+    needs: validar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python producir_navidad_2026.py --canal alerta_binaria --formato short --inicio 0 --cantidad 7
+  ab2:
+    name: alerta_binaria Shorts 8-14
+    needs: ab1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python producir_navidad_2026.py --canal alerta_binaria --formato short --inicio 7 --cantidad 7
+  ab3:
+    name: alerta_binaria Shorts 15-21
+    needs: ab2
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python producir_navidad_2026.py --canal alerta_binaria --formato short --inicio 14 --cantidad 7
+  dn1:
+    name: dato_nebular Shorts 1-7
+    needs: ab3
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python producir_navidad_2026.py --canal dato_nebular --formato short --inicio 0 --cantidad 7
+  dn2:
+    name: dato_nebular Shorts 8-14
+    needs: dn1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python producir_navidad_2026.py --canal dato_nebular --formato short --inicio 7 --cantidad 7
+  dn3:
+    name: dato_nebular Shorts 15-21
+    needs: dn2
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python producir_navidad_2026.py --canal dato_nebular --formato short --inicio 14 --cantidad 7
+  comprobar-shorts:
+    needs: dn3
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python producir_navidad_2026.py --formato short --comprobar
+  largo-ab:
+    needs: comprobar-shorts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python producir_navidad_2026.py --canal alerta_binaria --formato largo --inicio 0 --cantidad 1
+  largo-dn1:
+    needs: largo-ab
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python producir_navidad_2026.py --canal dato_nebular --formato largo --inicio 0 --cantidad 1
+  largo-dn2:
+    needs: largo-dn1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python producir_navidad_2026.py --canal dato_nebular --formato largo --inicio 1 --cantidad 1
+  comprobar-largos:
+    needs: largo-dn2
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python producir_navidad_2026.py --formato largo --comprobar

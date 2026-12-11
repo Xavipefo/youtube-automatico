@@ -16,12 +16,21 @@ REGLAS=(
 )
 
 def clasificar(normalizado):
+    from visuales_navidad_2026 import categoria_alerta
+    categoria = categoria_alerta(normalizado)
+    if categoria:
+        return categoria
     for objeto,contexto,categoria in REGLAS:
         if re.search(objeto,normalizado) and re.search(contexto,normalizado):
             return categoria
     return None
 
 def consultas_especificas(tema,categoria):
+    from visuales_navidad_2026 import consultas, categoria_alerta
+    if categoria_alerta(tema) == categoria:
+        nav = consultas("alerta_binaria", tema)
+        if nav:
+            return nav
     # No buscar contenido íntimo ni ejemplos de extorsión reales.
     if categoria=="chats" and re.search(r"\bintim[oa]s?\b",tema):
         return [("person messaging on smartphone",("phone","smartphone","message","chat"))]

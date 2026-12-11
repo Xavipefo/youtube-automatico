@@ -1,0 +1,133 @@
+name: AB/DN-154 - Recuperar dos Shorts y tres documentales privados
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/recuperar_navidad_pf154.yml"]
+  workflow_dispatch:
+permissions:
+  actions: write
+  contents: read
+concurrency:
+  group: recuperacion-navidad-154
+  cancel-in-progress: false
+jobs:
+  lote1:
+    name: "alerta_binaria - short"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Solicitar únicamente pendientes del plan
+        run: |
+          python - <<'PY'
+          from producir_navidad_2026 import historial,slots,clave
+          from despacho_resistente_dn111 import enviar_lote
+          canal,formato="alerta_binaria","short"
+          previstos=["Cómo reconocer un SMS falso de entrega de regalos navideños"]
+          assert set(previstos)<={clave(x) for x in slots(canal,formato)}
+          pendientes=[x for x in previstos if x not in historial(canal,formato)]
+          print("Pendientes",pendientes,flush=True)
+          if pendientes:
+              enviar_lote({"canal":canal,"formato":formato,"workflow":"alerta_binaria_publicar.yml","input_key":"tema_prueba","temas":pendientes})
+          if set(previstos)-historial(canal,formato):
+              raise RuntimeError("Quedan vídeos sin registrar")
+          PY
+  lote2:
+    name: "dato_nebular - short"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Solicitar únicamente pendientes del plan
+        run: |
+          python - <<'PY'
+          from producir_navidad_2026 import historial,slots,clave
+          from despacho_resistente_dn111 import enviar_lote
+          canal,formato="dato_nebular","short"
+          previstos=["Cómo ahorran energía los temporizadores de luces de Navidad"]
+          assert set(previstos)<={clave(x) for x in slots(canal,formato)}
+          pendientes=[x for x in previstos if x not in historial(canal,formato)]
+          print("Pendientes",pendientes,flush=True)
+          if pendientes:
+              enviar_lote({"canal":canal,"formato":formato,"workflow":"dato_nebular_publicar.yml","input_key":"tema_prueba","temas":pendientes})
+          if set(previstos)-historial(canal,formato):
+              raise RuntimeError("Quedan vídeos sin registrar")
+          PY
+  lote3:
+    name: "alerta_binaria - largo"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Solicitar únicamente pendientes del plan
+        run: |
+          python - <<'PY'
+          from producir_navidad_2026 import historial,slots,clave
+          from despacho_resistente_dn111 import enviar_lote
+          canal,formato="alerta_binaria","largo"
+          previstos=["navidad-2026-estafas-regalos"]
+          assert set(previstos)<={clave(x) for x in slots(canal,formato)}
+          pendientes=[x for x in previstos if x not in historial(canal,formato)]
+          print("Pendientes",pendientes,flush=True)
+          if pendientes:
+              enviar_lote({"canal":canal,"formato":formato,"workflow":"alerta_binaria_largos.yml","input_key":"tema_id","temas":pendientes})
+          if set(previstos)-historial(canal,formato):
+              raise RuntimeError("Quedan vídeos sin registrar")
+          PY
+  lote4:
+    name: "dato_nebular - largo"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Solicitar únicamente pendientes del plan
+        run: |
+          python - <<'PY'
+          from producir_navidad_2026 import historial,slots,clave
+          from despacho_resistente_dn111 import enviar_lote
+          canal,formato="dato_nebular","largo"
+          previstos=["navidad-2026-ciencia-luces","submarinos-presion"]
+          assert set(previstos)<={clave(x) for x in slots(canal,formato)}
+          pendientes=[x for x in previstos if x not in historial(canal,formato)]
+          print("Pendientes",pendientes,flush=True)
+          if pendientes:
+              enviar_lote({"canal":canal,"formato":formato,"workflow":"dato_nebular_documentales.yml","input_key":"tema_id","temas":pendientes})
+          if set(previstos)-historial(canal,formato):
+              raise RuntimeError("Quedan vídeos sin registrar")
+          PY

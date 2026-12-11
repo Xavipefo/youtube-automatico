@@ -1438,6 +1438,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-12-11T11:01:20.349384+00:00",
+      "youtube_id": "Z61K3RGrBUI",
+      "url": "https://www.youtube.com/watch?v=Z61K3RGrBUI",
+      "tema": "Cómo reconocer una extensión de navegador con acceso a contraseñas",
+      "titulo": "Cómo reconocer una extensión de navegador con acceso a contraseñas",
+      "grupo": "B",
+      "variante": "sin_minijuego",
+      "modo_elegido": "sin",
+      "asignacion": "pausa_temporal_minijuego",
+      "segundos": 29.745,
+      "fotos_diferentes": 5,
+      "fotogramas_escenas": 12,
+      "privacidad": "private",
+      "run_id": "48767968700",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

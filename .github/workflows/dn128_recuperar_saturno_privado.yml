@@ -1,0 +1,48 @@
+name: "DN-128 - Recuperar documental Saturno en privado tras lote AB"
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/dn128_recuperar_saturno_privado.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: dn-ab-lotes-privados-solicitados
+  cancel-in-progress: false
+jobs:
+  recuperar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 175
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      BV113_ACTIVO: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install "Pillow==11.3.0"
+      - run: python -m unittest -v test_dn128_duracion test_bv125_despacho test_dn111_despacho
+      - name: Esperar ausencia de Shorts activos sin saltar DN-36
+        run: |
+          python - <<'PY'
+          import json,os,subprocess,time
+          repo=os.environ["GH_REPO"]
+          for _ in range(120):
+              activos=[]
+              for flujo in ("dato_nebular_publicar.yml","alerta_binaria_publicar.yml"):
+                  r=subprocess.run(["gh","api",f"repos/{repo}/actions/workflows/{flujo}/runs?per_page=100"],check=True,capture_output=True,text=True)
+                  activos.extend(x for x in json.loads(r.stdout)["workflow_runs"] if x.get("status")!="completed")
+              if not activos:
+                  print("Sin Shorts activos; continuar",flush=True)
+                  break
+              time.sleep(15)
+          else:
+              raise RuntimeError("Shorts activos; no omitir protección")
+          PY
+      - run: python pilotos_privados_bv119.py --canal dato_nebular --formato largo

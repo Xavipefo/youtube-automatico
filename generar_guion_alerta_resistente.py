@@ -191,8 +191,10 @@ def crear_prompt_mejorado(
         "debe comprobar el espectador y ofrece medidas "
         "proporcionales, concretas y seguras. "
         "No adelantes conclusiones no respaldadas. "
-        "Respeta SIEMPRE las 7 frases y 80–95 palabras "
-        "que exige el generador."
+        "Escribe exactamente 7 frases completas, con un total de "
+        "80–88 palabras (objetivo 84, unas 12 palabras por frase). "
+        "Cuenta las palabras antes de responder; nunca superes 100. "
+        "No añadas un saludo ni una segunda llamada a la acción."
     )
 
     # AB-47: los tutoriales de permisos requieren una ruta real de menú.
@@ -241,7 +243,7 @@ def crear_prompt_mejorado(
             "contactar con su entidad. "
 
             "Escribe 7 frases completas "
-            "de 80 a 95 palabras."
+            "de 80 a 88 palabras en total."
         )
 
     return prompt
@@ -278,6 +280,10 @@ def correccion_siguiente_segura(
             "con prevenir el clic."
         )
 
+    if len(guion.split())>100 or "demasiado largo" in str(error).casefold():
+        ajuste = ("Reescribe las siete frases en 80–88 palabras en total. "
+                  "Conserva el riesgo, la comprobación y las acciones seguras; "
+                  "elimina reiteraciones y adjetivos. No cortes frases. " + ajuste)
     return ajuste[:900]
 
 
@@ -764,6 +770,16 @@ GUION_DOMINIO_TIENDA_AB101 = (
 # COMPROBAR SI EXISTE RESPALDO ESPECÍFICO
 # ============================================================
 
+GUION_SORTEO_AB86 = (
+    "¿Un sorteo en redes sociales te pide datos bancarios? "
+    "Una cuenta falsa puede anunciar premios para conseguir tu información. "
+    "Que aparezca un logotipo conocido no demuestra que sea auténtica. "
+    "Comprueba las bases del sorteo y el perfil del organizador desde su web oficial. "
+    "No compartas códigos de acceso ni datos de tu tarjeta. "
+    "Si te exigen pagar para recibir el premio, detén la operación y verifica. "
+    "Si ya facilitaste datos bancarios, contacta con tu banco mediante sus canales oficiales."
+)
+
 def respaldo_especifico(tema):
 
     normalizado = original.normalizar(
@@ -772,6 +788,7 @@ def respaldo_especifico(tema):
 
     # Respuestas específicas, nunca un respaldo genérico para temas distintos.
     ab98 = {
+        original.normalizar("Cómo reconocer un sorteo por redes que pide datos bancarios"): GUION_SORTEO_AB86,
         original.normalizar("Cómo reconocer un correo que te presiona para pagar"): GUION_CORREO_PAGO_AB98,
         original.normalizar("Cómo reconocer un falso servicio de atención al cliente por redes"): GUION_SOPORTE_REDES_AB98,
         original.normalizar("Cómo comprobar el dominio de una tienda online"): GUION_DOMINIO_TIENDA_AB101,

@@ -6,6 +6,10 @@ on:
         description: "Nuevos temas por canal, 1–30"
         type: number
         default: 10
+      vision_ia:
+        description: "Activar SigLIP experimental (descarga de modelo CPU)"
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths: [".github/workflows/bv114_validar_lotes.yml"]
@@ -28,6 +32,7 @@ jobs:
       PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
       CANAL: ${{ matrix.canal }}
       CANTIDAD: ${{ inputs.cantidad || 3 }}
+      BV115_VISION: ${{ inputs.vision_ia && '1' || '0' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -36,7 +41,12 @@ jobs:
         with:
           python-version: "3.11"
       - run: python -m pip install "Pillow==11.3.0"
-      - run: python -m unittest -v test_bv114_lote test_bv113_banco
+      - run: python -m unittest -v test_bv114_lote test_bv113_banco test_bv115_semantica
+      - name: Preparar modelo visual solo cuando se solicita
+        if: inputs.vision_ia == true
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch==2.8.0"
+          python -m pip install "transformers==4.57.3" "sentencepiece==0.2.1" "safetensors==0.6.2"
       - uses: actions/cache/restore@v4
         continue-on-error: true
         with:

@@ -41,6 +41,10 @@ def validar(canal,temas,carpeta,preparador=preparar,pausa=time.sleep):
     carpeta=Path(carpeta)
     carpeta.mkdir(parents=True,exist_ok=True)
     registros=[]
+    scorer=None
+    if os.getenv("BV115_VISION")=="1":
+        from auditoria_semantica_bv115 import Siglip
+        scorer=Siglip()
     # No exportar el tema a pasos posteriores del workflow de diagnóstico.
     entorno={k:os.environ.pop(k) for k in ("GITHUB_ENV","GITHUB_OUTPUT") if k in os.environ}
     try:
@@ -50,7 +54,11 @@ def validar(canal,temas,carpeta,preparador=preparar,pausa=time.sleep):
                 if len(fotos)<(3 if canal=="dato_nebular" else 4):raise RuntimeError("Banco incompleto")
                 div=diversidad([f["imagen"] for f in fotos])
                 muestra(fotos,carpeta/f"tema_{i+1:02}.jpg")
-                registros.append({"tema":tema,"estado":"cobertura_aprobada",
+                semantica=None
+                if scorer is not None:
+                    from auditoria_semantica_bv115 import revisar_fotos
+                    semantica=revisar_fotos(fotos,scorer)
+                registros.append({"tema":tema,"estado":"cobertura_aprobada","semantica_experimental":semantica,
                     "recursos":[{k:f[k] for k in ("titulo","autor","fuente","licencia","origen","proveedor","consulta") if k in f} for f in fotos],
                     "diversidad":div,"revision_humana_pendiente":True})
             except (RuntimeError,ValueError,OSError,TimeoutError,KeyError,TypeError) as e:

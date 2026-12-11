@@ -18,6 +18,11 @@ TAXONES=(
     (("orcas","orca"),"Orcinus orca"),
     (("flamencos","flamenco rosa"),"Phoenicopterus roseus"),
     (("pulpos","pulpo"),"Octopus vulgaris"),
+    (("saguaro","cactus saguaro"),"Carnegiea gigantea"),
+    (("pingüino emperador","pinguinos emperador"),"Aptenodytes forsteri"),
+    (("koalas","koala"),"Phascolarctos cinereus"),
+    (("abeja de la miel","abejas meliferas"),"Apis mellifera"),
+    (("oso polar","osos polares"),"Ursus maritimus"),
 )
 
 def taxon(tema):

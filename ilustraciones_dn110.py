@@ -9,6 +9,10 @@ import unicodedata
 from PIL import Image,ImageDraw,ImageFont
 
 TEMAS={
+    "eritrocitos":("globulos rojos","Glóbulos rojos",("Forma bicóncava","Intercambio de oxígeno","Transporte en la sangre")),
+    "ondas":("ondas gravitacionales","Ondas gravitacionales",("Distorsión del espacio","Brazos perpendiculares","Medición de diferencias")),
+    "atardecer":("cielo cambia de color al atardecer","Color del atardecer",("Sol bajo en el horizonte","Mayor recorrido atmosférico","Dispersión de luz azul")),
+    "fosforescencia":("materiales brillan en la oscuridad","Fosforescencia",("Absorción de energía","Excitación de electrones","Emisión retardada")),
     "lengua":("lengua diferentes sabores","Papilas gustativas",
         ("Sustancias disueltas","Células gustativas","Señales nerviosas")),
     "planta":("planta seguir la luz","Fototropismo",
@@ -68,7 +72,10 @@ def crear(tema):
         d.text((W//2,165),"ILUSTRACIÓN CIENTÍFICA",anchor="mm",font=font(25),fill=turq)
         d.text((W//2,225),titulo,anchor="mm",font=font(35),fill=blanco)
         d.text((W//2,280),rotulo,anchor="mm",font=font(29),fill=amarillo)
-        if k=="jpeg":
+        if k in ("eritrocitos","ondas","atardecer","fosforescencia"):
+            from esquemas_cientificos_dn126 import dibujar
+            dibujar(k,i,d,font,turq,amarillo,blanco,flecha)
+        elif k=="jpeg":
             # Imagen sintética de geometría, sin fotografías ajenas.
             original=Image.new("RGB",(256,192))
             pix=original.load()

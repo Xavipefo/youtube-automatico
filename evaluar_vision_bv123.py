@@ -42,6 +42,8 @@ def cargar_muestra(manifiesto):
     if not isinstance(casos,list) or not casos:raise ValueError("No hay casos etiquetados")
     grupos={"calibracion":[],"evaluacion":[]}
     vistos={}
+    firmas=[]
+    from banco_visual_bv113 import huella
     for c in casos:
         grupo=c["grupo"]
         if grupo not in grupos or c["canal"] not in ("dato_nebular","alerta_binaria","pixel_feroz"):
@@ -58,7 +60,11 @@ def cargar_muestra(manifiesto):
             if min(im.size)<280 or im.width*im.height>20_000_000:raise ValueError("Imagen de tamaño no admitido")
             foto=ImageOps.exif_transpose(im).convert("RGB")
             h=hashlib.sha256(str(foto.size).encode()+foto.tobytes()).hexdigest()
+            firma=int(huella(foto),16)
         if h in vistos:raise ValueError("Imagen duplicada en la muestra; evitar fuga y sobreponderación")
+        if any(g!=grupo and (firma^f).bit_count()<=5 for g,f in firmas):
+            raise ValueError("Posible imagen casi idéntica entre calibración y evaluación; revisar la muestra")
+        firmas.append((grupo,firma))
         vistos[h]=grupo
         grupos[grupo].append((c,ruta,h))
     for g,casos in grupos.items():

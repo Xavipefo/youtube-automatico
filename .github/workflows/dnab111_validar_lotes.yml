@@ -1,4 +1,4 @@
-name: "DN/AB-111 - Validar lotes y recuperación sin publicar"
+name: "DN/AB-111 - Validar lotes y recuperación sin publicar (regresión 2)"
 on:
   workflow_dispatch:
   push:

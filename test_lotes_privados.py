@@ -86,7 +86,7 @@ class LotesPrivadosTest(unittest.TestCase):
             llamadas.append(comando)
             self.assertNotIn("shell",opciones)
             return Resultado()
-        with patch.dict(os.environ,{"BATCH_CONFIRM":"GENERAR_PRIVADO","GH_REPO":"Xavipefo/youtube-automatico","GH_TOKEN":"demo"}):
+        with patch.dict(os.environ,{"BATCH_CONFIRM":"GENERAR_PRIVADO","GH_REPO":"Xavipefo/youtube-automatico","GH_TOKEN":"demo","GITHUB_RUN_ID":""}):
             enviados=lotes.despachar(p,runner=runner)
         self.assertEqual(enviados,["Tema B","Tema C"])
         self.assertEqual(len(llamadas),2)

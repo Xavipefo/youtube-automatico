@@ -599,6 +599,7 @@ def buscar_foto(
         "action": "query",
         "prop": "imageinfo",
         "iiprop": "url|mime|extmetadata",
+        "iiextmetadatafilter": "ImageDescription|ObjectName|Categories|LicenseShortName|LicenseUrl|Artist",
         "iiurlwidth": 900,
         "format": "json",
         "formatversion": 2

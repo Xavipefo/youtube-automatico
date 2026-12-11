@@ -1,0 +1,35 @@
+name: "Validación aislada de mejoras diciembre - sin producción"
+on:
+  push:
+    branches: ["mejoras-visuales-20261211-sin-ejecucion"]
+    paths: [ ".github/workflows/validacion_rama_20261211.yml" ]
+permissions:
+  contents: read
+jobs:
+  regresion:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      BV113_ACTIVO: "0"
+      BV120_EXIGIR_DISTINTAS: "0"
+      BV115_VISION: "0"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install 'Pillow==11.3.0'
+      - run: python -m py_compile *.py
+      - name: Pruebas unitarias sin producción
+        run: |
+          set -o pipefail
+          python -m unittest -v test_ab83_categorias test_ab84_recuperacion test_bv123_evaluacion test_bv124_descarga test_bv125_despacho test_dn126_esquemas test_bv127_cache_vision test_bv120_reutilizar test_bv121_criterios test_dn104_preflight_visual test_dn110_ilustraciones test_dn112_proveedor test_ab80_preflight test_ab81_categoria test_ab82_recreaciones test_dn111_despacho test_lotes_privados test_bv114_lote test_bv115_semantica test_relevancia_escenas_dn50 test_dn122_familias 2>&1 | tee regresion.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: regresion-aislada
+          path: regresion.txt
+          if-no-files-found: warn
+          retention-days: 7

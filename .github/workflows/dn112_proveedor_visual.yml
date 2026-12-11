@@ -1,4 +1,4 @@
-name: "DN-112 - Verificar segundo proveedor científico sin publicar"
+name: "DN-112 - Verificar segundo proveedor científico (diagnóstico 2)"
 on:
   workflow_dispatch:
   push:

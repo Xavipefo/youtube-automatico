@@ -32,7 +32,7 @@ jobs:
           path: ~/.cache/huggingface/hub
           key: bv117-siglip-78005bda
       - run: python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch==2.8.0"
-      - run: python -m pip install "transformers==4.57.3" "sentencepiece==0.2.1" "safetensors==0.6.2"
+      - run: python -m pip install "transformers==4.57.3" "sentencepiece==0.2.1" "safetensors==0.6.2" "protobuf==6.33.1"
       - run: python -m unittest -v test_bv115_semantica
       - run: |
           python - <<'PY'

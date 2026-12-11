@@ -69,7 +69,7 @@ def obtener(tema,usados,limite=3,descargar=leer):
     especie=taxon(tema)
     if not especie or limite<=0:return []
     params=urllib.parse.urlencode({"taxon_name":especie,"quality_grade":"research","photo_license":"cc0",
-                                  "per_page":20,"order_by":"votes","order":"desc"})
+                                  "per_page":50,"order_by":"created_at","order":"desc"})
     url="https://api.inaturalist.org/v1/observations?"+params
     try:
         datos=json.loads(descargar(url,2_000_000))
@@ -101,7 +101,8 @@ def obtener(tema,usados,limite=3,descargar=leer):
                     if min(im.size)<280 or im.width*im.height>20_000_000:continue
                     imagen=ImageOps.exif_transpose(im).convert("RGB")
                 if not validar(tema,meta):continue
-            except (OSError,ValueError,TimeoutError):
+            except (OSError,ValueError,TimeoutError) as exc:
+                print("DN-112: foto rechazada:",type(exc).__name__,str(exc)[:100],flush=True)
                 continue
             fotos.append({"imagen":imagen,"atribucion":meta,"consulta":especie,"pistas":[especie]})
             usados.add(fuente);observaciones.add(oid)

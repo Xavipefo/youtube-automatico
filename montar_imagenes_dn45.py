@@ -660,6 +660,17 @@ def buscar_banco(tema, guion, buscar=None, minimo=MIN_FOTOS):
                     break
                 if not intentar(consulta,pistas):
                     break
+    # BV-118: índice de búsqueda alternativo, derechos revalidados en Commons.
+    if len(fotos)<minimo and produccion_real and not estado_commons()["bloqueado"]:
+        from descubrimiento_openverse_bv118 import descubrir
+        # Presupuesto separado y pequeño, sin ignorar un 429 de Commons.
+        max_llamadas=21
+        for consulta,pistas in [(q,p) for q,p in consultas if not q.startswith("File:")][:2]:
+            if len(fotos)>=minimo or estado_commons()["bloqueado"]:break
+            for titulo in descubrir(consulta)[:3]:
+                if len(fotos)>=minimo or estado_commons()["bloqueado"]:break
+                if intentar(titulo,pistas):
+                    incidencias.append("BV-118: recurso descubierto por Openverse y verificado en Commons")
     if len(fotos)<minimo and produccion_real:
         from proveedor_inaturalist_dn112 import obtener
         alternativas=obtener(tema,usados,min(MAX_FOTOS-len(fotos),max(minimo-len(fotos),3)))

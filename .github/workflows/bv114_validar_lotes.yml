@@ -46,7 +46,7 @@ jobs:
         if: inputs.vision_ia == true
         run: |
           python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch==2.8.0"
-          python -m pip install "transformers==4.57.3" "sentencepiece==0.2.1" "safetensors==0.6.2"
+          python -m pip install "transformers==4.57.3" "sentencepiece==0.2.1" "safetensors==0.6.2" "protobuf==6.33.1"
       - uses: actions/cache/restore@v4
         continue-on-error: true
         with:

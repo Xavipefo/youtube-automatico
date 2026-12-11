@@ -1,0 +1,47 @@
+name: "BV-116 - Actualizar catálogo permanente de metadatos visuales"
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: bv116-catalogo-metadatos
+  cancel-in-progress: false
+jobs:
+  catalogar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install "Pillow==11.3.0"
+      - run: python -m unittest -v test_bv116_indice test_bv113_banco
+      - uses: actions/cache/restore@v4
+        with:
+          path: .cache/banco_visual_v1/dato_nebular
+          key: bv116-lectura-dn-${{ github.run_id }}
+          restore-keys: |
+            bv113-dato_nebular-${{ runner.os }}-
+      - uses: actions/cache/restore@v4
+        with:
+          path: .cache/banco_visual_v1/alerta_binaria
+          key: bv116-lectura-ab-${{ github.run_id }}
+          restore-keys: |
+            bv113-alerta_binaria-${{ runner.os }}-
+      - name: Conservar solo fichas verificadas, no archivos de imagen
+        run: |
+          set -euo pipefail
+          git pull --ff-only origin main
+          python indice_visual_bv116.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add banco_visual/catalogo.json
+          if git diff --cached --quiet; then
+            echo "Sin fichas nuevas."
+          else
+            git commit -m "Actualizar índice visual de metadatos [skip ci]"
+            git push origin HEAD:main
+          fi

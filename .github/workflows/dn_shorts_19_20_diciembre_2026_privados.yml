@@ -1,0 +1,63 @@
+name: DN - 6 Shorts privados 19 y 20 diciembre
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/dn_shorts_19_20_diciembre_2026_privados.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: dn-ab-lotes-privados-solicitados
+  cancel-in-progress: false
+jobs:
+  producir:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validar despacho correlacionado
+        run: python -m unittest -v test_bv125_despacho test_dn111_despacho
+      - name: Esperar documental y verificar historial antes de solicitar los seis Shorts
+        run: |
+          python - <<'PY'
+          import base64,json,os,subprocess,time
+          from despacho_resistente_dn111 import enviar_lote
+          repo=os.environ["GH_REPO"]
+          plan = [{"fecha":"2026-12-19","hora":"01:30","tema":"Cómo respira una ballena mientras duerme"},{"fecha":"2026-12-19","hora":"19:30","tema":"Qué secretos guardan los núcleos de hielo"},{"fecha":"2026-12-19","hora":"23:00","tema":"Qué tienen de sorprendente las mareas oceánicas"},{"fecha":"2026-12-20","hora":"01:30","tema":"Cómo se estudian las tormentas de otros planetas"},{"fecha":"2026-12-20","hora":"19:30","tema":"Cómo se estudian los chips de memoria"},{"fecha":"2026-12-20","hora":"23:00","tema":"Cómo consigue una planta seguir la luz"}]
+          def consultar(ruta):
+              r=subprocess.run(["gh","api",f"repos/{repo}/{ruta}"],check=True,capture_output=True,text=True)
+              return json.loads(r.stdout)
+          for _ in range(120):
+              activos=[]
+              for flujo in ("dato_nebular_documentales.yml","alerta_binaria_largos.yml"):
+                  activos.extend(x for x in consultar(f"actions/workflows/{flujo}/runs?per_page=100")["workflow_runs"] if x.get("status")!="completed")
+              if not activos:
+                  break
+              time.sleep(15)
+          else:
+              raise RuntimeError("Documental activo; no interferir")
+          def historial():
+              r=consultar("contents/canales/dato_nebular/historial_temas.json?ref=main")
+              return set(json.loads(base64.b64decode(r["content"])))
+          temas=[s["tema"] for s in plan]
+          assert len(temas)==len(set(temas))==6
+          registrados=historial()
+          pendientes=[t for t in temas if t not in registrados]
+          for slot in plan:
+              print(slot["fecha"],slot["hora"],slot["tema"],"ya registrado" if slot["tema"] in registrados else "pendiente",flush=True)
+          if pendientes:
+              enviar_lote({"canal":"dato_nebular","formato":"short","workflow":"dato_nebular_publicar.yml","input_key":"tema_prueba","temas":pendientes})
+          faltan=set(temas)-historial()
+          if faltan:
+              raise RuntimeError("Registro incompleto; revisar antes de repetir: "+str(faltan))
+          PY

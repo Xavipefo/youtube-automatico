@@ -26,12 +26,12 @@ jobs:
       matrix:
         canal: [dato_nebular, alerta_binaria]
     runs-on: ubuntu-24.04
-    timeout-minutes: 50
+    timeout-minutes: 110
     env:
       BV113_ACTIVO: "1"
       PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
       CANAL: ${{ matrix.canal }}
-      CANTIDAD: ${{ inputs.cantidad || 3 }}
+      CANTIDAD: ${{ inputs.cantidad || 30 }}
       BV115_VISION: ${{ inputs.vision_ia && '1' || '0' }}
     steps:
       - uses: actions/checkout@v4
@@ -41,7 +41,7 @@ jobs:
         with:
           python-version: "3.11"
       - run: python -m pip install "Pillow==11.3.0"
-      - run: python -m unittest -v test_bv114_lote test_bv113_banco test_bv115_semantica test_ab81_categoria test_dn104_preflight_visual test_bv116_indice
+      - run: python -m unittest -v test_bv114_lote test_bv113_banco test_bv115_semantica test_ab81_categoria test_dn104_preflight_visual test_bv116_indice test_ab82_recreaciones
       - name: Preparar modelo visual solo cuando se solicita
         if: inputs.vision_ia == true
         run: |

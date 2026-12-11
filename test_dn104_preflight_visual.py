@@ -32,6 +32,7 @@ class PreflightDN104(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         base = Path(self.temp.name)
         patches = [
+            patch.dict(os.environ, {"BV113_ACTIVO":"0"}),
             patch.object(previo, "CACHE", base / "cache"),
             patch.object(previo, "MANIFEST", base / "cache" / "manifest.json"),
             patch.object(previo, "INFORME", base / "informe.json"),

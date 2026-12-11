@@ -169,6 +169,9 @@ def _render_capa(imagen,tema,frase,progreso,con_juego,juego=None,tiempo=0):
         dibujar_esquema_permisos(d,alto,progreso)
     if tema_remitente_correo(tema):
         dibujar_esquema_remitente(d,alto,progreso)
+    if not con_juego and not tema_de_permisos(tema) and not tema_remitente_correo(tema):
+        from recreaciones_ab82 import dibujar
+        dibujar(d,W,alto,tema,frase,_fuente)
     # Barra de canal y sombreado de subtítulos sobre fotografía.
     d.rounded_rectangle((17,14,218,54),radius=14,
                         fill=(4,15,30,220),outline=(30,226,233,255),width=2)

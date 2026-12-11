@@ -73,8 +73,10 @@ def obtener(tema,usados,limite=3,descargar=leer):
     url="https://api.inaturalist.org/v1/observations?"+params
     try:
         datos=json.loads(descargar(url,2_000_000))
-    except (OSError,ValueError,TimeoutError):
+    except (OSError,ValueError,TimeoutError) as exc:
+        print("DN-112: consulta iNaturalist no disponible:",type(exc).__name__,str(exc)[:150],flush=True)
         return []
+    print("DN-112: resultados iNaturalist:",len(datos.get("results",[])),flush=True)
     fotos=[]
     observaciones=set()
     for obs in datos.get("results",[]):
@@ -104,4 +106,5 @@ def obtener(tema,usados,limite=3,descargar=leer):
             fotos.append({"imagen":imagen,"atribucion":meta,"consulta":especie,"pistas":[especie]})
             usados.add(fuente);observaciones.add(oid)
             break
+    print("DN-112: fotografías aceptadas:",len(fotos),flush=True)
     return fotos

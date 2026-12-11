@@ -1,0 +1,65 @@
+name: "BV-117 - Calibrar SigLIP con imágenes reales verificadas"
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/bv117_calibrar.yml"]
+permissions:
+  contents: read
+jobs:
+  calibrar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      BV113_ACTIVO: "1"
+      BV115_VISION: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install "Pillow==11.3.0"
+      - uses: actions/cache/restore@v4
+        with:
+          path: .cache/banco_visual_v1/dato_nebular
+          key: bv117-dn-${{ github.run_id }}
+          restore-keys: |
+            bv113-dato_nebular-${{ runner.os }}-
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface/hub
+          key: bv117-siglip-78005bda
+      - run: python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch==2.8.0"
+      - run: python -m pip install "transformers==4.57.3" "sentencepiece==0.2.1" "safetensors==0.6.2"
+      - run: python -m unittest -v test_bv115_semantica
+      - run: |
+          python - <<'PY'
+          from validar_lote_visual_bv114 import preparar
+          from auditoria_semantica_bv115 import Siglip,revisar
+          from pathlib import Path
+          import json
+          s=Siglip()
+          grupos=[
+              ("Cómo respira una ballena mientras duerme","a whale in the ocean","a glacier ice core sample"),
+              ("Qué secretos guardan los núcleos de hielo","a glacier ice core sample","a whale in the ocean"),
+          ]
+          resultados=[]
+          for tema,positiva,negativa in grupos:
+              for f in preparar("dato_nebular",tema):
+                  if f.get("origen")=="generado_localmente":continue
+                  r=revisar(f["imagen"],[positiva],s,[negativa,"an unrelated advertisement"])
+                  resultados.append({"tema":tema,"fuente":f["fuente"],**r})
+          p=Path("videos/bv117");p.mkdir(parents=True,exist_ok=True)
+          (p/"informe.json").write_text(json.dumps({"muestra":len(resultados),"margen_positivo":sum(r["margen"]>0 for r in resultados),"calibracion_exploratoria":True,"resultados":resultados},ensure_ascii=False,indent=2))
+          print("BV-117: imágenes evaluadas",len(resultados),"margen positivo",sum(r["margen"]>0 for r in resultados))
+          assert len(resultados)>=6
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bv117-calibracion
+          path: videos/bv117
+          if-no-files-found: warn
+          retention-days: 14

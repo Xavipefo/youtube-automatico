@@ -57,7 +57,10 @@ def validar(canal,temas,carpeta,preparador=preparar,pausa=time.sleep):
                 semantica=None
                 if scorer is not None:
                     from auditoria_semantica_bv115 import revisar_fotos
-                    semantica=revisar_fotos(fotos,scorer)
+                    try:
+                        semantica=revisar_fotos(fotos,scorer)
+                    except (RuntimeError,ValueError,OSError) as exc:
+                        semantica={"estado":"error_modelo","motivo":str(exc)[:300]}
                 registros.append({"tema":tema,"estado":"cobertura_aprobada","semantica_experimental":semantica,
                     "recursos":[{k:f[k] for k in ("titulo","autor","fuente","licencia","origen","proveedor","consulta") if k in f} for f in fotos],
                     "diversidad":div,"revision_humana_pendiente":True})

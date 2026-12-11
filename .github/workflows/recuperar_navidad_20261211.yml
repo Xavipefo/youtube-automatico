@@ -56,14 +56,15 @@ jobs:
               m=re.search(r"(?:AB_TEMA_PRUEBA|TEMA_MANUAL):[ \t]+([^\r\n]+)",log)
               tema=conocidos.get(rid) or (m.group(1).strip() if m else "")
               if not tema:
-                  # The parent prints topic and correlated child run URL.
-                  parent=gh("run","view","48827549994","--repo",repo,"--log")
+                  # Rebuild the stable request ID from the parent run and exact topic.
+                  import hashlib
+                  key=run.get("display_title",run.get("name","")).rsplit(" | solicitud ",1)[-1]
                   catalogo=json.load(open(f"canales/{canal}/temas.json"))
-                  for line in parent.splitlines():
-                      if str(rid) in line:
-                          matches=[t for t in catalogo if isinstance(t,str) and t in line]
-                          if len(matches)==1:
-                              tema=matches[0]; break
+                  for t in catalogo:
+                      if not isinstance(t,str): continue
+                      material="|".join((repo,"48827549994",canal,"short",t))
+                      if hashlib.sha256(material.encode("utf-8")).hexdigest()[:24]==key:
+                          tema=t; break
               if not tema:
                   print("No se pudo identificar con seguridad",rid); pendientes.append(rid); continue
               if tema in historial() or tema in temas:

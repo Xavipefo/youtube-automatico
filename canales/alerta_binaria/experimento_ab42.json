@@ -1922,6 +1922,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-12-11T17:17:45.770125+00:00",
+      "youtube_id": "f0Wmlke1EII",
+      "url": "https://www.youtube.com/watch?v=f0Wmlke1EII",
+      "tema": "Cómo verificar un correo falso de una tienda de juguetes en Navidad",
+      "titulo": "Cómo verificar un correo falso de una tienda de juguetes en Navidad",
+      "grupo": "B",
+      "variante": "sin_minijuego",
+      "modo_elegido": "sin",
+      "asignacion": "pausa_temporal_minijuego",
+      "segundos": 30.743,
+      "fotos_diferentes": 4,
+      "fotogramas_escenas": 12,
+      "privacidad": "private",
+      "run_id": "48833647623",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

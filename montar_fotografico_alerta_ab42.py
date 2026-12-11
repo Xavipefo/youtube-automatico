@@ -346,7 +346,11 @@ def producir():
         raise RuntimeError("Faltan tema, guion o descripción")
     with wave.open(str(AUDIO),"rb") as wf:
         duracion=wf.getnframes()/wf.getframerate()
-    fotos,avisos=seleccionar(tema)
+    if os.getenv("AB_PREFLIGHT_TEMA"):
+        from preflight_visual_ab80 import cargar
+        fotos,avisos=cargar(tema)
+    else:
+        fotos,avisos=seleccionar(tema)
     VIDEOS.mkdir(parents=True,exist_ok=True)
     FOTOS.mkdir(parents=True,exist_ok=True)
     for i,f in enumerate(fotos):

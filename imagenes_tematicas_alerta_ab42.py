@@ -317,11 +317,14 @@ def seleccionar(tema,key=None,search=None,download=None,minimo=MIN_FOTOS):
             })
     if len(elegidos)<minimo:
         if usar_pexels_real:
-            # No mezclar fuentes incompletas: Commons debe entregar su
-            # propio banco completo y créditos verificables.
+            # Completar con Commons sin descartar resultados válidos de Pexels.
             from imagenes_commons_alerta_ab43 import obtener
             try:
-                return obtener(tema,categoria,minimo=minimo)
+                extras,avisos=obtener(tema,categoria,minimo=max(1,minimo-len(elegidos)))
+                combinado=elegidos+extras[:MAX_FOTOS-len(elegidos)]
+                if len({f["fuente"] for f in combinado})<minimo:
+                    raise RuntimeError("No hay suficientes fuentes distintas")
+                return combinado,errores+avisos
             except RuntimeError as commons_error:
                 raise RuntimeError(
                     f"AB-43: Pexels aportó {len(elegidos)} fotografías; "

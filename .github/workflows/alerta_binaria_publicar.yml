@@ -199,6 +199,12 @@ jobs:
       # PREPARAR LLAMA.CPP
       # ======================================
 
+      - name: AB-80 - Validar y reservar las imágenes antes de cargar IA
+        env:
+          AB_TEMA_PRUEBA: ${{ inputs.tema_prueba || '' }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+        run: python preflight_visual_ab80.py
+
       - name: Recuperar llama.cpp de cache
         id: cache_llama
         uses: actions/cache/restore@v4
@@ -279,7 +285,7 @@ jobs:
 
       - name: AB-35 - Generar guion resistente
         env:
-          AB_TEMA_PRUEBA: ${{ inputs.tema_prueba || '' }}
+          AB_TEMA_PRUEBA: ${{ env.AB_PREFLIGHT_TEMA || inputs.tema_prueba || '' }}
         run: |
           python generar_guion_alerta_resistente.py \
             --canal alerta_binaria

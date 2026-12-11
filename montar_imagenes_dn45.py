@@ -480,6 +480,10 @@ def _contiene(texto,frase):
 
 def plan_busquedas(tema, guion=""):
     """Selecciona un campo semántico por el tema, no por una frase incidental."""
+    from visuales_navidad_2026 import consultas
+    nav = consultas("dato_nebular", tema)
+    if nav:
+        return nav
     # DN-122: conceptos específicos antes de coincidencias genéricas.
     from familias_visuales_dn122 import FAMILIAS as familias_precisas
     for claves, consultas, pistas in familias_precisas:
@@ -807,7 +811,8 @@ def _render_frame(base,titulo,subtitulo,progreso,w=540,h=960):
                         fill=(34,72,95,170))
     d.rounded_rectangle((25,h-31,25+max(1,int((w-50)*progreso)),h-23),
                         radius=4,fill=(84,229,235,255))
-    return Image.alpha_composite(imagen,overlay).convert("RGB")
+    from visuales_navidad_2026 import decorar
+    return decorar(Image.alpha_composite(imagen,overlay).convert("RGB"), titulo)
 
 
 def montar(tema,guion,duracion):

@@ -1746,6 +1746,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-12-11T12:51:52.460701+00:00",
+      "youtube_id": "4loRj_HE9EE",
+      "url": "https://www.youtube.com/watch?v=4loRj_HE9EE",
+      "tema": "Cómo reconocer una encuesta que exige datos para entregar un regalo",
+      "titulo": "Cómo reconocer una encuesta que exige datos para entregar un regalo",
+      "grupo": "B",
+      "variante": "sin_minijuego",
+      "modo_elegido": "sin",
+      "asignacion": "pausa_temporal_minijuego",
+      "segundos": 36.467,
+      "fotos_diferentes": 4,
+      "fotogramas_escenas": 14,
+      "privacidad": "private",
+      "run_id": "48785861590",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

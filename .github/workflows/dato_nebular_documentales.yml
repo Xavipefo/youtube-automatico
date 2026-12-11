@@ -58,6 +58,7 @@ jobs:
       # ======================================
 
       - name: DN-36.5 - Comprobar horario y actividad real de Shorts
+        if: ${{ inputs.tema_id == '' }}
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPOSITORY: ${{ github.repository }}
@@ -93,8 +94,9 @@ jobs:
 
           if [ "${#paquetes[@]}" -gt 0 ]; then
             echo "Instalando los paquetes ausentes: ${paquetes[*]}"
-            sudo apt-get update
-            sudo apt-get install -y --no-install-recommends "${paquetes[@]}"
+            test -f /etc/apt/sources.list.d/ubuntu.sources
+            sudo apt-get -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- -o Acquire::Retries=3 update
+            sudo apt-get -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- -o Acquire::Retries=3 install -y --no-install-recommends "${paquetes[@]}"
           else
             echo "Herramientas listas. Sin apt-get."
           fi

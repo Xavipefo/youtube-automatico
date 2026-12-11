@@ -720,7 +720,7 @@ def asignar_fotos(plan, fotos):
         from relevancia_escenas_dn50 import medir
         opciones=[]
         for j,foto in enumerate(fotos):
-            evaluacion=medir(escena.get("frase",""),foto["atribucion"]["titulo"],foto["consulta"])
+            evaluacion=medir(escena.get("frase",""),foto["atribucion"]["titulo"],foto["consulta"],foto["atribucion"].get("evidencia_semantica",""))
             penalizacion=100 if j==anterior else 0
             puntuacion=evaluacion["puntuacion"] - usados[j]*5 - penalizacion
             opciones.append((puntuacion,-usados[j],-((j-i)%len(fotos)),j))

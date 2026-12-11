@@ -65,7 +65,8 @@ def validar(canal,temas,carpeta,preparador=preparar,pausa=time.sleep):
                         semantica={"estado":"error_modelo","motivo":str(exc)[:300]}
                 registros.append({"tema":tema,"estado":"cobertura_aprobada","semantica_experimental":semantica,
                     "recursos":[{k:f[k] for k in ("titulo","autor","fuente","licencia","origen","proveedor","consulta") if k in f} for f in fotos],
-                    "diversidad":div,"revision_humana_pendiente":True})
+                    "diversidad":div,"fuentes_distintas":len({f.get("fuente") for f in fotos}),
+                    "pixeles_distintos":len({r["sha_pixels"] for r in div["imagenes"]}),"revision_humana_pendiente":True})
             except (RuntimeError,ValueError,OSError,TimeoutError,KeyError,TypeError) as e:
                 registros.append({"tema":tema,"estado":"sin_cobertura","motivo":str(e)[:400]})
             finally:
@@ -73,7 +74,11 @@ def validar(canal,temas,carpeta,preparador=preparar,pausa=time.sleep):
                     "aptos":sum(r["estado"]=="cobertura_aprobada" for r in registros),
                     "publicacion_automatica":False,"temas":registros}
                 (carpeta/"informe.json").write_text(json.dumps(informe,ensure_ascii=False,indent=2),encoding="utf-8")
-            if i+1<len(temas):pausa(3)
+            if i+1<len(temas):
+                # Esperar el Retry-After del mismo proveedor en lugar de marcar
+                # automáticamente todos los siguientes temas como sin cobertura.
+                from commons_restricciones_dn42 import estado
+                pausa(max(3,estado()["segundos_restantes"]+1))
     finally:
         os.environ.update(entorno)
     return informe
@@ -88,6 +93,9 @@ def main():
     temas=temas_pendientes(a.canal,a.cantidad)
     if not temas:raise RuntimeError("No hay temas nuevos")
     r=validar(a.canal,temas,a.salida)
+    from criterios_visual_bv121 import medir_cobertura
+    metricas=medir_cobertura(r,a.cantidad)
+    (Path(a.salida)/"metricas.json").write_text(json.dumps(metricas,ensure_ascii=False,indent=2),encoding="utf-8")
     print(f"Cobertura {r['aptos']}/{len(temas)}; solicitados {a.cantidad}",flush=True)
     if r["aptos"]!=a.cantidad:raise SystemExit(1)
 

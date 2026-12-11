@@ -46,6 +46,8 @@ def revisar_fotos(fotos,scorer):
             resultados.append({"titulo":f.get("titulo",""),"estado":"ilustracion_excluida_de_calibracion"})
             continue
         consulta=str(f.get("consulta","")).strip()
+        if consulta.startswith("File:") or consulta.startswith("Category:"):
+            consulta=consulta.split(":",1)[1].replace("_"," ").rsplit(".",1)[0]
         if not consulta:
             resultados.append({"titulo":f.get("titulo",""),"estado":"sin_etiqueta"})
             continue

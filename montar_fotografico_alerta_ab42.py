@@ -203,12 +203,11 @@ def _render_capa(imagen,tema,frase,progreso,con_juego,juego=None,tiempo=0):
 
 
 def seleccionar_plano(fotos,frase,anterior,usos):
-    tokens=set(re.findall(r"[a-zA-Z]{5,}",str(frase).lower()))
+    from relevancia_escenas_dn50 import medir
     valores=[]
     for j,f in enumerate(fotos):
-        meta=" ".join((f["titulo"],f["consulta"])).lower()
-        exactas=sum(t in meta for t in tokens)
-        valores.append((3*exactas-5*usos[j]-(100 if j==anterior else 0),-usos[j],-j,j))
+        puntuacion=medir(frase,f["titulo"],f["consulta"],f.get("evidencia_semantica",""))["puntuacion"]
+        valores.append((puntuacion-5*usos[j]-(100 if j==anterior else 0),-usos[j],-j,j))
     return max(valores)[-1]
 
 

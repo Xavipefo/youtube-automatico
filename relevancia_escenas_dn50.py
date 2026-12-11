@@ -44,6 +44,17 @@ DICCIONARIO={
     "experimento":("experiment","laboratory"),
     "investigacion":("research","scientific"),
     "laboratorio":("laboratory","lab"),
+    "lengua":("tongue","papillae"),"sabores":("taste","gustatory"),"papilas":("papillae","taste","buds"),
+    "olfato":("olfactory","smell"),"olores":("olfactory","smell","odor"),"memoria":("memory","hippocampus"),
+    "ballena":("whale","cetacean"),"respira":("breathing","blowhole","surfacing"),"hielo":("ice","glacier"),
+    "luz":("light","optical"),"refraccion":("refraction","refracted"),"compresion":("compression","jpeg"),
+    "planta":("plant","seedling"),"crecimiento":("growth","seedling"),"fototropismo":("phototropism","phototropic"),
+    "mensaje":("message","messaging","sms"),"mensajes":("message","messaging","sms"),"correo":("email","mail"),
+    "telefono":("phone","smartphone","mobile"),"movil":("phone","smartphone","mobile"),"llamada":("call","calling"),
+    "banco":("bank","banking"),"pago":("payment","checkout"),"tarjeta":("card","credit"),
+    "compras":("shopping","store","purchase"),"paquete":("parcel","package","delivery"),"entrega":("delivery","parcel"),
+    "cuenta":("account","login"),"contrasena":("password","login"),"redes":("social","network"),
+    "ordenador":("computer","laptop"),"enlace":("link","browser"),"codigo":("code","authentication"),
 }
 
 
@@ -61,19 +72,22 @@ def vocabulario(frase):
     return {x for x in ampliado if len(x)>=3}
 
 
-def medir(frase,titulo,consulta):
+def medir(frase,titulo,consulta,evidencia=""):
     palabras_frase=vocabulario(frase)
     en_titulo=palabras(titulo)
     en_consulta=palabras(consulta)
+    en_evidencia=palabras(evidencia)
     coincidencias_titulo=sorted(palabras_frase & en_titulo)
     coincidencias_consulta=sorted(palabras_frase & en_consulta)
     # Un título específico acredita mejor el tema de la foto que la
     # consulta general utilizada para encontrarla.
-    puntuacion=6*len(coincidencias_titulo)+len(coincidencias_consulta)
+    coincidencias_evidencia=sorted((palabras_frase & en_evidencia)-en_titulo)
+    puntuacion=6*len(coincidencias_titulo)+3*len(coincidencias_evidencia)+len(coincidencias_consulta)
     return {
         "puntuacion":puntuacion,
         "coincidencias_titulo":coincidencias_titulo,
         "coincidencias_consulta":coincidencias_consulta,
+        "coincidencias_evidencia":coincidencias_evidencia,
         "requiere_revision":not bool(coincidencias_titulo),
     }
 

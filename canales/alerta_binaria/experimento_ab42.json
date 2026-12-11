@@ -1680,6 +1680,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-12-11T12:12:29.717651+00:00",
+      "youtube_id": "01ypsDg-uvc",
+      "url": "https://www.youtube.com/watch?v=01ypsDg-uvc",
+      "tema": "Cómo reconocer un anuncio de vacaciones con imágenes robadas",
+      "titulo": "Cómo reconocer un anuncio de vacaciones con imágenes robadas",
+      "grupo": "B",
+      "variante": "sin_minijuego",
+      "modo_elegido": "sin",
+      "asignacion": "pausa_temporal_minijuego",
+      "segundos": 35.26,
+      "fotos_diferentes": 4,
+      "fotogramas_escenas": 14,
+      "privacidad": "private",
+      "run_id": "48779129998",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

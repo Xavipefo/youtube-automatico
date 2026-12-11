@@ -653,17 +653,31 @@
       },
       "por que el papel de regalo metalizado refleja la luz en navidad": {
         "consultas": [
-          "metallic Christmas wrapping paper",
+          "metallic wrapping paper",
           "metallic gift wrap",
-          "aluminium foil reflection",
-          "metalized film"
+          "metalized film",
+          "metallized film",
+          "metallised film",
+          "aluminized film",
+          "aluminium foil",
+          "aluminum foil",
+          "Mylar film",
+          "reflective foil",
+          "gift wrapping paper foil"
         ],
         "pistas": [
-          "wrapping paper",
-          "gift wrap",
+          "metallic wrapping paper",
+          "metallic gift wrap",
           "metallic film",
+          "metalized film",
+          "metallized film",
+          "metallised film",
+          "aluminized film",
           "aluminium foil",
-          "metalized film"
+          "aluminum foil",
+          "mylar film",
+          "reflective foil",
+          "foil wrapping paper"
         ]
       },
       "como funciona el termometro de cocina durante la cena de nochebuena": {

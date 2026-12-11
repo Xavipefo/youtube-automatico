@@ -610,7 +610,7 @@ def buscar_foto(
             "generator": "search",
             "gsrnamespace": 6,
             "gsrsearch": "filetype:bitmap " + consulta,
-            "gsrlimit": 18,
+            "gsrlimit": 32,
         })
     parametros = urllib.parse.urlencode(opciones)
 
@@ -696,9 +696,12 @@ def buscar_foto(
             rechazar('titulo_excluido')
             continue
 
-        if not any(
-            palabras_contiene(nombre, p)
-            for p in pistas
+        # DN-109: descripción original y categorías como evidencia adicional.
+        # No se acepta la consulta como evidencia de relevancia.
+        from visuales_evidencia_dn109 import evidencia_commons
+        evidencia = evidencia_commons(info.get("extmetadata", {}))
+        if not any(palabras_contiene(nombre, p) for p in pistas) and not any(
+            palabras_contiene(normalizar(evidencia), p) for p in pistas
         ):
             rechazar('titulo_sin_coincidencia')
             continue
@@ -799,6 +802,7 @@ def buscar_foto(
 
             return foto, {
                 "titulo": titulo,
+                "evidencia_semantica": evidencia,
                 "autor": autor or "Wikimedia Commons",
                 "licencia": licencia,
                 "licencia_url": licencia_url,

@@ -622,7 +622,7 @@ def buscar_banco(tema, guion, buscar=None, minimo=MIN_FOTOS):
         titulo=str(atribucion.get("titulo",""))
         if (fuente in usados or
                 not fuente.startswith("https://commons.wikimedia.org/") or
-                not validar_titulo(tema,titulo,pistas)):
+                not __import__("visuales_evidencia_dn109").validar(tema,atribucion,pistas)):
             incidencias.append("Título o fuente no pertinente: "+titulo[:95])
             return False
         if (not atribucion.get("licencia") or

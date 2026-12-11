@@ -93,7 +93,7 @@ def cargar(tema):
         if (fuente in fuentes or not fuente.startswith("https://commons.wikimedia.org/")
                 or not atrib.get("licencia") or not atrib.get("autor")
                 or not isinstance(pistas, list) or not pistas
-                or not validar_titulo(tema, atrib.get("titulo", ""), pistas)):
+                or not __import__("visuales_evidencia_dn109").validar(tema, atrib, pistas)):
             raise RuntimeError("DN-104: fuente, metadatos o tema no verificables")
         with Image.open(ruta) as original:
             if min(original.size) < 280:

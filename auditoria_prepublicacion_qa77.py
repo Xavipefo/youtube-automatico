@@ -95,7 +95,7 @@ def detectar_errores(canal,formato,raiz=RAIZ):
             pistas=f.get("pistas") if isinstance(f,dict) else []
             if not isinstance(pistas,list) or not pistas:
                 errores.append("Falta justificación de búsqueda de foto")
-            elif not validar_titulo(tema,f.get("titulo",""),pistas):
+            elif not __import__("visuales_evidencia_dn109").validar(tema,f,pistas):
                 errores.append("Foto científica fuera de tema: "+str(f.get("titulo",""))[:120])
         rev=info.get("relevancia_escenas_dn50",{})
         if rev.get("escenas_sin_coincidencia_de_titulo",0)>0:

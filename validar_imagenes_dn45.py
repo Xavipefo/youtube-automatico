@@ -49,10 +49,10 @@ def comprobar(informe=VIDEO/"informe_imagenes_dn45.json",
     for i,p in enumerate(planos):
         if p.get("fuente") not in fuentes or p.get("origen")!="commons_foto":
             raise RuntimeError(f"DN-45: plano {i+1} no tiene fotografía verificada")
-        if not validar_titulo(data["tema"],p.get("titulo",""),
-                             next((f.get("pistas",[])
-                                   for f in fotos if f.get("fuente")==p["fuente"]),
-                                  ()) or ()):
+        registro=next(f for f in fotos if f.get("fuente")==p["fuente"])
+        if (p.get("titulo") != registro.get("titulo")
+                or not __import__("visuales_evidencia_dn109").validar(
+                    data["tema"], registro, registro.get("pistas", []))):
             # El buscador ya verifica el título, pero repetir en QA impide
             # que un informe adulterado pase silenciosamente.
             raise RuntimeError(f"DN-45: título fuera de tema en plano {i+1}")

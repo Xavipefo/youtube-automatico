@@ -813,6 +813,25 @@ def prompt_seccion(
 # NUEVO: AMPLIAR UN CAPÍTULO VÁLIDO PERO DEMASIADO CORTO
 # =========================================================
 
+def filtrar_ampliacion_nueva(acumulado, extra):
+    """Conservar solo oraciones nuevas completas, sin repetir el capítulo."""
+    def clave(frase):
+        return re.sub(r"\W+", " ", frase.casefold()).strip()
+    vistas = {clave(f) for f in dividir_frases(acumulado)}
+    nuevas = []
+    for frase in dividir_frases(extra):
+        k = clave(frase)
+        if not k or k in vistas:
+            continue
+        if not re.search(r'[.!?…]["»]?\s*$', frase):
+            raise ValueError("Ampliación sin frases completas")
+        vistas.add(k)
+        nuevas.append(frase)
+    if not nuevas or contar(" ".join(nuevas)) < 14:
+        raise ValueError("La ampliación no aporta suficiente texto nuevo")
+    return " ".join(nuevas)
+
+
 def completar_seccion_corta(
     tema,
     titulo,
@@ -851,7 +870,7 @@ def completar_seccion_corta(
     faltas = []
     acumulado = texto.strip()
 
-    for vuelta in range(1, 4):
+    for vuelta in range(1, 6):
         deficit = max(
             0,
             minimo - contar(acumulado)
@@ -874,7 +893,7 @@ def completar_seccion_corta(
         if nuevas < 12:
             break
 
-        contexto = acumulado[-1600:]
+        contexto = ' '.join(dividir_frases(acumulado)[-3:])[-650:]
 
         consigna = (
             "Eres un guionista científico en español de España. "
@@ -882,15 +901,15 @@ def completar_seccion_corta(
             "de un documental de Dato Nebular, no reescribirla. "
             f"Tema: {tema['tema']}. "
             f"Capítulo: {titulo}. "
-            "NARRACIÓN YA ESCRITA (no repetir ni reformular): «"
+            "FINAL YA ESCRITO (solo contexto, no copiar ni reformular): «"
             + contexto
             + "». Escribe exclusivamente entre "
             + str(max(25, nuevas - 15))
             + " y "
             + str(nuevas)
             + " palabras NUEVAS que prosigan la última frase. "
-            "Aporta una consecuencia, explicación causal o ejemplo "
-            "científico concreto relacionado directamente con el capítulo. "
+            "Aporta una consecuencia, explicación causal o ejemplo distinto de los anteriores. Cada oración debe aportar información autónoma nueva. "
+            "Mantén el rigor científico y la relación directa con el capítulo. "
             "No introduzcas datos numéricos, estudios o descubrimientos "
             "que no puedas verificar; no añadas relleno. "
             "NO repitas ninguna frase anterior. "
@@ -940,28 +959,7 @@ def completar_seccion_corta(
                     'La ampliación es demasiado breve'
                 )
 
-            previas = {
-                re.sub(
-                    '\\W+',
-                    ' ',
-                    f.casefold()
-                ).strip()
-                for f in dividir_frases(acumulado)
-            }
-
-            siguientes = {
-                re.sub(
-                    '\\W+',
-                    ' ',
-                    f.casefold()
-                ).strip()
-                for f in dividir_frases(extra)
-            }
-
-            if previas & siguientes:
-                raise ValueError(
-                    'La ampliación repite frases del capítulo'
-                )
+            extra = filtrar_ampliacion_nueva(acumulado, extra)
 
             combinado = acumulado + ' ' + extra
 
@@ -981,7 +979,7 @@ def completar_seccion_corta(
             acumulado = combinado
 
             print(
-                f'{titulo}: ampliación {vuelta}/3 -> '
+                f'{titulo}: ampliación {vuelta}/5 -> '
                 f'{contar(acumulado)} palabras '
                 f'(mínimo {minimo}).',
                 flush=True
@@ -1004,7 +1002,7 @@ def completar_seccion_corta(
             )
 
             print(
-                f'{titulo}: ampliación {vuelta}/3 '
+                f'{titulo}: ampliación {vuelta}/5 '
                 f'no válida: {str(error)[:160]}',
                 flush=True
             )

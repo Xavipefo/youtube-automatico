@@ -480,6 +480,11 @@ def _contiene(texto,frase):
 
 def plan_busquedas(tema, guion=""):
     """Selecciona un campo semántico por el tema, no por una frase incidental."""
+    # DN-122: conceptos específicos antes de coincidencias genéricas.
+    from familias_visuales_dn122 import FAMILIAS as familias_precisas
+    for claves, consultas, pistas in familias_precisas:
+        if any(_contiene(tema, clave) for clave in claves.split("|")):
+            return [(q,tuple(pistas.split("|"))) for q in consultas.split("|")]
     for vocabulario, consultas in FAMILIAS:
         if any(_contiene(tema, palabra) for palabra in vocabulario):
             return list(consultas)

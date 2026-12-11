@@ -1,0 +1,57 @@
+name: "DN-122 - Validación de los ocho temas sin cobertura"
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/dn122_ocho_temas.yml"]
+permissions:
+  contents: read
+jobs:
+  validar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      BV113_ACTIVO: "1"
+      BV120_EXIGIR_DISTINTAS: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install "Pillow==11.3.0"
+      - run: python -m unittest -v test_dn122_familias test_dn108_busquedas test_bv121_criterios
+      - uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: .cache/banco_visual_v1/dato_nebular
+          key: bv113-dato_nebular-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            bv113-dato_nebular-${{ runner.os }}-
+      - run: |
+          python - <<'PY'
+          from test_dn122_familias import TEMAS
+          from validar_lote_visual_bv114 import validar
+          from criterios_visual_bv121 import medir_cobertura
+          from pathlib import Path
+          import json
+          r=validar("dato_nebular",TEMAS,"videos/dn122")
+          m=medir_cobertura(r,len(TEMAS))
+          Path("videos/dn122/metricas.json").write_text(json.dumps(m,ensure_ascii=False,indent=2))
+          print("DN-122: aptos",r["aptos"],"/",len(TEMAS),flush=True)
+          assert m["cobertura_5_de_5"], "No todos los temas tienen cobertura"
+          PY
+      - uses: actions/cache/save@v4
+        if: always() && !cancelled()
+        continue-on-error: true
+        with:
+          path: .cache/banco_visual_v1/dato_nebular
+          key: bv113-dato_nebular-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dn122-ocho-temas
+          path: videos/dn122
+          if-no-files-found: warn
+          retention-days: 14

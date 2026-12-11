@@ -2164,6 +2164,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-12-11T19:33:14.356631+00:00",
+      "youtube_id": "kDBSqtY1eUY",
+      "url": "https://www.youtube.com/watch?v=kDBSqtY1eUY",
+      "tema": "Qué hacer si te piden un pago fuera de la tienda por un regalo navideño",
+      "titulo": "Qué hacer si te piden un pago fuera de la tienda por un regalo navideño",
+      "grupo": "B",
+      "variante": "sin_minijuego",
+      "modo_elegido": "sin",
+      "asignacion": "pausa_temporal_minijuego",
+      "segundos": 32.067,
+      "fotos_diferentes": 6,
+      "fotogramas_escenas": 13,
+      "privacidad": "private",
+      "run_id": "48858814012",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

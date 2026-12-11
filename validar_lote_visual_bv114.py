@@ -77,7 +77,8 @@ def validar(canal,temas,carpeta,preparador=preparar,pausa=time.sleep):
                     registros[-1]["segundos_tema"]=round(time.monotonic()-inicio_tema,3)
                 informe={"canal":canal,"segundos_totales":round(time.monotonic()-inicio_lote,3),"total_solicitado":len(temas),"evaluados":len(registros),
                     "aptos":sum(r["estado"]=="cobertura_aprobada" for r in registros),
-                    "publicacion_automatica":False,"temas":registros}
+                    "publicacion_automatica":False,"temas":registros,
+                    "vision_cache":scorer.cache.estadisticas() if scorer is not None and hasattr(scorer,"cache") else None}
                 (carpeta/"informe.json").write_text(json.dumps(informe,ensure_ascii=False,indent=2),encoding="utf-8")
             if i+1<len(temas):
                 # Esperar el Retry-After del mismo proveedor en lugar de marcar

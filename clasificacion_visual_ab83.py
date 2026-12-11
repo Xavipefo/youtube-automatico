@@ -11,7 +11,7 @@ REGLAS=(
     (r"\b(?:envio|paquete|entrega|paqueteria)\b",r"\b(?:retenid[oa]s?|aduanas?|notificacion|seguimiento)\b","sms"),
     (r"\b(?:encuestas?|formularios?)\b",r"\b(?:regalos?|premios?|datos|recompensas?)\b","enlaces"),
     (r"\b(?:curso|cursos|inscripcion|matricula)\b",r"\b(?:transferencia|pago|urgente|abono)\b","tiendas"),
-    (r"\b(?:evento|concierto|entrada|invitacion)\b",r"\b(?:pago|transferencia|fals[oa]|entradas)\b","tiendas"),
+    (r"\b(?:eventos?|conciertos?|entradas?)\b",r"\b(?:pago|transferencia|fals[oa]|entradas)\b","tiendas"),
 )
 
 def clasificar(normalizado):

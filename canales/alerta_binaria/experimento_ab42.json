@@ -1724,6 +1724,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-12-11T12:48:09.322136+00:00",
+      "youtube_id": "MTOsE_tZV7o",
+      "url": "https://www.youtube.com/watch?v=MTOsE_tZV7o",
+      "tema": "Qué hacer si alguien te pide un código de verificación",
+      "titulo": "Qué hacer si alguien te pide un código de verificación",
+      "grupo": "B",
+      "variante": "sin_minijuego",
+      "modo_elegido": "sin",
+      "asignacion": "pausa_temporal_minijuego",
+      "segundos": 33.263,
+      "fotos_diferentes": 5,
+      "fotogramas_escenas": 13,
+      "privacidad": "private",
+      "run_id": "48785153709",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

@@ -1,0 +1,96 @@
+name: AB-88 DN-129 - Recuperación ordenada de cinco Shorts y Saturno
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/ab88_dn129_recuperacion_ordenada.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: dn-ab-lotes-privados-solicitados
+  cancel-in-progress: false
+jobs:
+  validar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install "Pillow==11.3.0"
+      - run: python -m unittest -v test_ab87_respaldos test_dn128_duracion test_dn129_ampliacion test_bv125_despacho test_dn111_despacho
+  alerta-binaria:
+    needs: validar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Recuperar exclusivamente cinco temas fallidos no registrados
+        run: |
+          python - <<'PY'
+          from producir_semana_ab_202612 import historial
+          from despacho_resistente_dn111 import enviar_lote
+          temas = [
+              "Cómo detectar una oferta falsa en una tienda online",
+              "Qué hacer si alguien te pide un código de verificación",
+              "Cómo reconocer una encuesta que exige datos para entregar un regalo",
+              "Cómo reconocer un enlace de pago dentro de una conversación de compraventa",
+              "Qué hacer si una copia de seguridad no se puede restaurar",
+          ]
+          registrados = historial()
+          pendientes = [t for t in temas if t not in registrados]
+          print("Pendientes de recuperación:", pendientes, flush=True)
+          if pendientes:
+              enviar_lote({"canal":"alerta_binaria","formato":"short","workflow":"alerta_binaria_publicar.yml","input_key":"tema_prueba","temas":pendientes})
+          faltan = set(temas) - historial()
+          if faltan:
+              raise RuntimeError("Registro incompleto; revisar antes de continuar: "+str(faltan))
+          PY
+  dato-nebular:
+    needs: [validar, alerta-binaria]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 175
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      BV113_ACTIVO: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install "Pillow==11.3.0"
+      - name: Confirmar ausencia de Shorts activos
+        run: |
+          python - <<'PY'
+          import json,os,subprocess,time
+          repo=os.environ["GH_REPO"]
+          for _ in range(120):
+              activos=[]
+              for flujo in ("dato_nebular_publicar.yml","alerta_binaria_publicar.yml"):
+                  r=subprocess.run(["gh","api",f"repos/{repo}/actions/workflows/{flujo}/runs?per_page=100"],check=True,capture_output=True,text=True)
+                  activos.extend(x for x in json.loads(r.stdout)["workflow_runs"] if x.get("status")!="completed")
+              if not activos:
+                  break
+              time.sleep(15)
+          else:
+              raise RuntimeError("Shorts activos; no omitir protección")
+          PY
+      - run: python pilotos_privados_bv119.py --canal dato_nebular --formato largo

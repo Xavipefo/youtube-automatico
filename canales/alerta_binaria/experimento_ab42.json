@@ -1592,6 +1592,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-12-11T11:40:36.380842+00:00",
+      "youtube_id": "Lqn8yPOmBjc",
+      "url": "https://www.youtube.com/watch?v=Lqn8yPOmBjc",
+      "tema": "Cómo reconocer un código QR en un cartel de una promoción",
+      "titulo": "Cómo reconocer un código QR en un cartel de una promoción",
+      "grupo": "B",
+      "variante": "sin_minijuego",
+      "modo_elegido": "sin",
+      "asignacion": "pausa_temporal_minijuego",
+      "segundos": 34.807,
+      "fotos_diferentes": 4,
+      "fotogramas_escenas": 14,
+      "privacidad": "private",
+      "run_id": "48774553222",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

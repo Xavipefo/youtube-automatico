@@ -595,6 +595,8 @@ def buscar_banco(tema, guion, buscar=None, minimo=MIN_FOTOS):
         )
     usados=set()
     fotos=[]
+    huellas=set()
+    from reutilizar_visual_bv120 import huella_exacta, distintas, candidatos as fichas_previas
     incidencias=[]
     exito=[]
     llamadas=0
@@ -634,6 +636,12 @@ def buscar_banco(tema, guion, buscar=None, minimo=MIN_FOTOS):
             incidencias.append("Imagen pequeña/no válida: "+titulo[:70])
             return False
         usados.add(fuente)
+        if produccion_real:
+            h=huella_exacta(imagen)
+            if h in huellas:
+                incidencias.append("BV-120: píxeles idénticos descartados")
+                return False
+            huellas.add(h)
         fotos.append({
             "imagen":imagen.convert("RGB"),
             "atribucion":{**atribucion,"consulta":consulta},
@@ -642,6 +650,12 @@ def buscar_banco(tema, guion, buscar=None, minimo=MIN_FOTOS):
         })
         return True
 
+    if produccion_real and not estado_commons()["bloqueado"]:
+        for consulta,pistas in fichas_previas("dato_nebular",tema,consultas,lambda t,p:validar_titulo(tema,t,p)):
+            if len(fotos)>=minimo:break
+            if intentar(consulta,pistas):
+                exito.append((consulta,pistas))
+                incidencias.append("BV-120: ficha histórica revalidada en su fuente")
     for consulta,pistas in consultas[:MAX_CONSULTAS]:
         if len(fotos)>=MAX_FOTOS or estado_commons()["bloqueado"]:
             break
@@ -675,13 +689,13 @@ def buscar_banco(tema, guion, buscar=None, minimo=MIN_FOTOS):
         from proveedor_inaturalist_dn112 import obtener
         alternativas=obtener(tema,usados,min(MAX_FOTOS-len(fotos),max(minimo-len(fotos),3)))
         if alternativas:
-            fotos.extend(alternativas)
+            fotos=distintas(fotos+alternativas)
             incidencias.append("DN-112: banco independiente de iNaturalist CC0")
     if len(fotos)<minimo and produccion_real:
         from ilustraciones_dn110 import crear
         propios=crear(tema)
         if propios:
-            fotos.extend(propios[:MAX_FOTOS-len(fotos)])
+            fotos=distintas(fotos+propios)[:MAX_FOTOS]
             incidencias.append("DN-110: esquemas originales específicos; no son fotografías reales")
     if len(fotos)<minimo:
         raise RuntimeError(

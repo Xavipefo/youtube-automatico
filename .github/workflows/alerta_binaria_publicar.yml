@@ -38,6 +38,7 @@ jobs:
     env:
       CANAL: alerta_binaria
       BV113_ACTIVO: "1"
+      BV120_EXIGIR_DISTINTAS: "1"
 
     steps:
 

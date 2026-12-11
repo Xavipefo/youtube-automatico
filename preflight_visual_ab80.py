@@ -74,11 +74,17 @@ def preparar(solicitado=""):
             if restaurar_seguro("alerta_binaria",tema,CACHE):
                 try:
                     fotos,avisos=cargar(tema)
+                    if os.getenv("BV120_EXIGIR_DISTINTAS")=="1":
+                        from reutilizar_visual_bv120 import distintas
+                        if len(distintas(fotos))<len(fotos):raise RuntimeError("BV-120: renovar banco con duplicados")
                     print("BV-113: banco AB reutilizado",flush=True)
                 except (RuntimeError,ValueError,OSError,KeyError,TypeError):
                     fotos=None
             if fotos is None:
                 fotos,avisos=seleccionar(tema)
+                if os.getenv("BV120_EXIGIR_DISTINTAS")=="1":
+                    from reutilizar_visual_bv120 import exigir_distintas
+                    exigir_distintas(fotos,4)
                 guardar(tema,fotos,avisos)
             cargar(tema)
             guardar_seguro("alerta_binaria",tema,CACHE)

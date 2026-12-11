@@ -53,6 +53,8 @@ def validar(canal,temas,carpeta,preparador=preparar,pausa=time.sleep):
                 fotos=preparador(canal,tema)
                 if len(fotos)<(3 if canal=="dato_nebular" else 4):raise RuntimeError("Banco incompleto")
                 div=diversidad([f["imagen"] for f in fotos])
+                if os.getenv("BV120_EXIGIR_DISTINTAS")=="1" and any(p["exacta"] for p in div["pares_similares"]):
+                    raise RuntimeError("BV-120: banco contiene imágenes de píxeles idénticos")
                 muestra(fotos,carpeta/f"tema_{i+1:02}.jpg")
                 semantica=None
                 if scorer is not None:

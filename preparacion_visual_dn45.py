@@ -133,11 +133,18 @@ def preparar(tema_manual="", limite=MAX_TEMAS, buscar=None):
                             fotos=cargar(tema)
                 except (RuntimeError, ValueError, OSError):
                     fotos = None
+            if fotos is not None and os.getenv("BV120_EXIGIR_DISTINTAS")=="1":
+                from reutilizar_visual_bv120 import distintas
+                if len(distintas(fotos))<len(fotos):
+                    fotos=None
             if fotos is not None:
                 incidencias = ["DN-104: banco visual reutilizado"]
                 estado = "reutilizado"
             else:
                 fotos, incidencias = buscar_banco(tema, "", buscar=buscar)
+                if os.getenv("BV120_EXIGIR_DISTINTAS")=="1":
+                    from reutilizar_visual_bv120 import exigir_distintas
+                    exigir_distintas(fotos,3)
                 guardar(tema, fotos)
                 estado = "verificado"
             if buscar is None and __import__("banco_visual_bv113").habilitado():

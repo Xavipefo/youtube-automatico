@@ -144,11 +144,14 @@ def _host(url):
 def obtener(tema,categoria,buscar=None,minimo=MIN_FOTOS):
     if categoria not in BUSQUEDAS:
         raise RuntimeError("AB-43: no hay categoría visual segura para el tema; categoría recibida: "+repr(categoria))
+    produccion_real=buscar is None
     if buscar is None:
         from generar_video_nebular import buscar_foto
         buscar=buscar_foto
     usados=set()
     elegidos=[]
+    huellas=set()
+    from reutilizar_visual_bv120 import huella_exacta, distintas, candidatos as fichas_previas
     aciertos=[]
     avisos=[]
     intentos=0
@@ -201,6 +204,12 @@ def obtener(tema,categoria,buscar=None,minimo=MIN_FOTOS):
             avisos.append("Fotografía de resolución insuficiente")
             return False
         usados.add(fuente)
+        if produccion_real:
+            h=huella_exacta(foto)
+            if h in huellas:
+                avisos.append("BV-120: duplicado exacto descartado")
+                return False
+            huellas.add(h)
         identificador=int.from_bytes(
             hashlib.sha256(fuente.encode("utf-8")).digest()[:8],"big"
         )
@@ -226,6 +235,11 @@ def obtener(tema,categoria,buscar=None,minimo=MIN_FOTOS):
         plan.insert(0, ("mobile banking payment", ("banking","payment","smartphone")))
     elif categoria=="chats" and "videojuegos" in texto:
         plan.insert(0, ("smartphone text messaging", ("smartphone","messaging")))
+    if produccion_real and not estado_commons()["bloqueado"]:
+        from categorias_commons_alerta_ab43 import titulo_pertinente
+        for consulta,pistas in fichas_previas("alerta_binaria",tema,plan,lambda t,p: titulo_pertinente(categoria,t)):
+            if len(elegidos)>=minimo:break
+            if intento(consulta,pistas):aciertos.append((consulta,pistas))
     for consulta,pistas in plan:
         if len(elegidos)>=MAX_FOTOS or estado_commons()["bloqueado"]:
             break
@@ -268,6 +282,8 @@ def obtener(tema,categoria,buscar=None,minimo=MIN_FOTOS):
                 "licencia_url":meta.get("licencia_url",""),
                 "proveedor":"commons","categoria":categoria,
             })
+    if produccion_real:
+        elegidos=distintas(elegidos)
     if len(elegidos)<minimo:
         raise RuntimeError(
             f"AB-43: solo {len(elegidos)} de {minimo} fotografías Commons "

@@ -275,6 +275,8 @@ def seleccionar(tema,key=None,search=None,download=None,minimo=MIN_FOTOS):
     download=download or descargar
     categoria,plan=consultas(tema)
     elegidos=[]
+    huellas=set()
+    from reutilizar_visual_bv120 import huella_exacta, distintas
     ids=set()
     errores=[]
     for consulta,pistas in plan[:MAX_BUSQUEDAS]:
@@ -313,6 +315,10 @@ def seleccionar(tema,key=None,search=None,download=None,minimo=MIN_FOTOS):
                 errores.append(str(e)[:90])
                 continue
             ids.add(ident)
+            if usar_pexels_real:
+                h=huella_exacta(img)
+                if h in huellas:continue
+                huellas.add(h)
             elegidos.append({
                 "id":ident,"imagen":img,"titulo":alt,
                 "autor":autor,"fuente":url,"consulta":consulta,
@@ -325,7 +331,7 @@ def seleccionar(tema,key=None,search=None,download=None,minimo=MIN_FOTOS):
             from imagenes_commons_alerta_ab43 import obtener
             try:
                 extras,avisos=obtener(tema,categoria,minimo=max(1,minimo-len(elegidos)))
-                combinado=elegidos+extras[:MAX_FOTOS-len(elegidos)]
+                combinado=distintas(elegidos+extras)[:MAX_FOTOS]
                 if len({f["fuente"] for f in combinado})<minimo:
                     raise RuntimeError("No hay suficientes fuentes distintas")
                 return combinado,errores+avisos

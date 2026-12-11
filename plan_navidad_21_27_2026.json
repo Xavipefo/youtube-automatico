@@ -1,0 +1,814 @@
+{
+  "semana": "2026-12-21/2026-12-27",
+  "zona": "Europe/Madrid",
+  "publicacion_automatica": false,
+  "slots": [
+    {
+      "fecha": "2026-12-21",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "01:00",
+      "tema": "Cómo reconocer una petición de pago por adelantar un paquete",
+      "navidad": false
+    },
+    {
+      "fecha": "2026-12-21",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "01:30",
+      "tema": "Por qué vemos un lápiz torcido dentro del agua",
+      "navidad": false
+    },
+    {
+      "fecha": "2026-12-21",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "18:30",
+      "tema": "Cómo reconocer un sorteo por redes que pide datos bancarios",
+      "navidad": false
+    },
+    {
+      "fecha": "2026-12-21",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "Cómo se comprime la información de una fotografía",
+      "navidad": false
+    },
+    {
+      "fecha": "2026-12-21",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
+      "tema": "Por qué algunos olores despiertan recuerdos",
+      "navidad": false
+    },
+    {
+      "fecha": "2026-12-21",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "23:30",
+      "tema": "Qué hacer si un desconocido te pide una transferencia",
+      "navidad": false
+    },
+    {
+      "fecha": "2026-12-22",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "01:00",
+      "tema": "Cómo detectar una tienda online falsa de regalos de Navidad",
+      "navidad": true
+    },
+    {
+      "fecha": "2026-12-22",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "01:30",
+      "tema": "Cómo producen luz los LED de las guirnaldas de Navidad",
+      "navidad": true
+    },
+    {
+      "fecha": "2026-12-22",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "18:30",
+      "tema": "Cómo reconocer un SMS falso de entrega de regalos navideños",
+      "navidad": true
+    },
+    {
+      "fecha": "2026-12-22",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "Por qué brillan los adornos de cristal del árbol de Navidad",
+      "navidad": true
+    },
+    {
+      "fecha": "2026-12-22",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
+      "tema": "Cómo se forman los copos de nieve de seis puntas en Navidad",
+      "navidad": true
+    },
+    {
+      "fecha": "2026-12-22",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "23:30",
+      "tema": "Cómo comprobar un descuento navideño engañoso en una web",
+      "navidad": true
+    },
+    {
+      "fecha": "2026-12-23",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "01:00",
+      "tema": "Cómo evitar una estafa con tarjetas regalo de Navidad",
+      "navidad": true
+    },
+    {
+      "fecha": "2026-12-23",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "01:30",
+      "tema": "Qué determina la textura del turrón de Navidad",
+      "navidad": true
+    },
+    {
+      "fecha": "2026-12-23",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "18:30",
+      "tema": "Cómo reconocer un falso sorteo navideño en redes sociales",
+      "navidad": true
+    },
+    {
+      "fecha": "2026-12-23",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "Cómo funciona la acústica de las campanas de Navidad",
+      "navidad": true
+    },
+    {
+      "fecha": "2026-12-23",
+      "canal": "dato_nebular",
+      "formato": "largo",
+      "hora": "22:00",
+      "tema": "La ciencia de la Navidad: luces, materiales y energía",
+      "tema_id": "navidad-2026-ciencia-luces",
+      "navidad": true
+    },
+    {
+      "fecha": "2026-12-23",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
+      "tema": "Por qué el papel de regalo metalizado refleja la luz en Navidad",
+      "navidad": true
+    },
+    {
+      "fecha": "2026-12-23",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "23:30",
+      "tema": "Cómo verificar un correo falso de una tienda de juguetes en Navidad",
+      "navidad": true
+    },
+    {
+      "fecha": "2026-12-24",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "01:00",
+      "tema": "Qué hacer si te piden un pago fuera de la tienda por un regalo navideño",
+      "navidad": true
+    },
+    {
+      "fecha": "2026-12-24",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "01:30",
+      "tema": "Cómo funciona el termómetro de cocina durante la cena de Nochebuena",
+      "navidad": true
+    },
+    {
+      "fecha": "2026-12-24",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "18:30",
+      "tema": "Cómo detectar un código QR fraudulento en una promoción navideña",
+      "navidad": true
+    },
+    {
+      "fecha": "2026-12-24",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "Por qué el chocolate de los regalos de Navidad cambia de textura",
+      "navidad": true
+    },
+    {
+      "fecha": "2026-12-24",
+      "canal": "alerta_binaria",
+      "formato": "largo",
+      "hora": "22:00",
+      "tema": "Navidad segura: cómo evitar estafas con regalos, entregas y devoluciones",
+      "tema_id": "navidad-2026-estafas-regalos",
+      "navidad": true
+    },
+    {
+      "fecha": "2026-12-24",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
+      "tema": "Cómo ahorran energía los temporizadores de luces de Navidad",
+      "navidad": true
+    },
+    {
+      "fecha": "2026-12-24",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "23:30",
+      "tema": "Cómo reconocer una felicitación navideña con un archivo adjunto malicioso",
+      "navidad": true
+    },
+    {
+      "fecha": "2026-12-25",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "01:00",
+      "tema": "Cómo evitar una estafa con una falsa colecta solidaria de Navidad",
+      "navidad": true
+    },
+    {
+      "fecha": "2026-12-25",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "01:30",
+      "tema": "Por qué vemos Orión en el cielo de Navidad del hemisferio norte",
+      "navidad": true
+    },
+    {
+      "fecha": "2026-12-25",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "18:30",
+      "tema": "Cómo proteger tu privacidad al compartir fotos familiares de Navidad",
+      "navidad": true
+    },
+    {
+      "fecha": "2026-12-25",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "Cómo se orientan los renos en la nieve durante el invierno de Navidad",
+      "navidad": true
+    },
+    {
+      "fecha": "2026-12-25",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
+      "tema": "Por qué las baterías de los juguetes y móviles duran menos con el frío de Navidad",
+      "navidad": true
+    },
+    {
+      "fecha": "2026-12-25",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "23:30",
+      "tema": "Cómo reconocer un mensaje de WhatsApp que suplanta a un familiar en Navidad",
+      "navidad": true
+    },
+    {
+      "fecha": "2026-12-26",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "01:00",
+      "tema": "Cómo comprobar un correo falso sobre devoluciones de regalos navideños",
+      "navidad": true
+    },
+    {
+      "fecha": "2026-12-26",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "01:30",
+      "tema": "Cómo funciona un tren eléctrico de juguete de Navidad",
+      "navidad": true
+    },
+    {
+      "fecha": "2026-12-26",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "18:30",
+      "tema": "Cómo actuar si no llega un regalo de Navidad comprado online",
+      "navidad": true
+    },
+    {
+      "fecha": "2026-12-26",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "Cómo protege el cartón ondulado los regalos de Navidad",
+      "navidad": true
+    },
+    {
+      "fecha": "2026-12-26",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
+      "tema": "Por qué los abetos conservan sus agujas durante la Navidad",
+      "navidad": true
+    },
+    {
+      "fecha": "2026-12-26",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "23:30",
+      "tema": "Cómo detectar una página falsa de rebajas después de Navidad",
+      "navidad": true
+    },
+    {
+      "fecha": "2026-12-27",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "01:00",
+      "tema": "Señales de un SMS falso sobre un paquete",
+      "navidad": false
+    },
+    {
+      "fecha": "2026-12-27",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "01:30",
+      "tema": "Cómo se estudian los glóbulos rojos",
+      "navidad": false
+    },
+    {
+      "fecha": "2026-12-27",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "18:30",
+      "tema": "Cómo reconocer un vendedor que insiste en pagar fuera de la aplicación",
+      "navidad": false
+    },
+    {
+      "fecha": "2026-12-27",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "19:30",
+      "tema": "Cómo se estudian los pulmones",
+      "navidad": false
+    },
+    {
+      "fecha": "2026-12-27",
+      "canal": "dato_nebular",
+      "formato": "largo",
+      "hora": "22:00",
+      "tema": "Submarinos y océano profundo: cómo resistimos la presión",
+      "tema_id": "submarinos-presion",
+      "navidad": false
+    },
+    {
+      "fecha": "2026-12-27",
+      "canal": "dato_nebular",
+      "formato": "short",
+      "hora": "23:00",
+      "tema": "Cómo resiste un cactus largos periodos sin lluvia",
+      "navidad": false
+    },
+    {
+      "fecha": "2026-12-27",
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "hora": "23:30",
+      "tema": "Qué hacer ante una aplicación que permite iniciar sesión con redes sociales",
+      "navidad": false
+    }
+  ],
+  "visual": {
+    "alerta_binaria": {
+      "como detectar una tienda online falsa de regalos de navidad": {
+        "categoria": "tiendas",
+        "consultas": [
+          "Christmas shopping laptop",
+          "Christmas gifts online shopping",
+          "holiday shopping credit card"
+        ],
+        "pistas": [
+          "laptop",
+          "computer",
+          "shopping",
+          "credit card"
+        ]
+      },
+      "como reconocer un sms falso de entrega de regalos navidenos": {
+        "categoria": "sms",
+        "consultas": [
+          "Christmas parcel smartphone",
+          "Christmas delivery phone",
+          "holiday package notification"
+        ],
+        "pistas": [
+          "smartphone",
+          "phone",
+          "mobile",
+          "message"
+        ]
+      },
+      "como comprobar un descuento navideno enganoso en una web": {
+        "categoria": "enlaces",
+        "consultas": [
+          "Christmas shopping website laptop",
+          "holiday sale computer",
+          "Christmas online shopping"
+        ],
+        "pistas": [
+          "browser",
+          "laptop",
+          "computer",
+          "internet"
+        ]
+      },
+      "como evitar una estafa con tarjetas regalo de navidad": {
+        "categoria": "tiendas",
+        "consultas": [
+          "Christmas gift card online shopping",
+          "holiday gift card laptop",
+          "Christmas gift credit card"
+        ],
+        "pistas": [
+          "shopping",
+          "credit card",
+          "laptop",
+          "computer"
+        ]
+      },
+      "como reconocer un falso sorteo navideno en redes sociales": {
+        "categoria": "redes",
+        "consultas": [
+          "Christmas social media smartphone",
+          "Christmas giveaway phone",
+          "holiday smartphone"
+        ],
+        "pistas": [
+          "smartphone",
+          "phone",
+          "mobile",
+          "social media"
+        ]
+      },
+      "como verificar un correo falso de una tienda de juguetes en navidad": {
+        "categoria": "correo",
+        "consultas": [
+          "Christmas shopping email laptop",
+          "Christmas gift email computer",
+          "holiday email laptop"
+        ],
+        "pistas": [
+          "email",
+          "e-mail",
+          "laptop",
+          "computer"
+        ]
+      },
+      "que hacer si te piden un pago fuera de la tienda por un regalo navideno": {
+        "categoria": "tiendas",
+        "consultas": [
+          "Christmas gift payment smartphone",
+          "Christmas online shopping card",
+          "holiday shopping laptop"
+        ],
+        "pistas": [
+          "payment",
+          "credit card",
+          "shopping",
+          "laptop",
+          "smartphone"
+        ]
+      },
+      "como detectar un codigo qr fraudulento en una promocion navidena": {
+        "categoria": "qr",
+        "consultas": [
+          "Christmas QR code",
+          "holiday QR code shopping",
+          "QR code Christmas market"
+        ],
+        "pistas": [
+          "qr code",
+          "qr scanner",
+          "qrcode"
+        ]
+      },
+      "como reconocer una felicitacion navidena con un archivo adjunto malicioso": {
+        "categoria": "correo",
+        "consultas": [
+          "Christmas email laptop",
+          "Christmas greeting email computer",
+          "holiday email"
+        ],
+        "pistas": [
+          "email",
+          "e-mail",
+          "laptop",
+          "computer"
+        ]
+      },
+      "como evitar una estafa con una falsa colecta solidaria de navidad": {
+        "categoria": "enlaces",
+        "consultas": [
+          "Christmas charity donation laptop",
+          "holiday online donation computer",
+          "Christmas donation website"
+        ],
+        "pistas": [
+          "laptop",
+          "computer",
+          "browser",
+          "internet"
+        ]
+      },
+      "como proteger tu privacidad al compartir fotos familiares de navidad": {
+        "categoria": "privacidad",
+        "consultas": [
+          "Christmas family smartphone photography",
+          "Christmas smartphone photo",
+          "holiday mobile phone photo"
+        ],
+        "pistas": [
+          "smartphone",
+          "mobile phone",
+          "iphone",
+          "android"
+        ]
+      },
+      "como reconocer un mensaje de whatsapp que suplanta a un familiar en navidad": {
+        "categoria": "chats",
+        "consultas": [
+          "Christmas smartphone messaging",
+          "holiday text message phone",
+          "Christmas family smartphone"
+        ],
+        "pistas": [
+          "smartphone",
+          "phone",
+          "mobile",
+          "message"
+        ]
+      },
+      "como comprobar un correo falso sobre devoluciones de regalos navidenos": {
+        "categoria": "correo",
+        "consultas": [
+          "Christmas returns email laptop",
+          "holiday order email computer",
+          "Christmas shopping laptop"
+        ],
+        "pistas": [
+          "email",
+          "e-mail",
+          "laptop",
+          "computer"
+        ]
+      },
+      "como actuar si no llega un regalo de navidad comprado online": {
+        "categoria": "tiendas",
+        "consultas": [
+          "Christmas parcel online shopping laptop",
+          "holiday shopping payment",
+          "Christmas gift order computer"
+        ],
+        "pistas": [
+          "shopping",
+          "laptop",
+          "computer",
+          "payment"
+        ]
+      },
+      "como detectar una pagina falsa de rebajas despues de navidad": {
+        "categoria": "enlaces",
+        "consultas": [
+          "Boxing Day online shopping laptop",
+          "Christmas sale website computer",
+          "holiday shopping browser"
+        ],
+        "pistas": [
+          "browser",
+          "internet",
+          "laptop",
+          "computer"
+        ]
+      }
+    },
+    "dato_nebular": {
+      "como producen luz los led de las guirnaldas de navidad": {
+        "consultas": [
+          "Christmas LED lights",
+          "LED Christmas string lights",
+          "light emitting diode close up",
+          "LED semiconductor"
+        ],
+        "pistas": [
+          "christmas lights",
+          "christmas light",
+          "led",
+          "light emitting diode"
+        ]
+      },
+      "por que brillan los adornos de cristal del arbol de navidad": {
+        "consultas": [
+          "Christmas glass baubles",
+          "glass Christmas ornaments",
+          "reflective Christmas bauble",
+          "glass ornament"
+        ],
+        "pistas": [
+          "christmas ornament",
+          "christmas bauble",
+          "glass ornament",
+          "glass bauble"
+        ]
+      },
+      "como se forman los copos de nieve de seis puntas en navidad": {
+        "consultas": [
+          "snow crystal microscopy",
+          "six sided snowflake",
+          "snowflake macro photography",
+          "snow crystal"
+        ],
+        "pistas": [
+          "snowflake",
+          "snow crystal",
+          "snow crystals",
+          "ice crystal"
+        ]
+      },
+      "que determina la textura del turron de navidad": {
+        "consultas": [
+          "Spanish turron almonds",
+          "turrón de Alicante",
+          "turron de Jijona",
+          "nougat almonds"
+        ],
+        "pistas": [
+          "turron",
+          "turrón",
+          "nougat",
+          "almond nougat"
+        ]
+      },
+      "como funciona la acustica de las campanas de navidad": {
+        "consultas": [
+          "Christmas church bells",
+          "bronze church bell",
+          "bell ringing church",
+          "bell acoustic vibration"
+        ],
+        "pistas": [
+          "church bell",
+          "church bells",
+          "bell tower",
+          "bronze bell"
+        ]
+      },
+      "por que el papel de regalo metalizado refleja la luz en navidad": {
+        "consultas": [
+          "metallic Christmas wrapping paper",
+          "metallic gift wrap",
+          "aluminium foil reflection",
+          "metalized film"
+        ],
+        "pistas": [
+          "wrapping paper",
+          "gift wrap",
+          "metallic film",
+          "aluminium foil",
+          "metalized film"
+        ]
+      },
+      "como funciona el termometro de cocina durante la cena de nochebuena": {
+        "consultas": [
+          "food thermometer turkey",
+          "meat thermometer cooking",
+          "digital kitchen thermometer",
+          "probe thermometer"
+        ],
+        "pistas": [
+          "meat thermometer",
+          "food thermometer",
+          "kitchen thermometer",
+          "probe thermometer"
+        ]
+      },
+      "por que el chocolate de los regalos de navidad cambia de textura": {
+        "consultas": [
+          "Christmas chocolate",
+          "chocolate tempering",
+          "cocoa butter chocolate",
+          "chocolate bar cross section"
+        ],
+        "pistas": [
+          "chocolate",
+          "cocoa butter",
+          "cacao"
+        ]
+      },
+      "como ahorran energia los temporizadores de luces de navidad": {
+        "consultas": [
+          "Christmas lights timer",
+          "electrical plug timer",
+          "digital socket timer",
+          "electrical timer switch"
+        ],
+        "pistas": [
+          "timer switch",
+          "plug timer",
+          "socket timer",
+          "electrical timer",
+          "christmas lights"
+        ]
+      },
+      "por que vemos orion en el cielo de navidad del hemisferio norte": {
+        "consultas": [
+          "Orion constellation night sky",
+          "Orion belt stars",
+          "Orion constellation astrophotography",
+          "Orion winter sky"
+        ],
+        "pistas": [
+          "orion constellation",
+          "orion belt",
+          "orion",
+          "orion's belt"
+        ]
+      },
+      "como se orientan los renos en la nieve durante el invierno de navidad": {
+        "consultas": [
+          "Rangifer tarandus winter snow",
+          "reindeer snow tundra",
+          "reindeer winter herd",
+          "caribou snow"
+        ],
+        "pistas": [
+          "reindeer",
+          "rangifer tarandus",
+          "caribou"
+        ]
+      },
+      "por que las baterias de los juguetes y moviles duran menos con el frio de navidad": {
+        "consultas": [
+          "lithium ion battery winter",
+          "lithium ion battery cell",
+          "rechargeable lithium battery",
+          "battery low temperature"
+        ],
+        "pistas": [
+          "lithium ion",
+          "li ion",
+          "rechargeable battery",
+          "battery cell"
+        ]
+      },
+      "como funciona un tren electrico de juguete de navidad": {
+        "consultas": [
+          "Christmas model railway train",
+          "electric model railway",
+          "model train motor",
+          "model railway locomotive"
+        ],
+        "pistas": [
+          "model railway",
+          "model railroad",
+          "model train",
+          "electric train model"
+        ]
+      },
+      "como protege el carton ondulado los regalos de navidad": {
+        "consultas": [
+          "Christmas cardboard gift box",
+          "corrugated cardboard cross section",
+          "corrugated fibreboard",
+          "corrugated cardboard packaging"
+        ],
+        "pistas": [
+          "corrugated cardboard",
+          "corrugated board",
+          "corrugated fibreboard",
+          "cardboard box"
+        ]
+      },
+      "por que los abetos conservan sus agujas durante la navidad": {
+        "consultas": [
+          "Christmas fir tree needles",
+          "Abies fir needles winter",
+          "Abies alba needles",
+          "fir tree snow"
+        ],
+        "pistas": [
+          "abies",
+          "fir tree",
+          "fir needles",
+          "christmas tree"
+        ]
+      },
+      "la ciencia de la navidad luces materiales y energia": {
+        "consultas": [
+          "Christmas LED lights",
+          "Christmas glass baubles",
+          "light emitting diode",
+          "Christmas string lights",
+          "metallic wrapping paper"
+        ],
+        "pistas": [
+          "christmas lights",
+          "christmas light",
+          "christmas ornament",
+          "christmas bauble",
+          "led",
+          "light emitting diode",
+          "wrapping paper"
+        ]
+      }
+    }
+  }
+}

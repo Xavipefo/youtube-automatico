@@ -2054,6 +2054,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-12-11T18:08:57.613996+00:00",
+      "youtube_id": "x4TsgUI8grk",
+      "url": "https://www.youtube.com/watch?v=x4TsgUI8grk",
+      "tema": "Señales de un SMS falso sobre un paquete",
+      "titulo": "Señales de un SMS falso sobre un paquete",
+      "grupo": "B",
+      "variante": "sin_minijuego",
+      "modo_elegido": "sin",
+      "asignacion": "pausa_temporal_minijuego",
+      "segundos": 29.304,
+      "fotos_diferentes": 4,
+      "fotogramas_escenas": 12,
+      "privacidad": "private",
+      "run_id": "48843514581",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

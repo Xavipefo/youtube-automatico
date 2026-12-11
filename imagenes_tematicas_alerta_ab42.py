@@ -237,6 +237,10 @@ def _https_host(url, hosts):
     return (p.scheme=="https" and p.hostname in hosts
             and not p.username and not p.password)
 
+class SinRedirecciones(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self,*args,**kwargs):
+        raise ValueError("Pexels: redirección no autorizada")
+
 def buscar_pexels(consulta,key,per_page=12):
     params=urllib.parse.urlencode({
         "query":consulta,"per_page":per_page,"orientation":"portrait"
@@ -246,9 +250,12 @@ def buscar_pexels(consulta,key,per_page=12):
         url,headers={"Authorization":key,"Accept":"application/json",
                      "User-Agent":"AlertaBinaria/42.0 (https://github.com/Xavipefo/youtube-automatico)"}
     )
-    with urllib.request.urlopen(req,timeout=15) as response:
-        payload=response.read(1_500_000)
-    return json.loads(payload).get("photos",[])
+    from descarga_resiliente_bv124 import leer
+    payload=leer("pexels",urllib.request.build_opener(SinRedirecciones()),req,1_500_000,timeout=15)
+    datos=json.loads(payload)
+    if not isinstance(datos,dict) or not isinstance(datos.get("photos"),list):
+        raise ValueError("Pexels: respuesta inválida")
+    return datos["photos"]
 
 def descargar(imagen_url):
     if not _https_host(imagen_url,{"images.pexels.com"}):
@@ -256,11 +263,11 @@ def descargar(imagen_url):
     req=urllib.request.Request(
         imagen_url,headers={"User-Agent":"AlertaBinaria/42.0"}
     )
-    with urllib.request.urlopen(req,timeout=22) as response:
-        datos=response.read(9_000_001)
-    if len(datos)>9_000_000:
-        raise ValueError("Fotografía demasiado grande")
+    from descarga_resiliente_bv124 import leer
+    datos=leer("pexels",urllib.request.build_opener(SinRedirecciones()),req,9_000_000,timeout=22)
     with Image.open(io.BytesIO(datos)) as im:
+        if im.width*im.height>20_000_000:
+            raise ValueError("Fotografía de dimensiones excesivas")
         im.load()
         if min(im.size)<500:
             raise ValueError("Fotografía de baja resolución")
@@ -284,11 +291,17 @@ def seleccionar(tema,key=None,search=None,download=None,minimo=MIN_FOTOS):
     from reutilizar_visual_bv120 import huella_exacta, distintas
     ids=set()
     errores=[]
+    from descarga_resiliente_bv124 import Enfriamiento
+    proveedor_limitado=False
     for consulta,pistas in plan[:MAX_BUSQUEDAS]:
+        if proveedor_limitado:break
         if len(elegidos)>=MAX_FOTOS:
             break
         try:
             resultados=search(consulta,key)
+        except Enfriamiento as e:
+            errores.append("Pexels en enfriamiento; completar con Commons")
+            break
         except (OSError,ValueError,urllib.error.HTTPError) as e:
             errores.append("Pexels: "+str(e)[:120])
             continue
@@ -307,7 +320,7 @@ def seleccionar(tema,key=None,search=None,download=None,minimo=MIN_FOTOS):
                     continue
                 # La descripción también debe presentar algún objeto de
                 # la familia temática (teléfono, banco, ordenador, etc.).
-                if not any(normal(p) in normal(alt).split() for p in pistas):
+                if not any((" "+normal(p)+" ") in (" "+normal(alt)+" ") for p in pistas):
                     continue
                 # AB-77: Pexels debe cumplir las mismas exclusiones
                 # semánticas que Commons. Nunca aprobar una foto porque
@@ -316,7 +329,11 @@ def seleccionar(tema,key=None,search=None,download=None,minimo=MIN_FOTOS):
                 if not titulo_pertinente(categoria,alt):
                     continue
                 img=download(img_url)
-            except (KeyError,TypeError,ValueError,OSError) as e:
+            except Enfriamiento:
+                proveedor_limitado=True
+                errores.append("Pexels en enfriamiento; completar con Commons")
+                break
+            except (KeyError,TypeError,ValueError,OSError,AttributeError) as e:
                 errores.append(str(e)[:90])
                 continue
             ids.add(ident)

@@ -47,7 +47,7 @@ def comprobar(informe=VIDEO/"informe_imagenes_dn45.json",
         raise RuntimeError("DN-45: planos demasiado largos")
     fuentes={f["fuente"] for f in fotos}
     for i,p in enumerate(planos):
-        if p.get("fuente") not in fuentes or p.get("origen") not in ("commons_foto","generado_localmente"):
+        if p.get("fuente") not in fuentes or p.get("origen") not in ("commons_foto","generado_localmente","inaturalist_foto"):
             raise RuntimeError(f"DN-45: plano {i+1} no tiene fotografía verificada")
         registro=next(f for f in fotos if f.get("fuente")==p["fuente"])
         if (p.get("origen") != registro.get("origen","commons_foto")

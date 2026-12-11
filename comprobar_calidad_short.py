@@ -115,6 +115,9 @@ def url_valida(url, proveedor):
             "pexels.com"
         )
 
+    if proveedor=="inaturalist":
+        from proveedor_inaturalist_dn112 import fuente_valida
+        return fuente_valida(url)
     return host == "commons.wikimedia.org"
 
 
@@ -296,15 +299,13 @@ def leer_creditos(texto, errores):
         # FORMATO WIKIMEDIA EN UNA LÍNEA
         # ======================================
 
-        if linea.startswith(
-            "Wikimedia Commons: "
-        ):
+        if linea.startswith(("Wikimedia Commons: ","iNaturalist: ")):
 
             cerrar()
 
-            partes = linea[
-                len("Wikimedia Commons: "):
-            ].rsplit(
+            proveedor_linea="inaturalist" if linea.startswith("iNaturalist: ") else "commons"
+            prefijo="iNaturalist: " if proveedor_linea=="inaturalist" else "Wikimedia Commons: "
+            partes = linea[len(prefijo):].rsplit(
                 " — ",
                 4
             )
@@ -330,7 +331,7 @@ def leer_creditos(texto, errores):
             )
 
             resultados.append({
-                "proveedor": "commons",
+                "proveedor": proveedor_linea,
                 "titulo": titulo,
                 "autor": autor,
                 "licencia": licencia,
@@ -550,7 +551,7 @@ def validar_credito(item, errores):
         return False
 
     if (
-        proveedor not in ("commons", "pexels")
+        proveedor not in ("commons", "pexels", "inaturalist")
         or not url_valida(
             fuente,
             proveedor
@@ -568,6 +569,9 @@ def validar_credito(item, errores):
     # RECONOCER LICENCIA
     # ======================================
 
+    if proveedor=="inaturalist" and (licencia!="CC0 1.0" or licencia_url!="https://creativecommons.org/publicdomain/zero/1.0/" or not autor):
+        errores.append("iNaturalist: solo se admite CC0 con atribución y fuente exacta")
+        return False
     tipo = licencia_tipo(
         licencia
     )

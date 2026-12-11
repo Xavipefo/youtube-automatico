@@ -1,0 +1,42 @@
+name: "DN-112 - Verificar segundo proveedor científico sin publicar"
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/dn112_proveedor_visual.yml"]
+permissions:
+  contents: read
+jobs:
+  pruebas:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install "Pillow==11.3.0"
+      - run: python -m py_compile *.py
+      - run: python -m unittest -v test_dn112_proveedor test_dn110_ilustraciones test_dn104_preflight_visual test_dn45_imagenes
+      - name: Comprobar proveedor real con licencia CC0
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from proveedor_inaturalist_dn112 import obtener
+          tema="Qué tienen de sorprendente las mariposas monarca"
+          fotos=obtener(tema,set(),3)
+          base=Path("videos/dn112")
+          base.mkdir(parents=True,exist_ok=True)
+          for i,f in enumerate(fotos): f["imagen"].save(base/f"foto_{i}.jpg","JPEG")
+          (base/"informe.json").write_text(json.dumps([f["atribucion"] for f in fotos],ensure_ascii=False,indent=2))
+          print("Fotografías CC0 verificadas:",len(fotos))
+          assert len(fotos)>=3, "Cobertura insuficiente en el proveedor alternativo"
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dn112-proveedor
+          path: videos/dn112
+          if-no-files-found: warn
+          retention-days: 7

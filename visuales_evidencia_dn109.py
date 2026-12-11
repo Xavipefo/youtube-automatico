@@ -17,6 +17,9 @@ def evidencia_commons(meta):
 
 def validar(tema, meta, pistas):
     from montar_imagenes_dn45 import validar_titulo, _contiene
+    if meta.get("origen")=="inaturalist_foto":
+        from proveedor_inaturalist_dn112 import validar as validar_inat
+        return validar_inat(tema,meta)
     if meta.get("origen")=="generado_localmente":
         from ilustraciones_dn110 import validar as validar_local
         return validar_local(tema,meta)

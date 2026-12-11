@@ -376,6 +376,7 @@ def inspeccionar_recursos(
             if origen not in (
                 "commons",
                 "commons_foto",
+                "inaturalist_foto",
                 "pexels",
             ):
                 errores.append(

@@ -588,7 +588,7 @@ def buscar_banco(tema, guion, buscar=None, minimo=MIN_FOTOS):
     if buscar is None:
         from generar_video_nebular import buscar_foto as buscar
     consultas=plan_busquedas(tema,guion)
-    if not consultas:
+    if not consultas and not (produccion_real and __import__("proveedor_inaturalist_dn112").taxon(tema)):
         raise RuntimeError(
             "DN-45: no hay consultas específicas verificables para el "
             "tema; se bloquea el vídeo en lugar de usar tarjetas genéricas"
@@ -660,6 +660,12 @@ def buscar_banco(tema, guion, buscar=None, minimo=MIN_FOTOS):
                     break
                 if not intentar(consulta,pistas):
                     break
+    if len(fotos)<minimo and produccion_real:
+        from proveedor_inaturalist_dn112 import obtener
+        alternativas=obtener(tema,usados,min(MAX_FOTOS-len(fotos),max(minimo-len(fotos),3)))
+        if alternativas:
+            fotos.extend(alternativas)
+            incidencias.append("DN-112: banco independiente de iNaturalist CC0")
     if len(fotos)<minimo and produccion_real:
         from ilustraciones_dn110 import crear
         propios=crear(tema)

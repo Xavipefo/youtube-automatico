@@ -1730,8 +1730,8 @@ def insertar_creditos(datos):
     for dato in datos:
 
         lineas.append(
-            "Wikimedia Commons: "
-            f"{dato['titulo']} — "
+            ("iNaturalist: " if dato.get("origen")=="inaturalist_foto" else "Wikimedia Commons: ")
+            + f"{dato['titulo']} — "
             f"{dato['autor']} — "
             f"{dato['licencia']} — "
             f"{dato['licencia_url']} — "

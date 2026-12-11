@@ -182,6 +182,10 @@ def tema_categoria(tema):
         return "enlaces"
     if "tarjeta de embarque" in t or "pase de embarque" in t:
         return "embarque"
+    # AB-81: sorteos/promociones en redes son una situación digital,
+    # no una foto que pruebe un fraude ni un banco genérico.
+    if re.search(r"\b(?:sorteos?|premios?|concursos?)\b",t) and re.search(r"\b(?:redes|instagram|facebook|tiktok|perfil)\b",t):
+        return "redes"
     # AB-99: los temas de atención al cliente mediante redes se ilustran
     # con dispositivos y redes, NO mediante llamadas telefónicas.
     if ("atencion al cliente" in t or "servicio de atencion" in t) and (

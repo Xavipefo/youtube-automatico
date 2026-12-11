@@ -95,6 +95,12 @@ def cargar(tema):
                 or not isinstance(pistas, list) or not pistas
                 or not __import__("visuales_evidencia_dn109").validar(tema, atrib, pistas)):
             raise RuntimeError("DN-104: fuente, metadatos o tema no verificables")
+        if atrib.get("origen")!="generado_localmente":
+            from comprobar_calidad_short import validar_credito
+            proveedor="inaturalist" if atrib.get("origen")=="inaturalist_foto" else "commons"
+            errores=[]
+            if not validar_credito({**atrib,"proveedor":proveedor},errores):
+                raise RuntimeError("DN-104: licencia o procedencia de caché no admitida")
         with Image.open(ruta) as original:
             if min(original.size) < 280:
                 raise RuntimeError("DN-104: resolución insuficiente")

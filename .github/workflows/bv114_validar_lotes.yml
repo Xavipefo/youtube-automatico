@@ -41,7 +41,7 @@ jobs:
         with:
           python-version: "3.11"
       - run: python -m pip install "Pillow==11.3.0"
-      - run: python -m unittest -v test_bv114_lote test_bv113_banco test_bv115_semantica
+      - run: python -m unittest -v test_bv114_lote test_bv113_banco test_bv115_semantica test_ab81_categoria test_dn104_preflight_visual test_bv116_indice
       - name: Preparar modelo visual solo cuando se solicita
         if: inputs.vision_ia == true
         run: |

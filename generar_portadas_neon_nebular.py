@@ -317,7 +317,8 @@ def dibujar(tema, rotulo, variante, formato, fuente_foto=None):
     d.text((x0, ybarra+24),
            "CIENCIA • EXPLICADA" if formato=="largo" else "DESCUBRE EL DATO",
            font=fuente(29 if formato=="largo" else 33), fill=neon)
-    return imagen.convert("RGB")
+    from visuales_navidad_2026 import decorar
+    return decorar(imagen.convert("RGB"), tema)
 
 
 def guardar_jpg(imagen, destino):

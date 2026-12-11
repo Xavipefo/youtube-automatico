@@ -41,7 +41,7 @@ jobs:
   planificar-y-despachar:
     if: inputs.confirmacion == 'GENERAR_PRIVADO'
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 350
     steps:
       - name: Obtener repositorio actualizado
         uses: actions/checkout@v4

@@ -142,6 +142,11 @@ def despachar(plan, runner=subprocess.run):
         raise RuntimeError("GH_REPO ausente o inválido")
     if not os.getenv("GH_TOKEN"):
         raise RuntimeError("GH_TOKEN ausente")
+    # Los Shorts se ejecutan en serie: GitHub conserva como máximo un
+    # pendiente por grupo de concurrencia. No encolar seis de golpe.
+    if plan["formato"]=="short" and os.getenv("GITHUB_RUN_ID"):
+        from despacho_resistente_dn111 import enviar_lote
+        return enviar_lote(plan,runner=runner)
     lanzados = []
     for tema in plan["temas"]:
         comando = [
@@ -149,7 +154,7 @@ def despachar(plan, runner=subprocess.run):
             "-f", plan["input_key"] + "=" + tema,
         ]
         if plan["canal"] == "alerta_binaria" and plan["formato"] == "short":
-            comando += ["-f", "modo_minijuego=alterno"]
+            comando += ["-f", "modo_minijuego=sin"]
         result = runner(comando, check=False, text=True, capture_output=True)
         if result.returncode:
             raise RuntimeError(

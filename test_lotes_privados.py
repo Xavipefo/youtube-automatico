@@ -76,7 +76,7 @@ class LotesPrivadosTest(unittest.TestCase):
             with self.assertRaises(PermissionError):
                 lotes.despachar(p,runner=lambda *_a,**_k:None)
 
-    def test_despacho_usa_gh_sin_comando_shell_y_modo_alterno(self):
+    def test_despacho_usa_gh_sin_comando_shell_y_sin_minijuego(self):
         p=lotes.planificar("alerta_binaria","short",2)
         llamadas=[]
         class Resultado:
@@ -90,7 +90,7 @@ class LotesPrivadosTest(unittest.TestCase):
             enviados=lotes.despachar(p,runner=runner)
         self.assertEqual(enviados,["Tema B","Tema C"])
         self.assertEqual(len(llamadas),2)
-        self.assertIn("modo_minijuego=alterno",llamadas[0])
+        self.assertIn("modo_minijuego=sin",llamadas[0])
         self.assertTrue(all("--public" not in item for row in llamadas for item in row))
 
 

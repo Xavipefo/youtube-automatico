@@ -1,0 +1,20 @@
+name: "DN/AB-111 - Validar lotes y recuperación sin publicar"
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/dnab111_validar_lotes.yml"]
+permissions:
+  contents: read
+jobs:
+  pruebas:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install "Pillow==11.3.0"
+      - run: python -m py_compile *.py
+      - run: python -m unittest -v test_dn111_despacho test_lotes_privados test_ab50_catalogo_lotes test_ab80_preflight

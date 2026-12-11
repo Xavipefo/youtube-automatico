@@ -1,8 +1,15 @@
 name: Alerta Binaria - Generar y subir privado
 
+run-name: "${{ inputs.solicitud_id != '' && format('Alerta Binaria | solicitud {0}', inputs.solicitud_id) || 'Alerta Binaria - Generación privada' }}"
+
 on:
   workflow_dispatch:
     inputs:
+      solicitud_id:
+        description: "Identificador interno de recuperación de lote (opcional)"
+        required: false
+        type: string
+        default: ""
       modo_minijuego:
         description: "Minijuego temporalmente desactivado; formato fotográfico completo"
         type: choice
@@ -40,6 +47,7 @@ jobs:
       - name: Descargar repositorio
         uses: actions/checkout@v4
         with:
+          ref: main
           persist-credentials: true
 
       - name: Configurar Python

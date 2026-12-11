@@ -13,9 +13,8 @@ class SinRedirecciones(urllib.request.HTTPRedirectHandler):
         raise ValueError("Redirección no admitida")
 def leer(url):
     peticion=urllib.request.Request(url,headers={"User-Agent":AGENTE,"Accept":"application/json"})
-    with urllib.request.build_opener(SinRedirecciones()).open(peticion,timeout=10) as r:
-        raw=r.read(1000001)
-    if len(raw)>1000000:raise ValueError("Respuesta demasiado grande")
+    from descarga_resiliente_bv124 import leer as leer_get
+    raw=leer_get("openverse",urllib.request.build_opener(SinRedirecciones()),peticion,1000000,timeout=10)
     return json.loads(raw)
 
 def titulo_commons(url):
@@ -36,7 +35,7 @@ def descubrir(consulta,leer_json=leer):
         datos=leer_json(url)
     except (OSError,ValueError,TypeError):
         return []
-    if not isinstance(datos,dict):return []
+    if not isinstance(datos,dict) or not isinstance(datos.get("results"),list):return []
     resultados=[]
     for f in datos.get("results",[]):
         if not isinstance(f,dict) or f.get("license") not in ("cc0","by","pdm"):continue

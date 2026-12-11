@@ -98,15 +98,16 @@ def resumen(plan,fotos,indices,tema=""):
     escenas=[]
     for i,indice in enumerate(indices):
         foto=fotos[indice]
-        eval=medir(plan[i].get("frase",""),
-                   foto["atribucion"]["titulo"],foto["consulta"])
-        contexto=medir(tema,foto["atribucion"]["titulo"],foto["consulta"])
+        evidencia=foto["atribucion"].get("evidencia_semantica","")
+        eval=medir(plan[i].get("frase",""),foto["atribucion"]["titulo"],foto["consulta"],evidencia)
+        contexto=medir(tema,foto["atribucion"]["titulo"],foto["consulta"],evidencia)
         frase_especifica=bool(eval["coincidencias_titulo"])
         tema_general=bool(contexto["coincidencias_titulo"])
         escenas.append({
             "escena":i+1,"titulo":foto["atribucion"]["titulo"],
             "coincidencias_titulo":eval["coincidencias_titulo"],
             "coincidencias_consulta":eval["coincidencias_consulta"],
+            "coincidencias_evidencia":eval["coincidencias_evidencia"],
             "coincidencias_tema":contexto["coincidencias_titulo"],
             "frase_especifica":frase_especifica,
             "solo_contexto_general":not frase_especifica and tema_general,

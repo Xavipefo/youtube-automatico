@@ -709,17 +709,30 @@
       },
       "como ahorran energia los temporizadores de luces de navidad": {
         "consultas": [
-          "Christmas lights timer",
-          "electrical plug timer",
-          "digital socket timer",
-          "electrical timer switch"
+          "timer switch",
+          "time switch",
+          "mechanical timer switch",
+          "plug-in timer",
+          "socket timer",
+          "digital timer switch",
+          "electrical timer",
+          "Zeitschaltuhr",
+          "mechanische Zeitschaltuhr",
+          "programador horario",
+          "minuterie électrique",
+          "interrupteur horaire"
         ],
         "pistas": [
           "timer switch",
+          "time switch",
+          "plug-in timer",
           "plug timer",
           "socket timer",
           "electrical timer",
-          "christmas lights"
+          "zeitschaltuhr",
+          "programador horario",
+          "minuterie",
+          "interrupteur horaire"
         ]
       },
       "por que vemos orion en el cielo de navidad del hemisferio norte": {

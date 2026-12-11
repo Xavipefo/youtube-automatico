@@ -149,7 +149,8 @@ def fotograma(img, titulo, capitulo, consejo, extracto, indice, total, autor):
     d.text((42,689),"Fotografía acreditada · "+str(autor)[:70],
            font=fuente(15),fill=(248,250,253))
 
-    return Image.alpha_composite(rgba,capa).convert("RGB")
+    from visuales_navidad_2026 import decorar
+    return decorar(Image.alpha_composite(rgba,capa).convert("RGB"), titulo)
 
 
 def escenas(texto):
@@ -299,7 +300,8 @@ def crear_presentacion(tema,fotos,creditos,duraciones):
                fill=(252,255,255))
         imagen=Image.alpha_composite(im.convert("RGBA"),oscura)
         ruta=TRABAJO/("miniatura.jpg" if i==0 else f"miniatura_{i+1}.jpg")
-        imagen.convert("RGB").save(ruta,quality=85,optimize=True)
+        from visuales_navidad_2026 import decorar
+        decorar(imagen.convert("RGB"), tema["tema"]).save(ruta,quality=85,optimize=True)
         if ruta.stat().st_size>2_000_000:
             raise RuntimeError("Miniatura supera 2MB")
         nombres.append(str(ruta))

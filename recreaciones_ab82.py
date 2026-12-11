@@ -11,6 +11,20 @@ def normal(t):
 
 def panel(tema,frase):
     t=normal(tema); f=normal(frase)
+    # AB-83: avisos preventivos sin datos reales, números, marcas ni imágenes íntimas.
+    if re.search(r"\b(?:fotos?|imagenes?|contenido|videos?)\s+intim[oa]s?\b",t):
+        if re.search(r"\b(?:consentimiento|amenaza|difusion|envio|denuncia|ayuda|chantaje)\b",f):
+            return ("AVISO DE PRIVACIDAD","No reenvíes contenido íntimo","Busca ayuda y denuncia la amenaza")
+        return None
+    if re.search(r"\b(?:codigo|codigos)\s+(?:de\s+)?(?:verificacion|acceso|seguridad|autenticacion)\b",t):
+        if re.search(r"\b(?:codigo|verificacion|acceso|compartas)\b",f):
+            return ("MENSAJE FICTICIO","Solicitud de código de acceso","No compartas códigos de verificación")
+    if "bizum" in t and re.search(r"\b(?:notificacion|pago|solicitud|transferencia)\b",f):
+        return ("PAGO SIMULADO","Aviso de pago no verificado","Comprueba los movimientos en tu app")
+    if re.search(r"\b(?:encuesta|formulario)\b",t) and re.search(r"\b(?:regalo|premio|datos|formulario)\b",f):
+        return ("FORMULARIO FICTICIO","Regalo condicionado a datos","No entregues datos sensibles")
+    if re.search(r"\b(?:curso|inscripcion|evento|invitacion)\b",t) and re.search(r"\b(?:pago|transferencia|urgente|entrada)\b",f):
+        return ("SOLICITUD SIMULADA","Pago o reserva sin verificar","Confirma con el organizador oficial")
     if re.search(r"\b(?:sorteos?|premios?|concursos?)\b",t):
         if re.search(r"\b(?:banco|bancarios?|tarjeta|datos|pago|premio)\b",f):
             return ("SORTEO FICTICIO","Premio no verificado","No facilites datos bancarios")

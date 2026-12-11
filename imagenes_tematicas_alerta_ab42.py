@@ -161,6 +161,10 @@ def normal(texto):
 def tema_categoria(tema):
     from generar_presentacion import ab_clasificar
     t=normal(tema)
+    from clasificacion_visual_ab83 import clasificar
+    nueva=clasificar(t)
+    if nueva:
+        return nueva
     # AB-107: priorizar el objeto concreto frente a palabras genéricas
     # como "cuenta", "datos personales" o "desconocido".
     if re.search(r"\b(?:videollamad\w*|video llamada\w*|videoconferenci\w*)\b", t):
@@ -217,8 +221,9 @@ def consultas(tema):
         raise RuntimeError(
             "AB-42: tema sin familia visual segura: "+str(tema)[:100]
         )
-    plan=list(PERFILES[categoria])
     t=normal(tema)
+    from clasificacion_visual_ab83 import consultas_especificas
+    plan=consultas_especificas(t,categoria)+list(PERFILES[categoria])
     if categoria=="llamadas" and re.search(r"\b(?:videollamad\w*|video llamada\w*|videoconferenci\w*)\b", t):
         plan.insert(0, ("person using smartphone video call", ("phone","smartphone","video","call")))
     elif categoria=="tiendas" and "transferencia" in t:

@@ -1,0 +1,52 @@
+name: Codigo Gamer - Preparacion editorial manual
+
+on:
+  workflow_dispatch:
+    inputs:
+      tema:
+        description: "ID de tema confirmado (vacio = primero)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codigo-gamer-editorial
+  cancel-in-progress: false
+
+jobs:
+  preparar-borrador:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Descargar codigo
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Preparar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Verificar motor editorial
+        run: python -m unittest discover -s canales/codigo_gamer -p 'test_*.py'
+
+      - name: Preparar contenido para revision humana
+        env:
+          TEMA: ${{ inputs.tema }}
+        run: |
+          if [ -n "$TEMA" ]; then
+            python canales/codigo_gamer/preparar_contenido.py --tema "$TEMA"
+          else
+            python canales/codigo_gamer/preparar_contenido.py
+          fi
+
+      - name: Adjuntar borrador editorial
+        uses: actions/upload-artifact@v4
+        with:
+          name: codigo-gamer-borrador
+          path: canales/codigo_gamer/salida/
+          retention-days: 7
+          if-no-files-found: error

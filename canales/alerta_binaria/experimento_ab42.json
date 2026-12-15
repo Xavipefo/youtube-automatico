@@ -2670,6 +2670,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-12-15T23:02:17.790877+00:00",
+      "youtube_id": "235ZabljTLE",
+      "url": "https://www.youtube.com/watch?v=235ZabljTLE",
+      "tema": "Cómo detectar una aplicación falsa de seguimiento de paquetes",
+      "titulo": "Cómo detectar una aplicación falsa de seguimiento de paquetes",
+      "grupo": "B",
+      "variante": "sin_minijuego",
+      "modo_elegido": "sin",
+      "asignacion": "pausa_temporal_minijuego",
+      "segundos": 35.051,
+      "fotos_diferentes": 4,
+      "fotogramas_escenas": 14,
+      "privacidad": "private",
+      "run_id": "49668798763",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

@@ -17,8 +17,18 @@ def normal(texto):
 def plan():
     return json.loads(RUTA.read_text(encoding="utf-8"))
 
+@lru_cache(maxsize=1)
+def plan_finano():
+    return json.loads(RUTA.with_name("plan_finano_28_03_2026.json").read_text(encoding="utf-8"))
+
 def perfil(canal, tema):
-    return plan()["visual"].get(canal, {}).get(normal(tema))
+    n = normal(tema)
+    return plan_finano()["visual"].get(canal, {}).get(n) or plan()["visual"].get(canal, {}).get(n)
+
+def es_finano(tema):
+    n = normal(tema)
+    data = plan_finano()
+    return any(s.get("fin_ano") and normal(s["tema"]) == n for s in data["slots"]) or n == normal("Cómo detectar una falsa entrada para una fiesta de Nochevieja")
 
 def categoria_alerta(tema):
     p = perfil("alerta_binaria", tema)
@@ -36,6 +46,8 @@ def decorar(imagen, tema):
     """Pequeños motivos propios de Navidad en los márgenes de la composición.
     No son fotografías ni evidencia científica; el recurso acreditado se mantiene.
     """
+    if es_finano(tema):
+        return decorar_finano(imagen)
     if not es_navidad(tema):
         return imagen
     from PIL import Image, ImageDraw
@@ -55,4 +67,23 @@ def decorar(imagen, tema):
         for ang in (0,pi/3,2*pi/3):
             dx,dy=r*1.6*cos(ang),r*1.6*sin(ang)
             d.line((cx-dx,cy-dy,cx+dx,cy+dy),fill=(234,247,255,190),width=max(1,r//4))
+    return Image.alpha_composite(imagen.convert("RGBA"),capa).convert(imagen.mode)
+
+
+def decorar_finano(imagen):
+    """Confeti y motivos de celebración originales, sólo en los márgenes."""
+    from PIL import Image, ImageDraw
+    from math import cos, sin, pi
+    w,h=imagen.size
+    capa=Image.new("RGBA",(w,h),(0,0,0,0))
+    d=ImageDraw.Draw(capa)
+    r=max(3,round(min(w,h)*.014))
+    for j,(cx,cy) in enumerate(((w*.95,h*.065),(w*.045,h*.12))):
+        for i in range(12):
+            ang=2*pi*i/12
+            col=((255,211,113,220),(141,214,254,200),(221,171,250,195))[(i+j)%3]
+            d.line((cx+r*cos(ang),cy+r*sin(ang),cx+2.6*r*cos(ang),cy+2.6*r*sin(ang)),fill=col,width=max(1,r//4))
+    for i in range(8):
+        x=w*(.1+.11*i); y=h*(.012+.006*(i%3))
+        d.ellipse((x,y,x+r*.45,y+r*.45),fill=(255,216,137,190))
     return Image.alpha_composite(imagen.convert("RGBA"),capa).convert(imagen.mode)

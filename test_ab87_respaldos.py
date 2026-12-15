@@ -3,6 +3,7 @@ from unittest.mock import patch
 import generar_guion_alerta_resistente as ab
 
 TEMAS = (
+    "Cómo detectar una aplicación falsa para gestionar tus inversiones",
     "Cómo detectar una oferta falsa en una tienda online",
     "Qué hacer si alguien te pide un código de verificación",
     "Cómo reconocer una encuesta que exige datos para entregar un regalo",

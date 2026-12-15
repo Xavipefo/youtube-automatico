@@ -2538,6 +2538,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-12-15T22:33:25.905694+00:00",
+      "youtube_id": "S89KbjmTrZg",
+      "url": "https://www.youtube.com/watch?v=S89KbjmTrZg",
+      "tema": "Cómo reconocer una falsa alerta de virus en el navegador",
+      "titulo": "Cómo reconocer una falsa alerta de virus en el navegador",
+      "grupo": "B",
+      "variante": "sin_minijuego",
+      "modo_elegido": "sin",
+      "asignacion": "pausa_temporal_minijuego",
+      "segundos": 31.451,
+      "fotos_diferentes": 4,
+      "fotogramas_escenas": 12,
+      "privacidad": "private",
+      "run_id": "49663360350",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

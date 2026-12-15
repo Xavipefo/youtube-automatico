@@ -2450,6 +2450,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-12-15T17:38:08.478790+00:00",
+      "youtube_id": "kUb6cIxYRY8",
+      "url": "https://www.youtube.com/watch?v=kUb6cIxYRY8",
+      "tema": "Cómo reconocer una estafa con productos de segunda mano que no existen",
+      "titulo": "Cómo reconocer una estafa con productos de segunda mano que no existen",
+      "grupo": "B",
+      "variante": "sin_minijuego",
+      "modo_elegido": "sin",
+      "asignacion": "pausa_temporal_minijuego",
+      "segundos": 34.563,
+      "fotos_diferentes": 4,
+      "fotogramas_escenas": 14,
+      "privacidad": "private",
+      "run_id": "49603885081",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

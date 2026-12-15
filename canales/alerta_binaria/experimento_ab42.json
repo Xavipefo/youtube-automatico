@@ -2296,6 +2296,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-12-15T16:16:07.429307+00:00",
+      "youtube_id": "u3zM8JMJCaE",
+      "url": "https://www.youtube.com/watch?v=u3zM8JMJCaE",
+      "tema": "Qué hacer si pierdes un móvil con tus cuentas personales abiertas",
+      "titulo": "Qué hacer si pierdes un móvil con tus cuentas personales abiertas",
+      "grupo": "B",
+      "variante": "sin_minijuego",
+      "modo_elegido": "sin",
+      "asignacion": "pausa_temporal_minijuego",
+      "segundos": 31.231,
+      "fotos_diferentes": 4,
+      "fotogramas_escenas": 12,
+      "privacidad": "private",
+      "run_id": "49586275156",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

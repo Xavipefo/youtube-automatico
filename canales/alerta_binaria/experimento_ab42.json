@@ -2472,6 +2472,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-12-15T17:42:14.428752+00:00",
+      "youtube_id": "QRTBCSCltIA",
+      "url": "https://www.youtube.com/watch?v=QRTBCSCltIA",
+      "tema": "Cómo comprobar qué dispositivos tienen acceso a tu cuenta de Google",
+      "titulo": "Cómo comprobar qué dispositivos tienen acceso a tu cuenta de Google",
+      "grupo": "B",
+      "variante": "sin_minijuego",
+      "modo_elegido": "sin",
+      "asignacion": "pausa_temporal_minijuego",
+      "segundos": 31.37,
+      "fotos_diferentes": 6,
+      "fotogramas_escenas": 12,
+      "privacidad": "private",
+      "run_id": "49604929031",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

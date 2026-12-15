@@ -1,0 +1,999 @@
+{
+  "semana": "2026-12-28/2027-01-03",
+  "zona": "Europe/Madrid",
+  "publicacion_automatica": false,
+  "slots": [
+    {
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "fecha": "2026-12-28",
+      "hora": "01:00",
+      "tema": "Cómo detectar una aplicación falsa para gestionar tus inversiones",
+      "fin_ano": false,
+      "publicacion_automatica": false
+    },
+    {
+      "canal": "dato_nebular",
+      "formato": "short",
+      "fecha": "2026-12-28",
+      "hora": "01:30",
+      "tema": "Por qué los aviones dejan estelas blancas",
+      "fin_ano": false,
+      "publicacion_automatica": false
+    },
+    {
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "fecha": "2026-12-28",
+      "hora": "18:30",
+      "tema": "Cómo evitar que un desconocido vincule tu WhatsApp a otro dispositivo",
+      "fin_ano": false,
+      "publicacion_automatica": false
+    },
+    {
+      "canal": "dato_nebular",
+      "formato": "short",
+      "fecha": "2026-12-28",
+      "hora": "19:30",
+      "tema": "Cómo funciona un ordenador cuántico",
+      "fin_ano": false,
+      "publicacion_automatica": false
+    },
+    {
+      "canal": "dato_nebular",
+      "formato": "short",
+      "fecha": "2026-12-28",
+      "hora": "23:00",
+      "tema": "Cómo encuentran las abejas el camino de vuelta a su colmena",
+      "fin_ano": false,
+      "publicacion_automatica": false
+    },
+    {
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "fecha": "2026-12-28",
+      "hora": "23:30",
+      "tema": "Qué hacer si pierdes un móvil con tus cuentas personales abiertas",
+      "fin_ano": false,
+      "publicacion_automatica": false
+    },
+    {
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "fecha": "2026-12-29",
+      "hora": "01:00",
+      "tema": "Cómo reconocer una falsa alerta de virus en el navegador",
+      "fin_ano": false,
+      "publicacion_automatica": false
+    },
+    {
+      "canal": "dato_nebular",
+      "formato": "short",
+      "fecha": "2026-12-29",
+      "hora": "01:30",
+      "tema": "Por qué el cielo de Marte tiene un color diferente al de la Tierra",
+      "fin_ano": false,
+      "publicacion_automatica": false
+    },
+    {
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "fecha": "2026-12-29",
+      "hora": "18:30",
+      "tema": "Cómo detectar una estafa mediante un falso alquiler de vivienda",
+      "fin_ano": false,
+      "publicacion_automatica": false
+    },
+    {
+      "canal": "dato_nebular",
+      "formato": "short",
+      "fecha": "2026-12-29",
+      "hora": "19:30",
+      "tema": "Cómo funcionan los sensores de huellas dactilares",
+      "fin_ano": false,
+      "publicacion_automatica": false
+    },
+    {
+      "canal": "dato_nebular",
+      "formato": "largo",
+      "fecha": "2026-12-29",
+      "hora": "22:00",
+      "tema": "El cerebro humano: cómo construimos nuestros recuerdos y nuestra identidad",
+      "tema_id": "finano-2026-cerebro-recuerdos",
+      "fin_ano": false,
+      "publicacion_automatica": false
+    },
+    {
+      "canal": "dato_nebular",
+      "formato": "short",
+      "fecha": "2026-12-29",
+      "hora": "23:00",
+      "tema": "Por qué los búhos pueden volar casi en silencio",
+      "fin_ano": false,
+      "publicacion_automatica": false
+    },
+    {
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "fecha": "2026-12-29",
+      "hora": "23:30",
+      "tema": "Cómo comprobar si una aplicación está recopilando tu ubicación",
+      "fin_ano": false,
+      "publicacion_automatica": false
+    },
+    {
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "fecha": "2026-12-30",
+      "hora": "01:00",
+      "tema": "Cómo detectar una falsa entrada para una fiesta de Nochevieja",
+      "fin_ano": true,
+      "publicacion_automatica": false
+    },
+    {
+      "canal": "dato_nebular",
+      "formato": "short",
+      "fecha": "2026-12-30",
+      "hora": "01:30",
+      "tema": "Por qué un año terrestre dura aproximadamente 365 días y seis horas",
+      "fin_ano": true,
+      "publicacion_automatica": false
+    },
+    {
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "fecha": "2026-12-30",
+      "hora": "18:30",
+      "tema": "Cómo reconocer una estafa con reservas de hoteles para fin de año",
+      "fin_ano": true,
+      "publicacion_automatica": false
+    },
+    {
+      "canal": "dato_nebular",
+      "formato": "short",
+      "fecha": "2026-12-30",
+      "hora": "19:30",
+      "tema": "Cómo funcionan los relojes atómicos que sincronizan la llegada del Año Nuevo",
+      "fin_ano": true,
+      "publicacion_automatica": false
+    },
+    {
+      "canal": "dato_nebular",
+      "formato": "short",
+      "fecha": "2026-12-30",
+      "hora": "23:00",
+      "tema": "Por qué existen los husos horarios y no todos celebramos el Año Nuevo a la vez",
+      "fin_ano": true,
+      "publicacion_automatica": false
+    },
+    {
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "fecha": "2026-12-30",
+      "hora": "23:30",
+      "tema": "Cómo detectar una falsa promoción de viajes de Año Nuevo",
+      "fin_ano": true,
+      "publicacion_automatica": false
+    },
+    {
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "fecha": "2026-12-31",
+      "hora": "01:00",
+      "tema": "Cómo reconocer una invitación fraudulenta a una fiesta de fin de año",
+      "fin_ano": true,
+      "publicacion_automatica": false
+    },
+    {
+      "canal": "dato_nebular",
+      "formato": "short",
+      "fecha": "2026-12-31",
+      "hora": "01:30",
+      "tema": "Qué ciencia explica los colores de los fuegos artificiales",
+      "fin_ano": true,
+      "publicacion_automatica": false
+    },
+    {
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "fecha": "2026-12-31",
+      "hora": "18:30",
+      "tema": "Cómo detectar enlaces peligrosos en felicitaciones de Año Nuevo",
+      "fin_ano": true,
+      "publicacion_automatica": false
+    },
+    {
+      "canal": "dato_nebular",
+      "formato": "short",
+      "fecha": "2026-12-31",
+      "hora": "19:30",
+      "tema": "Por qué se forman burbujas en el cava de Nochevieja",
+      "fin_ano": true,
+      "publicacion_automatica": false
+    },
+    {
+      "canal": "alerta_binaria",
+      "formato": "largo",
+      "fecha": "2026-12-31",
+      "hora": "22:00",
+      "tema": "Las estafas de fin de año y cómo proteger tu vida digital en 2027",
+      "tema_id": "finano-2026-estafas-2027",
+      "fin_ano": true,
+      "publicacion_automatica": false
+    },
+    {
+      "canal": "dato_nebular",
+      "formato": "short",
+      "fecha": "2026-12-31",
+      "hora": "23:00",
+      "tema": "Cómo se sincronizan las campanadas de fin de año",
+      "fin_ano": true,
+      "publicacion_automatica": false
+    },
+    {
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "fecha": "2026-12-31",
+      "hora": "23:30",
+      "tema": "Cómo proteger tus cuentas y tu móvil durante las fiestas de Nochevieja",
+      "fin_ano": true,
+      "publicacion_automatica": false
+    },
+    {
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "fecha": "2027-01-01",
+      "hora": "01:00",
+      "tema": "Cómo reconocer un falso mensaje de premio por la llegada de 2027",
+      "fin_ano": true,
+      "publicacion_automatica": false
+    },
+    {
+      "canal": "dato_nebular",
+      "formato": "short",
+      "fecha": "2027-01-01",
+      "hora": "01:30",
+      "tema": "Por qué nuestro calendario comienza el 1 de enero",
+      "fin_ano": true,
+      "publicacion_automatica": false
+    },
+    {
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "fecha": "2027-01-01",
+      "hora": "18:30",
+      "tema": "Cinco propósitos de ciberseguridad para empezar bien 2027",
+      "fin_ano": true,
+      "publicacion_automatica": false
+    },
+    {
+      "canal": "dato_nebular",
+      "formato": "short",
+      "fecha": "2027-01-01",
+      "hora": "19:30",
+      "tema": "Qué ocurre en el cerebro cuando nos proponemos nuevos objetivos",
+      "fin_ano": true,
+      "publicacion_automatica": false
+    },
+    {
+      "canal": "dato_nebular",
+      "formato": "short",
+      "fecha": "2027-01-01",
+      "hora": "23:00",
+      "tema": "Qué son las lluvias de meteoros Cuadrántidas de principios de enero",
+      "fin_ano": true,
+      "publicacion_automatica": false
+    },
+    {
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "fecha": "2027-01-01",
+      "hora": "23:30",
+      "tema": "Cómo detectar falsas aplicaciones para cumplir tus propósitos de Año Nuevo",
+      "fin_ano": true,
+      "publicacion_automatica": false
+    },
+    {
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "fecha": "2027-01-02",
+      "hora": "01:00",
+      "tema": "Cómo detectar una aplicación falsa de seguimiento de paquetes",
+      "fin_ano": false,
+      "publicacion_automatica": false
+    },
+    {
+      "canal": "dato_nebular",
+      "formato": "short",
+      "fecha": "2027-01-02",
+      "hora": "01:30",
+      "tema": "Cómo funcionan los paneles solares cuando está nublado",
+      "fin_ano": false,
+      "publicacion_automatica": false
+    },
+    {
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "fecha": "2027-01-02",
+      "hora": "18:30",
+      "tema": "Cómo reconocer una estafa con productos de segunda mano que no existen",
+      "fin_ano": false,
+      "publicacion_automatica": false
+    },
+    {
+      "canal": "dato_nebular",
+      "formato": "short",
+      "fecha": "2027-01-02",
+      "hora": "19:30",
+      "tema": "Por qué los diamantes son tan resistentes",
+      "fin_ano": false,
+      "publicacion_automatica": false
+    },
+    {
+      "canal": "dato_nebular",
+      "formato": "short",
+      "fecha": "2027-01-02",
+      "hora": "23:00",
+      "tema": "Cómo pueden regenerar sus extremidades los ajolotes",
+      "fin_ano": false,
+      "publicacion_automatica": false
+    },
+    {
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "fecha": "2027-01-02",
+      "hora": "23:30",
+      "tema": "Cómo comprobar qué dispositivos tienen acceso a tu cuenta de Google",
+      "fin_ano": false,
+      "publicacion_automatica": false
+    },
+    {
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "fecha": "2027-01-03",
+      "hora": "01:00",
+      "tema": "Cómo reconocer un falso aviso de renovación de una suscripción",
+      "fin_ano": false,
+      "publicacion_automatica": false
+    },
+    {
+      "canal": "dato_nebular",
+      "formato": "short",
+      "fecha": "2027-01-03",
+      "hora": "01:30",
+      "tema": "Cómo se forman las dunas del desierto",
+      "fin_ano": false,
+      "publicacion_automatica": false
+    },
+    {
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "fecha": "2027-01-03",
+      "hora": "18:30",
+      "tema": "Cómo evitar que alguien tome el control de tu número de teléfono mediante SIM swapping",
+      "fin_ano": false,
+      "publicacion_automatica": false
+    },
+    {
+      "canal": "dato_nebular",
+      "formato": "short",
+      "fecha": "2027-01-03",
+      "hora": "19:30",
+      "tema": "Cómo consiguen orientarse las aves migratorias",
+      "fin_ano": false,
+      "publicacion_automatica": false
+    },
+    {
+      "canal": "dato_nebular",
+      "formato": "largo",
+      "fecha": "2027-01-03",
+      "hora": "22:00",
+      "tema": "El destino de las estrellas: desde su nacimiento hasta los agujeros negros",
+      "tema_id": "finano-2027-destino-estrellas",
+      "fin_ano": false,
+      "publicacion_automatica": false
+    },
+    {
+      "canal": "dato_nebular",
+      "formato": "short",
+      "fecha": "2027-01-03",
+      "hora": "23:00",
+      "tema": "Qué ocurre cuando una estrella agota su combustible",
+      "fin_ano": false,
+      "publicacion_automatica": false
+    },
+    {
+      "canal": "alerta_binaria",
+      "formato": "short",
+      "fecha": "2027-01-03",
+      "hora": "23:30",
+      "tema": "Cómo proteger tus fotografías y documentos con copias de seguridad cifradas",
+      "fin_ano": false,
+      "publicacion_automatica": false
+    }
+  ],
+  "visual": {
+    "alerta_binaria": {
+      "como detectar una aplicacion falsa para gestionar tus inversiones": {
+        "categoria": "privacidad",
+        "consultas": [
+          "investment app smartphone",
+          "smartphone settings",
+          "person using smartphone"
+        ],
+        "pistas": [
+          "smartphone",
+          "phone",
+          "settings"
+        ]
+      },
+      "como evitar que un desconocido vincule tu whatsapp a otro dispositivo": {
+        "categoria": "chats",
+        "consultas": [
+          "WhatsApp linked devices smartphone",
+          "person messaging smartphone",
+          "smartphone chat"
+        ],
+        "pistas": [
+          "smartphone",
+          "phone",
+          "message",
+          "chat"
+        ]
+      },
+      "que hacer si pierdes un movil con tus cuentas personales abiertas": {
+        "categoria": "privacidad",
+        "consultas": [
+          "smartphone security settings",
+          "smartphone settings",
+          "person using smartphone"
+        ],
+        "pistas": [
+          "smartphone",
+          "phone",
+          "settings"
+        ]
+      },
+      "como reconocer una falsa alerta de virus en el navegador": {
+        "categoria": "malware",
+        "consultas": [
+          "computer browser security",
+          "laptop computer security",
+          "browser computer"
+        ],
+        "pistas": [
+          "computer",
+          "laptop",
+          "browser"
+        ]
+      },
+      "como detectar una estafa mediante un falso alquiler de vivienda": {
+        "categoria": "enlaces",
+        "consultas": [
+          "rental property booking laptop",
+          "person browsing website laptop",
+          "online booking computer"
+        ],
+        "pistas": [
+          "laptop",
+          "computer",
+          "browser",
+          "website"
+        ]
+      },
+      "como comprobar si una aplicacion esta recopilando tu ubicacion": {
+        "categoria": "privacidad",
+        "consultas": [
+          "smartphone location settings",
+          "smartphone settings",
+          "person using smartphone"
+        ],
+        "pistas": [
+          "smartphone",
+          "phone",
+          "settings"
+        ]
+      },
+      "como detectar una falsa entrada para una fiesta de nochevieja": {
+        "categoria": "tiendas",
+        "consultas": [
+          "New Year party ticket smartphone",
+          "online shopping laptop",
+          "mobile payment smartphone"
+        ],
+        "pistas": [
+          "shopping",
+          "ticket",
+          "payment",
+          "phone",
+          "laptop"
+        ]
+      },
+      "como reconocer una estafa con reservas de hoteles para fin de ano": {
+        "categoria": "enlaces",
+        "consultas": [
+          "New Year hotel booking laptop",
+          "person browsing website laptop",
+          "online booking computer"
+        ],
+        "pistas": [
+          "laptop",
+          "computer",
+          "browser",
+          "website"
+        ]
+      },
+      "como detectar una falsa promocion de viajes de ano nuevo": {
+        "categoria": "enlaces",
+        "consultas": [
+          "New Year travel booking computer",
+          "person browsing website laptop",
+          "online booking computer"
+        ],
+        "pistas": [
+          "laptop",
+          "computer",
+          "browser",
+          "website"
+        ]
+      },
+      "como reconocer una invitacion fraudulenta a una fiesta de fin de ano": {
+        "categoria": "chats",
+        "consultas": [
+          "New Year party invitation smartphone",
+          "person messaging smartphone",
+          "smartphone chat"
+        ],
+        "pistas": [
+          "smartphone",
+          "phone",
+          "message",
+          "chat"
+        ]
+      },
+      "como detectar enlaces peligrosos en felicitaciones de ano nuevo": {
+        "categoria": "chats",
+        "consultas": [
+          "New Year greeting smartphone message",
+          "person messaging smartphone",
+          "smartphone chat"
+        ],
+        "pistas": [
+          "smartphone",
+          "phone",
+          "message",
+          "chat"
+        ]
+      },
+      "como proteger tus cuentas y tu movil durante las fiestas de nochevieja": {
+        "categoria": "privacidad",
+        "consultas": [
+          "New Year party smartphone security",
+          "smartphone settings",
+          "person using smartphone"
+        ],
+        "pistas": [
+          "smartphone",
+          "phone",
+          "settings"
+        ]
+      },
+      "como reconocer un falso mensaje de premio por la llegada de 2027": {
+        "categoria": "sms",
+        "consultas": [
+          "New Year prize smartphone message",
+          "smartphone notification",
+          "phone text message"
+        ],
+        "pistas": [
+          "smartphone",
+          "phone",
+          "message"
+        ]
+      },
+      "cinco propositos de ciberseguridad para empezar bien 2027": {
+        "categoria": "claves",
+        "consultas": [
+          "New Year digital security laptop password",
+          "password login laptop",
+          "computer security"
+        ],
+        "pistas": [
+          "password",
+          "laptop",
+          "computer",
+          "security"
+        ]
+      },
+      "como detectar falsas aplicaciones para cumplir tus propositos de ano nuevo": {
+        "categoria": "privacidad",
+        "consultas": [
+          "New Year fitness app smartphone",
+          "smartphone settings",
+          "person using smartphone"
+        ],
+        "pistas": [
+          "smartphone",
+          "phone",
+          "settings"
+        ]
+      },
+      "como detectar una aplicacion falsa de seguimiento de paquetes": {
+        "categoria": "sms",
+        "consultas": [
+          "parcel tracking smartphone",
+          "smartphone notification",
+          "phone text message"
+        ],
+        "pistas": [
+          "smartphone",
+          "phone",
+          "message"
+        ]
+      },
+      "como reconocer una estafa con productos de segunda mano que no existen": {
+        "categoria": "tiendas",
+        "consultas": [
+          "online marketplace smartphone payment",
+          "online shopping laptop",
+          "mobile payment smartphone"
+        ],
+        "pistas": [
+          "shopping",
+          "ticket",
+          "payment",
+          "phone",
+          "laptop"
+        ]
+      },
+      "como comprobar que dispositivos tienen acceso a tu cuenta de google": {
+        "categoria": "privacidad",
+        "consultas": [
+          "Google account security smartphone",
+          "smartphone settings",
+          "person using smartphone"
+        ],
+        "pistas": [
+          "smartphone",
+          "phone",
+          "settings"
+        ]
+      },
+      "como reconocer un falso aviso de renovacion de una suscripcion": {
+        "categoria": "correo",
+        "consultas": [
+          "subscription renewal email laptop",
+          "email laptop",
+          "computer inbox"
+        ],
+        "pistas": [
+          "email",
+          "laptop",
+          "computer"
+        ]
+      },
+      "como evitar que alguien tome el control de tu numero de telefono mediante sim swapping": {
+        "categoria": "privacidad",
+        "consultas": [
+          "SIM card smartphone",
+          "smartphone settings",
+          "person using smartphone"
+        ],
+        "pistas": [
+          "smartphone",
+          "phone",
+          "settings"
+        ]
+      },
+      "como proteger tus fotografias y documentos con copias de seguridad cifradas": {
+        "categoria": "copias",
+        "consultas": [
+          "external hard drive laptop backup",
+          "external hard drive",
+          "computer backup"
+        ],
+        "pistas": [
+          "drive",
+          "storage",
+          "computer",
+          "backup"
+        ]
+      },
+      "las estafas de fin de ano y como proteger tu vida digital en 2027": {
+        "categoria": "tiendas",
+        "consultas": [
+          "New Year party ticket smartphone",
+          "online shopping laptop",
+          "mobile payment smartphone"
+        ],
+        "pistas": [
+          "shopping",
+          "ticket",
+          "payment",
+          "phone",
+          "laptop"
+        ]
+      }
+    },
+    "dato_nebular": {
+      "por que los aviones dejan estelas blancas": {
+        "consultas": [
+          "aircraft contrails",
+          "jet condensation trail",
+          "contrail cirrus"
+        ],
+        "pistas": [
+          "contrail",
+          "condensation trail"
+        ]
+      },
+      "como funciona un ordenador cuantico": {
+        "consultas": [
+          "quantum computer dilution refrigerator",
+          "quantum processor",
+          "superconducting qubit"
+        ],
+        "pistas": [
+          "quantum computer",
+          "quantum processor",
+          "qubit"
+        ]
+      },
+      "como encuentran las abejas el camino de vuelta a su colmena": {
+        "consultas": [
+          "honey bee navigation",
+          "honeybee hive",
+          "Apis mellifera flying"
+        ],
+        "pistas": [
+          "honey bee",
+          "honeybee",
+          "apis mellifera"
+        ]
+      },
+      "por que el cielo de marte tiene un color diferente al de la tierra": {
+        "consultas": [
+          "Mars sky dust atmosphere",
+          "Mars rover horizon",
+          "Mars sunset"
+        ],
+        "pistas": [
+          "mars",
+          "martian"
+        ]
+      },
+      "como funcionan los sensores de huellas dactilares": {
+        "consultas": [
+          "fingerprint scanner",
+          "fingerprint sensor smartphone",
+          "fingerprint reader"
+        ],
+        "pistas": [
+          "fingerprint sensor",
+          "fingerprint scanner",
+          "fingerprint reader"
+        ]
+      },
+      "por que los buhos pueden volar casi en silencio": {
+        "consultas": [
+          "owl wing feathers",
+          "barn owl flight",
+          "owl feather serrations"
+        ],
+        "pistas": [
+          "owl",
+          "tyto alba"
+        ]
+      },
+      "por que un ano terrestre dura aproximadamente 365 dias y seis horas": {
+        "consultas": [
+          "Earth orbit Sun diagram",
+          "Earth orbital revolution",
+          "Earth orbit"
+        ],
+        "pistas": [
+          "earth orbit",
+          "earth revolution",
+          "orbit"
+        ]
+      },
+      "como funcionan los relojes atomicos que sincronizan la llegada del ano nuevo": {
+        "consultas": [
+          "cesium atomic clock",
+          "atomic clock laboratory",
+          "NIST atomic clock"
+        ],
+        "pistas": [
+          "atomic clock",
+          "cesium clock",
+          "caesium clock"
+        ]
+      },
+      "por que existen los husos horarios y no todos celebramos el ano nuevo a la vez": {
+        "consultas": [
+          "world time zone map",
+          "UTC time zones",
+          "international date line map"
+        ],
+        "pistas": [
+          "time zone",
+          "time zones",
+          "date line"
+        ]
+      },
+      "que ciencia explica los colores de los fuegos artificiales": {
+        "consultas": [
+          "New Year fireworks display",
+          "fireworks colors night sky",
+          "fireworks spectroscopy"
+        ],
+        "pistas": [
+          "fireworks",
+          "pyrotechnic display"
+        ]
+      },
+      "por que se forman burbujas en el cava de nochevieja": {
+        "consultas": [
+          "sparkling wine bubbles close up",
+          "carbon dioxide bubbles glass",
+          "cava bubbles"
+        ],
+        "pistas": [
+          "sparkling wine",
+          "champagne",
+          "cava",
+          "carbon dioxide"
+        ]
+      },
+      "como se sincronizan las campanadas de fin de ano": {
+        "consultas": [
+          "Puerta del Sol clock Madrid",
+          "Real Casa de Correos clock",
+          "clock tower mechanism"
+        ],
+        "pistas": [
+          "puerta del sol",
+          "clock tower",
+          "clock mechanism"
+        ]
+      },
+      "por que nuestro calendario comienza el 1 de enero": {
+        "consultas": [
+          "Gregorian calendar January",
+          "January calendar",
+          "Roman calendar manuscript"
+        ],
+        "pistas": [
+          "gregorian calendar",
+          "january",
+          "roman calendar"
+        ]
+      },
+      "que ocurre en el cerebro cuando nos proponemos nuevos objetivos": {
+        "consultas": [
+          "prefrontal cortex brain illustration",
+          "human brain MRI",
+          "brain neuroscience"
+        ],
+        "pistas": [
+          "prefrontal cortex",
+          "brain",
+          "cerebral cortex"
+        ]
+      },
+      "que son las lluvias de meteoros cuadrantidas de principios de enero": {
+        "consultas": [
+          "Quadrantids meteor shower",
+          "meteor shower night sky",
+          "Quadrantid meteor"
+        ],
+        "pistas": [
+          "quadrantid",
+          "quadrantids",
+          "meteor shower"
+        ]
+      },
+      "como funcionan los paneles solares cuando esta nublado": {
+        "consultas": [
+          "photovoltaic solar panels cloudy sky",
+          "solar cell module",
+          "photovoltaic panels"
+        ],
+        "pistas": [
+          "solar panel",
+          "photovoltaic",
+          "solar cell"
+        ]
+      },
+      "por que los diamantes son tan resistentes": {
+        "consultas": [
+          "diamond crystal lattice",
+          "diamond gemstone",
+          "diamond crystal structure"
+        ],
+        "pistas": [
+          "diamond",
+          "carbon lattice"
+        ]
+      },
+      "como pueden regenerar sus extremidades los ajolotes": {
+        "consultas": [
+          "Ambystoma mexicanum axolotl",
+          "axolotl limb regeneration",
+          "axolotl aquarium"
+        ],
+        "pistas": [
+          "axolotl",
+          "ambystoma mexicanum"
+        ]
+      },
+      "como se forman las dunas del desierto": {
+        "consultas": [
+          "sand dunes desert wind",
+          "barchan dune aerial",
+          "sand ripple dune"
+        ],
+        "pistas": [
+          "sand dune",
+          "dune",
+          "barchan"
+        ]
+      },
+      "como consiguen orientarse las aves migratorias": {
+        "consultas": [
+          "migrating birds flock",
+          "bird migration map",
+          "migratory birds flight"
+        ],
+        "pistas": [
+          "bird migration",
+          "migrating birds",
+          "migratory birds"
+        ]
+      },
+      "que ocurre cuando una estrella agota su combustible": {
+        "consultas": [
+          "stellar evolution diagram",
+          "red giant star",
+          "supernova remnant",
+          "white dwarf star"
+        ],
+        "pistas": [
+          "stellar evolution",
+          "red giant",
+          "supernova",
+          "white dwarf"
+        ]
+      },
+      "el cerebro humano como construimos nuestros recuerdos y nuestra identidad": {
+        "consultas": [
+          "human brain MRI",
+          "hippocampus anatomy",
+          "neuron synapse microscopy",
+          "sleep EEG"
+        ],
+        "pistas": [
+          "brain",
+          "hippocampus",
+          "neuron",
+          "eeg"
+        ]
+      },
+      "el destino de las estrellas desde su nacimiento hasta los agujeros negros": {
+        "consultas": [
+          "star forming nebula",
+          "stellar evolution",
+          "red giant star",
+          "supernova remnant"
+        ],
+        "pistas": [
+          "star",
+          "nebula",
+          "supernova",
+          "pulsar",
+          "black hole"
+        ]
+      }
+    }
+  }
+}

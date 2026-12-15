@@ -2274,6 +2274,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-12-15T16:12:56.060849+00:00",
+      "youtube_id": "zp9FUqmHpRY",
+      "url": "https://www.youtube.com/watch?v=zp9FUqmHpRY",
+      "tema": "Cómo evitar que un desconocido vincule tu WhatsApp a otro dispositivo",
+      "titulo": "Cómo evitar que un desconocido vincule tu WhatsApp a otro dispositivo",
+      "grupo": "B",
+      "variante": "sin_minijuego",
+      "modo_elegido": "sin",
+      "asignacion": "pausa_temporal_minijuego",
+      "segundos": 34.075,
+      "fotos_diferentes": 7,
+      "fotogramas_escenas": 13,
+      "privacidad": "private",
+      "run_id": "49585124978",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

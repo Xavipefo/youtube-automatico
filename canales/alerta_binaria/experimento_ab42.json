@@ -2516,6 +2516,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-12-15T19:26:19.097165+00:00",
+      "youtube_id": "XL5GTgdHTBY",
+      "url": "https://www.youtube.com/watch?v=XL5GTgdHTBY",
+      "tema": "Cómo detectar una aplicación falsa para gestionar tus inversiones",
+      "titulo": "Cómo detectar una aplicación falsa para gestionar tus inversiones",
+      "grupo": "B",
+      "variante": "sin_minijuego",
+      "modo_elegido": "sin",
+      "asignacion": "pausa_temporal_minijuego",
+      "segundos": 33.135,
+      "fotos_diferentes": 4,
+      "fotogramas_escenas": 13,
+      "privacidad": "private",
+      "run_id": "49626626171",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

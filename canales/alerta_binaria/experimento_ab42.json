@@ -2384,6 +2384,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-12-15T16:46:07.676189+00:00",
+      "youtube_id": "jbAYJicI4bQ",
+      "url": "https://www.youtube.com/watch?v=jbAYJicI4bQ",
+      "tema": "Cómo reconocer una invitación fraudulenta a una fiesta de fin de año",
+      "titulo": "Cómo reconocer una invitación fraudulenta a una fiesta de fin de año",
+      "grupo": "B",
+      "variante": "sin_minijuego",
+      "modo_elegido": "sin",
+      "asignacion": "pausa_temporal_minijuego",
+      "segundos": 31.428,
+      "fotos_diferentes": 4,
+      "fotogramas_escenas": 12,
+      "privacidad": "private",
+      "run_id": "49592622045",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

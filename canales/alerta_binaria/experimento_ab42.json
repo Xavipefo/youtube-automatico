@@ -2582,6 +2582,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-12-15T22:43:04.727522+00:00",
+      "youtube_id": "CoYjtvl4Yu0",
+      "url": "https://www.youtube.com/watch?v=CoYjtvl4Yu0",
+      "tema": "Cómo reconocer una estafa con reservas de hoteles para fin de año",
+      "titulo": "Cómo reconocer una estafa con reservas de hoteles para fin de año",
+      "grupo": "B",
+      "variante": "sin_minijuego",
+      "modo_elegido": "sin",
+      "asignacion": "pausa_temporal_minijuego",
+      "segundos": 31.277,
+      "fotos_diferentes": 4,
+      "fotogramas_escenas": 12,
+      "privacidad": "private",
+      "run_id": "49665247118",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

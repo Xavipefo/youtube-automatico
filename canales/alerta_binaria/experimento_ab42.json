@@ -2362,6 +2362,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-12-15T16:41:39.097307+00:00",
+      "youtube_id": "SFkN5_SN2j4",
+      "url": "https://www.youtube.com/watch?v=SFkN5_SN2j4",
+      "tema": "Cómo detectar una falsa promoción de viajes de Año Nuevo",
+      "titulo": "Cómo detectar una falsa promoción de viajes de Año Nuevo",
+      "grupo": "B",
+      "variante": "sin_minijuego",
+      "modo_elegido": "sin",
+      "asignacion": "pausa_temporal_minijuego",
+      "segundos": 32.032,
+      "fotos_diferentes": 4,
+      "fotogramas_escenas": 13,
+      "privacidad": "private",
+      "run_id": "49592037584",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

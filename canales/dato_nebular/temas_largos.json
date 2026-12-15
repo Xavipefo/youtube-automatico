@@ -944,5 +944,63 @@
       "LED Christmas light string",
       "electrical socket timer"
     ]
+  },
+  {
+    "id": "finano-2026-cerebro-recuerdos",
+    "tema": "El cerebro humano: cómo construimos nuestros recuerdos y nuestra identidad",
+    "enfoque": "Distinguir memoria episódica, semántica y procedimental; explicar codificación, consolidación, recuperación y reconstrucción sin atribuir identidades a una única región cerebral.",
+    "capitulos": [
+      "Tipos de memoria",
+      "Cómo se codifica una experiencia",
+      "El papel del hipocampo",
+      "Consolidación durante el sueño",
+      "Recuperación y reconstrucción",
+      "Por qué olvidamos y recordamos mal",
+      "Memoria autobiográfica e identidad"
+    ],
+    "busquedas_visuales": [
+      "human brain MRI",
+      "hippocampus anatomy",
+      "neuron synapse microscopy",
+      "sleep EEG"
+    ],
+    "busquedas_capitulos": [
+      "human brain anatomy",
+      "neuron synapse",
+      "hippocampus anatomy",
+      "sleep EEG",
+      "brain memory illustration",
+      "human brain MRI",
+      "cerebral cortex anatomy"
+    ]
+  },
+  {
+    "id": "finano-2027-destino-estrellas",
+    "tema": "El destino de las estrellas: desde su nacimiento hasta los agujeros negros",
+    "enfoque": "Explicar evolución según masa inicial, fusión nuclear, gigantes rojas, enanas blancas, supernovas y remanentes compactos; no todas las estrellas terminan como agujeros negros.",
+    "capitulos": [
+      "Nacimiento en nubes moleculares",
+      "Fusión y secuencia principal",
+      "Gigantes y supergigantes",
+      "Enanas blancas y nebulosas planetarias",
+      "Colapso y supernovas",
+      "Estrellas de neutrones y púlsares",
+      "Agujeros negros estelares"
+    ],
+    "busquedas_visuales": [
+      "star forming nebula",
+      "stellar evolution",
+      "red giant star",
+      "supernova remnant"
+    ],
+    "busquedas_capitulos": [
+      "star forming nebula",
+      "Hertzsprung Russell diagram",
+      "red giant star",
+      "planetary nebula white dwarf",
+      "supernova remnant",
+      "neutron star pulsar",
+      "stellar mass black hole"
+    ]
   }
 ]

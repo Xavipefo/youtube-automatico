@@ -1318,5 +1318,53 @@
         "texto": "Si has introducido una contraseña en una página sospechosa, cámbiala desde el servicio auténtico y revisa las sesiones abiertas. Si compartiste información de pago o detectas un cargo que no reconoces, contacta con tu banco inmediatamente mediante sus canales oficiales. Explica lo ocurrido y sigue sus indicaciones. Guarda capturas, fechas, recibos y mensajes sin difundir enlaces fraudulentos a otras personas. En España puedes solicitar orientación a INCIBE y consultar los canales de denuncia correspondientes. No confíes en desconocidos que prometen recuperar el dinero a cambio de otro pago."
       }
     ]
+  },
+  {
+    "id": "finano-2026-estafas-2027",
+    "tema": "Las estafas de fin de año y cómo proteger tu vida digital en 2027",
+    "visual_tema": "Cómo detectar una falsa entrada para una fiesta de Nochevieja",
+    "resumen": "Guía de prevención de fraudes en entradas, viajes, felicitaciones y cuentas durante fin de año, con respuesta ante incidentes.",
+    "fuentes": [
+      "https://www.incibe.es/ciudadania",
+      "https://www.cisa.gov/secure-our-world",
+      "https://www.consumo.gob.es/"
+    ],
+    "capitulos": [
+      {
+        "titulo": "Entradas para Nochevieja",
+        "consejo": "Compra en el canal oficial",
+        "texto": "Una fiesta de Nochevieja puede tener entradas limitadas y esa urgencia favorece las ofertas engañosas. Antes de comprar, busca por tu cuenta al organizador y consulta su página oficial. Comprueba si admite reventa y cuáles son las condiciones de acceso. Una captura de una entrada o de un código QR no garantiza que siga siendo válida. Evita transferencias a desconocidos fuera de una plataforma que ofrezca protección. Guarda el justificante de compra y utiliza los canales oficiales si necesitas resolver una incidencia."
+      },
+      {
+        "titulo": "Reservas y viajes de fin de año",
+        "consejo": "Verifica el alojamiento independientemente",
+        "texto": "Si encuentras un alojamiento con un precio inesperadamente bajo, revisa su dirección, las condiciones de cancelación y las opiniones de fuentes independientes. Una fotografía atractiva no demuestra que el inmueble pertenezca a quien publica el anuncio. No envíes documentos o dinero por un enlace recibido fuera de la plataforma. Contacta con el establecimiento mediante datos obtenidos de una fuente fiable. Si hay una discrepancia entre la información de la reserva y una petición posterior de pago, confirma primero qué ha ocurrido antes de realizar otra transferencia."
+      },
+      {
+        "titulo": "Felicitaciones y enlaces",
+        "consejo": "Comprueba el remitente por otro canal",
+        "texto": "Durante las celebraciones es habitual recibir felicitaciones, fotografías y vídeos. Si un mensaje incluye un enlace inesperado o un archivo que solicita instalar un programa, no lo abras hasta verificar su origen. Pregunta a la persona que supuestamente lo envió utilizando un contacto que ya conocías. No introduzcas contraseñas en páginas que se presentan como una tarjeta de felicitación. Mantén actualizado el dispositivo y utiliza la tienda oficial para instalar aplicaciones. Una imagen o un logotipo conocido no demuestra quién controla una página web."
+      },
+      {
+        "titulo": "Premios y promociones de Año Nuevo",
+        "consejo": "Confirma las bases del concurso",
+        "texto": "Una promoción que anuncia un premio por el cambio de año puede intentar obtener tus datos personales o un pago. Busca al organizador de forma independiente, comprueba las bases y revisa si realmente participaste. Desconfía de las solicitudes de contraseñas y códigos de verificación. Si alguien afirma que debes pagar una tasa para desbloquear el premio, consulta las condiciones oficiales antes de actuar. No compartas el mensaje con tus contactos hasta saber si es auténtico. Si ya introdujiste datos de acceso, cambia la contraseña desde el servicio verdadero."
+      },
+      {
+        "titulo": "El móvil durante las celebraciones",
+        "consejo": "Bloquea la pantalla y protege las cuentas",
+        "texto": "En una fiesta o un desplazamiento, mantén el teléfono protegido mediante un código robusto o las funciones biométricas que admita. Configura de antemano el servicio oficial para localizar o bloquear el dispositivo. Revisa qué información muestran las notificaciones cuando la pantalla está bloqueada. Si pierdes el móvil, utiliza otro dispositivo de confianza para acceder a las herramientas de recuperación de tu cuenta. Contacta con tu operador para proteger la línea si procede. Evita seguir enlaces enviados por desconocidos que aseguren haber localizado el teléfono."
+      },
+      {
+        "titulo": "Propósitos digitales para 2027",
+        "consejo": "Revisa accesos y activa la verificación",
+        "texto": "El inicio del año es una oportunidad para revisar tus hábitos digitales. Utiliza contraseñas diferentes para cuentas importantes y activa la autenticación en dos pasos cuando esté disponible. Comprueba los dispositivos con sesión iniciada y retira los que no reconozcas. Actualiza el sistema y las aplicaciones, y conserva copias de seguridad que puedas restaurar. Revisa los permisos de las aplicaciones que ya no utilizas. Si quieres instalar una aplicación para un nuevo propósito, busca su editor en la tienda oficial y evalúa los datos que solicita antes de aceptar."
+      },
+      {
+        "titulo": "Respuesta ante un incidente",
+        "consejo": "Contacta con los servicios oficiales",
+        "texto": "Si sospechas que una estafa ha afectado a tus cuentas, actúa desde un dispositivo de confianza. Cambia las contraseñas comprometidas y revisa las sesiones activas. Si compartiste datos de pago, contacta con tu entidad bancaria mediante sus canales oficiales. Conserva los mensajes, recibos y capturas que permitan documentar lo ocurrido, sin difundir enlaces fraudulentos. En España, INCIBE ofrece orientación sobre incidentes de ciberseguridad. Desconfía de quien prometa recuperar dinero o cuentas a cambio de un nuevo pago. La respuesta debe ajustarse a los datos que realmente quedaron expuestos."
+      }
+    ]
   }
 ]

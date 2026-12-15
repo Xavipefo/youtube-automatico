@@ -2406,6 +2406,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-12-15T17:13:10.084422+00:00",
+      "youtube_id": "8_pJQmvEHQE",
+      "url": "https://www.youtube.com/watch?v=8_pJQmvEHQE",
+      "tema": "Cómo proteger tus cuentas y tu móvil durante las fiestas de Nochevieja",
+      "titulo": "Cómo proteger tus cuentas y tu móvil durante las fiestas de Nochevieja",
+      "grupo": "B",
+      "variante": "sin_minijuego",
+      "modo_elegido": "sin",
+      "asignacion": "pausa_temporal_minijuego",
+      "segundos": 31.254,
+      "fotos_diferentes": 7,
+      "fotogramas_escenas": 12,
+      "privacidad": "private",
+      "run_id": "49598158713",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

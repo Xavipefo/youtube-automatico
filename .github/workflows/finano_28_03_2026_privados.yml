@@ -1,5 +1,5 @@
 name: FIN-2026 - AB y DN | 42 Shorts y 3 largos privados
-# Recuperación de pendientes tras corregir el respaldo editorial; no duplicar registros.
+# Recuperación de los nueve guiones restantes y el banco de cava; historial fresco, sin duplicados.
 on:
   push:
     branches: [main]

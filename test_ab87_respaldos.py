@@ -3,6 +3,15 @@ from unittest.mock import patch
 import generar_guion_alerta_resistente as ab
 
 TEMAS = (
+    "Cómo reconocer una falsa alerta de virus en el navegador",
+    "Cómo detectar una estafa mediante un falso alquiler de vivienda",
+    "Cómo reconocer una estafa con reservas de hoteles para fin de año",
+    "Cómo detectar enlaces peligrosos en felicitaciones de Año Nuevo",
+    "Cinco propósitos de ciberseguridad para empezar bien 2027",
+    "Cómo detectar falsas aplicaciones para cumplir tus propósitos de Año Nuevo",
+    "Cómo detectar una aplicación falsa de seguimiento de paquetes",
+    "Cómo evitar que alguien tome el control de tu número de teléfono mediante SIM swapping",
+    "Cómo proteger tus fotografías y documentos con copias de seguridad cifradas",
     "Cómo detectar una aplicación falsa para gestionar tus inversiones",
     "Cómo detectar una oferta falsa en una tienda online",
     "Qué hacer si alguien te pide un código de verificación",

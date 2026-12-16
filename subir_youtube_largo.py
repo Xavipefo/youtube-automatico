@@ -632,6 +632,8 @@ def main():
         descripcion,
         etiqueta
     ) = verificar_archivos()
+    from afiliacion import barrera_subida
+    descripcion = barrera_subida(descripcion, DESCRIPCION.parent)
 
     # ======================================
     # AUTENTICACION E IDENTIDAD DEL CANAL

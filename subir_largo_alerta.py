@@ -62,6 +62,8 @@ def subir():
     verificar_canal(youtube,"alerta_binaria")
     titulo=(TRABAJO/"titulo.txt").read_text(encoding="utf-8").strip()
     descripcion=(TRABAJO/"descripcion.txt").read_text(encoding="utf-8").strip()
+    from afiliacion import barrera_subida
+    descripcion=barrera_subida(descripcion,TRABAJO)
     marcador="AB-LARGO-"+control["tema_id"]
     previo,estado=buscar_publicacion_previa(youtube,marcador,titulo)
     if previo:

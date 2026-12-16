@@ -672,6 +672,8 @@ def main():
     descripcion = leer_archivo(
         DESCRIPCION
     )
+    from afiliacion import barrera_subida
+    descripcion = barrera_subida(descripcion, DESCRIPCION.parent)
 
     titulo = re.sub(
         r'\s+',

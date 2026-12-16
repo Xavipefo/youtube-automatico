@@ -13,6 +13,8 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 # Alternativas editoriales específicas. El primer título siempre es el del
 # catálogo, ya validado por la generación del documental.
 ALTERNATIVAS = {
+    "finano-2026-estafas-2027": ("Estafas de fin de año: protege tus cuentas y tu dinero en 2027", "Fraudes digitales en 2027: señales de alerta y cómo protegerte",
+                              "ESTAFAS DE FIN DE AÑO", "PROTEGE TU DINERO", "SEGURIDAD 2027"),
     "sms-bancarios": ("SMS del banco: 7 señales para detectar una suplantación", "¿Recibiste un SMS bancario sospechoso? Comprueba esto primero",
                       "¿ES TU BANCO?", "SMS SOSPECHOSO", "VERIFICA EL MENSAJE"),
     "codigos-qr": ("QR falsos: lo que debes comprobar antes de escanear", "Códigos QR y fraudes: cómo proteger tus datos y pagos",

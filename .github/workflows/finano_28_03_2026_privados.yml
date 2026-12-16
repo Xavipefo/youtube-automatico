@@ -1,5 +1,5 @@
 name: FIN-2026 - AB y DN | 42 Shorts y 3 largos privados
-# PF-186: reactivar los tres largos pendientes tras confirmar los 65 Shorts; conservar barrera global e historial.
+# PF-187: reactivar los tres largos pendientes tras confirmar los 65 Shorts; conservar barrera global e historial.
 on:
   push:
     branches: [main]
@@ -25,6 +25,7 @@ jobs:
           python-version: "3.11"
       - run: python -m pip install "Pillow==11.3.0"
       - run: python -m unittest -v test_finano_2026 test_navidad_2026 test_bv125_despacho test_dn111_despacho test_dn129_ampliacion test_ab87_respaldos
+      - run: python -c 'from experimento_documentales_ab import opciones; p=opciones(dict(id="finano-2026-estafas-2027", tema="Las estafas de fin de año y cómo proteger tu vida digital en 2027")); assert len(p)==3 and all(16<=len(t)<=100 for t,r in p)'
   ab1:
     name: "alerta_binaria Shorts 1-7"
     needs: validar

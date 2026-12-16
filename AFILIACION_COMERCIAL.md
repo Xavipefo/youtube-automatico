@@ -13,3 +13,8 @@ Pruebas offline: `python -m unittest -v test_afiliacion`. No requiere red, crede
 Confirmar por escrito YouTube, contenido original asistido por IA y uso de activos; registrar evidencia, caducidad y SHA256 de originales. No copiar ni modificar recursos sin permiso. No reutilizar contenido de marcas por IA, no generar testimonios ficticios. Verificar los textos y ofertas contra fuentes y contrato. Guardar enlaces y evidencia solo en almacenamiento privado; exportar exclusivamente los datos necesarios al entorno local autorizado.
 
 Fase 2 pendiente: conectar planificador a plan editorial y registro persistente completo, renderizar segmentos, comprobar duraciones y pistas, revisar cada video y declaracion comercial en YouTube, verificar que enlaces y aviso coinciden, guardar video_id e inventario de retirada. No se ha habilitado ningun camino de subida comercial; la barrera es deliberadamente absoluta. Ningun cambio de workflow. No se debe eliminar la barrera hasta completar y validar fase 2.
+
+
+## Herramientas operativas offline
+
+`afiliacion_operativa.py preparar --help` explica los parametros para un borrador local privado; requiere confirmar el historial completo. Con interruptor desactivado no crea archivos. El paquete contiene un brief sin guion aprobado, una descripcion de vista previa y el manifiesto bloqueado por los publicadores. No ejecutar desde workflows de produccion. `afiliacion_operativa.py inventario-retirada --help` permite listar videos conocidos de una marca, sin modificar YouTube. Validacion: `python -m unittest -v test_afiliacion test_afiliacion_operativa`.

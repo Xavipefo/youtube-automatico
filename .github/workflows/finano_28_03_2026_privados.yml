@@ -1,5 +1,5 @@
 name: FIN-2026 - AB y DN | 42 Shorts y 3 largos privados
-# Recuperación de los nueve guiones restantes y el banco de cava; historial fresco, sin duplicados.
+# PF-186: reactivar los tres largos pendientes tras confirmar los 65 Shorts; conservar barrera global e historial.
 on:
   push:
     branches: [main]

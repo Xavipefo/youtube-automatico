@@ -3000,6 +3000,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-12-18T11:27:37.083983+00:00",
+      "youtube_id": "x6ef-CZVqUU",
+      "url": "https://www.youtube.com/watch?v=x6ef-CZVqUU",
+      "tema": "Qué hacer antes de vender tu antiguo reloj inteligente",
+      "titulo": "Qué hacer antes de vender tu antiguo reloj inteligente",
+      "grupo": "B",
+      "variante": "sin_minijuego",
+      "modo_elegido": "sin",
+      "asignacion": "pausa_temporal_minijuego",
+      "segundos": 33.588,
+      "fotos_diferentes": 4,
+      "fotogramas_escenas": 13,
+      "privacidad": "private",
+      "run_id": "50285264734",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

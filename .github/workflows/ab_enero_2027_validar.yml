@@ -1,3 +1,4 @@
+# Correcciones directas tras informe real de fallo AB-35 (instrucciones / vocabulario).
 # Diagnóstico explícito de los dos fallos editoriales de respaldo.
 # Cuatro guiones AB regenerados tras fallo de calidad; prueba previa a reintento.
 # Verificar fallback narrativo antes de repetir fallo 50276213724; sin produccion.

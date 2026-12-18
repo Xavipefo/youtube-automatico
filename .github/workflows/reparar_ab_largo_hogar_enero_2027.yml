@@ -1,0 +1,42 @@
+name: "REPARAR-AB-LARGO-ENERO-2027 - Hogar inteligente privado"
+run-name: "Alerta Binaria | Recuperar despacho del documental Hogar inteligente"
+# Reparación del job 155396397788: falta Pillow en runner de despacho.
+# Nunca repite los dos documentales de Dato Nebular.
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/reparar_ab_largo_hogar_enero_2027.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: ab-reparar-hogar-enero-2027
+  cancel-in-progress: false
+
+jobs:
+  validar-y-despachar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 160
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Corregir PIL faltante y validar 7 capítulos / privacidad
+        run: |
+          python -m pip install --disable-pip-version-check Pillow==11.3.0
+          python -m py_compile relanzar_largos_pendientes_enero_2027.py
+          python -m unittest -v test_largos_enero_2027
+          python relanzar_largos_pendientes_enero_2027.py --canal alerta_binaria --indice 0 --validar
+      - name: Lanzar solo AB hogar inteligente sin duplicados
+        run: python relanzar_largos_pendientes_enero_2027.py --canal alerta_binaria --indice 0

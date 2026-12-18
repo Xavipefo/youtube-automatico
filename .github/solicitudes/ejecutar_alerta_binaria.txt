@@ -1,6 +1,12 @@
-Solicitud autorizada: validar AB-53 con fotos correctas y panel demostrativo.
+Solicitud aprobada: semana 2027-01-04 a 2027-01-10. Lote AB, primer Short.
+manifest=planes/manifest_short_2027_01_04_10.json
+canal=alerta_binaria
+formato=short
 modo_minijuego=sin
-tema_prueba=Cómo comprobar los permisos de privacidad de una aplicación
+tema_prueba=Qué debes comprobar antes de conectar una cámara inteligente
 privacidad=private
-Objetivo: Short sobre ajustes de aplicaciones con imágenes de smartphone, sin portátiles ni publicación abierta.
-Fecha 2026-11-22. Petición AB53-PRIVADO-PERMISOS-02.
+publicacion_automatica=false
+publicidad=false
+afiliacion=false
+no_publicar_ni_programar=true
+idempotencia=ab-enero-2027-inicio-camara-01

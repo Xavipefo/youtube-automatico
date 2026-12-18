@@ -1,0 +1,91 @@
+name: "LARGOS-ENERO-2027 - 2 DN y 1 AB privados tras Shorts"
+# La generación sólo se activa tras el workflow de 21 Shorts DN.
+# Nunca lanza vídeos de Píxel Feroz ni publicaciones públicas.
+on:
+  workflow_run:
+    workflows:
+      - "DN-ENERO-2027 - 21 Shorts privados, sin largos"
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: largos-enero-2027-ab-dn
+  cancel-in-progress: false
+
+jobs:
+  validar:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validar títulos, 7 capítulos, privacidad y duplicados
+        run: |
+          python -m pip install --disable-pip-version-check "Pillow==11.3.0"
+          python -m py_compile producir_largos_enero_2027.py test_largos_enero_2027.py
+          python -m unittest -v test_largos_enero_2027 test_finano_2026 test_dn111_despacho
+
+  dn_belen:
+    name: "Dato Nebular - La estrella de Belén | largo privado"
+    needs: validar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python producir_largos_enero_2027.py --canal dato_nebular --indice 0
+
+  dn_oceanos:
+    name: "Dato Nebular - Los mundos de hielo | largo privado"
+    needs: dn_belen
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python producir_largos_enero_2027.py --canal dato_nebular --indice 1
+
+  ab_hogar:
+    name: "Alerta Binaria - Hogar inteligente | largo privado"
+    needs: dn_oceanos
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python producir_largos_enero_2027.py --canal alerta_binaria --indice 0

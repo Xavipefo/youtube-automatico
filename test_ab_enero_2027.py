@@ -36,7 +36,7 @@ class TestABenero2027(unittest.TestCase):
         ejemplos = {
             "camaras": "IP security camera on wall",
             "juguetes": "Electronic robot toy",
-            "consolas": "Nintendo Switch video game console",
+            "consolas": "Nintendo Switch console",
             "llaves": "FIDO USB security key",
             "robots": "Roomba robotic vacuum cleaner",
             "relojes": "Smartwatch on wrist",

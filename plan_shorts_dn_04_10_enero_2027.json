@@ -1,0 +1,201 @@
+{
+  "periodo": "2027-01-04/2027-01-10",
+  "zona": "Europe/Madrid",
+  "solo_shorts": true,
+  "privacidad": "private",
+  "publicacion_automatica": false,
+  "programacion_automatica": false,
+  "publicidad": false,
+  "afiliacion": false,
+  "slots": [
+    {
+      "canal": "dato_nebular",
+      "formato": "short",
+      "fecha": "2027-01-04",
+      "hora": "01:30",
+      "tema": "Por qué la Tierra está más cerca del Sol en pleno invierno",
+      "publicacion_automatica": false,
+      "privacidad": "private"
+    },
+    {
+      "canal": "dato_nebular",
+      "formato": "short",
+      "fecha": "2027-01-04",
+      "hora": "19:30",
+      "tema": "Cómo se mide la distancia entre la Tierra y el Sol",
+      "publicacion_automatica": false,
+      "privacidad": "private"
+    },
+    {
+      "canal": "dato_nebular",
+      "formato": "short",
+      "fecha": "2027-01-04",
+      "hora": "23:00",
+      "tema": "Por qué existen las estrellas de neutrones",
+      "publicacion_automatica": false,
+      "privacidad": "private"
+    },
+    {
+      "canal": "dato_nebular",
+      "formato": "short",
+      "fecha": "2027-01-05",
+      "hora": "01:30",
+      "tema": "La estrella de Belén: posibles explicaciones astronómicas",
+      "publicacion_automatica": false,
+      "privacidad": "private"
+    },
+    {
+      "canal": "dato_nebular",
+      "formato": "short",
+      "fecha": "2027-01-05",
+      "hora": "19:30",
+      "tema": "Cómo funciona un telescopio para principiantes",
+      "publicacion_automatica": false,
+      "privacidad": "private"
+    },
+    {
+      "canal": "dato_nebular",
+      "formato": "short",
+      "fecha": "2027-01-05",
+      "hora": "23:00",
+      "tema": "Por qué los camellos soportan largos viajes por el desierto",
+      "publicacion_automatica": false,
+      "privacidad": "private"
+    },
+    {
+      "canal": "dato_nebular",
+      "formato": "short",
+      "fecha": "2027-01-06",
+      "hora": "01:30",
+      "tema": "La ciencia detrás de los juguetes magnéticos",
+      "publicacion_automatica": false,
+      "privacidad": "private"
+    },
+    {
+      "canal": "dato_nebular",
+      "formato": "short",
+      "fecha": "2027-01-06",
+      "hora": "19:30",
+      "tema": "Por qué el oro tiene su característico color",
+      "publicacion_automatica": false,
+      "privacidad": "private"
+    },
+    {
+      "canal": "dato_nebular",
+      "formato": "short",
+      "fecha": "2027-01-06",
+      "hora": "23:00",
+      "tema": "Cómo se produce el aroma del incienso",
+      "publicacion_automatica": false,
+      "privacidad": "private"
+    },
+    {
+      "canal": "dato_nebular",
+      "formato": "short",
+      "fecha": "2027-01-07",
+      "hora": "01:30",
+      "tema": "Por qué la Luna nueva favorece la observación del universo",
+      "publicacion_automatica": false,
+      "privacidad": "private"
+    },
+    {
+      "canal": "dato_nebular",
+      "formato": "short",
+      "fecha": "2027-01-07",
+      "hora": "19:30",
+      "tema": "Cómo funcionan los radiotelescopios",
+      "publicacion_automatica": false,
+      "privacidad": "private"
+    },
+    {
+      "canal": "dato_nebular",
+      "formato": "short",
+      "fecha": "2027-01-07",
+      "hora": "23:00",
+      "tema": "Qué son las lentes gravitacionales",
+      "publicacion_automatica": false,
+      "privacidad": "private"
+    },
+    {
+      "canal": "dato_nebular",
+      "formato": "short",
+      "fecha": "2027-01-08",
+      "hora": "01:30",
+      "tema": "Cómo se detectan las partículas de los rayos cósmicos",
+      "publicacion_automatica": false,
+      "privacidad": "private"
+    },
+    {
+      "canal": "dato_nebular",
+      "formato": "short",
+      "fecha": "2027-01-08",
+      "hora": "19:30",
+      "tema": "Por qué los copos de nieve tienen seis puntas",
+      "publicacion_automatica": false,
+      "privacidad": "private"
+    },
+    {
+      "canal": "dato_nebular",
+      "formato": "short",
+      "fecha": "2027-01-08",
+      "hora": "23:00",
+      "tema": "Cómo sobreviven los tardígrados en condiciones extremas",
+      "publicacion_automatica": false,
+      "privacidad": "private"
+    },
+    {
+      "canal": "dato_nebular",
+      "formato": "short",
+      "fecha": "2027-01-09",
+      "hora": "01:30",
+      "tema": "Qué es una vela solar y cómo impulsa una nave",
+      "publicacion_automatica": false,
+      "privacidad": "private"
+    },
+    {
+      "canal": "dato_nebular",
+      "formato": "short",
+      "fecha": "2027-01-09",
+      "hora": "19:30",
+      "tema": "Cómo se estudia el interior de la Tierra con ondas sísmicas",
+      "publicacion_automatica": false,
+      "privacidad": "private"
+    },
+    {
+      "canal": "dato_nebular",
+      "formato": "short",
+      "fecha": "2027-01-09",
+      "hora": "23:00",
+      "tema": "Por qué algunos lagos se congelan desde la superficie",
+      "publicacion_automatica": false,
+      "privacidad": "private"
+    },
+    {
+      "canal": "dato_nebular",
+      "formato": "short",
+      "fecha": "2027-01-10",
+      "hora": "01:30",
+      "tema": "Cómo funciona un espectrómetro astronómico",
+      "publicacion_automatica": false,
+      "privacidad": "private"
+    },
+    {
+      "canal": "dato_nebular",
+      "formato": "short",
+      "fecha": "2027-01-10",
+      "hora": "19:30",
+      "tema": "Qué es la materia degenerada de las enanas blancas",
+      "publicacion_automatica": false,
+      "privacidad": "private"
+    },
+    {
+      "canal": "dato_nebular",
+      "formato": "short",
+      "fecha": "2027-01-10",
+      "hora": "23:00",
+      "tema": "Cómo se forman las columnas naturales de basalto",
+      "publicacion_automatica": false,
+      "privacidad": "private"
+    }
+  ]
+}

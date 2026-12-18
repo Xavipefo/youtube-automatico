@@ -1,0 +1,96 @@
+name: "RELANZAR-LARGOS-ENERO-2027 - 2 DN y 1 AB privados"
+run-name: "Documentales pendientes enero 2027 | sin duplicar, privado"
+# Activación solicitada directamente por el usuario el 18-12-2026.
+# No cambia la barrera antigua de Shorts ni pone en marcha ningún Short.
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/relanzar_largos_enero_2027.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: relanzar-largos-enero-2027-solo-una-vez
+  cancel-in-progress: false
+
+jobs:
+  validar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validar scripts, QA documental, catálogo, duplicados y privacidad
+        run: |
+          python -m pip install --disable-pip-version-check Pillow==11.3.0
+          python -m py_compile relanzar_largos_pendientes_enero_2027.py
+          python -m unittest -v test_largos_enero_2027 test_finano_2026 test_dn111_despacho
+          python relanzar_largos_pendientes_enero_2027.py --canal dato_nebular --indice 0 --validar
+          python relanzar_largos_pendientes_enero_2027.py --canal dato_nebular --indice 1 --validar
+          python relanzar_largos_pendientes_enero_2027.py --canal alerta_binaria --indice 0 --validar
+
+  dn_belen:
+    name: "Dato Nebular | Estrella de Belén | largo privado"
+    needs: validar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 160
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Solicitar un único documental DN y comprobar su subida
+        run: python relanzar_largos_pendientes_enero_2027.py --canal dato_nebular --indice 0
+
+  dn_oceanos:
+    name: "Dato Nebular | Mundos de hielo | largo privado"
+    needs: validar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 160
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Solicitar segundo documental DN con despacho secuencial
+        run: python relanzar_largos_pendientes_enero_2027.py --canal dato_nebular --indice 1
+
+  ab_hogar:
+    name: "Alerta Binaria | Hogar inteligente | largo privado"
+    needs: validar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 160
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Solicitar documental AB sólo privado y sin duplicados
+        run: python relanzar_largos_pendientes_enero_2027.py --canal alerta_binaria --indice 0

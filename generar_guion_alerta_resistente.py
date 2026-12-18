@@ -837,7 +837,16 @@ def respaldo_especifico(tema):
     ab98[original.normalizar("Cómo proteger tus fotografías y documentos con copias de seguridad cifradas")] = "¿Tus fotografías y documentos están protegidos si pierdes el móvil? Las copias de seguridad cifradas ayudan a impedir que otras personas lean los archivos sin la clave. Activa el cifrado en tu herramienta de copia y utiliza una contraseña robusta. Guarda una copia adicional en un dispositivo separado y conserva la clave de recuperación en un lugar seguro. Comprueba que puedes restaurar algunos documentos sin sobrescribir los originales. Actualiza las copias de seguridad periódicamente. Si pierdes la clave, podrías perder el acceso a tus archivos."
     if normalizado in ab98:
         guion = ab98[normalizado]
-        return guion if candidato_valido(tema, guion) else None
+        if candidato_valido(tema, guion):
+            return guion
+        # Mostrar solo los motivos del rechazo, no rebajar la auditoría.
+        try:
+            original.validar_guion(guion, tema, "alerta_binaria")
+        except (ValueError, RuntimeError, TypeError) as err:
+            print("AB-ENERO: respaldo rechazado en validador:",str(err),flush=True)
+        informe = revisar(tema, guion.rstrip()+" "+original.FRASES["alerta_binaria"][0])
+        print("AB-ENERO: respaldo rechazado por editorial:",informe.get("errores",[]),flush=True)
+        return None
 
     permitidos = {
         "que hacer si pulsaste un enlace sospechoso",

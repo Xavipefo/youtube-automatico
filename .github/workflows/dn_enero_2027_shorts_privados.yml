@@ -1,0 +1,115 @@
+name: "DN-ENERO-2027 - 21 Shorts privados, sin largos"
+run-name: "Dato Nebular | 21 Shorts 4-10 enero 2027"
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/dn_enero_2027_shorts_privados.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: dn-enero-2027-shorts-exclusivos
+  cancel-in-progress: false
+
+jobs:
+  validar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validar catálogo, duplicados, privacidad y esquema
+        run: |
+          python -m py_compile producir_enero_dn_2027.py despacho_resistente_dn111.py
+          python -m unittest -v test_dn111_despacho test_bv125_despacho
+          python producir_enero_dn_2027.py --validar
+
+  shorts_1:
+    name: "Dato Nebular - Shorts 1-7"
+    needs: validar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python producir_enero_dn_2027.py --inicio 0 --cantidad 7
+
+  shorts_2:
+    name: "Dato Nebular - Shorts 8-14"
+    needs: shorts_1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python producir_enero_dn_2027.py --inicio 7 --cantidad 7
+
+  shorts_3:
+    name: "Dato Nebular - Shorts 15-21"
+    needs: shorts_2
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python producir_enero_dn_2027.py --inicio 14 --cantidad 7
+
+  comprobar_21:
+    name: "Comprobar 21 subidas privadas reales antes de largos"
+    needs: shorts_3
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: |
+          python - <<'PY'
+          from producir_enero_dn_2027 import cargar,historial
+          titles=cargar()
+          found=historial()
+          missing=[t for t in titles if t not in found]
+          print("Dato Nebular 4-10 enero:",len(titles)-len(missing),"/21")
+          if missing:
+              raise SystemExit("DN-ENERO: faltan subidas verificadas; no autorizar largos: "+str(missing))
+          PY

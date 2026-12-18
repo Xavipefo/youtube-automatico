@@ -72,5 +72,15 @@ class TestABenero2027(unittest.TestCase):
             self.assertEqual(ab.generar_guion_valido_resistente(
                 tema,"","alerta_binaria",ab.original.FRASES["alerta_binaria"][0]),texto)
 
+    def test_respaldos_errores_enero(self):
+        import generar_guion_alerta_resistente as ab
+        for tema in ["Cinco ajustes de seguridad para tu nuevo móvil de Reyes","Qué debes borrar antes de devolver un dispositivo electrónico","Cómo detectar extensiones de navegador que recopilan demasiados datos","Cómo comprobar los permisos de una aplicación de teclado"]:
+            with self.subTest(tema=tema):
+                texto=ab.respaldo_especifico(tema)
+                self.assertIsNotNone(texto)
+                self.assertTrue(70 <= len(texto.split()) <= 100)
+                self.assertTrue(ab.candidato_valido(tema,texto))
+                self.assertEqual(len(ab.dividir_frases(texto)),7)
+
 if __name__ == "__main__":
     unittest.main()

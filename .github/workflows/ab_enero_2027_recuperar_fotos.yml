@@ -1,0 +1,46 @@
+name: "AB-ENERO-2027 - Recuperar 2 Shorts con fotos verificadas"
+on:
+  workflow_run:
+    workflows:
+      - "AB-ENERO-2027 - Recuperar 4 Shorts tras corregir guion"
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write
+
+concurrency:
+  group: ab-enero-2027-fotos-dos
+  cancel-in-progress: false
+
+jobs:
+  fotos_y_despacho:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validar licencia, dominio y banco fotográfico seguro
+        env:
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+        run: |
+          python -m pip install --disable-pip-version-check "Pillow==11.3.0" requests
+          python -m py_compile recuperar_shorts_ab_fotos_enero_2027.py
+          python -m unittest -v test_ab_enero_2027
+          export AB_TEMA_PRUEBA="Cómo configurar una consola infantil de forma segura"
+          python preflight_visual_ab80.py
+          export AB_TEMA_PRUEBA="Por qué debes separar los dispositivos IoT de tu red principal"
+          python preflight_visual_ab80.py
+      - name: Solicitar dos Shorts privados con control de duplicados
+        run: python recuperar_shorts_ab_fotos_enero_2027.py

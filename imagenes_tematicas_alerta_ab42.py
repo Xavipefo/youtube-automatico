@@ -139,6 +139,43 @@ PERFILES={
         ("person typing on phone",("phone","smartphone","mobile")),
         ("people messaging on smartphones",("phone","smartphone","mobile")),
     ),
+    "camaras": (
+        ("smart home security camera", ("camera","security")),
+        ("surveillance camera installed on wall", ("surveillance","camera")),
+        ("IP camera indoor home", ("camera","home")),
+        ("CCTV security camera device", ("camera","security")),
+    ),
+    "juguetes": (
+        ("electronic robot toy", ("toy","robot")),
+        ("robotic toy in home", ("robot","toy")),
+        ("remote controlled toy", ("toy","remote")),
+        ("interactive electronic toy", ("toy","electronic")),
+    ),
+    "consolas": (
+        ("video game console controller", ("game","console")),
+        ("gaming console home setup", ("gaming","console")),
+        ("console gamepad on table", ("game","controller")),
+        ("nintendo switch console", ("console","switch")),
+    ),
+    "llaves": (
+        ("FIDO security key USB", ("security","key")),
+        ("hardware authentication key", ("authentication","key")),
+        ("Yubikey USB security", ("yubikey","security")),
+        ("two factor security key device", ("security","key")),
+    ),
+    "robots": (
+        ("robot vacuum cleaner home", ("robot","vacuum")),
+        ("robotic vacuum cleaner on floor", ("robot","vacuum")),
+        ("home cleaning robot device", ("robot","cleaning")),
+        ("domestic robot vacuum", ("robot","vacuum")),
+    ),
+    "relojes": (
+        ("smartwatch on wrist", ("smartwatch","wrist")),
+        ("smart watch display", ("watch","smart")),
+        ("fitness smartwatch device", ("watch","smart")),
+        ("digital smart wrist watch", ("smartwatch","wrist")),
+    ),
+
 }
 
 ALIAS={

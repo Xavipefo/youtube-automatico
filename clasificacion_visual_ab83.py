@@ -15,7 +15,33 @@ REGLAS=(
     (r"\b(?:eventos?|conciertos?|entradas?)\b",r"\b(?:pago|transferencia|fals[oa]|entradas)\b","tiendas"),
 )
 
+# Semana 4-10 enero 2027: mapa exacto de temas aprobados. No ampliar
+# reglas globales ni inferir material audiovisual no relacionado.
+CATEGORIAS_ENERO_2027 = {
+    "que debes comprobar antes de conectar una camara inteligente": "camaras",
+    "como detectar una falsa tarjeta regalo digital": "tiendas",
+    "por que debes revisar los permisos de accesibilidad del movil": "privacidad",
+    "como comprar regalos digitales de reyes sin caer en fraudes": "tiendas",
+    "como proteger los datos de los ninos en juguetes conectados": "juguetes",
+    "como comprobar si un dispositivo nuevo recibe actualizaciones": "privacidad",
+    "cinco ajustes de seguridad para tu nuevo movil de reyes": "privacidad",
+    "como configurar una consola infantil de forma segura": "consolas",
+    "que debes borrar antes de devolver un dispositivo electronico": "privacidad",
+    "como identificar un falso correo de devolucion de un regalo": "correo",
+    "que significa que una aplicacion utilice cifrado de extremo a extremo": "chats",
+    "como detectar extensiones de navegador que recopilan demasiados datos": "enlaces",
+    "que son los ataques mediante notificaciones push fraudulentas": "sms",
+    "como proteger tus cuentas con llaves fisicas de seguridad": "llaves",
+    "que datos puede recopilar un robot domestico": "robots",
+    "como comprobar los permisos de una aplicacion de teclado": "privacidad",
+    "por que debes separar los dispositivos iot de tu red principal": "wifi",
+    "como revocar el acceso de aplicaciones conectadas a tus cuentas": "privacidad",
+    "que hacer antes de vender tu antiguo reloj inteligente": "relojes"
+}
+
 def clasificar(normalizado):
+    if normalizado in CATEGORIAS_ENERO_2027:
+        return CATEGORIAS_ENERO_2027[normalizado]
     from visuales_navidad_2026 import categoria_alerta
     categoria = categoria_alerta(normalizado)
     if categoria:

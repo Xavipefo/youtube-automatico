@@ -1,0 +1,232 @@
+{
+  "inicio": "2027-01-04",
+  "fin": "2027-01-10",
+  "zona": "Europe/Madrid",
+  "formato": "short",
+  "privacidad": "private",
+  "publicacion_automatica": false,
+  "publicidad": false,
+  "afiliacion": false,
+  "slots": [
+    {
+      "canal": "pixel_feroz",
+      "tema": "Forza Horizon 6: lo que sabemos de la expansión de Okinawa",
+      "estado": "pendiente_fuentes"
+    },
+    {
+      "canal": "pixel_feroz",
+      "tema": "Tomb Raider: el regreso de Lara Croft a Atlantis",
+      "estado": "pendiente_fuentes"
+    },
+    {
+      "canal": "pixel_feroz",
+      "tema": "Cinco regalos gaming para acertar en Reyes",
+      "estado": "pendiente_preflight"
+    },
+    {
+      "canal": "pixel_feroz",
+      "tema": "Cómo elegir un monitor gaming sin gastar de más",
+      "estado": "pendiente_preflight"
+    },
+    {
+      "canal": "pixel_feroz",
+      "tema": "¿Te han regalado una consola? Cinco ajustes para empezar",
+      "estado": "pendiente_preflight"
+    },
+    {
+      "canal": "pixel_feroz",
+      "tema": "Tres juegos cooperativos para estrenar tus regalos de Reyes",
+      "estado": "pendiente_preflight"
+    },
+    {
+      "canal": "pixel_feroz",
+      "tema": "Street Fighter 6: la llegada de Tifa al combate",
+      "estado": "pendiente_fuentes"
+    },
+    {
+      "canal": "pixel_feroz",
+      "tema": "CES 2027: las novedades de ASUS ROG para jugadores",
+      "estado": "pendiente_fuentes"
+    },
+    {
+      "canal": "pixel_feroz",
+      "tema": "Final Fantasy VII Revelation: qué muestra su nuevo tráiler",
+      "estado": "pendiente_fuentes"
+    },
+    {
+      "canal": "pixel_feroz",
+      "tema": "Qué aporta el HDR a los videojuegos",
+      "estado": "pendiente_preflight"
+    },
+    {
+      "canal": "pixel_feroz",
+      "tema": "Cómo funciona el escalado de resolución en los videojuegos",
+      "estado": "pendiente_preflight"
+    },
+    {
+      "canal": "pixel_feroz",
+      "tema": "Tales of the Abyss Reprise: el regreso de un clásico",
+      "estado": "pendiente_fuentes"
+    },
+    {
+      "canal": "pixel_feroz",
+      "tema": "Turok Origins: así se plantea su aventura cooperativa",
+      "estado": "pendiente_fuentes"
+    },
+    {
+      "canal": "pixel_feroz",
+      "tema": "Qué diferencia a un roguelike de un roguelite",
+      "estado": "pendiente_preflight"
+    },
+    {
+      "canal": "pixel_feroz",
+      "tema": "Por qué el sonido espacial cambia la experiencia gaming",
+      "estado": "pendiente_preflight"
+    },
+    {
+      "canal": "pixel_feroz",
+      "tema": "Cómo funciona la dificultad adaptativa en los videojuegos",
+      "estado": "pendiente_preflight"
+    },
+    {
+      "canal": "pixel_feroz",
+      "tema": "GTA VI Historia #042 — Yasmani's Jewelry Jobs",
+      "estado": "pendiente_verificacion_gameplay"
+    },
+    {
+      "canal": "pixel_feroz",
+      "tema": "GTA VI Historia #043 — Car Service",
+      "estado": "pendiente_verificacion_gameplay"
+    },
+    {
+      "canal": "pixel_feroz",
+      "tema": "GTA VI Historia #044 — Top Billing",
+      "estado": "pendiente_verificacion_gameplay"
+    },
+    {
+      "canal": "pixel_feroz",
+      "tema": "GTA VI Historia #045 — First Impressions",
+      "estado": "pendiente_verificacion_gameplay"
+    },
+    {
+      "canal": "pixel_feroz",
+      "tema": "GTA VI Historia #046 — Crosstown Traffic",
+      "estado": "pendiente_verificacion_gameplay"
+    },
+    {
+      "canal": "pixel_feroz",
+      "tema": "GTA VI Historia #047 — Credit Check",
+      "estado": "pendiente_verificacion_gameplay"
+    },
+    {
+      "canal": "pixel_feroz",
+      "tema": "GTA VI Historia #048 — Clonin' Keys, Makin' GS",
+      "estado": "pendiente_verificacion_gameplay"
+    },
+    {
+      "canal": "alerta_binaria",
+      "tema": "Qué debes comprobar antes de conectar una cámara inteligente",
+      "estado": "pendiente_preflight"
+    },
+    {
+      "canal": "alerta_binaria",
+      "tema": "Cómo detectar una falsa tarjeta regalo digital",
+      "estado": "pendiente_preflight"
+    },
+    {
+      "canal": "alerta_binaria",
+      "tema": "Por qué debes revisar los permisos de accesibilidad del móvil",
+      "estado": "pendiente_preflight"
+    },
+    {
+      "canal": "alerta_binaria",
+      "tema": "Cómo comprar regalos digitales de Reyes sin caer en fraudes",
+      "estado": "pendiente_preflight"
+    },
+    {
+      "canal": "alerta_binaria",
+      "tema": "Cómo proteger los datos de los niños en juguetes conectados",
+      "estado": "pendiente_preflight"
+    },
+    {
+      "canal": "alerta_binaria",
+      "tema": "Cómo comprobar si un dispositivo nuevo recibe actualizaciones",
+      "estado": "pendiente_preflight"
+    },
+    {
+      "canal": "alerta_binaria",
+      "tema": "Cinco ajustes de seguridad para tu nuevo móvil de Reyes",
+      "estado": "pendiente_preflight"
+    },
+    {
+      "canal": "alerta_binaria",
+      "tema": "Cómo configurar una consola infantil de forma segura",
+      "estado": "pendiente_preflight"
+    },
+    {
+      "canal": "alerta_binaria",
+      "tema": "Qué debes borrar antes de devolver un dispositivo electrónico",
+      "estado": "pendiente_preflight"
+    },
+    {
+      "canal": "alerta_binaria",
+      "tema": "CES 2027: qué riesgos tienen los nuevos dispositivos inteligentes",
+      "estado": "pendiente_evento"
+    },
+    {
+      "canal": "alerta_binaria",
+      "tema": "Cómo identificar un falso correo de devolución de un regalo",
+      "estado": "pendiente_preflight"
+    },
+    {
+      "canal": "alerta_binaria",
+      "tema": "Qué significa que una aplicación utilice cifrado de extremo a extremo",
+      "estado": "pendiente_preflight"
+    },
+    {
+      "canal": "alerta_binaria",
+      "tema": "Cómo detectar extensiones de navegador que recopilan demasiados datos",
+      "estado": "pendiente_preflight"
+    },
+    {
+      "canal": "alerta_binaria",
+      "tema": "Qué son los ataques mediante notificaciones push fraudulentas",
+      "estado": "pendiente_preflight"
+    },
+    {
+      "canal": "alerta_binaria",
+      "tema": "Cómo proteger tus cuentas con llaves físicas de seguridad",
+      "estado": "pendiente_preflight"
+    },
+    {
+      "canal": "alerta_binaria",
+      "tema": "Qué datos puede recopilar un robot doméstico",
+      "estado": "pendiente_preflight"
+    },
+    {
+      "canal": "alerta_binaria",
+      "tema": "Cómo comprobar los permisos de una aplicación de teclado",
+      "estado": "pendiente_preflight"
+    },
+    {
+      "canal": "alerta_binaria",
+      "tema": "Por qué debes separar los dispositivos IoT de tu red principal",
+      "estado": "pendiente_preflight"
+    },
+    {
+      "canal": "alerta_binaria",
+      "tema": "CES 2027: privacidad y seguridad de las tecnologías presentadas",
+      "estado": "pendiente_evento"
+    },
+    {
+      "canal": "alerta_binaria",
+      "tema": "Cómo revocar el acceso de aplicaciones conectadas a tus cuentas",
+      "estado": "pendiente_preflight"
+    },
+    {
+      "canal": "alerta_binaria",
+      "tema": "Qué hacer antes de vender tu antiguo reloj inteligente",
+      "estado": "pendiente_preflight"
+    }
+  ]
+}

@@ -41,6 +41,13 @@ CATEGORIAS={
                "Computer data storage","Data backup"),
     "empleo": ("Laptop computers","People with smartphones"),
     "embarque": ("Boarding passes","Passports"),
+    "camaras": ("Surveillance cameras","Security cameras","IP cameras"),
+    "juguetes": ("Robot toys","Electronic toys","Toy robots"),
+    "consolas": ("Video game consoles","Home video game consoles"),
+    "llaves": ("Security tokens","Two-factor authentication","YubiKey"),
+    "robots": ("Robotic vacuum cleaners","Domestic robots","Robot vacuum cleaners"),
+    "relojes": ("Smartwatches","Wearable computers","Smart watches"),
+
 }
 
 # La pertenencia a una categoría de Commons es insuficiente:
@@ -71,6 +78,13 @@ PALABRAS_VISUALES={
     "copias": ("disk","hard drive","usb","storage","ssd"),
     "empleo": ("laptop","computer","smartphone","phone","interview"),
     "embarque": ("boarding pass","passport","ticket","airport"),
+    "camaras": ("security camera","surveillance camera","ip camera","cctv","webcam","camera"),
+    "juguetes": ("robot toy","robotic toy","electronic toy","toy robot","remote control toy"),
+    "consolas": ("game console","gaming console","video game console","playstation","nintendo switch","xbox"),
+    "llaves": ("yubikey","fido","security key","authentication token","hardware token","usb security"),
+    "robots": ("roomba","robot vacuum","robotic vacuum","vacuum robot","cleaning robot"),
+    "relojes": ("smartwatch","smart watch","apple watch","fitness watch","wearable watch"),
+
 }
 # No contextualizar incidentes reales como ejemplos ficticios de fraude.
 EXCLUIDOS_ADICIONALES=(

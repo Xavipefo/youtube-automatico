@@ -23,6 +23,8 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
+      BV113_ACTIVO: "1"
+      BV120_EXIGIR_DISTINTAS: "1"
     steps:
       - uses: actions/checkout@v4
         with:
@@ -31,6 +33,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Restaurar bancos ya validados y con licencia
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: .cache/banco_visual_v1/alerta_binaria
+          key: bv113-alerta_binaria-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            bv113-alerta_binaria-${{ runner.os }}-
       - name: Validar licencia, dominio y banco fotográfico seguro
         env:
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
@@ -42,5 +52,12 @@ jobs:
           python preflight_visual_ab80.py
           export AB_TEMA_PRUEBA="Por qué debes separar los dispositivos IoT de tu red principal"
           python preflight_visual_ab80.py
+      - name: Guardar bancos tras comprobación
+        if: success()
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: .cache/banco_visual_v1/alerta_binaria
+          key: bv113-alerta_binaria-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Solicitar dos Shorts privados con control de duplicados
         run: python recuperar_shorts_ab_fotos_enero_2027.py

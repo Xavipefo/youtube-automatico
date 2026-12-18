@@ -2956,6 +2956,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-12-18T11:15:37.470035+00:00",
+      "youtube_id": "dqdD9GwWdCk",
+      "url": "https://www.youtube.com/watch?v=dqdD9GwWdCk",
+      "tema": "Qué datos puede recopilar un robot doméstico",
+      "titulo": "Qué datos puede recopilar un robot doméstico",
+      "grupo": "B",
+      "variante": "sin_minijuego",
+      "modo_elegido": "sin",
+      "asignacion": "pausa_temporal_minijuego",
+      "segundos": 34.145,
+      "fotos_diferentes": 4,
+      "fotogramas_escenas": 13,
+      "privacidad": "private",
+      "run_id": "50283176082",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

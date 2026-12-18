@@ -132,6 +132,43 @@ BUSQUEDAS={
         ("text messaging", ("messaging","text")),
         ("SMS", ("sms",)),
     ),
+    "camaras": (
+        ("surveillance camera", ("surveillance","camera")),
+        ("security camera", ("security","camera")),
+        ("IP camera", ("ip camera","camera")),
+        ("CCTV camera", ("cctv","camera")),
+    ),
+    "juguetes": (
+        ("robot toy", ("robot","toy")),
+        ("electronic toy", ("toy","electronic")),
+        ("robotic toy", ("robot","toy")),
+        ("remote controlled toy", ("toy","remote")),
+    ),
+    "consolas": (
+        ("video game console", ("console","game")),
+        ("Nintendo Switch console", ("switch","console")),
+        ("Xbox console", ("xbox","console")),
+        ("PlayStation console", ("playstation","console")),
+    ),
+    "llaves": (
+        ("YubiKey", ("yubikey",)),
+        ("FIDO security key", ("fido","security key")),
+        ("USB security key", ("security key","usb")),
+        ("hardware authentication token", ("token","authentication")),
+    ),
+    "robots": (
+        ("robot vacuum cleaner", ("robot","vacuum")),
+        ("Roomba vacuum", ("roomba","vacuum")),
+        ("robotic vacuum", ("robotic","vacuum")),
+        ("domestic cleaning robot", ("robot","cleaning")),
+    ),
+    "relojes": (
+        ("smartwatch", ("smartwatch","smart watch")),
+        ("smart watch", ("smart watch","smartwatch")),
+        ("fitness smart watch", ("fitness","smartwatch")),
+        ("wearable smart watch", ("smartwatch","wearable")),
+    ),
+
 }
 
 

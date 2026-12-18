@@ -103,9 +103,11 @@
       "formato": "short",
       "fecha": "2027-01-07",
       "hora": "19:30",
-      "tema": "Cómo funcionan los radiotelescopios",
+      "tema": "Cómo combinan señales los radiotelescopios mediante interferometría",
       "publicacion_automatica": false,
-      "privacidad": "private"
+      "privacidad": "private",
+      "tema_original_calendario": "Cómo funcionan los radiotelescopios",
+      "sustitucion_motivo": "Ya existe como Short generado en el historial; alternativa sobre interferometría para evitar vídeo duplicado"
     },
     {
       "canal": "dato_nebular",
@@ -196,6 +198,13 @@
       "tema": "Cómo se forman las columnas naturales de basalto",
       "publicacion_automatica": false,
       "privacidad": "private"
+    }
+  ],
+  "sustituciones": [
+    {
+      "original": "Cómo funcionan los radiotelescopios",
+      "nuevo": "Cómo combinan señales los radiotelescopios mediante interferometría",
+      "motivo": "Short original ya incluido en historial; nueva explicación sobre interferometría, no una copia"
     }
   ]
 }

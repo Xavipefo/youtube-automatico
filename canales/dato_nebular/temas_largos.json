@@ -1002,5 +1002,63 @@
       "neutron star pulsar",
       "stellar mass black hole"
     ]
+  },
+  {
+    "id": "enero-2027-estrella-belen",
+    "tema": "La estrella de Belén: astronomía, historia y los misterios del cielo antiguo",
+    "enfoque": "Separar fuentes históricas y religiosidad de posibles hipótesis astronómicas (conjunciones, cometas, novas), sin presentar como probado ningún fenómeno concreto; cronologías y observación del cielo antiguo.",
+    "capitulos": [
+      "El relato antiguo y sus fuentes",
+      "Cómo observaban el firmamento las civilizaciones antiguas",
+      "El movimiento de los planetas y las conjunciones",
+      "Cometas y fenómenos luminosos históricos",
+      "Novas, supernovas y límites de las crónicas",
+      "Qué permite calcular la astronomía moderna",
+      "Hipótesis, incertidumbres y conocimiento histórico"
+    ],
+    "busquedas_visuales": [
+      "night sky stars telescope",
+      "planetary conjunction night sky",
+      "ancient astronomy star map",
+      "comet astrophotography"
+    ],
+    "busquedas_capitulos": [
+      "ancient star maps",
+      "ancient astronomical instruments",
+      "planetary conjunction Jupiter Saturn",
+      "comet photograph sky",
+      "supernova remnant image",
+      "planetarium star map",
+      "night sky milky way"
+    ]
+  },
+  {
+    "id": "enero-2027-oceanos-hielo",
+    "tema": "Los mundos de hielo del sistema solar: Europa, Encélado y los océanos ocultos",
+    "enfoque": "Distinguir observaciones de Europa y Encélado, evidencia gravitatoria y magnética de océanos subterráneos, géiseres de Encélado, calentamiento de marea, misiones de exploración y búsqueda indirecta de habitabilidad sin afirmar vida detectada.",
+    "capitulos": [
+      "Los satélites helados de los planetas gigantes",
+      "Europa: superficie, océano y campos magnéticos",
+      "Encélado y sus géiseres de agua y hielo",
+      "La energía de las fuerzas de marea",
+      "Qué instrumentos buscan océanos ocultos",
+      "Europa Clipper y la exploración del hielo",
+      "Habitabilidad no significa vida confirmada"
+    ],
+    "busquedas_visuales": [
+      "Jupiter moon Europa NASA",
+      "Saturn moon Enceladus Cassini",
+      "Europa ice surface fractures",
+      "Enceladus plumes"
+    ],
+    "busquedas_capitulos": [
+      "Jupiter Europa moon NASA image",
+      "Europa ice ridges close up",
+      "Enceladus geysers Cassini image",
+      "tidal forces diagram",
+      "NASA spacecraft Europa Clipper",
+      "Europa Clipper spacecraft artist concept",
+      "Enceladus plume ice particles"
+    ]
   }
 ]

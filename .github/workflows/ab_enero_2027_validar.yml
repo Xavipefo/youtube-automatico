@@ -1,0 +1,41 @@
+name: "AB-ENERO-2027 - Validar Shorts y bancos sin generar"
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/ab_enero_2027_validar.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ab-enero-2027-validar
+  cancel-in-progress: false
+
+jobs:
+  validar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Dependencia de fotografia
+        run: python -m pip install --disable-pip-version-check "Pillow==11.3.0"
+      - name: Sintaxis Python de lanzador y bancos
+        run: |
+          python -m py_compile producir_enero_ab_2027.py \
+            test_ab_enero_2027.py clasificacion_visual_ab83.py \
+            imagenes_tematicas_alerta_ab42.py imagenes_commons_alerta_ab43.py \
+            categorias_commons_alerta_ab43.py preflight_visual_ab80.py
+      - name: Pruebas de catalogo, privacidad, imagenes y regresiones
+        run: |
+          python -m unittest -v test_ab_enero_2027 test_navidad_2026 \
+            test_ab87_respaldos test_bv125_despacho
+      - name: Validar plan, no enviar solicitudes
+        run: python producir_enero_ab_2027.py --validar

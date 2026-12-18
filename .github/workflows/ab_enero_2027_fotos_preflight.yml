@@ -1,0 +1,62 @@
+name: "AB-ENERO-2027 - Preflight fotos WiFi y consolas sin generar"
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/ab_enero_2027_fotos_preflight.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ab-enero-2027-bancos-fotos
+  cancel-in-progress: false
+
+jobs:
+  comprobar_bancos:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+      BV120_EXIGIR_DISTINTAS: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Instalar bibliotecas sin preparar voz o vídeo
+        run: python -m pip install --disable-pip-version-check "Pillow==11.3.0" requests
+      - name: Verificar licencias y coherencia de 4 fotos por tema
+        shell: bash
+        run: |
+          set +e
+          export AB_TEMA_PRUEBA="Cómo configurar una consola infantil de forma segura"
+          python preflight_visual_ab80.py
+          consola=$?
+          export AB_TEMA_PRUEBA="Por qué debes separar los dispositivos IoT de tu red principal"
+          python preflight_visual_ab80.py
+          wifi=$?
+          echo "Consola preflight=$consola WiFi preflight=$wifi"
+          if [ "$consola" -ne 0 ] || [ "$wifi" -ne 0 ]; then
+            echo "::error::Faltan fotos aprobadas para uno o ambos Shorts; no activar producción"
+            exit 1
+          fi
+      - name: Conservar banco validado de forma reutilizable
+        if: always()
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: .cache/banco_visual_v1/alerta_binaria
+          key: bv113-alerta_binaria-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Guardar diagnóstico de imágenes, sin difundir fotos
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ab-enero-preflight-fotos
+          path: videos/preflight_ab80/manifest.json
+          retention-days: 10
+          if-no-files-found: ignore

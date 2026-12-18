@@ -793,6 +793,9 @@ def respaldo_especifico(tema):
         original.normalizar("Cómo reconocer un falso servicio de atención al cliente por redes"): GUION_SOPORTE_REDES_AB98,
         original.normalizar("Cómo comprobar el dominio de una tienda online"): GUION_DOMINIO_TIENDA_AB101,
     }
+    # AB-ENERO-2027: fallo real 50276213724; guion específico sobre
+    # menores y juguetes IoT, sin afirmaciones de vulneraciones concretas.
+    ab98[original.normalizar("Cómo proteger los datos de los niños en juguetes conectados")] = "¿Ese juguete conectado pide crear una cuenta para tu hijo? Algunos juguetes infantiles recopilan voz, ubicación o datos personales mediante aplicaciones. Antes de conectarlo, identifica al fabricante y lee qué información recoge y por qué. Comprueba los permisos, el acceso al micrófono y las opciones de privacidad. Usa una contraseña exclusiva, instala actualizaciones oficiales y desactiva funciones innecesarias. Evita compartir nombres o fotografías de niños en perfiles públicos vinculados al juguete. Si no puedes controlar los datos, desconecta el juguete y consulta la política del fabricante."
     # AB-87: respaldos editoriales de los tres fallos reales del lote semanal.
     ab98.update({
         original.normalizar("Cómo detectar una oferta falsa en una tienda online"): "¿Esa oferta de una tienda online parece demasiado buena? Una tienda falsa puede copiar fotografías y precios de comercios conocidos. Busca opiniones independientes y comprueba quién vende realmente el producto. Compara el precio con otras tiendas antes de comprar. Revisa el dominio, las condiciones de devolución y los datos de contacto. Evita pagar mediante transferencias a desconocidos si no puedes verificar al vendedor. Si ya pagaste y sospechas un engaño, contacta con tu banco y conserva los justificantes.",

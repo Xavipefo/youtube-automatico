@@ -1366,5 +1366,53 @@
         "texto": "Si sospechas que una estafa ha afectado a tus cuentas, actúa desde un dispositivo de confianza. Cambia las contraseñas comprometidas y revisa las sesiones activas. Si compartiste datos de pago, contacta con tu entidad bancaria mediante sus canales oficiales. Conserva los mensajes, recibos y capturas que permitan documentar lo ocurrido, sin difundir enlaces fraudulentos. En España, INCIBE ofrece orientación sobre incidentes de ciberseguridad. Desconfía de quien prometa recuperar dinero o cuentas a cambio de un nuevo pago. La respuesta debe ajustarse a los datos que realmente quedaron expuestos."
       }
     ]
+  },
+  {
+    "id": "enero-2027-hogar-inteligente-privacidad",
+    "tema": "El hogar inteligente bajo vigilancia: cómo proteger tus dispositivos y tu privacidad",
+    "visual_tema": "smart home security cameras wifi router connected devices",
+    "resumen": "Guía completa de seguridad y privacidad de cámaras, asistentes, robots domésticos, redes Wi-Fi, cuentas y datos, con criterios verificables y respuesta ante incidentes.",
+    "fuentes": [
+      "https://www.incibe.es/ciudadania",
+      "https://www.cisa.gov/secure-our-world",
+      "https://www.nist.gov/privacy-framework"
+    ],
+    "capitulos": [
+      {
+        "titulo": "Qué dispositivos forman el hogar conectado",
+        "texto": "Empieza por reconocer qué has conectado a internet: cámaras, televisores, enchufes, timbres y asistentes. Cada dispositivo puede intercambiar datos con aplicaciones, fabricantes y servicios en la nube. El riesgo no significa que todos espíen por igual, sino que sus funciones pueden ampliar la información disponible sobre tu hogar. Comprueba qué cuentas utilizas, quién puede ver cada dispositivo y dónde se almacenan los registros. Anota marca y modelo para consultar las actualizaciones oficiales. Evita aceptar permisos que no sean necesarios para la función que necesitas.",
+        "consejo": "Revisa los ajustes oficiales, reduce permisos innecesarios y protege tus cuentas."
+      },
+      {
+        "titulo": "Qué información puede recopilarse",
+        "texto": "Una cámara podría registrar imagen y sonido; un termostato, horarios de uso; y un altavoz, activaciones o solicitudes. La recogida efectiva depende del producto y de su configuración, por lo que conviene consultar su política de privacidad antes de instalarlo. Revisa si los datos se procesan localmente o se envían a servidores externos. Busca opciones para borrar el historial y limitar la conservación. Desconfía de aplicaciones que solicitan contactos, ubicación o micrófono sin una relación clara con su propósito. No presupongas que apagar la pantalla detiene toda comunicación.",
+        "consejo": "Revisa los ajustes oficiales, reduce permisos innecesarios y protege tus cuentas."
+      },
+      {
+        "titulo": "Proteger la red doméstica",
+        "texto": "Empieza por actualizar el router y proteger su panel de administración con una contraseña distinta de la de la red inalámbrica. Usa cifrado de red compatible y desactiva accesos remotos que no necesites. Si tu router lo permite, crea una red separada para dispositivos domésticos conectados. Esa separación reduce el acceso directo a equipos personales, aunque no sustituye otras protecciones. Comprueba qué aparatos aparecen conectados y retira los desconocidos después de verificar que no son dispositivos legítimos de tu casa. Conserva una copia de la configuración segura del router.",
+        "consejo": "Revisa los ajustes oficiales, reduce permisos innecesarios y protege tus cuentas."
+      },
+      {
+        "titulo": "Cuentas y autenticación",
+        "texto": "No reutilices contraseñas entre el fabricante de una cámara, tu correo y otras aplicaciones. Un gestor de contraseñas puede ayudarte a crear claves únicas. Activa la verificación en dos pasos cuando el servicio la permita. Revisa quién tiene acceso compartido y retira permisos de personas o cuentas que ya no los necesiten. Desconfía de correos que te piden iniciar sesión mediante un enlace urgente para evitar un supuesto apagado del dispositivo. Abre siempre la aplicación legítima o la dirección oficial por tu cuenta antes de introducir credenciales.",
+        "consejo": "Revisa los ajustes oficiales, reduce permisos innecesarios y protege tus cuentas."
+      },
+      {
+        "titulo": "Actualizaciones y fin del soporte",
+        "texto": "Los fabricantes pueden publicar actualizaciones para corregir fallos de seguridad. Antes de comprar, comprueba si el producto recibe parches y cuál es su periodo de soporte declarado. Activa las actualizaciones automáticas cuando sean fiables y revisa sus avisos. Un dispositivo sin soporte puede seguir funcionando, pero aumenta la incertidumbre sobre errores nuevos que no se corregirán. No instales archivos de firmware recibidos por mensajes de desconocidos. Si el fabricante deja de mantener el aparato, valora retirarlo de internet o sustituirlo según su función y riesgo.",
+        "consejo": "Revisa los ajustes oficiales, reduce permisos innecesarios y protege tus cuentas."
+      },
+      {
+        "titulo": "Cámaras, micrófonos y permisos",
+        "texto": "En las cámaras inteligentes revisa quién puede acceder a la retransmisión, si se graba audio y cuánto tiempo permanecen disponibles los vídeos. Desactiva el micrófono cuando no sea necesario y utiliza cubiertas físicas si resultan apropiadas. En el móvil, abre la configuración de aplicaciones para revisar los permisos de cámara, micrófono y ubicación. Los menús exactos varían según el sistema. Reduce los accesos compartidos y crea cuentas individuales cuando sea posible. Un indicador luminoso puede resultar útil, pero no garantiza por sí solo privacidad ni seguridad.",
+        "consejo": "Revisa los ajustes oficiales, reduce permisos innecesarios y protege tus cuentas."
+      },
+      {
+        "titulo": "Responder a un incidente y mejorar hábitos",
+        "texto": "Si detectas accesos que no reconoces, desconecta temporalmente el dispositivo de la red mientras verificas la situación. Cambia las contraseñas desde el servicio oficial, revoca sesiones abiertas y revisa el correo asociado. Comprueba si hay actualizaciones y conserva evidencias sin compartir imágenes privadas. Contacta con el fabricante o un servicio especializado si persisten problemas. Para proteger tu casa a largo plazo, revisa cada cierto tiempo las aplicaciones instaladas, los permisos, la red de invitados y la lista de dispositivos conectados. La prevención requiere hábitos constantes, no una configuración única.",
+        "consejo": "Revisa los ajustes oficiales, reduce permisos innecesarios y protege tus cuentas."
+      }
+    ]
   }
 ]

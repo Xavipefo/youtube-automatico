@@ -20,6 +20,7 @@ jobs:
     env:
       PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
       BV120_EXIGIR_DISTINTAS: "1"
+      BV113_ACTIVO: "1"
     steps:
       - uses: actions/checkout@v4
         with:

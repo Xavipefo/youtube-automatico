@@ -1,7 +1,5 @@
-Solicitud aprobada: semana 2027-01-04 a 2027-01-10. Lote AB, primer Short.
+Solicitud aprobada 4-10 enero 2027: recuperar SOLO cámara inteligente tras fallo de categoría visual.
 manifest=planes/manifest_short_2027_01_04_10.json
-canal=alerta_binaria
-formato=short
 modo_minijuego=sin
 tema_prueba=Qué debes comprobar antes de conectar una cámara inteligente
 privacidad=private
@@ -9,4 +7,6 @@ publicacion_automatica=false
 publicidad=false
 afiliacion=false
 no_publicar_ni_programar=true
-idempotencia=ab-enero-2027-inicio-camara-01
+idempotencia=ab-enero-2027-camara-preflight-categorias-reparadas-02
+fallo_previo=50272938634:AB-80 sin categoria segura; no se genero video ni subio a YouTube
+validacion_previa=50273510294

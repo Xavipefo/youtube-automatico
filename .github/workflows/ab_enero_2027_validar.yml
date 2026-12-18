@@ -1,3 +1,4 @@
+# Verificar fallback narrativo antes de repetir fallo 50276213724; sin produccion.
 # Revalidacion tras ajustar ejemplos fotograficos; no genera Shorts.
 name: "AB-ENERO-2027 - Validar Shorts y bancos sin generar"
 on:

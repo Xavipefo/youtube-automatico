@@ -2758,6 +2758,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-12-18T10:19:59.830775+00:00",
+      "youtube_id": "Lq5b16s4tFU",
+      "url": "https://www.youtube.com/watch?v=Lq5b16s4tFU",
+      "tema": "Cómo detectar una falsa tarjeta regalo digital",
+      "titulo": "Cómo detectar una falsa tarjeta regalo digital",
+      "grupo": "B",
+      "variante": "sin_minijuego",
+      "modo_elegido": "sin",
+      "asignacion": "pausa_temporal_minijuego",
+      "segundos": 31.277,
+      "fotos_diferentes": 4,
+      "fotogramas_escenas": 12,
+      "privacidad": "private",
+      "run_id": "50274424235",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

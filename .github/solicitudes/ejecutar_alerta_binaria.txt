@@ -1,12 +1,15 @@
-Solicitud aprobada 4-10 enero 2027: recuperar SOLO cámara inteligente tras fallo de categoría visual.
+Solicitud autorizada: reponer únicamente Short fallido de juguetes conectados (semana 2027-01-04 a 2027-01-10).
 manifest=planes/manifest_short_2027_01_04_10.json
+canal=alerta_binaria
+formato=short
 modo_minijuego=sin
-tema_prueba=Qué debes comprobar antes de conectar una cámara inteligente
+tema_prueba=Cómo proteger los datos de los niños en juguetes conectados
 privacidad=private
+no_publicar_ni_programar=true
 publicacion_automatica=false
 publicidad=false
 afiliacion=false
-no_publicar_ni_programar=true
-idempotencia=ab-enero-2027-camara-preflight-categorias-reparadas-02
-fallo_previo=50272938634:AB-80 sin categoria segura; no se genero video ni subio a YouTube
-validacion_previa=50273510294
+fallo_verificado=50276213724:AB-35-guion-111-palabras-no-apto-sin-subida
+respaldo_corregido_commit=0c8525bfd56667e4213bf98d8f4f9377899154ac
+test_validacion=50277381949-success
+reintento_unico_idempotencia=ab-enero-2027-juguetes-corregido-20261218

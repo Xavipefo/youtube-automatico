@@ -58,5 +58,19 @@ class TestABenero2027(unittest.TestCase):
         self.assertIn("'privacyStatus': 'private'", Path("subir_youtube.py").read_text(encoding="utf-8"))
 
 
+    def test_respaldo_juguetes_conectados_sin_plantillas(self):
+        import generar_guion_alerta_resistente as ab
+        tema="Cómo proteger los datos de los niños en juguetes conectados"
+        texto=ab.respaldo_especifico(tema)
+        self.assertIsNotNone(texto)
+        self.assertTrue(70 <= len(texto.split()) <= 100)
+        self.assertTrue(ab.candidato_valido(tema,texto))
+        self.assertEqual(len(ab.dividir_frases(texto)),7)
+        from unittest.mock import patch
+        with patch.object(ab,"VALIDO_ORIGINAL",side_effect=RuntimeError(
+                "No se consiguió generar un guion válido tras 4 intentos")):
+            self.assertEqual(ab.generar_guion_valido_resistente(
+                tema,"","alerta_binaria",ab.original.FRASES["alerta_binaria"][0]),texto)
+
 if __name__ == "__main__":
     unittest.main()

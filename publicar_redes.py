@@ -222,6 +222,7 @@ def ejecutar(
 # ==========================================
 
 def subir_a_cloudinary(canal):
+    raise RuntimeError("SEGURIDAD: ruta externa deshabilitada hasta validar evidencia y destino")
 
     # Esta funcion solo se ejecutara
     # si Instagram vuelve a activarse.

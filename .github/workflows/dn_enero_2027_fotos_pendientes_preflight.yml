@@ -1,0 +1,65 @@
+name: "DN-ENERO - Validar multimedia de Shorts pendientes (sin producción)"
+on:
+  pull_request:
+    paths:
+      - "familias_visuales_dn122.py"
+      - "ilustraciones_dn110.py"
+      - "test_dn_enero_2027_fotos_pendientes.py"
+      - ".github/workflows/dn_enero_2027_fotos_pendientes_preflight.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pruebas:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install --disable-pip-version-check "Pillow==11.3.0"
+      - run: python -m unittest -v test_dn_enero_2027_fotos_pendientes test_dn108_busquedas test_dn104_preflight_visual
+  multimedia:
+    needs: pruebas
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        include:
+          - id: juguetes
+            tema: "La ciencia detrás de los juguetes magnéticos"
+          - id: oro
+            tema: "Por qué el oro tiene su característico color"
+          - id: rayos
+            tema: "Cómo se detectan las partículas de los rayos cósmicos"
+          - id: tardigrados
+            tema: "Cómo sobreviven los tardígrados en condiciones extremas"
+          - id: degeneracion
+            tema: "Qué es la materia degenerada de las enanas blancas"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install --disable-pip-version-check "Pillow==11.3.0"
+      - name: Exigir tres imágenes pertinentes con licencias verificadas
+        env:
+          TEMA: ${{ matrix.tema }}
+          BV120_EXIGIR_DISTINTAS: "1"
+        run: python preparacion_visual_dn45.py --tema "$TEMA" --max-temas 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dn-enero-preflight-${{ matrix.id }}
+          path: |
+            videos/preflight_visual_dn45.json
+            videos/imagenes_dn45_preflight/
+          if-no-files-found: ignore
+          retention-days: 7

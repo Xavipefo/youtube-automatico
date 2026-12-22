@@ -800,6 +800,8 @@ def main():
 
     from seguridad_multimedia import exigir_evidencia
     exigir_evidencia(VIDEO, "dato_nebular", "largo")
+    from seguridad_multimedia import exigir_miniatura
+    exigir_miniatura(VIDEO, MINIATURA, "dato_nebular", "largo")
 
     media = MediaFileUpload(
         str(VIDEO),

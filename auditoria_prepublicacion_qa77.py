@@ -120,6 +120,14 @@ def detectar_errores(canal,formato,raiz=RAIZ):
             continue
         if not f.get("titulo") or not f.get("fuente"):
             errores.append("Fotografía sin título o fuente")
+    # Una aprobación basada únicamente en títulos no demuestra seguridad visual.
+    # Exigir evidencia de análisis de píxeles antes de cualquier subida.
+    from seguridad_multimedia import validar_evidencia
+    evidencia = (raiz / "videos/informe_seguridad_multimedia.json" if formato=="short"
+                 else raiz / ("videos_largos_alerta/trabajo/informe_seguridad_multimedia.json"
+                              if canal=="alerta_binaria"
+                              else "videos_largos/trabajo/informe_seguridad_multimedia.json"))
+    errores.extend(validar_evidencia(evidencia, canal, formato))
     return {
         "version":"QA-77","canal":canal,"formato":formato,
         "estado":"bloqueado" if errores else "apto_para_revision_privada",

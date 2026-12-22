@@ -571,6 +571,7 @@ jobs:
       - name: Seguridad multimedia - análisis real previo a aprobación
         env:
           MEDIA_QA_HMAC_KEY: ${{ secrets.MEDIA_QA_HMAC_KEY }}
+          MEDIA_QA_QUARANTINE_DIR: .media_quarantine
         run: |
           rm -f videos/informe_seguridad_multimedia.json
           python -m pip install nudenet sentence-transformers opencv-python-headless

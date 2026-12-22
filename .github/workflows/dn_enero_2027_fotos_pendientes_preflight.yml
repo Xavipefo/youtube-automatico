@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - "familias_visuales_dn122.py"
+      - "ilustraciones_dn110.py"
       - "test_dn_enero_2027_fotos_pendientes.py"
       - ".github/workflows/dn_enero_2027_fotos_pendientes_preflight.yml"
   workflow_dispatch:
@@ -36,6 +37,8 @@ jobs:
             tema: "Cómo se detectan las partículas de los rayos cósmicos"
           - id: tardigrados
             tema: "Cómo sobreviven los tardígrados en condiciones extremas"
+          - id: degeneracion
+            tema: "Qué es la materia degenerada de las enanas blancas"
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:

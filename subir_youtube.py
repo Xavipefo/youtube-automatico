@@ -760,6 +760,9 @@ def main():
     # SUBIR VIDEO
     # ======================================
 
+    from seguridad_multimedia import exigir_evidencia
+    exigir_evidencia(VIDEO, canal, "short")
+
     media = MediaFileUpload(
         str(VIDEO),
         mimetype='video/mp4',

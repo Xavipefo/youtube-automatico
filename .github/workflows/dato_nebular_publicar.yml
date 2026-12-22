@@ -31,6 +31,7 @@ jobs:
     env:
       CANAL: dato_nebular
       BV113_ACTIVO: "1"
+      MEDIA_QA_QUARANTINE_DIR: .media_quarantine
       BV120_EXIGIR_DISTINTAS: "1"
       FORMATO_NEBULAR: cientifico
       DN45_IMAGE_FIRST: "1"
@@ -46,6 +47,9 @@ jobs:
         with:
           ref: main
           persist-credentials: true
+
+      - name: Recuperar cuarentena persistente
+        run: bash sincronizar_cuarentena.sh pull
 
       - name: Configurar Python
         uses: actions/setup-python@v5
@@ -640,6 +644,10 @@ jobs:
           python -m pip install nudenet sentence-transformers opencv-python-headless
           test -d "${MEDIA_QA_QUARANTINE_DIR:-.media_quarantine}"
           python auditar_multimedia_integral.py --video videos/short.mp4 --escenas videos/mapa_narracion_seguridad.json --registro "${MEDIA_QA_QUARANTINE_DIR:-.media_quarantine}" --canal dato_nebular --formato short --salida videos/informe_seguridad_multimedia.json
+
+      - name: Persistir nuevos bloqueos multimedia
+        if: always()
+        run: bash sincronizar_cuarentena.sh push
 
       - name: QA-77 - Bloquear imágenes científicas de otro tema
         run: |

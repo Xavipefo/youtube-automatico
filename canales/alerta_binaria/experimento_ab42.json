@@ -3132,6 +3132,28 @@
       "duracion_media_s_48h": null,
       "porcentaje_medio_visto_48h": null,
       "suscriptores_48h": null
+    },
+    {
+      "fecha_creacion_utc": "2026-12-22T23:07:01.658428+00:00",
+      "youtube_id": "L85ahn0QlyQ",
+      "url": "https://www.youtube.com/watch?v=L85ahn0QlyQ",
+      "tema": "Cómo configurar una consola infantil de forma segura",
+      "titulo": "Cómo configurar una consola infantil de forma segura",
+      "grupo": "B",
+      "variante": "sin_minijuego",
+      "modo_elegido": "sin",
+      "asignacion": "pausa_temporal_minijuego",
+      "segundos": 33.762,
+      "fotos_diferentes": 4,
+      "fotogramas_escenas": 13,
+      "privacidad": "private",
+      "run_id": "51193035274",
+      "fecha_publica": null,
+      "visualizaciones_48h": null,
+      "se_quedaron_pct_48h": null,
+      "duracion_media_s_48h": null,
+      "porcentaje_medio_visto_48h": null,
+      "suscriptores_48h": null
     }
   ]
 }

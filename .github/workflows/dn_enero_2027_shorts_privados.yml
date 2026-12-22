@@ -113,3 +113,5 @@ jobs:
           if missing:
               raise SystemExit("DN-ENERO: faltan subidas verificadas; no autorizar largos: "+str(missing))
           PY
+
+# Solicitud autorizada: reanudar lote privado pendiente 2026-12-23.

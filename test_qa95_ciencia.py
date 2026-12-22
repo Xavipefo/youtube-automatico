@@ -60,7 +60,9 @@ class QA95(unittest.TestCase):
             self.assertGreaterEqual(len(informe["errores"]),3)
             guion.write_text(GUION_APTO,encoding="utf-8")
             informe=detectar_errores("dato_nebular","short",base)
-            self.assertEqual("apto_para_revision_privada",informe["estado"])
+            self.assertEqual("bloqueado",informe["estado"])
+            self.assertTrue(informe["errores"])
+            self.assertTrue(all(e.startswith("SEGURIDAD:") for e in informe["errores"]))
             self.assertFalse(informe["revisado_por_persona"])
 
 

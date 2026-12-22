@@ -82,6 +82,11 @@ def _leer(origen,tema):
             raise ValueError("Archivo de banco no válido")
         if hashlib.sha256(p.read_bytes()).hexdigest()!=foto["sha256"]:
             raise ValueError("Banco modificado")
+        from seguridad_cuarentena import exigir_no_cuarentena
+        registro = os.environ.get("MEDIA_QA_QUARANTINE_DIR")
+        if not registro:
+            raise ValueError("Registro de cuarentena obligatorio para banco visual")
+        exigir_no_cuarentena(p, registro)
     return data,nombres
 
 def _copiar(origen,destino,nombres):

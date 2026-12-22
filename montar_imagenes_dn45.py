@@ -952,6 +952,8 @@ def montar(tema,guion,duracion):
         "relevancia_escenas_dn50": __import__("relevancia_escenas_dn50").resumen(plan,fotos,indices,tema=tema),
         "limitacion":"Título, licencia y palabras clave no certifican la imagen. Revisar manualmente.",
     }
+    from mapa_narracion_seguridad import guardar_mapa
+    guardar_mapa(destino, subtitles, VIDEOS/"mapa_narracion_seguridad.json")
     INFORME.write_text(json.dumps(reporte,ensure_ascii=False,indent=2)+"\n",
                        encoding="utf-8")
     recursos_externos=[x for x in recursos if x["origen"]!="generado_localmente"]

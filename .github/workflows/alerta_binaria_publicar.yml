@@ -38,6 +38,7 @@ jobs:
     env:
       CANAL: alerta_binaria
       BV113_ACTIVO: "1"
+      MEDIA_QA_QUARANTINE_DIR: .media_quarantine
       BV120_EXIGIR_DISTINTAS: "1"
 
     steps:
@@ -51,6 +52,9 @@ jobs:
         with:
           ref: main
           persist-credentials: true
+
+      - name: Recuperar cuarentena persistente
+        run: bash sincronizar_cuarentena.sh pull
 
       - name: Configurar Python
         uses: actions/setup-python@v5
@@ -567,6 +571,20 @@ jobs:
             --video videos/short.mp4 \
             --orientacion vertical --minimo 10 --maximo 180 \
             --informe videos/auditoria_audiovisual.json
+
+      - name: Seguridad multimedia - análisis real previo a aprobación
+        env:
+          MEDIA_QA_HMAC_KEY: ${{ secrets.MEDIA_QA_HMAC_KEY }}
+          MEDIA_QA_QUARANTINE_DIR: .media_quarantine
+        run: |
+          rm -f videos/informe_seguridad_multimedia.json
+          python -m pip install nudenet sentence-transformers opencv-python-headless
+          test -d "${MEDIA_QA_QUARANTINE_DIR:-.media_quarantine}"
+          python auditar_multimedia_integral.py --video videos/short.mp4 --escenas videos/mapa_narracion_seguridad.json --registro "${MEDIA_QA_QUARANTINE_DIR:-.media_quarantine}" --canal alerta_binaria --formato short --salida videos/informe_seguridad_multimedia.json --miniatura videos/miniatura.jpg
+
+      - name: Persistir nuevos bloqueos multimedia
+        if: always()
+        run: bash sincronizar_cuarentena.sh push
 
       - name: QA-77 - Bloquear fotos ajenas y guiones incoherentes
         run: |

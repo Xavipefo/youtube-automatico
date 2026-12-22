@@ -66,3 +66,10 @@ def validar_evidencia(ruta, canal, formato, video=None):
             if any(x in texto for x in PROHIBIDOS):
                 errores.append(f"SEGURIDAD: escena {i} con descripción prohibida")
     return errores
+
+
+def exigir_evidencia(video, canal, formato):
+    video = Path(video)
+    errores = validar_evidencia(video.parent / "informe_seguridad_multimedia.json", canal, formato, video)
+    if errores:
+        raise RuntimeError("; ".join(errores))

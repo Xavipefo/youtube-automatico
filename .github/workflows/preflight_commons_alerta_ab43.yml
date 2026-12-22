@@ -19,7 +19,7 @@ permissions:
 jobs:
   verificar_fotos:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - name: Obtener código
         uses: actions/checkout@v4
@@ -46,12 +46,32 @@ jobs:
           python -m pip install "nudenet==3.4.2"
           mkdir -p .media_quarantine
           python auditar_banco_multimedia.py --banco videos/preflight_ab43 --registro .media_quarantine --salida informe_seguridad_fotos.json
+      - name: Evaluar coherencia semántica real con CLIP
+        env:
+          TEMA_QA: "Cómo identificar un SMS falso de tu banco"
+        run: |
+          python -m pip install "sentence-transformers==3.4.1"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from seguridad_coherencia import Coherencia
+          modelo = Coherencia()
+          fotos = [p for p in Path("videos/preflight_ab43").rglob("*") if p.suffix.lower() in (".png",".jpg",".jpeg",".webp")]
+          if not fotos:
+              raise SystemExit("Sin fotografías")
+          tema = os.environ["TEMA_QA"]
+          resultados = [{"archivo": str(p), "tema": modelo.evaluar(p, tema),
+                         "control_negativo": modelo.evaluar(p, "Una jirafa pastando en una sabana africana")} for p in fotos]
+          Path("informe_coherencia_fotos.json").write_text(json.dumps(resultados, ensure_ascii=False))
+          PY
       - name: Conservar únicamente informe de seguridad
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: informe-seguridad-fotos
-          path: informe_seguridad_fotos.json
+          path: |
+            informe_seguridad_fotos.json
+            informe_coherencia_fotos.json
           if-no-files-found: warn
       - name: Guardar fotos y fuentes
         if: success()

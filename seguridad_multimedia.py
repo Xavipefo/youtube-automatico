@@ -73,3 +73,13 @@ def exigir_evidencia(video, canal, formato):
     errores = validar_evidencia(video.parent / "informe_seguridad_multimedia.json", canal, formato, video)
     if errores:
         raise RuntimeError("; ".join(errores))
+
+
+def exigir_miniatura(video, miniatura, canal, formato):
+    exigir_evidencia(video, canal, formato)
+    datos = json.loads((Path(video).parent / "informe_seguridad_multimedia.json").read_text(encoding="utf-8"))
+    with Path(miniatura).open("rb") as archivo:
+        digest = hashlib.file_digest(archivo, "sha256").hexdigest()
+    portadas = datos.get("miniaturas", [])
+    if not isinstance(portadas, list) or not any(isinstance(p, dict) and p.get("sha256") == digest and p.get("sexual_inapropiado") is False and p.get("relevante_para_narracion") is True for p in portadas):
+        raise RuntimeError("SEGURIDAD: miniatura sin evidencia visual firmada")

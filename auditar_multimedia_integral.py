@@ -70,16 +70,39 @@ def firmar(datos, clave):
     serial = json.dumps(datos, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
     return dict(datos, firma=hmac.new(clave.encode(), serial, hashlib.sha256).hexdigest())
 
+def auditar_miniatura(imagen, narracion, registro, detector, coherencia):
+    digest = exigir_no_cuarentena(imagen, registro)
+    detecciones = detector.detect(str(imagen))
+    if not isinstance(detecciones, list):
+        raise ValueError("Detector inválido")
+    from analizar_seguridad_multimedia import CLASES, UMBRAL
+    for d in detecciones:
+        score = float(d["score"])
+        if not math.isfinite(score) or not 0 <= score <= 1:
+            raise ValueError("Puntuación inválida")
+        if d["class"] in CLASES and score >= UMBRAL:
+            bloquear(imagen, registro, "Miniatura inapropiada")
+            raise ValueError("Miniatura inapropiada")
+    resultado = coherencia.evaluar(imagen, narracion)
+    if not resultado["relevante_para_narracion"] or huella(imagen) != digest:
+        raise ValueError("Miniatura incoherente o modificada")
+    return {"sha256": digest, "sexual_inapropiado": False,
+            "relevante_para_narracion": True, "similitud": resultado["similitud"]}
+
 def main():
     p = argparse.ArgumentParser()
     for nombre in ("video", "escenas", "registro", "canal", "formato", "salida"):
         p.add_argument("--" + nombre, required=True)
+    p.add_argument('--miniatura', action='append', required=True)
     a = p.parse_args()
     salida = Path(a.salida)
     salida.unlink(missing_ok=True)
     from nudenet import NudeDetector
-    datos = auditar(a.video, json.loads(Path(a.escenas).read_text(encoding="utf-8")),
-                    a.registro, a.canal, a.formato, NudeDetector(), Coherencia())
+    escenas = json.loads(Path(a.escenas).read_text(encoding="utf-8"))
+    detector, coherencia = NudeDetector(), Coherencia()
+    datos = auditar(a.video, escenas, a.registro, a.canal, a.formato, detector, coherencia)
+    narracion = " ".join(e["narracion"] for e in escenas)
+    datos["miniaturas"] = [auditar_miniatura(p, narracion, a.registro, detector, coherencia) for p in a.miniatura]
     salida.write_text(json.dumps(firmar(datos, os.environ.get("MEDIA_QA_HMAC_KEY")), ensure_ascii=False), encoding="utf-8")
     # Hasta calibración y revisión independiente, nunca aprobar automáticamente.
     raise SystemExit(3)

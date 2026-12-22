@@ -4,13 +4,16 @@ No sustituye un detector visual: sin verificación de píxeles independiente
 la subida se bloquea, incluso si los metadatos parecen correctos.
 """
 import json
+import hashlib
+import hmac
+import os
 from pathlib import Path
 
 PROHIBIDOS = ("nude", "nudity", "naked", "topless", "breast", "porn", "erotic",
               "desnuda", "desnudo", "pecho descubierto", "sexo explícito",
               "lingerie", "bikini", "underwear", "boudoir")
 
-def validar_evidencia(ruta, canal, formato):
+def validar_evidencia(ruta, canal, formato, video=None):
     ruta = Path(ruta)
     if not ruta.is_file():
         return ["SEGURIDAD: falta análisis visual de píxeles obligatorio"]
@@ -18,7 +21,27 @@ def validar_evidencia(ruta, canal, formato):
         datos = json.loads(ruta.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return ["SEGURIDAD: evidencia visual ilegible"]
+    if not isinstance(datos, dict):
+        return ["SEGURIDAD: evidencia inválida"]
     errores = []
+    clave = os.environ.get("MEDIA_QA_HMAC_KEY", "")
+    firma = datos.get("firma")
+    cuerpo = {k: v for k, v in datos.items() if k != "firma"}
+    serial = json.dumps(cuerpo, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+    if not clave or not isinstance(firma, str) or not hmac.compare_digest(
+        firma, hmac.new(clave.encode(), serial, hashlib.sha256).hexdigest()
+    ):
+        errores.append("SEGURIDAD: evidencia sin firma válida")
+    if video is None:
+        errores.append("SEGURIDAD: archivo final no identificado")
+    else:
+        try:
+            with Path(video).open("rb") as f:
+                digest = hashlib.file_digest(f, "sha256").hexdigest()
+            if digest != datos.get("video_sha256"):
+                errores.append("SEGURIDAD: hash del vídeo no coincide")
+        except OSError:
+            errores.append("SEGURIDAD: vídeo final inaccesible")
     if datos.get("canal") != canal or datos.get("formato") != formato:
         errores.append("SEGURIDAD: evidencia de otro canal o formato")
     if datos.get("analisis_pixeles_real") is not True:

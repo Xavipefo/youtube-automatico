@@ -643,7 +643,7 @@ jobs:
           rm -f videos/informe_seguridad_multimedia.json
           python -m pip install nudenet sentence-transformers opencv-python-headless
           test -d "${MEDIA_QA_QUARANTINE_DIR:-.media_quarantine}"
-          python auditar_multimedia_integral.py --video videos/short.mp4 --escenas videos/mapa_narracion_seguridad.json --registro "${MEDIA_QA_QUARANTINE_DIR:-.media_quarantine}" --canal dato_nebular --formato short --salida videos/informe_seguridad_multimedia.json
+          python auditar_multimedia_integral.py --video videos/short.mp4 --escenas videos/mapa_narracion_seguridad.json --registro "${MEDIA_QA_QUARANTINE_DIR:-.media_quarantine}" --canal dato_nebular --formato short --salida videos/informe_seguridad_multimedia.json --miniatura videos/miniatura.jpg
 
       - name: Persistir nuevos bloqueos multimedia
         if: always()

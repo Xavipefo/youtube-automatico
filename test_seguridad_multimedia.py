@@ -1,4 +1,7 @@
 import json
+import hashlib
+import hmac
+from unittest.mock import patch
 import tempfile
 import unittest
 from pathlib import Path
@@ -14,13 +17,18 @@ class SeguridadMultimediaTests(unittest.TestCase):
 
     def base(self):
         return {"canal":"alerta_binaria","formato":"short","analisis_pixeles_real":True,
-                "resultado":"aprobado","modelo":"detector-test","video_sha256":"abc",
+                "resultado":"aprobado","modelo":"detector-test","video_sha256":hashlib.sha256(b"fixture").hexdigest(),
                 "escenas":[{"sha256":"def","sexual_inapropiado":False,
                             "relevante_para_narracion":True,"descripcion":"cámara doméstica"}]}
 
     def check(self, data):
+        video = self.path.with_suffix(".mp4")
+        video.write_bytes(b"fixture")
+        serial = json.dumps(data, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+        data = dict(data, firma=hmac.new(b"test-key", serial, hashlib.sha256).hexdigest())
         self.path.write_text(json.dumps(data),encoding="utf-8")
-        return validar_evidencia(self.path,"alerta_binaria","short")
+        with patch.dict("os.environ", {"MEDIA_QA_HMAC_KEY": "test-key"}):
+            return validar_evidencia(self.path,"alerta_binaria","short",video)
 
     def test_sin_informe_bloquea(self):
         self.assertTrue(validar_evidencia(self.path,"alerta_binaria","short"))

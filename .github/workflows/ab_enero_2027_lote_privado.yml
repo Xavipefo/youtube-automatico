@@ -89,3 +89,5 @@ jobs:
         with:
           python-version: "3.11"
       - run: python producir_enero_ab_2027.py --inicio 12 --cantidad 6
+
+# Solicitud autorizada: recuperar Shorts pendientes del calendario actualizado.

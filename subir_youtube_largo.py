@@ -598,6 +598,8 @@ def aplicar_miniatura(
 
     try:
 
+        from seguridad_multimedia import exigir_miniatura
+        exigir_miniatura(VIDEO, MINIATURA, "dato_nebular", "largo")
         youtube.thumbnails().set(
             videoId=video_id,
             media_body=MediaFileUpload(

@@ -19,7 +19,7 @@ permissions:
 jobs:
   verificar_fotos:
     runs-on: ubuntu-24.04
-    timeout-minutes: 7
+    timeout-minutes: 15
     steps:
       - name: Obtener código
         uses: actions/checkout@v4
@@ -41,8 +41,20 @@ jobs:
         run: |
           python preflight_commons_alerta_ab43.py \
             --tema "Cómo identificar un SMS falso de tu banco"
-      - name: Guardar fotos y fuentes
+      - name: Auditar fotografías reales con NudeNet
+        run: |
+          python -m pip install "nudenet==3.4.2"
+          mkdir -p .media_quarantine
+          python auditar_banco_multimedia.py --banco videos/preflight_ab43 --registro .media_quarantine --salida informe_seguridad_fotos.json
+      - name: Conservar únicamente informe de seguridad
         if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: informe-seguridad-fotos
+          path: informe_seguridad_fotos.json
+          if-no-files-found: warn
+      - name: Guardar fotos y fuentes
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: ab43-fotos-reales-sms-banco

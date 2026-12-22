@@ -1,0 +1,23 @@
+name: Seguridad multimedia - pruebas aisladas
+on:
+  pull_request:
+    paths:
+      - 'seguridad_*.py'
+      - 'analizar_seguridad_multimedia.py'
+      - 'auditar_multimedia_integral.py'
+      - 'test_*seguridad*.py'
+      - '.github/workflows/test_seguridad_multimedia.yml'
+permissions:
+  contents: read
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Compilar módulos
+        run: python -m py_compile seguridad_multimedia.py seguridad_coherencia.py seguridad_cuarentena.py analizar_seguridad_multimedia.py auditar_multimedia_integral.py
+      - name: Pruebas aisladas
+        run: python -m unittest -v test_analizar_seguridad_multimedia test_seguridad_cuarentena

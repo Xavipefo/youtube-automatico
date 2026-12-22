@@ -568,6 +568,15 @@ jobs:
             --orientacion vertical --minimo 10 --maximo 180 \
             --informe videos/auditoria_audiovisual.json
 
+      - name: Seguridad multimedia - análisis real previo a aprobación
+        env:
+          MEDIA_QA_HMAC_KEY: ${{ secrets.MEDIA_QA_HMAC_KEY }}
+        run: |
+          rm -f videos/informe_seguridad_multimedia.json
+          python -m pip install nudenet sentence-transformers opencv-python-headless
+          test -d "${MEDIA_QA_QUARANTINE_DIR:-.media_quarantine}"
+          python auditar_multimedia_integral.py --video videos/short.mp4 --escenas videos/mapa_narracion_seguridad.json --registro "${MEDIA_QA_QUARANTINE_DIR:-.media_quarantine}" --canal alerta_binaria --formato short --salida videos/informe_seguridad_multimedia.json
+
       - name: QA-77 - Bloquear fotos ajenas y guiones incoherentes
         run: |
           python auditoria_prepublicacion_qa77.py --canal alerta_binaria --formato short

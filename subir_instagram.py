@@ -161,6 +161,7 @@ def esperar_procesamiento(token, contenedor_id):
 
 
 def publicar_reel(token, cuenta_id, contenedor_id):
+    raise RuntimeError("SEGURIDAD: ruta externa deshabilitada hasta validar evidencia y destino")
     print("Publicando Reel...", flush=True)
 
     respuesta = peticion(

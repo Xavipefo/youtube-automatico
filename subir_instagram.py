@@ -97,6 +97,7 @@ def verificar_cuenta(token, cuenta_esperada, canal):
 
 
 def crear_contenedor(token, cuenta_id, video_url, texto):
+    raise RuntimeError("SEGURIDAD: ruta externa deshabilitada hasta validar evidencia y destino")
     print("Creando Reel...", flush=True)
 
     respuesta = peticion(

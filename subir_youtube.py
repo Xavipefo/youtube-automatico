@@ -765,6 +765,8 @@ def main():
 
     from seguridad_multimedia import exigir_evidencia
     exigir_evidencia(VIDEO, canal, "short")
+    from seguridad_multimedia import exigir_miniatura
+    exigir_miniatura(VIDEO, MINIATURA, canal, "short")
 
     media = MediaFileUpload(
         str(VIDEO),

@@ -796,6 +796,9 @@ def main():
     # PREPARAR ARCHIVO DE VIDEO
     # ======================================
 
+    from seguridad_multimedia import exigir_evidencia
+    exigir_evidencia(VIDEO, "dato_nebular", "largo")
+
     media = MediaFileUpload(
         str(VIDEO),
         mimetype="video/mp4",

@@ -80,7 +80,9 @@ class CasosRealesQA77(unittest.TestCase):
             self._guardar(tmp,"videos/informe_visuales_alerta.json",
                           {"tema":t,"fotos_banco":fotos})
             reporte=detectar_errores("alerta_binaria","short",tmp)
-            self.assertEqual(reporte["estado"],"apto_para_revision_privada")
+            self.assertEqual(reporte["estado"],"bloqueado")
+            self.assertTrue(all(e.startswith("SEGURIDAD:") for e in reporte["errores"]))
+            self.assertTrue(reporte["errores"])
 
     def test_prepublicacion_largo_alerta_rechaza_cupcake(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -121,7 +123,9 @@ class CasosRealesQA77(unittest.TestCase):
                 "errores":[],"avisos":[{"codigo":"repeticion"}],
                 "afirmaciones_a_contrastar":[{"texto":"pendiente"}]})
             reporte=detectar_errores("dato_nebular","largo",tmp)
-            self.assertEqual(reporte["estado"],"apto_para_revision_privada")
+            self.assertEqual(reporte["estado"],"bloqueado")
+            self.assertTrue(all(e.startswith("SEGURIDAD:") for e in reporte["errores"]))
+            self.assertTrue(reporte["errores"])
             self.assertTrue(reporte["avisos"])
             self.assertFalse(reporte["permite_publicacion_publica_automatica"])
 

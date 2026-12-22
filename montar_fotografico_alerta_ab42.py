@@ -362,6 +362,8 @@ def producir():
         f["imagen"].save(ruta,"JPEG",quality=86,optimize=True)
         f["archivo"]=str(ruta.relative_to(ROOT))
     plan,subtitulos=montar(tema,guion,duracion,con_juego,fotos)
+    from mapa_narracion_seguridad import guardar_mapa
+    guardar_mapa(VIDEO, subtitulos, VIDEOS/"mapa_narracion_seguridad.json")
     # Créditos Wikimedia en formato original AB-8, sin ocultar autor,
     # licencia y fuente. PD y CC BY permitidas; nada de CC BY-SA.
     bloques=[]

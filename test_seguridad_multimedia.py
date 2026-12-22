@@ -36,6 +36,26 @@ class SeguridadMultimediaTests(unittest.TestCase):
     def test_valido(self):
         self.assertEqual(self.check(self.base()),[])
 
+    def test_video_modificado_bloquea(self):
+        self.assertEqual(self.check(self.base()), [])
+        video = self.path.with_suffix(".mp4")
+        video.write_bytes(b"modified")
+        with patch.dict("os.environ", {"MEDIA_QA_HMAC_KEY": "test-key"}):
+            self.assertTrue(validar_evidencia(self.path, "alerta_binaria", "short", video))
+
+    def test_firma_alterada_bloquea(self):
+        self.assertEqual(self.check(self.base()), [])
+        data = json.loads(self.path.read_text())
+        data["firma"] = "0" * 64
+        self.path.write_text(json.dumps(data))
+        with patch.dict("os.environ", {"MEDIA_QA_HMAC_KEY": "test-key"}):
+            self.assertTrue(validar_evidencia(self.path, "alerta_binaria", "short", self.path.with_suffix(".mp4")))
+
+    def test_clave_ausente_bloquea(self):
+        self.assertEqual(self.check(self.base()), [])
+        with patch.dict("os.environ", {"MEDIA_QA_HMAC_KEY": ""}):
+            self.assertTrue(validar_evidencia(self.path, "alerta_binaria", "short", self.path.with_suffix(".mp4")))
+
     def test_desnudez_bloquea(self):
         x=self.base(); x["escenas"][0]["sexual_inapropiado"]=True
         self.assertTrue(self.check(x))

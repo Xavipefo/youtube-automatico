@@ -57,6 +57,8 @@ def comprobar_privacidad(youtube,video_id):
 
 
 def subir():
+    from seguridad_multimedia import exigir_evidencia
+    exigir_evidencia(TRABAJO/"documental.mp4", "alerta_binaria", "largo")
     control=comprobar_preparacion()
     youtube=obtener_cliente_youtube()
     verificar_canal(youtube,"alerta_binaria")

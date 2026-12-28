@@ -1,0 +1,758 @@
+name: "DN-ENERO - Generar 5 MP4 pendientes sin subida ni publicación"
+# Este flujo produce archivos MP4 y material de revisión, NO accede a YouTube
+# ni redes sociales. No alterar hasta integrar el PR de seguridad multimedia.
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/dn_enero_2027_render_pendientes_sin_subida.yml"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/dn_enero_2027_render_pendientes_sin_subida.yml"
+permissions:
+  contents: read
+concurrency:
+  group: dn-enero-2027-mp4-sin-subida
+  cancel-in-progress: false
+jobs:
+  validar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install --disable-pip-version-check "Pillow==11.3.0"
+      - name: Validar consultas visuales, origen de imágenes y duplicados
+        run: |
+          python -m unittest -v test_dn_enero_2027_fotos_pendientes test_dn108_busquedas test_dn104_preflight_visual
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          temas=[
+              "La ciencia detrás de los juguetes magnéticos",
+              "Por qué el oro tiene su característico color",
+              "Cómo se detectan las partículas de los rayos cósmicos",
+              "Cómo sobreviven los tardígrados en condiciones extremas",
+              "Qué es la materia degenerada de las enanas blancas",
+          ]
+          hist=json.loads(Path("canales/dato_nebular/historial_temas.json").read_text())
+          catalogo=json.loads(Path("canales/dato_nebular/temas.json").read_text())
+          plan=json.loads(Path("plan_shorts_dn_04_10_enero_2027.json").read_text())
+          esperados={x["tema"] for x in plan["slots"]}
+          if len(set(temas))!=5 or not all(t in catalogo and t in esperados for t in temas):
+              raise SystemExit("ERROR: lote no pertenece al calendario autorizado")
+          if any(t in hist for t in temas):
+              raise SystemExit("ERROR: algún Short ya figura generado; no repetir")
+          if plan.get("publicacion_automatica") is not False or plan.get("privacidad")!="private":
+              raise SystemExit("ERROR: configuración editorial insegura")
+          print("Cinco Shorts pendientes verificados, generación únicamente en artefactos.")
+          PY
+  generar:
+    if: github.event_name == 'push'
+    needs: validar
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include:
+          - id: juguetes
+            tema: "La ciencia detrás de los juguetes magnéticos"
+          - id: oro
+            tema: "Por qué el oro tiene su característico color"
+          - id: rayos
+            tema: "Cómo se detectan las partículas de los rayos cósmicos"
+          - id: tardigrados
+            tema: "Cómo sobreviven los tardígrados en condiciones extremas"
+          - id: degenerada
+            tema: "Qué es la materia degenerada de las enanas blancas"
+    env:
+      CANAL: dato_nebular
+      BV113_ACTIVO: "1"
+      BV120_EXIGIR_DISTINTAS: "1"
+      FORMATO_NEBULAR: cientifico
+      DN45_IMAGE_FIRST: "1"
+    steps:
+
+      # ======================================
+      # PREPARAR REPOSITORIO
+      # ======================================
+
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      # ======================================
+      # COMPROBACIONES PREVIAS
+      # ======================================
+
+      - name: DN-36.3 - Validar configuracion antes de preparar IA
+        env:
+          YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
+          YOUTUBE_CHANNEL_ID: ${{ secrets.YOUTUBE_CHANNEL_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import py_compile
+          from pathlib import Path
+
+          raiz = Path.cwd()
+          carpeta = raiz / 'canales' / 'dato_nebular'
+          config_path = carpeta / 'config.json'
+
+          if not config_path.is_file():
+              raise SystemExit(
+                  'DN-36.3: falta config.json de Dato Nebular'
+              )
+
+          config = json.loads(
+              config_path.read_text(encoding='utf-8')
+          )
+
+          if (
+              not isinstance(config, dict)
+              or config.get('id') != 'dato_nebular'
+          ):
+              raise SystemExit(
+                  'DN-36.3: configuracion del canal incorrecta'
+              )
+
+          for campo in ('temas', 'historial', 'prompt'):
+              valor = config.get(campo)
+
+              if (
+                  not isinstance(valor, str)
+                  or not valor.strip()
+              ):
+                  raise SystemExit(
+                      f'DN-36.3: ruta de {campo} ausente'
+                  )
+
+              ruta = (raiz / valor).resolve()
+
+              if (
+                  not ruta.is_relative_to(raiz.resolve())
+                  or not ruta.is_file()
+              ):
+                  raise SystemExit(
+                      f'DN-36.3: archivo {campo} inexistente '
+                      'o fuera del proyecto'
+                  )
+
+              if ruta.stat().st_size == 0:
+                  raise SystemExit(
+                      f'DN-36.3: archivo {campo} vacio'
+                  )
+
+              if campo in ('temas', 'historial'):
+                  datos = json.loads(
+                      ruta.read_text(encoding='utf-8')
+                  )
+
+                  if (
+                      campo == 'temas'
+                      and (
+                          not isinstance(datos, list)
+                          or not datos
+                      )
+                  ):
+                      raise SystemExit(
+                          'DN-36.3: no hay temas disponibles'
+                      )
+
+          necesarias = (
+              'YOUTUBE_TOKEN',
+              'YOUTUBE_CHANNEL_ID',
+              'YOUTUBE_CLIENT_SECRET',
+          )
+
+          faltantes = [
+              nombre
+              for nombre in necesarias
+              if not os.environ.get(nombre, '').strip()
+          ]
+
+          if faltantes:
+              raise SystemExit(
+                  'DN-36.3: secretos ausentes: '
+                  + ', '.join(faltantes)
+              )
+
+          scripts = (
+              'generar_guion_local.py',
+              'generar_presentacion_nebular.py',
+              'optimizar_titulos_nebular_dn373.py',
+              'auditar_guion_nebular_dn374.py',
+              'generar_descripcion.py',
+              'generar_voz.py',
+              'generar_video_nebular.py',
+              'generar_video_nebular_dn377.py',
+              'montar_imagenes_dn45.py',
+              'consultas_generales_dn45.py',
+              'validar_imagenes_dn45.py',
+              'normalizar_short_final_dn44.py',
+              'insertar_clips_nebular.py',
+              'insertar_clips_nebular_base.py',
+              'priorizar_visuales_nebular_dn376.py',
+              'insertar_clips_nebular_dn376.py',
+              'filtrar_visuales_nebular_dn381.py',
+              'auditar_visuales_nebular.py',
+              'comprobar_calidad_short.py',
+              'publicar_redes.py',
+              'registrar_tema.py',
+          )
+
+          for nombre in scripts:
+              ruta = raiz / nombre
+
+              if not ruta.is_file():
+                  raise SystemExit(
+                      f'DN-36.3: falta {nombre}'
+                  )
+
+              py_compile.compile(
+                  str(ruta),
+                  doraise=True
+              )
+
+          print(
+              'DN-36.3: configuracion, '
+              'credenciales y sintaxis correctas.'
+          )
+
+          print(
+              'No se han descargado modelos '
+              'ni generado videos.'
+          )
+          PY
+
+      # ======================================
+      # PREPARAR HERRAMIENTAS
+      # ======================================
+
+      - name: DN-36.1 - Preparar herramientas solo si faltan
+        shell: bash
+        run: |
+          set -euo pipefail
+          faltantes=()
+
+          for herramienta in cmake g++ git curl; do
+            if ! command -v "$herramienta" >/dev/null 2>&1; then
+              faltantes+=("$herramienta")
+            fi
+          done
+
+          if ! command -v ffmpeg >/dev/null 2>&1 || \
+             ! command -v ffprobe >/dev/null 2>&1; then
+            faltantes+=(ffmpeg)
+          fi
+
+          if [ ! -f /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf ]; then
+            faltantes+=(fonts-dejavu-core)
+          fi
+
+          if [ "${#faltantes[@]}" -gt 0 ]; then
+            echo "Paquetes necesarios: ${faltantes[*]}"
+
+            # Ubuntu packages only: third-party Microsoft repo is not needed here.
+            test -f /etc/apt/sources.list.d/ubuntu.sources
+            sudo apt-get -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- -o Acquire::Retries=3 update
+
+            sudo apt-get -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- -o Acquire::Retries=3 install -y \
+              --no-install-recommends \
+              "${faltantes[@]}"
+          else
+            echo "Todas las herramientas estan disponibles."
+            echo "Se omite apt-get."
+          fi
+
+          for herramienta in cmake g++ git curl ffmpeg ffprobe; do
+            command -v "$herramienta" >/dev/null 2>&1 || {
+              echo "ERROR: falta $herramienta"
+              exit 1
+            }
+          done
+
+          test -f /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf
+
+      # ======================================
+      # CACHE DE PYTHON
+      # ======================================
+
+      - name: DN-36.1 - Recuperar cache de pip
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: pip-dn-short-ubuntu2404-py311-v1
+
+      - name: Instalar librerias
+        run: |
+          python -m pip install \
+            --disable-pip-version-check \
+            --prefer-binary \
+            piper-tts \
+            pillow \
+            requests \
+            cloudinary \
+            google-api-python-client \
+            google-auth-oauthlib \
+            google-auth-httplib2
+
+      # ======================================
+      # DN-104: PREVALIDAR FOTOS ANTES DE LA IA, VOZ Y RENDER
+      # ======================================
+      - name: BV-113 - Restaurar banco visual reutilizable
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: .cache/banco_visual_v1/dato_nebular
+          key: bv113-dato_nebular-${{ runner.os }}-${{ github.run_id }}-${{ matrix.id }}-${{ github.run_attempt }}
+          restore-keys: |
+            bv113-dato_nebular-${{ runner.os }}-
+
+      - name: DN-104 - Calcular la clave de cache del siguiente tema
+        id: candidato_visual
+        env:
+          TEMA_MANUAL: ${{ matrix.tema }}
+        run: |
+          python - <<'PY'
+          import hashlib, os
+          from preparacion_visual_dn45 import candidatos
+          tema=candidatos(os.environ.get("TEMA_MANUAL",""),1)[0]
+          clave=hashlib.sha256(tema.encode("utf-8")).hexdigest()[:20]
+          with open(os.environ["GITHUB_OUTPUT"],"a",encoding="utf-8") as salida:
+              salida.write(f"tema_sha={clave}\n")
+          PY
+
+      - name: DN-104 - Recuperar fotografías verificadas anteriores
+        id: cache_fotos_dn104
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: videos/imagenes_dn45_preflight
+          key: dn108-${{ runner.os }}-${{ steps.candidato_visual.outputs.tema_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            dn108-${{ runner.os }}-${{ steps.candidato_visual.outputs.tema_sha }}-
+            dn104-${{ runner.os }}-${{ steps.candidato_visual.outputs.tema_sha }}-v1
+
+      - name: DN-104 - Elegir tema con al menos 3 fotografías verificadas
+        id: preflight
+        env:
+          TEMA_MANUAL: ${{ matrix.tema }}
+        run: |
+          set -euo pipefail
+          python preparacion_visual_dn45.py --tema "$TEMA_MANUAL" --max-temas 5
+
+      - name: DN-104 - Guardar fotografías verificadas para futuros reintentos
+        if: ${{ success() && steps.cache_fotos_dn104.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: videos/imagenes_dn45_preflight
+          key: dn108-${{ runner.os }}-${{ steps.preflight.outputs.tema_sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: BV-113 - Conservar banco para siguientes ejecuciones
+        if: success()
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: .cache/banco_visual_v1/dato_nebular
+          key: bv113-dato_nebular-${{ runner.os }}-${{ github.run_id }}-${{ matrix.id }}-${{ github.run_attempt }}
+
+      - name: DN-104 - Guardar diagnóstico de búsqueda visual
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dn-enero-preflight-${{ matrix.id }}
+          path: videos/preflight_visual_dn45.json
+          if-no-files-found: ignore
+          retention-days: 14
+
+      # ======================================
+      # CACHE DE LLAMA.CPP
+      # ======================================
+
+      - name: DN-36.2 - Recuperar binarios de llama.cpp
+        id: cache_llama_ligera
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: llama.cpp/build/bin
+          key: llama-ubuntu-24-04-cli-bin-v2
+
+      - name: DN-36.2 - Recuperar cache antigua si hace falta
+        if: steps.cache_llama_ligera.outputs.cache-hit != 'true'
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: llama.cpp
+          key: llama-ubuntu-24-04-cli-v1
+
+      - name: DN-36.2 - Preparar y verificar llama.cpp
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          BINARIO="llama.cpp/build/bin/llama-cli"
+
+          if [ -x "$BINARIO" ] && \
+             "$BINARIO" --help >/dev/null 2>&1; then
+
+            echo "llama.cpp recuperado correctamente."
+            echo "No es necesario compilar."
+
+          else
+
+            echo "No existe un binario funcional."
+            echo "Preparando llama.cpp..."
+
+            rm -rf llama.cpp
+
+            git clone --depth 1 \
+              https://github.com/ggml-org/llama.cpp \
+              llama.cpp
+
+            cmake -S llama.cpp \
+              -B llama.cpp/build \
+              -DCMAKE_BUILD_TYPE=Release \
+              -DGGML_NATIVE=OFF
+
+            cmake --build llama.cpp/build \
+              --target llama-cli \
+              -j 2
+
+          fi
+
+          test -x "$BINARIO"
+
+          "$BINARIO" --help >/dev/null 2>&1
+
+          echo "DN-36.2: llama.cpp listo."
+
+          du -sh llama.cpp/build/bin || true
+
+      - name: DN-36.2 - Guardar cache ligera
+        if: steps.cache_llama_ligera.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: llama.cpp/build/bin
+          key: llama-ubuntu-24-04-cli-bin-v2
+
+      # ======================================
+      # MODELO QWEN3
+      # ======================================
+
+      - name: Recuperar Qwen3 4B Instruct de cache
+        id: cache_modelo
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: modelo.gguf
+          key: qwen3-4b-instruct-2507-q4km-ubuntu-24-04-v1
+
+      - name: Descargar modelo si hace falta
+        run: |
+          if [ ! -s modelo.gguf ]; then
+            echo "Descargando Qwen3 4B Instruct..."
+
+            curl -fL \
+              --retry 3 \
+              --retry-delay 3 \
+              -o modelo.gguf.tmp \
+              https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/main/Qwen3-4B-Instruct-2507-Q4_K_M.gguf
+
+            mv modelo.gguf.tmp modelo.gguf
+
+          else
+            echo "Modelo Qwen3 recuperado de cache."
+          fi
+
+          echo "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597  modelo.gguf" | sha256sum -c -
+
+      - name: Guardar Qwen3 4B Instruct en cache
+        if: steps.cache_modelo.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: modelo.gguf
+          key: qwen3-4b-instruct-2507-q4km-ubuntu-24-04-v1
+
+      # ======================================
+      # GENERAR GUION
+      # ======================================
+
+      - name: Generar guion con IA
+        env:
+          DN_TEMA_PRUEBA: ${{ env.DN_PREFLIGHT_TEMA || matrix.tema }}
+        run: |
+          python generar_guion_local.py \
+            --canal dato_nebular
+
+      # ======================================
+      # DN-37.4 - AUDITORIA DE GUION
+      # ======================================
+
+      - name: DN-37.4 - Auditar guion sin bloquear publicacion
+        shell: bash
+        run: |
+          if python auditar_guion_nebular_dn374.py \
+              --canal dato_nebular; then
+
+            echo "DN-37.4: informe editorial generado."
+
+          else
+
+            echo "::warning::DN-37.4: no se pudo generar el informe editorial."
+            echo "Se conserva el guion original y continua la generacion."
+            echo "- DN-37.4: auditoria no disponible; el guion no se ha modificado." >> "$GITHUB_STEP_SUMMARY"
+
+          fi
+
+      # ======================================
+      # TITULO Y MINIATURA
+      # ======================================
+
+      - name: Generar titulo y miniatura
+        run: |
+          python generar_presentacion_nebular.py \
+            --canal dato_nebular
+
+      # ======================================
+      # DN-37.3 - OPTIMIZAR TITULO
+      # ======================================
+
+      - name: DN-37.3 - Optimizar titulo con respaldo seguro
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          respaldo="$(mktemp -d)"
+          trap 'rm -rf "$respaldo"' EXIT
+
+          cp guiones/titulo.txt "$respaldo/titulo.txt"
+          cp guiones/informe_presentacion.json "$respaldo/informe_presentacion.json"
+
+          if python optimizar_titulos_nebular_dn373.py \
+              --canal dato_nebular; then
+
+            echo "DN-37.3: titulo revisado correctamente."
+
+          else
+
+            cp "$respaldo/titulo.txt" guiones/titulo.txt
+            cp "$respaldo/informe_presentacion.json" guiones/informe_presentacion.json
+
+            echo "AVISO: DN-37.3 fallo; se conserva el titulo anterior."
+            echo "- DN-37.3: se conservo el titulo original por un error del optimizador." >> "$GITHUB_STEP_SUMMARY"
+
+          fi
+
+      # ======================================
+      # DESCRIPCION Y HASHTAGS
+      # ======================================
+
+      - name: Generar descripcion y hashtags
+        run: |
+          python generar_descripcion.py \
+            --canal dato_nebular
+
+      # ======================================
+      # VOZ PIPER
+      # ======================================
+
+      - name: Recuperar voz Piper de cache
+        id: cache_piper
+        uses: actions/cache/restore@v4
+        continue-on-error: true
+        with:
+          path: voz
+          key: piper-es-es-sharvard-medium-v1
+
+      - name: Descargar voz si hace falta
+        run: |
+          mkdir -p voz
+
+          if [ ! -s voz/es_ES-sharvard-medium.onnx ]; then
+            curl -fL \
+              --retry 3 \
+              --retry-delay 3 \
+              -o voz/es_ES-sharvard-medium.onnx \
+              https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx
+          fi
+
+          if [ ! -s voz/es_ES-sharvard-medium.onnx.json ]; then
+            curl -fL \
+              --retry 3 \
+              --retry-delay 3 \
+              -o voz/es_ES-sharvard-medium.onnx.json \
+              https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium/es_ES-sharvard-medium.onnx.json
+          fi
+
+          test -s voz/es_ES-sharvard-medium.onnx
+          test -s voz/es_ES-sharvard-medium.onnx.json
+
+      - name: Guardar voz Piper en cache
+        if: steps.cache_piper.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: voz
+          key: piper-es-es-sharvard-medium-v1
+
+      # ======================================
+      # GENERAR AUDIO
+      # ======================================
+
+      - name: Generar voz artificial
+        run: |
+          python generar_voz.py
+
+      # ======================================
+      # DN-37.7 - RITMO VISUAL ADAPTATIVO
+      # ======================================
+
+      - name: DN-45 - Montar Short con imagenes reales a pantalla completa
+        run: |
+          python generar_video_nebular_dn377.py --canal dato_nebular
+
+      # ======================================
+      # DN-45: CONTROL FOTOGRAFICO ESTRICTO
+      # ======================================
+      - name: DN-45 - Exigir fotos tematicas, variedad y atribucion
+        run: |
+          python validar_imagenes_dn45.py --canal dato_nebular
+
+      # ======================================
+      # AUDITORIA VISUAL
+      # ======================================
+
+      - name: Fase 18 - Auditar montaje visual del Short
+        run: |
+          python auditar_visuales_nebular.py --tipo short
+
+      # ======================================
+      # DN-44: EXPORTAR SOLO TRAS MEZCLAR Y AUDITAR
+      # ======================================
+      - name: DN-44 - Exportacion final 720x1280
+        run: |
+          python normalizar_short_final_dn44.py --canal dato_nebular
+
+      # ======================================
+      # CONTROL DE CALIDAD
+      # ======================================
+
+      - name: Verificar calidad tecnica del Short
+        run: |
+          python comprobar_calidad_short.py \
+            --canal dato_nebular
+
+      # ======================================
+      # DN-40 - TRES PORTADAS NEON PARA SHORTS
+      # ======================================
+
+      - name: DN-50 - Auditoría independiente del MP4 antes de YouTube
+        run: |
+          python auditoria_audiovisual.py \
+            --video videos/short.mp4 \
+            --orientacion vertical --minimo 10 --maximo 180 \
+            --informe videos/auditoria_audiovisual.json
+
+      - name: QA-77 - Bloquear imágenes científicas de otro tema
+        run: |
+          python auditoria_prepublicacion_qa77.py --canal dato_nebular --formato short
+
+      - name: DN-40 - Miniaturas neon A B C con respaldo seguro
+        shell: bash
+        run: |
+          if python generar_portadas_neon_nebular.py --tipo short; then
+            echo "DN-40: tres miniaturas y comparativa generadas."
+          else
+            echo "::warning::DN-40: se conserva la miniatura original."
+            echo "- DN-40: las variantes no se pudieron generar; miniatura anterior conservada." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # ======================================
+      # GUARDAR GUION
+      # ======================================
+
+      - name: Guardar guion
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dn-enero-guion-${{ matrix.id }}
+          path: |
+            guiones/guion.txt
+            guiones/tema_actual.txt
+            guiones/titulo.txt
+            guiones/descripcion.txt
+            guiones/control_calidad_short.json
+            guiones/informe_presentacion.json
+            guiones/auditoria_guion_dn374.json
+          if-no-files-found: warn
+          retention-days: 7
+
+      # ======================================
+      # GUARDAR NARRACION
+      # ======================================
+
+      - name: Guardar narracion
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dn-enero-audio-${{ matrix.id }}
+          path: audio/narracion.wav
+          if-no-files-found: warn
+          retention-days: 7
+
+      # ======================================
+      # GUARDAR VIDEO E INFORME DE RITMO
+      # ======================================
+
+      - name: Guardar video
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dn-enero-mp4-no-publicable-${{ matrix.id }}
+          path: |
+            videos/short.mp4
+            videos/creditos.txt
+            videos/miniatura.jpg
+            videos/miniatura_alternativa_2.jpg
+            videos/miniatura_alternativa_3.jpg
+            videos/comparativa_portadas_dn40.jpg
+            videos/informe_portadas_dn40.json
+            videos/portada_fuente_dn40.jpg
+            videos/formato_nebular.json
+            videos/ritmo_dn377.json
+            videos/informe_clips_nebular.json
+            videos/informe_imagenes_dn45.json
+            videos/imagenes_dn45/
+            videos/portada_fuente_dn40.jpg
+            videos/auditoria_visual_fase18.json
+            videos/revision_visual_fase18.txt
+            videos/contacto_visual_fase18.jpg
+          if-no-files-found: warn
+          retention-days: 7
+
+      # ======================================
+      - name: Resultado: MP4 exclusivo para revisión, sin publicación
+        if: always()
+        run: |
+          echo "No se incluyen pasos de subida a YouTube ni redes sociales." >> "$GITHUB_STEP_SUMMARY"
+          echo "El MP4 generado es un artefacto de revisión, NO autorizado para publicación." >> "$GITHUB_STEP_SUMMARY"

@@ -751,7 +751,7 @@ jobs:
           retention-days: 7
 
       # ======================================
-      - name: Resultado: MP4 exclusivo para revisión, sin publicación
+      - name: "Resultado: MP4 exclusivo para revisión, sin publicación"
         if: always()
         run: |
           echo "No se incluyen pasos de subida a YouTube ni redes sociales." >> "$GITHUB_STEP_SUMMARY"

@@ -22,7 +22,7 @@ def leer(path):
         raise ValueError("Informe inválido: "+str(path))
     return dato
 
-def detectar_errores(canal,formato,raiz=RAIZ):
+def detectar_errores(canal,formato,raiz=RAIZ,video=None):
     from categorias_commons_alerta_ab43 import titulo_pertinente
     from imagenes_tematicas_alerta_ab42 import tema_categoria
     from montar_imagenes_dn45 import validar_titulo
@@ -120,6 +120,14 @@ def detectar_errores(canal,formato,raiz=RAIZ):
             continue
         if not f.get("titulo") or not f.get("fuente"):
             errores.append("Fotografía sin título o fuente")
+    # Una aprobación basada únicamente en títulos no demuestra seguridad visual.
+    # Exigir evidencia de análisis de píxeles antes de cualquier subida.
+    from seguridad_multimedia import validar_evidencia
+    evidencia = (raiz / "videos/informe_seguridad_multimedia.json" if formato=="short"
+                 else raiz / ("videos_largos_alerta/trabajo/informe_seguridad_multimedia.json"
+                              if canal=="alerta_binaria"
+                              else "videos_largos/trabajo/informe_seguridad_multimedia.json"))
+    errores.extend(validar_evidencia(evidencia, canal, formato, video or (raiz / 'videos/short.mp4' if formato == 'short' else None)))
     return {
         "version":"QA-77","canal":canal,"formato":formato,
         "estado":"bloqueado" if errores else "apto_para_revision_privada",
@@ -135,11 +143,12 @@ def main():
     parser.add_argument("--canal",choices=["dato_nebular","alerta_binaria"],required=True)
     parser.add_argument("--formato",choices=["short","largo"],required=True)
     parser.add_argument("--salida")
+    parser.add_argument("--video")
     args=parser.parse_args()
     salida=Path(args.salida or ("videos/informe_qa77.json" if args.formato=="short"
                    else "videos_largos_alerta/trabajo/informe_qa77.json"
                    if args.canal=="alerta_binaria" else "videos_largos/trabajo/informe_qa77.json"))
-    reporte=detectar_errores(args.canal,args.formato)
+    reporte=detectar_errores(args.canal,args.formato,video=args.video)
     salida.parent.mkdir(parents=True,exist_ok=True)
     salida.write_text(json.dumps(reporte,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(json.dumps(reporte,ensure_ascii=False),flush=True)

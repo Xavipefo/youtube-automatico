@@ -25,6 +25,7 @@ def configurar_cloudinary():
     )
 
 def subir_video(ruta):
+    raise RuntimeError("SEGURIDAD: ruta externa deshabilitada hasta validar evidencia y destino")
     if not os.path.isfile(ruta):
         raise FileNotFoundError(
             f"No existe el vídeo: {ruta}"

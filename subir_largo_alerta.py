@@ -57,6 +57,10 @@ def comprobar_privacidad(youtube,video_id):
 
 
 def subir():
+    from seguridad_multimedia import exigir_evidencia
+    exigir_evidencia(TRABAJO/"documental.mp4", "alerta_binaria", "largo")
+    from seguridad_multimedia import exigir_miniatura
+    exigir_miniatura(TRABAJO/"documental.mp4", TRABAJO/"miniatura.jpg", "alerta_binaria", "largo")
     control=comprobar_preparacion()
     youtube=obtener_cliente_youtube()
     verificar_canal(youtube,"alerta_binaria")
@@ -93,6 +97,8 @@ def subir():
     comprobar_privacidad(youtube,video_id)
     miniatura=False
     try:
+        from seguridad_multimedia import exigir_miniatura
+        exigir_miniatura(TRABAJO/"documental.mp4", TRABAJO/"miniatura.jpg", "alerta_binaria", "largo")
         youtube.thumbnails().set(videoId=video_id,media_body=MediaFileUpload(
             str(TRABAJO/"miniatura.jpg"),mimetype="image/jpeg")).execute()
         miniatura=True

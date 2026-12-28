@@ -312,6 +312,9 @@ def subir_miniatura(
 
     try:
 
+        from seguridad_multimedia import exigir_miniatura
+        datos = json.loads((VIDEO.parent / "informe_seguridad_multimedia.json").read_text(encoding="utf-8"))
+        exigir_miniatura(VIDEO, MINIATURA, datos.get("canal"), "short")
         media = MediaFileUpload(
             str(MINIATURA),
             mimetype='image/jpeg',
@@ -759,6 +762,11 @@ def main():
     # ======================================
     # SUBIR VIDEO
     # ======================================
+
+    from seguridad_multimedia import exigir_evidencia
+    exigir_evidencia(VIDEO, canal, "short")
+    from seguridad_multimedia import exigir_miniatura
+    exigir_miniatura(VIDEO, MINIATURA, canal, "short")
 
     media = MediaFileUpload(
         str(VIDEO),

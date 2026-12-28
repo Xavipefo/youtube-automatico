@@ -23,6 +23,8 @@ TEMAS={
         ("Calidad alta","Calidad media","Calidad baja")),
     "olfato":("olores despiertan recuerdos","Olfato y memoria",
         ("Moléculas y receptores","Bulbo olfatorio","Redes de memoria")),
+    "degeneracion":("materia degenerada de las enanas blancas","Materia degenerada",
+        ("Enana blanca","Principio de exclusión","Presión cuántica")),
 }
 
 def normal(t):
@@ -140,6 +142,38 @@ def crear(tema):
             flecha(d,(360,413),(360,492),amarillo)
             if i==2: flecha(d,(360,685),(360,770),turq)
             d.text((360,815),"Esquema funcional · no a escala",anchor="mm",font=font(20),fill=blanco)
+        elif k=="degeneracion":
+            # Diagramas originales conceptuales. No simulan observaciones ni medidas
+            # y no representan distancias, fuerzas o densidades a escala.
+            import math
+            d.text((360,345),"ESQUEMA CONCEPTUAL",anchor="mm",font=font(22),fill=turq)
+            if i==0:
+                d.ellipse((140,415,580,855),fill=(34,74,128),outline=turq,width=6)
+                d.ellipse((204,478,516,790),outline=amarillo,width=4)
+                for n in range(18):
+                    ang=2*math.pi*n/18
+                    radius=65+55*(n%3)
+                    cx=int(360+radius*math.cos(ang));cy=int(635+radius*math.sin(ang))
+                    d.ellipse((cx-8,cy-8,cx+8,cy+8),fill=blanco)
+                d.text((360,892),"Remanente estelar compacto",anchor="mm",font=font(24),fill=blanco)
+            elif i==1:
+                d.rounded_rectangle((85,405,635,824),radius=22,outline=turq,width=5)
+                for n in range(8):
+                    x=175+(n%4)*120
+                    y=492+(n//4)*205
+                    d.ellipse((x-36,y-36,x+36,y+36),fill=(38,83,133),outline=amarillo,width=4)
+                    d.text((x,y),"e-",anchor="mm",font=font(22),fill=blanco)
+                d.text((360,864),"Estados cuánticos distintos",anchor="mm",font=font(24),fill=blanco)
+            else:
+                d.ellipse((150,460,570,820),outline=turq,width=6)
+                for n in range(15):
+                    x=220+(n%5)*70
+                    y=515+(n//5)*100
+                    d.ellipse((x-17,y-17,x+17,y+17),fill=amarillo if n%3==0 else blanco)
+                for a,b in [((360,475),(360,388)),((200,625),(112,625)),((520,625),(608,625)),((360,802),(360,880))]:
+                    flecha(d,a,b,turq,5)
+                d.text((360,920),"La degeneración resiste la compresión",anchor="mm",font=font(21),fill=blanco)
+            d.text((360,1025),"Ilustración educativa · no a escala",anchor="mm",font=font(21),fill=turq)
         else:
             # Ruta funcional simplificada: receptores -> bulbo -> redes.
             nodos=[(135,440),(360,565),(575,690)]

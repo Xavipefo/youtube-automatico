@@ -1,0 +1,136 @@
+name: AB - Generar dos previas CES 2027 y subir a YouTube privado
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ab_ces_borradores_youtube_enero.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ab-ces-revision-privada-enero-2027
+  cancel-in-progress: false
+jobs:
+  generar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        tema: [ab-enero27-ces-riesgos, ab-enero27-ces-privacidad]
+    env:
+      CANAL: alerta_binaria
+      TEMA: ${{ matrix.tema }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Evitar repetir borradores registrados
+        id: pre
+        run: |
+          python - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          t=os.environ["TEMA"]
+          assert re.fullmatch(r"[a-z0-9-]+",t)
+          p=Path("revisiones_privadas/enero_2027")/(t+".json")
+          existe=p.is_file()
+          if existe:
+              r=json.loads(p.read_text())
+              assert r["subido"] and r["privacidad_verificada"] and r["privacidad_real"]=="private"
+              print("Ya subido:",r["url"])
+          with open(os.environ["GITHUB_OUTPUT"],"a") as out:out.write("pendiente="+str(not existe).lower()+"\n")
+          PY
+      - uses: actions/setup-python@v5
+        if: steps.pre.outputs.pendiente == 'true'
+        with:
+          python-version: '3.11'
+      - name: Instalar herramientas
+        if: steps.pre.outputs.pendiente == 'true'
+        run: |
+          if ! command -v ffprobe || ! command -v ffmpeg || [ ! -f /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf ]; then
+            sudo apt-get -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- update
+            sudo apt-get -o Dir::Etc::sourcelist=/etc/apt/sources.list.d/ubuntu.sources -o Dir::Etc::sourceparts=- install -y --no-install-recommends ffmpeg fonts-dejavu-core
+          fi
+          python -m pip install Pillow piper-tts nudenet==3.4.2 google-api-python-client google-auth-oauthlib google-auth-httplib2
+          python -m py_compile render_revision_enero.py
+      - uses: actions/cache@v4
+        if: steps.pre.outputs.pendiente == 'true'
+        with:
+          path: voz
+          key: piper-es-es-sharvard-medium-v1
+      - name: Recuperar voz
+        if: steps.pre.outputs.pendiente == 'true'
+        run: |
+          mkdir -p voz
+          for archivo in es_ES-sharvard-medium.onnx es_ES-sharvard-medium.onnx.json; do
+            if [ ! -s "voz/$archivo" ]; then
+              curl -fL --retry 3 "https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium/$archivo" -o "voz/$archivo.tmp"
+              mv "voz/$archivo.tmp" "voz/$archivo"
+            fi
+          done
+      - name: Generar Short de previa CES con ilustraciones propias
+        if: steps.pre.outputs.pendiente == 'true'
+        run: python render_revision_enero.py --canal alerta_binaria --id "$TEMA" --manifest canales/alerta_binaria/borradores_ces_2027.json --voice voz/es_ES-sharvard-medium.onnx
+      - name: Validar audio, video y origen
+        if: steps.pre.outputs.pendiente == 'true'
+        run: |
+          python auditoria_audiovisual.py --video videos/short.mp4 --orientacion vertical --minimo 10 --maximo 180 --informe videos/auditoria_borrador.json
+          python - <<'PY'
+          import json, hashlib
+          from pathlib import Path
+          r=json.loads(Path("videos/informe_borrador_ilustrado.json").read_text())
+          assert r["video_sha256"]==hashlib.sha256(Path("videos/short.mp4").read_bytes()).hexdigest()
+          assert r["publicacion_publica_automatica"] is False
+          assert all(x["origen"]=="dibujo_original_programatico" for x in r["escenas"])
+          PY
+      - name: Verificar identidad y duplicados y subir exclusivamente privado
+        if: steps.pre.outputs.pendiente == 'true'
+        env:
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN_ALERTA_BINARIA }}
+          YOUTUBE_CHANNEL_ID: ${{ secrets.YOUTUBE_CHANNEL_ID_ALERTA_BINARIA }}
+        run: |
+          python - <<'PY'
+          import os
+          import subir_youtube as s
+          yt=s.obtener_cliente_youtube()
+          s.verificar_canal(yt,"alerta_binaria")
+          marker="ID de revision: "+os.environ["TEMA"]
+          titulo=" ".join(s.TITULO.read_text().split())[:100]
+          uploads=yt.channels().list(part="contentDetails",mine=True).execute()["items"][0]["contentDetails"]["relatedPlaylists"]["uploads"]
+          token=None
+          vistos=set()
+          while True:
+              if token in vistos or len(vistos)>100:raise RuntimeError("No se pudo descartar duplicados")
+              vistos.add(token)
+              p=yt.playlistItems().list(part="snippet",playlistId=uploads,maxResults=50,pageToken=token).execute()
+              for item in p.get("items",[]):
+                  sn=item["snippet"]
+                  if marker in sn.get("description","") or sn.get("title","")==titulo:
+                      raise RuntimeError("Posible duplicado; revisar en YouTube sin repetir")
+              token=p.get("nextPageToken")
+              if not token:break
+          s.DESCRIPCION.write_text(s.DESCRIPCION.read_text()+"\n"+marker+"\n",encoding="utf-8")
+          PY
+          python subir_youtube.py --canal alerta_binaria
+      - name: Registrar la subida privada para revisión humana
+        if: steps.pre.outputs.pendiente == 'true'
+        run: |
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          r=json.loads(Path("guiones/youtube_resultado.json").read_text())
+          assert r["subido"] and r["privacidad_verificada"] and r["privacidad_real"]=="private"
+          r.update({"tema_id":os.environ["TEMA"],"revision_humana_pendiente":True,"tipo_material":"ilustraciones_originales_propias","previa_no_resumen_de_evento":True,"publicacion_automatica":False})
+          path=Path("revisiones_privadas/enero_2027")/(os.environ["TEMA"]+".json")
+          path.parent.mkdir(parents=True,exist_ok=True)
+          path.write_text(json.dumps(r,ensure_ascii=False,indent=2)+"\n")
+          print("Privado confirmado:",r["url"])
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "revisiones_privadas/enero_2027/$TEMA.json"
+          git commit -m "Registrar previa AB privada $TEMA"
+          git pull --rebase origin main
+          git push origin HEAD:main

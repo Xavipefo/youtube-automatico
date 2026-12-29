@@ -1,0 +1,142 @@
+name: DN - Subir cinco MP4 existentes a YouTube privado para revision
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/dn_revisar_en_youtube_enero.yml']
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: dn-revision-privada-enero-2027
+  cancel-in-progress: false
+jobs:
+  revisar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        id: [juguetes, oro, rayos, tardigrados, degenerada]
+    env:
+      CANAL: dato_nebular
+      ID_LOTE: ${{ matrix.id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/download-artifact@v4
+        with:
+          name: dn-enero-mp4-no-publicable-${{ matrix.id }}
+          run-id: 52348617147
+          github-token: ${{ github.token }}
+          path: videos
+      - uses: actions/download-artifact@v4
+        with:
+          name: dn-enero-guion-${{ matrix.id }}
+          run-id: 52348617147
+          github-token: ${{ github.token }}
+          path: guiones
+      - run: python -m pip install Pillow requests google-api-python-client google-auth-oauthlib google-auth-httplib2 nudenet==3.4.2 opencv-python-headless
+      - name: Confirmar tema exacto y controles editoriales
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          temas={"juguetes":"La ciencia detrás de los juguetes magnéticos","oro":"Por qué el oro tiene su característico color","rayos":"Cómo se detectan las partículas de los rayos cósmicos","tardigrados":"Cómo sobreviven los tardígrados en condiciones extremas","degenerada":"Qué es la materia degenerada de las enanas blancas"}
+          tema=Path("guiones/tema_actual.txt").read_text().strip()
+          assert tema==temas[os.environ["ID_LOTE"]], "Artefacto de otro tema"
+          assert tema not in json.loads(Path("canales/dato_nebular/historial_temas.json").read_text()), "Ya figura en historial; no repetir"
+          PY
+          python auditoria_audiovisual.py --video videos/short.mp4 --orientacion vertical --minimo 10 --maximo 180 --informe videos/auditoria_audiovisual.json
+          python auditoria_prepublicacion_qa77.py --canal dato_nebular --formato short
+      - name: Examinar fotogramas reales y miniaturas antes de subir
+        run: |
+          python - <<'PY'
+          import cv2, tempfile, math
+          from pathlib import Path
+          from nudenet import NudeDetector
+          detector=NudeDetector()
+          clases={"FEMALE_BREAST_EXPOSED","FEMALE_GENITALIA_EXPOSED","MALE_GENITALIA_EXPOSED","BUTTOCKS_EXPOSED","ANUS_EXPOSED"}
+          def revisar(path):
+              resultados=detector.detect(str(path))
+              if not isinstance(resultados,list): raise RuntimeError("Detector no disponible")
+              for r in resultados:
+                  score=float(r["score"])
+                  if not math.isfinite(score): raise RuntimeError("Puntuacion invalida")
+                  if r["class"] in clases and score>=0.25: raise RuntimeError("Contenido visual bloqueado")
+          cap=cv2.VideoCapture("videos/short.mp4")
+          total=int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+          assert cap.isOpened() and total>0
+          n=0
+          with tempfile.TemporaryDirectory() as d:
+              p=Path(d)/"frame.png"
+              while True:
+                  ok,frame=cap.read()
+                  if not ok: break
+                  assert cv2.imwrite(str(p),frame)
+                  revisar(p)
+                  n+=1
+          cap.release()
+          assert n==total and n>0, "Video no analizado en su totalidad"
+          for p in Path("videos").glob("miniatura*.jpg"): revisar(p)
+          print("Fotogramas analizados:",n,"; revision humana todavia pendiente")
+          PY
+      - name: Comprobar duplicados en YouTube y subir solo privado
+        env:
+          YOUTUBE_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
+          YOUTUBE_CHANNEL_ID: ${{ secrets.YOUTUBE_CHANNEL_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib
+          import subir_youtube as s
+          y=s.obtener_cliente_youtube()
+          s.verificar_canal(y,"dato_nebular")
+          marker="Revision DN enero 2027: "+hashlib.sha256(s.VIDEO.read_bytes()).hexdigest()
+          titulo=" ".join(s.TITULO.read_text().split())[:100]
+          canales=y.channels().list(part="contentDetails",mine=True).execute()["items"]
+          uploads=canales[0]["contentDetails"]["relatedPlaylists"]["uploads"]
+          token=None
+          while True:
+              page=y.playlistItems().list(part="snippet",playlistId=uploads,maxResults=50,pageToken=token).execute()
+              for item in page.get("items",[]):
+                  sn=item["snippet"]
+                  if marker in sn.get("description","") or sn.get("title","")==titulo:
+                      raise SystemExit("Posible duplicado en YouTube; no subir de nuevo")
+              token=page.get("nextPageToken")
+              if not token: break
+          descripcion=s.DESCRIPCION.read_text().strip()
+          s.DESCRIPCION.write_text(descripcion[:4700]+"\n\n"+marker+"\nBorrador privado pendiente de revision humana.",encoding="utf-8")
+          PY
+          python subir_youtube.py --canal dato_nebular
+      - name: Registrar solo subida privada confirmada
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          r=json.loads(Path("guiones/youtube_resultado.json").read_text())
+          assert r["subido"] and r["privacidad_verificada"] and r["privacidad_real"]=="private"
+          PY
+          python registrar_tema.py --canal dato_nebular
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add canales/dato_nebular/historial_temas.json canales/dato_nebular/cola_shorts.json
+          git commit -m "Registrar borrador privado DN revisable $ID_LOTE"
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dn-revision-youtube-${{ matrix.id }}
+          path: |
+            guiones/youtube_resultado.json
+            videos/informe_qa77.json
+            videos/auditoria_audiovisual.json
+          if-no-files-found: warn
+          retention-days: 14

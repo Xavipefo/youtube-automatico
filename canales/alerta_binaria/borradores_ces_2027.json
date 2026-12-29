@@ -1,0 +1,80 @@
+{
+  "fecha_fuentes": "2026-12-29",
+  "alcance": "Previas; no resumen de anuncios futuros",
+  "temas": [
+    {
+      "id": "ab-enero27-ces-riesgos",
+      "tema_calendario": "CES 2027: qué riesgos tienen los nuevos dispositivos inteligentes",
+      "titulo": "CES 2027: qué riesgos vigilar en los dispositivos inteligentes",
+      "cabecera": "CES 2027 · PREVIA",
+      "fuentes": [
+        "https://www.ces.tech/About-CES/About-CES/",
+        "https://csrc.nist.gov/pubs/ir/8425/final",
+        "https://csrc.nist.gov/pubs/ir/8259/r1/final"
+      ],
+      "escenas": [
+        {
+          "rotulo": "DISPOSITIVOS CONECTADOS",
+          "icono": "red",
+          "voz": "El CES se celebrará del seis al nueve de enero. Antes de conocer todas las novedades, hay tres riesgos que conviene vigilar en los dispositivos inteligentes."
+        },
+        {
+          "rotulo": "ACTUALIZACIONES",
+          "icono": "actualizar",
+          "voz": "Comprueba durante cuántos años recibirá parches el producto. Un aparato conectado sin soporte puede acumular vulnerabilidades aunque siga funcionando."
+        },
+        {
+          "rotulo": "ACCESO A TU RED",
+          "icono": "candado",
+          "voz": "Revisa si admite contraseñas únicas, autenticación adicional y control de accesos. Limita la conexión de los dispositivos a los servicios que realmente necesitan."
+        },
+        {
+          "rotulo": "DATOS PERSONALES",
+          "icono": "datos",
+          "voz": "Consulta qué información recoge y dónde la almacena. Estos criterios ayudan a evaluar los anuncios cuando lleguen, sin atribuir fallos a productos todavía no presentados."
+        }
+      ],
+      "formato": "short",
+      "tipo": "ilustraciones_originales_propias",
+      "revision_pendiente": true,
+      "publicacion_automatica": false
+    },
+    {
+      "id": "ab-enero27-ces-privacidad",
+      "tema_calendario": "CES 2027: privacidad y seguridad de las tecnologías presentadas",
+      "titulo": "CES 2027: cómo evaluar la privacidad y seguridad de las nuevas tecnologías",
+      "cabecera": "CES 2027 · GUÍA PREVIA",
+      "fuentes": [
+        "https://www.ces.tech/About-CES/About-CES/",
+        "https://csrc.nist.gov/pubs/ir/8425/final",
+        "https://csrc.nist.gov/pubs/ir/8259/r1/final"
+      ],
+      "escenas": [
+        {
+          "rotulo": "NO SOLO INNOVACIÓN",
+          "icono": "alerta",
+          "voz": "Cuando conozcas los anuncios del CES, no te fijes solo en la inteligencia artificial o las prestaciones. Pregunta qué datos necesita cada función."
+        },
+        {
+          "rotulo": "PROCESAMIENTO LOCAL O NUBE",
+          "icono": "nube",
+          "voz": "Comprueba si las grabaciones, sensores o conversaciones se procesan en el dispositivo o se envían a servidores. Busca opciones para borrar información y controlar su conservación."
+        },
+        {
+          "rotulo": "PERMISOS Y CONTROL",
+          "icono": "permiso",
+          "voz": "Evalúa si puedes desactivar funciones que no utilizas, gestionar quién accede al dispositivo y recibir avisos de seguridad."
+        },
+        {
+          "rotulo": "SOPORTE A LARGO PLAZO",
+          "icono": "actualizar",
+          "voz": "Antes de comprar, verifica el compromiso de actualizaciones y las condiciones de soporte. Esta guía es una previa basada en recomendaciones del NIST, no una auditoría de productos aún no anunciados."
+        }
+      ],
+      "formato": "short",
+      "tipo": "ilustraciones_originales_propias",
+      "revision_pendiente": true,
+      "publicacion_automatica": false
+    }
+  ]
+}

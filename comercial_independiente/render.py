@@ -36,22 +36,22 @@ def render(c, root, out):
     w,h = (1080,1920) if c["format"] == "short" else (1280,720)
     font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 34)
     colors = {"AB":"#0b263e","PF":"#391452","DN":"#172343"}
-    def frame(src, text, dest):
+    def frame(src, text, dest, product=False):
         im = Image.new("RGB",(w,h),colors[c["channel"]])
         with Image.open(src) as raw:
-            pic=ImageOps.contain(raw.convert("RGB"),(w-48,h-230))
-        im.paste(pic,((w-pic.width)//2,(h-160-pic.height)//2))
+            pic=ImageOps.contain(raw.convert("RGB"),(w-120,h-540 if c["format"]=="short" else h-230))
+        im.paste(pic,((w-pic.width)//2,(h-220-pic.height)//2))
         d=ImageDraw.Draw(im)
-        d.text((24,20),"PUBLICIDAD · AFILIACIÓN",font=font,fill="white")
+        d.text((60,100 if c["format"]=="short" else 20),"PUBLICIDAD · AFILIACIÓN",font=font,fill="white")
         words=text.split(); lines=[]; line=""
         for word in words:
             candidate=(line+" "+word).strip()
-            if d.textlength(candidate,font=font)>w-48 and line:
+            if d.textlength(candidate,font=font)>w-160 and line:
                 lines.append(line); line=word
             else: line=candidate
         lines.append(line)
         require(len(lines)<=4,"Texto de escena demasiado largo")
-        d.multiline_text((24,h-180),"\n".join(lines),font=font,fill="white",spacing=4)
+        d.multiline_text((60,h-420 if c["format"]=="short" else h-180),"\n".join(lines),font=font,fill="white",spacing=4)
         im.save(dest)
     def stamp(t):
         ms=round(t*1000); return f"{ms//3600000:02}:{ms//60000%60:02}:{ms//1000%60:02},{ms%1000:03}"
@@ -59,7 +59,7 @@ def render(c, root, out):
         tmp=Path(td); clips=[]; subs=[]; elapsed=0
         for i,(scene,src) in enumerate(zip(p["scenes"],paths)):
             png=tmp/f"{i}.png"; wav=tmp/f"{i}.wav"; mp4=tmp/f"{i}.mp4"
-            frame(src,scene["narration"],png)
+            frame(src,scene["narration"],png,scene["type"] in ("product","cta"))
             if c.get("voice_model"):
                 model = Path(c["voice_model"])
                 require(model.is_file() and Path(str(model)+".json").is_file(), "Modelo Piper incompleto")
@@ -69,7 +69,8 @@ def render(c, root, out):
                 run("espeak-ng","-v","es","-s","155","-w",str(wav),"--",scene["narration"])
             duration=float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","default=nw=1:nk=1",str(wav)]))
             require(duration>0,"Audio vacío")
-            run("ffmpeg","-v","error","-loop","1","-framerate","25","-i",str(png),"-i",str(wav),"-c:v","libx264","-preset","fast","-pix_fmt","yuv420p","-c:a","aac","-ar","48000","-ac","2","-shortest",str(mp4))
+            vf = "null" if scene["type"] in ("product","cta") else f"scale={w*2}:{h*2},zoompan=z='min(1.035,1+on*0.00015)':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s={w}x{h}:fps=25"
+            run("ffmpeg","-v","error","-loop","1","-framerate","25","-i",str(png),"-i",str(wav),"-vf",vf,"-c:v","libx264","-preset","fast","-pix_fmt","yuv420p","-c:a","aac","-ar","48000","-ac","2","-shortest",str(mp4))
             actual=float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","default=nw=1:nk=1",str(mp4)]))
             subs.append(f"{i+1}\n{stamp(elapsed)} --> {stamp(elapsed+actual)}\n{scene['narration']}\n")
             elapsed+=actual; clips.append(f"file '{mp4.name}'")

@@ -9,6 +9,7 @@ with tempfile.TemporaryDirectory() as td:
     root=Path(td)
     c=Tests().campaign()
     c["render_authorized"]=True
+    c["test_fixture"]=True
     c["scene_assets"]=[]
     for i in range(6):
         f=root/f"{i}.png"

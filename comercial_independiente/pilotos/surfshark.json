@@ -1,0 +1,62 @@
+{
+  "status": "preview_only",
+  "channel": "AB",
+  "brand": "Surfshark",
+  "format": "short",
+  "topic": "Cómo conectarte a Internet de forma segura fuera de casa",
+  "scenes": [
+    [
+      "hook",
+      "¿Te conectas al wifi de aeropuertos, hoteles o cafeterías? Antes de hacerlo, escucha esto.",
+      "Fotografía real de aeropuerto con viajeros usando móviles"
+    ],
+    [
+      "disclosure",
+      "Este vídeo incluye publicidad de afiliación.",
+      "Fotografía real de portátil en cafetería"
+    ],
+    [
+      "tip",
+      "Comprueba el nombre de la red con el establecimiento y desactiva la conexión automática.",
+      "Captura real de ajustes wifi sin datos personales"
+    ],
+    [
+      "tip",
+      "Usa páginas HTTPS, actualiza tu dispositivo y activa la verificación en dos pasos.",
+      "Capturas reales de navegador y ajustes de seguridad"
+    ],
+    [
+      "product",
+      "Una VPN como Surfshark cifra el tráfico entre tu dispositivo y el servidor VPN.",
+      "Captura oficial de Surfshark en móvil"
+    ],
+    [
+      "product",
+      "Pero recuerda: una VPN no evita todas las estafas ni sustituye tus hábitos de seguridad.",
+      "Captura oficial de Surfshark conectado"
+    ],
+    [
+      "cta",
+      "Si quieres conocer Surfshark y sus planes, consulta el enlace de afiliado en el perfil del canal. Podemos recibir una comisión.",
+      "Recurso oficial de Surfshark"
+    ]
+  ],
+  "pending": [
+    "official media kit review",
+    "synthetic narration permission",
+    "verified tracking destination",
+    "frame safety review",
+    "profile affiliate link verification",
+    "professional voice",
+    "licensed real scene assets"
+  ],
+  "publish": false,
+  "resolution": [
+    1080,
+    1920
+  ],
+  "target_seconds": [
+    45,
+    60
+  ]
+}

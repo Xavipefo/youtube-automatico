@@ -1,0 +1,42 @@
+[
+  {
+    "id": "14173799",
+    "author": "Lucas Oliveira",
+    "scene": "airport",
+    "source": "https://www.pexels.com/photo/14173799/",
+    "download_url": "https://images.pexels.com/photos/14173799/pexels-photo-14173799.jpeg?auto=compress&cs=tinysrgb&w=1280",
+    "file": "airport.jpg",
+    "approved": false,
+    "rights_ref": null
+  },
+  {
+    "id": "17255476",
+    "author": "Emre Akyol",
+    "scene": "cafe",
+    "source": "https://www.pexels.com/photo/17255476/",
+    "download_url": "https://images.pexels.com/photos/17255476/pexels-photo-17255476.jpeg?auto=compress&cs=tinysrgb&w=1280",
+    "file": "cafe.jpg",
+    "approved": false,
+    "rights_ref": null
+  },
+  {
+    "id": "17609711",
+    "author": "Beyzanur K.",
+    "scene": "laptop",
+    "source": "https://www.pexels.com/photo/17609711/",
+    "download_url": "https://images.pexels.com/photos/17609711/pexels-photo-17609711.jpeg?auto=compress&cs=tinysrgb&w=1280",
+    "file": "laptop.jpg",
+    "approved": false,
+    "rights_ref": null
+  },
+  {
+    "id": "5721009",
+    "author": "Anete Lusina",
+    "scene": "phone",
+    "source": "https://www.pexels.com/photo/5721009/",
+    "download_url": "https://images.pexels.com/photos/5721009/pexels-photo-5721009.jpeg?auto=compress&cs=tinysrgb&w=1280",
+    "file": "phone.jpg",
+    "approved": false,
+    "rights_ref": null
+  }
+]

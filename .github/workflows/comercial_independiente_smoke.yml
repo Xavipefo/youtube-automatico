@@ -1,0 +1,22 @@
+name: Comercial independiente - prueba audiovisual
+on:
+  pull_request:
+    paths:
+      - 'comercial_independiente/**'
+      - '.github/workflows/comercial_independiente*.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg espeak-ng fonts-dejavu-core
+      - run: pip install -r comercial_independiente/requirements.txt
+      - run: python -m unittest discover -s comercial_independiente -p 'test_*.py'
+      - run: python comercial_independiente/smoke.py

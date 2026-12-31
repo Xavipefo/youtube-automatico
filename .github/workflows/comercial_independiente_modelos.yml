@@ -1,0 +1,34 @@
+name: Comercial independiente - modelos reales
+on:
+  pull_request:
+    paths:
+      - 'comercial_independiente/smoke_models.py'
+      - 'comercial_independiente/detectors.py'
+      - 'comercial_independiente/requirements-audit.txt'
+      - '.github/workflows/comercial_independiente_modelos.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  models:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      PYTHONPATH: ${{ github.workspace }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      - run: |
+          pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install piper-tts -r comercial_independiente/requirements-audit.txt
+      - run: |
+          mkdir -p voz
+          for f in es_ES-sharvard-medium.onnx es_ES-sharvard-medium.onnx.json; do
+            curl -fL --retry 3 "https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium/$f" -o "voz/$f"
+          done
+      - run: python comercial_independiente/smoke_models.py

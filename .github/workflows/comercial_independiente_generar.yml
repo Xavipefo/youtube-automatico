@@ -1,0 +1,56 @@
+name: Comercial independiente - generar borrador
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  draft:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment: comercial-revision
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Require authorized campaign package
+        env:
+          PACKAGE: ${{ secrets.COMMERCIAL_PACKAGE_B64 }}
+        run: |
+          set -eu
+          test -n "$PACKAGE"
+          mkdir -p "$RUNNER_TEMP/commercial"
+          python - <<'PY'
+          import base64, io, os, zipfile
+          from pathlib import Path
+          root=Path(os.environ["RUNNER_TEMP"])/"commercial"
+          with zipfile.ZipFile(io.BytesIO(base64.b64decode(os.environ["PACKAGE"],validate=True))) as z:
+              if sum(i.file_size for i in z.infolist())>100_000_000:
+                  raise ValueError("Package too large")
+              for i in z.infolist():
+                  p=(root/i.filename).resolve()
+                  if not p.is_relative_to(root.resolve()):
+                      raise ValueError("Invalid package path")
+              z.extractall(root)
+          PY
+          test -f "$RUNNER_TEMP/commercial/campaign.json"
+      - name: Install tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          pip install piper-tts -r comercial_independiente/requirements-audit.txt
+      - name: Prepare Piper
+        run: |
+          mkdir -p voz
+          for f in es_ES-sharvard-medium.onnx es_ES-sharvard-medium.onnx.json; do
+            curl -fL --retry 3 "https://huggingface.co/rhasspy/piper-voices/resolve/main/es/es_ES/sharvard/medium/$f" -o "voz/$f"
+          done
+      - name: Generate quarantined draft
+        env:
+          COMMERCIAL_REPORT_KEY: ${{ secrets.COMMERCIAL_REPORT_KEY }}
+          PYTHONPATH: ${{ github.workspace }}
+        run: python comercial_independiente/generate.py "$RUNNER_TEMP/commercial/campaign.json" "$RUNNER_TEMP/commercial" "$RUNNER_TEMP/draft"
+      - name: Keep private review output
+        run: echo "Draft generated; public repository artifacts disabled. Private delivery not configured."

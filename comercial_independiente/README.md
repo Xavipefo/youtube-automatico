@@ -1,0 +1,6 @@
+# Producción comercial independiente
+No modifica ni importa los generadores editoriales. Sin cron, sin subida, sin credenciales de YouTube. El repositorio es público: no guardar contratos, enlaces privados ni secretos. La cola de campañas es externa y privada; el ejemplo es ficticio.
+Fase 1: validar campaña y generar paquete editorial (guion, escenas, descripción, CTA). Fase 2 pendiente: renderizador aislado, voz, subtítulos, banco de recursos autorizado, análisis de desnudez y coherencia de fotogramas, cuarentena e informe firmado. No publicar hasta completar y validar fase 2 y obtener autorización expresa.
+Cada campaña requiere aprobación documentada de marca, plataforma, formato, narración sintética, derechos de imágenes y afirmaciones. No simular interfaces ni experiencias personales. Los recursos deben corresponder al producto real. No prometer anonimato total ni descuentos no comprobados. Para Shorts, usar enlace del perfil o vídeo relacionado cuando la descripción no permita enlaces clicables. Para largos, CTA a descripción. Identificar publicidad y afiliación al inicio y en descripción. Revisar requisitos de declaración de promoción pagada en YouTube antes de publicar.
+Ejecutar pruebas: python -m unittest discover -s comercial_independiente -p 'test_*.py'
+Generar paquete local: python comercial_independiente/plan.py campaña.json salida.json

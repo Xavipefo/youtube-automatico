@@ -1,0 +1,38 @@
+{
+  "status": "candidate_only",
+  "license": "https://www.pexels.com/license/",
+  "photos": [
+    {
+      "scene": "hook",
+      "id": 14173799,
+      "author": "Lucas Oliveira",
+      "source": "https://www.pexels.com/photo/14173799/",
+      "approved": false
+    },
+    {
+      "scene": "disclosure",
+      "id": 17255476,
+      "author": "Emre Akyol",
+      "source": "https://www.pexels.com/photo/17255476/",
+      "approved": false
+    },
+    {
+      "scene": "context",
+      "id": 20044369,
+      "author": "Airam Dato-on",
+      "source": "https://www.pexels.com/photo/20044369/",
+      "approved": false
+    },
+    {
+      "scene": "context",
+      "id": 18417274,
+      "author": "Cemrecan Yurtman",
+      "source": "https://www.pexels.com/photo/18417274/",
+      "approved": false
+    }
+  ],
+  "brand_assets": {
+    "source": "https://surfshark.com/es/press",
+    "commercial_permission_required": true
+  }
+}

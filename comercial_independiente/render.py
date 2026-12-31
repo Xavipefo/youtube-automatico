@@ -1,5 +1,6 @@
 """Offline draft renderer. Never uploads or certifies content."""
 import hashlib
+import os
 import json
 import subprocess
 import sys
@@ -32,7 +33,7 @@ def render(c, root, out):
             require(any(a["source"] == item["source"] and a["rights_ref"] == item["rights_ref"] for a in c["assets"]), "Recurso no registrado")
         paths.append(asset(root,item))
     out.mkdir(parents=True, exist_ok=False)
-    w,h = (720,1280) if c["format"] == "short" else (1280,720)
+    w,h = (1080,1920) if c["format"] == "short" else (1280,720)
     font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 34)
     colors = {"AB":"#0b263e","PF":"#391452","DN":"#172343"}
     def frame(src, text, dest):
@@ -59,7 +60,13 @@ def render(c, root, out):
         for i,(scene,src) in enumerate(zip(p["scenes"],paths)):
             png=tmp/f"{i}.png"; wav=tmp/f"{i}.wav"; mp4=tmp/f"{i}.mp4"
             frame(src,scene["narration"],png)
-            run("espeak-ng","-v","es","-s","155","-w",str(wav),"--",scene["narration"])
+            if c.get("voice_model"):
+                model = Path(c["voice_model"])
+                require(model.is_file() and Path(str(model)+".json").is_file(), "Modelo Piper incompleto")
+                subprocess.run(["piper","--model",str(model),"--output_file",str(wav)],input=scene["narration"],text=True,check=True,timeout=180)
+            else:
+                require(c.get("test_fixture") is True, "Voz profesional obligatoria")
+                run("espeak-ng","-v","es","-s","155","-w",str(wav),"--",scene["narration"])
             duration=float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","default=nw=1:nk=1",str(wav)]))
             require(duration>0,"Audio vacío")
             run("ffmpeg","-v","error","-loop","1","-framerate","25","-i",str(png),"-i",str(wav),"-c:v","libx264","-preset","fast","-pix_fmt","yuv420p","-c:a","aac","-ar","48000","-ac","2","-shortest",str(mp4))

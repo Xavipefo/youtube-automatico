@@ -1,0 +1,81 @@
+{
+  "campaign": "surfshark",
+  "status": "blocked_pending_assets",
+  "sources": {
+    "affiliate_terms": "https://surfshark.com/affiliate-terms-and-conditions",
+    "affiliate_kit": "private onboarding email",
+    "press_kit": "https://surfshark.com/press",
+    "press_kit_commercial_allowed": false
+  },
+  "slots": [
+    {
+      "id": 1,
+      "scene": "hook",
+      "description": "airport real photo",
+      "file": null,
+      "sha256": null,
+      "rights_ref": null,
+      "approved": false
+    },
+    {
+      "id": 2,
+      "scene": "disclosure",
+      "description": "cafe laptop real photo",
+      "file": null,
+      "sha256": null,
+      "rights_ref": null,
+      "approved": false
+    },
+    {
+      "id": 3,
+      "scene": "tip",
+      "description": "real wifi settings",
+      "file": null,
+      "sha256": null,
+      "rights_ref": null,
+      "approved": false
+    },
+    {
+      "id": 4,
+      "scene": "tip",
+      "description": "real security settings",
+      "file": null,
+      "sha256": null,
+      "rights_ref": null,
+      "approved": false
+    },
+    {
+      "id": 5,
+      "scene": "product",
+      "description": "affiliate kit mobile screenshot",
+      "file": null,
+      "sha256": null,
+      "rights_ref": null,
+      "approved": false
+    },
+    {
+      "id": 6,
+      "scene": "product",
+      "description": "affiliate kit connected screenshot",
+      "file": null,
+      "sha256": null,
+      "rights_ref": null,
+      "approved": false
+    },
+    {
+      "id": 7,
+      "scene": "cta",
+      "description": "affiliate kit original banner",
+      "file": null,
+      "sha256": null,
+      "rights_ref": null,
+      "approved": false
+    }
+  ],
+  "rules": [
+    "No public press kit for commercial use without written permission",
+    "No modification of brand assets without approval",
+    "Keep original product images intact; no cropping or overlays on brand image",
+    "No render until all slots have reviewed files and rights evidence"
+  ]
+}

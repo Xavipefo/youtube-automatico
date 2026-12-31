@@ -1,0 +1,36 @@
+{
+  "status": "preview_only",
+  "channel": "AB",
+  "brand": "Surfshark",
+  "format": "long",
+  "topic": "Cómo conectarte a Internet de forma segura fuera de casa",
+  "scenes": [
+    [
+      "Wi-Fi público",
+      "¿Te conectas al wifi de hoteles o aeropuertos? Publicidad: este vídeo incluye afiliación."
+    ],
+    [
+      "Comprueba la red",
+      "Confirma el nombre de la red con el establecimiento y desactiva la conexión automática."
+    ],
+    [
+      "Protege tus cuentas",
+      "Usa HTTPS, actualiza tus dispositivos y activa la autenticación en dos pasos."
+    ],
+    [
+      "Surfshark VPN",
+      "Una VPN como Surfshark cifra el tráfico entre tu dispositivo y el servidor VPN. No evita todas las estafas."
+    ],
+    [
+      "Consulta las condiciones",
+      "Si quieres conocer Surfshark y sus planes, tienes el enlace de afiliado en la descripción. Podemos recibir una comisión."
+    ]
+  ],
+  "pending": [
+    "official media kit review",
+    "synthetic narration permission",
+    "verified tracking destination",
+    "frame safety review"
+  ],
+  "publish": false
+}
